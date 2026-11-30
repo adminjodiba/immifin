@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, it } from "node:test";
+
+const root = process.cwd();
+const savedScenariosSource = readFileSync(
+  resolve(root, "components/finance/TakeHomePaySavedScenarios.tsx"),
+  "utf8",
+);
+const globalsCss = readFileSync(resolve(root, "app/globals.css"), "utf8");
+
+describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () => {
+  it("portals the Delete confirmation dialog to document.body with matching centered overlay class and body scroll lock", () => {
+    assert.ok(savedScenariosSource.includes('createPortal(<div className="finance-scenario-delete-overlay"'));
+    assert.ok(savedScenariosSource.includes('role="dialog" aria-modal="true"'));
+    assert.ok(savedScenariosSource.includes('document.body.style.overflow = "hidden"'));
+    assert.ok(savedScenariosSource.includes("document.body.style.overflow = previousOverflow"));
+  });
+
+  it("centers the Delete overlay in the viewport above the header with backdrop styling and h2 heading rules", () => {
+    const overlayRuleMatch = globalsCss.match(/\.finance-scenario-delete-overlay[^{]*\{([^}]+)\}/);
+    assert.ok(overlayRuleMatch, "Expected .finance-scenario-delete-overlay CSS rule in app/globals.css");
+    const overlayBody = overlayRuleMatch[1];
+    assert.match(overlayBody, /position:\s*fixed/);
+    assert.match(overlayBody, /inset:\s*0/);
+    assert.match(overlayBody, /display:\s*grid/);
+    assert.match(overlayBody, /place-items:\s*center/);
+    assert.match(overlayBody, /z-index:\s*1000/);
+    assert.match(overlayBody, /background:\s*rgb\(8 24 61 \/ \.48\)/);
+
+    const headingRuleMatch = globalsCss.match(/\.finance-scenario-delete-dialog\s+h2[^{]*\{([^}]+)\}/);
+    assert.ok(headingRuleMatch, "Expected .finance-scenario-delete-dialog h2 CSS rule in app/globals.css");
+  });
+
+  it("spans the inline Rename scenario form across all columns on both desktop and mobile viewports", () => {
+    const fin009Line = globalsCss
+      .split(/\r?\n/)
+      .find((line) => line.includes(".finance-fidelity-scenarios .finance-scenario-table-header"));
+    assert.ok(fin009Line, "Expected FIN-01-009B.51 row grid rule in app/globals.css");
+    const beforeMobileMedia = fin009Line.split("@media")[0];
+    assert.ok(
+      beforeMobileMedia.includes(".finance-fidelity-scenarios .finance-scenario-rename{grid-column:1 / -1}"),
+      "Inline Rename form must span grid-column: 1 / -1 on desktop as well as mobile",
+    );
+  });
+});
