@@ -17,10 +17,10 @@ describe("abuse platform boundaries", () => {
   });
 
   it("does not rate-limit HTML calculator pages", () => {
-    const page = read("app/immigration/h1b-wage-level-estimator/page.tsx");
+    const page = read("app/(immigration-workspace)/immigration/h1b-wage-level-estimator/page.tsx");
     assert.equal(page.includes("checkAbuseGate"), false);
     assert.equal(page.includes("enforceAbuseGate"), false);
-    const lottery = read("app/immigration/h1b-lottery-odds-calculator/page.tsx");
+    const lottery = read("app/(immigration-workspace)/immigration/h1b-lottery-odds-calculator/page.tsx");
     assert.equal(lottery.includes("checkAbuseGate"), false);
   });
 

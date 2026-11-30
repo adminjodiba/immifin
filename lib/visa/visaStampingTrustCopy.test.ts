@@ -13,7 +13,7 @@ import {
 
 const waitMap = readFileSync(join(process.cwd(), "components/VisaStampingWaitMap.tsx"), "utf8");
 const page = readFileSync(
-  join(process.cwd(), "app/immigration/visa-stamping-wait-map/page.tsx"),
+  join(process.cwd(), "app/(immigration-workspace)/immigration/visa-stamping-wait-map/page.tsx"),
   "utf8",
 );
 

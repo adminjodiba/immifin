@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { PETITION_BASED_WAIT_ESTIMATE_NOTE } from "../lib/visa/visaStampingWaitTimes";
 
 const page = readFileSync(
-  join(process.cwd(), "app/immigration/visa-stamping-wait-map/page.tsx"),
+  join(process.cwd(), "app/(immigration-workspace)/immigration/visa-stamping-wait-map/page.tsx"),
   "utf8",
 );
 const seo = readFileSync(join(process.cwd(), "components/VisaStampingWaitMapSeoContent.tsx"), "utf8");

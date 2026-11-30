@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const page = readFileSync(
-  join(process.cwd(), "app/immigration/h1b-lottery-odds-calculator/page.tsx"),
+  join(process.cwd(), "app/(immigration-workspace)/immigration/h1b-lottery-odds-calculator/page.tsx"),
   "utf8",
 );
 const seo = readFileSync(join(process.cwd(), "components/H1bLotteryOddsSeoContent.tsx"), "utf8");

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const page = readFileSync(
-  join(process.cwd(), "app/calculators/green-card-wait-time/page.tsx"),
+  join(process.cwd(), "app/(immigration-workspace)/calculators/green-card-wait-time/page.tsx"),
   "utf8",
 );
 const seo = readFileSync(join(process.cwd(), "components/GreenCardWaitTimeSeoContent.tsx"), "utf8");
