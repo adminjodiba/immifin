@@ -491,7 +491,7 @@ export function AdminTaxRulesManagement() {
       ) : null}
 
       {importConfirmationOpen && uploadPreview?.ruleset ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tax-rules-import-title">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tax-rules-import-title">
           <button type="button" className="absolute inset-0 bg-slate-950/45" aria-label="Close import confirmation" disabled={importState === "importing"} onClick={() => setImportConfirmationOpen(false)} />
           <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
             <h2 id="tax-rules-import-title" className="text-lg font-semibold text-slate-950">Import immutable candidate?</h2>
@@ -503,7 +503,7 @@ export function AdminTaxRulesManagement() {
       ) : null}
 
       {verificationConfirmationOpen && detail ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tax-rules-verification-title">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tax-rules-verification-title">
           <button type="button" className="absolute inset-0 bg-slate-950/45" aria-label="Close verification confirmation" disabled={verificationState === "recording"} onClick={() => setVerificationConfirmationOpen(false)} />
           <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
             <h2 id="tax-rules-verification-title" className="text-lg font-semibold text-slate-950">Record official-source evidence?</h2>
@@ -516,7 +516,7 @@ export function AdminTaxRulesManagement() {
       ) : null}
 
       {publicationConfirmationOpen && detail ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tax-rules-publication-title">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tax-rules-publication-title">
           <button type="button" className="absolute inset-0 bg-slate-950/45" aria-label="Close publication confirmation" disabled={publicationState === "publishing"} onClick={() => setPublicationConfirmationOpen(false)} />
           <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
             <h2 id="tax-rules-publication-title" className="text-lg font-semibold text-slate-950">Publish tax ruleset?</h2>

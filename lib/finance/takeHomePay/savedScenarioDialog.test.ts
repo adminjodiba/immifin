@@ -9,6 +9,18 @@ const savedScenariosSource = readFileSync(
   "utf8",
 );
 const globalsCss = readFileSync(resolve(root, "app/globals.css"), "utf8");
+const comparisonSource = readFileSync(
+  resolve(root, "components/finance/TakeHomePayScenarioComparison.tsx"),
+  "utf8",
+);
+const comparisonCss = readFileSync(
+  resolve(root, "components/finance/TakeHomePayScenarioComparison.module.css"),
+  "utf8",
+);
+const adminTaxRulesSource = readFileSync(
+  resolve(root, "components/admin/AdminTaxRulesManagement.tsx"),
+  "utf8",
+);
 
 describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () => {
   it("portals the Delete confirmation dialog to document.body with matching centered overlay class and body scroll lock", () => {
@@ -43,5 +55,14 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
       beforeMobileMedia.includes(".finance-fidelity-scenarios .finance-scenario-rename{grid-column:1 / -1}"),
       "Inline Rename form must span grid-column: 1 / -1 on desktop as well as mobile",
     );
+  });
+
+  it("centers Scenario Comparison and Admin Tax Rules modals above the z-80 header with scroll lock", () => {
+    assert.match(comparisonCss, /\.backdrop\{[^}]*position:fixed[^}]*z-index:1000[^}]*inset:0/);
+    assert.ok(comparisonSource.includes('document.body.style.overflow = "hidden"'));
+    assert.ok(comparisonSource.includes("document.body.style.overflow = previousOverflow"));
+    assert.equal(adminTaxRulesSource.includes('className="fixed inset-0 z-50 flex items-center justify-center'), false);
+    const adminHighZCount = (adminTaxRulesSource.match(/className="fixed inset-0 z-\[1000\] flex items-center justify-center/g) ?? []).length;
+    assert.equal(adminHighZCount, 3, "All 3 Admin Tax Rules confirmation modals must render above the z-80 header");
   });
 });
