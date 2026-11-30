@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { AdminMonthlyUpdateConfirmModal } from "@/components/admin/AdminMonthlyUpdateConfirmModal";
+import { AdminMonthlyUpdateCampaignDeliveryDetails } from "@/components/admin/AdminMonthlyUpdateCampaignDeliveryDetails";
 import {
   displayAdminNotifyValue,
   formatAdminNotifyBulletinMonth,
@@ -91,11 +92,14 @@ function journeyLabel(preview: MonthlyUpdatePreviewSummary): string {
 
 export function AdminNotifyUserGroup({
   sendLockedReason = null,
+  initialSummary = null,
 }: {
   sendLockedReason?: string | null;
+  /** Provides deterministic initial markup for component rendering tests. */
+  initialSummary?: MonthlyUpdateAudienceSummary | null;
 }) {
-  const [summary, setSummary] = useState<MonthlyUpdateAudienceSummary | null>(null);
-  const [status, setStatus] = useState<Status>("loading");
+  const [summary, setSummary] = useState<MonthlyUpdateAudienceSummary | null>(initialSummary);
+  const [status, setStatus] = useState<Status>(initialSummary ? "idle" : "loading");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [sendResult, setSendResult] = useState<MonthlyUpdateBulkSendResult | null>(null);
   const [previewEmail, setPreviewEmail] = useState("");
@@ -280,6 +284,7 @@ export function AdminNotifyUserGroup({
   const campaignComplete = isCompletedCampaignStatus(summary?.controlStatus);
   const canStartBulkWorkflow = Boolean(summary?.canSend);
   const sendDisabled = busy || !canStartBulkWorkflow || !preview;
+  const deliveryDetailsCampaignId = sendResult?.campaignId ?? summary?.campaignId ?? null;
   const showBulkWorkflow = canStartBulkWorkflow && workflowStage !== "review";
   const activeStep = currentWorkflowStep({
     summary,
@@ -648,7 +653,14 @@ export function AdminNotifyUserGroup({
               </dl>
             </div>
           ) : null}
+
         </div>
+      ) : null}
+
+      {deliveryDetailsCampaignId ? (
+        <AdminMonthlyUpdateCampaignDeliveryDetails
+          campaignId={deliveryDetailsCampaignId}
+        />
       ) : null}
 
       {feedback ? (
