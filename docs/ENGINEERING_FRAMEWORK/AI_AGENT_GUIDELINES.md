@@ -2,15 +2,58 @@
 
 | Field | Value |
 |-------|-------|
-| **Version** | v1.1 |
+| **Version** | v2.0 |
 | **Task ID** | ENG-STD-001 |
-| **Last Updated** | 2026-07-25 |
+| **Last Updated** | 2026-11-28 |
 | **Status** | Operating manual for every AI engineer on IMMIFIN |
 | **Owner** | Technical Architecture (CTO) |
 
 **Related:** [IMMIFIN_CURSOR_TASK_TEMPLATE.md](./IMMIFIN_CURSOR_TASK_TEMPLATE.md) · [README.md](./README.md) · [../AI_DEVELOPMENT_CHARTER.md](../AI_DEVELOPMENT_CHARTER.md) · [../ENGINEERING_PLAYBOOK.md](../ENGINEERING_PLAYBOOK.md) · [../PROJECT_GUIDE.md](../PROJECT_GUIDE.md)
 
 > Practical rules for Cursor and other AI engineers. Task prompts should **reference** this file and the master Cursor task template — not paste them in full (Mode A).
+
+---
+
+
+## ENG-STD-002 - Approved Governance Amendment
+
+Effective: 2026-11-28
+Status: Founder Approved
+Canonical standard: Repository-root AGENTS.md v2.0
+
+This amendment applies to all IMMIFIN AI coding agents,
+including Antigravity Gemini and OpenAI Codex.
+
+The Founder has approved:
+
+1. Consolidated session initialization using AGENTS.md
+   instead of repeated mandatory document loading.
+2. Short incremental prompts for routine tasks instead
+   of full metadata and master templates.
+3. Risk-based testing, preserving mandatory integration,
+   security, evidence and release validation.
+4. Restart only the authorized development server when
+   necessary.
+5. Workspace-specific ports instead of hardcoded 3000.
+6. Autonomous continuation within approved scope,
+   stopping at mandatory approval gates.
+7. AGENTS.md as the canonical permanent instruction
+   source for all coding agents.
+
+Load relevant workstream design and checkpoint context
+at session initialization. Reuse retained context.
+Reload essential instructions after context loss,
+compaction, changes or agent handoff.
+
+Detailed architecture, commercial, design, security,
+documentation and release procedures remain binding
+where applicable.
+
+Where legacy workflow instructions conflict with this
+amendment, ENG-STD-002 takes precedence only within
+the expressly approved scope.
+
+No other existing safeguards are waived.
 
 ---
 

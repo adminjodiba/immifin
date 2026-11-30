@@ -8,6 +8,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates u
 
 ## [Unreleased]
 
+### Changed - Engineering Governance
+
+- **ENG-STD-002 (2026-11-28)** - Founder-approved
+  AGENTS.md v2.0 establishes provider-independent
+  permanent engineering instructions, consolidated
+  session initialization, incremental prompts,
+  risk-based validation and controlled agent handoff.
+  Existing workspace, security, evidence and release
+  safeguards remain binding.
+  Documentation-only change; not deployed.
+
+
 ### Added
 
 - **H-1B calculators (Sprint 5)** — Wage Level Estimator and Lottery Odds Calculator with SOC occupation search, DS 2.0 layout, and cross-tool CTAs ([CALCULATORS.md](./docs/CALCULATORS.md))

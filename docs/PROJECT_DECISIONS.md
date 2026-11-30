@@ -4,7 +4,7 @@
 
 This document is **not** a changelog, backlog, or status report. For those, see [CHANGELOG.md](./CHANGELOG.md), [SPRINT_BACKLOG.md](./SPRINT_BACKLOG.md), and [PROJECT_STATUS.md](./PROJECT_STATUS.md).
 
-**Last updated:** 2026-09-22
+**Last updated:** 2026-11-28
 
 ---
 
@@ -488,3 +488,19 @@ The Product Owner tested the isolated V2 route and approved it. Checkpoint-019 o
 | [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md) | Workflow and engineering rules |
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | Build, deploy, and secrets |
 | [CALCULATORS.md](./CALCULATORS.md) | Product Owner-approved final H-1B Wage Estimator on the canonical route + educational Lottery Odds estimator |
+
+## Decision ENG-STD-002 - Provider-Independent AI Governance
+
+| Field | Value |
+|---|---|
+| Date | 2026-11-28 |
+| Status | Accepted - Founder Approved |
+| Decision | AGENTS.md v2.0 is the canonical permanent AI development standard |
+| Rationale | Reduce repeated context loading and support agent-independent continuity |
+| Alternatives | Separate provider-specific standards; repeated full task templates |
+| Impact | All future IMMIFIN AI-assisted development |
+| Safeguards | Existing security, architecture, evidence and release gates remain binding |
+| Reference | AGENTS.md and DEV-ARCH-002 |
+
+The seven approved governance amendments are recorded
+in AGENTS.md section 19 and the AI Development Charter.

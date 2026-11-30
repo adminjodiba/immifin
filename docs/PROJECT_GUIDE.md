@@ -3,15 +3,58 @@
 | Field | Value |
 |-------|-------|
 | **Title** | IMMIFIN Project Guide |
-| **Version** | v1.19 |
+| **Version** | v1.20 |
 | **Task ID** | BLP-001 |
-| **Last Updated** | 2026-07-25 |
+| **Last Updated** | 2026-11-28 |
 | **Owner** | Technical Architecture (CTO) |
 | **Status** | Official — **master entry point for all contributors** |
 
 > **Read this document first.** Every developer, AI assistant, and contributor should read this guide before making recommendations, writing code, or modifying architecture.
 
 This document orients contributors quickly. It does **not** replace architecture, design, or operations documents — it tells you where to go next.
+
+---
+
+
+## ENG-STD-002 - Approved Governance Amendment
+
+Effective: 2026-11-28
+Status: Founder Approved
+Canonical standard: Repository-root AGENTS.md v2.0
+
+This amendment applies to all IMMIFIN AI coding agents,
+including Antigravity Gemini and OpenAI Codex.
+
+The Founder has approved:
+
+1. Consolidated session initialization using AGENTS.md
+   instead of repeated mandatory document loading.
+2. Short incremental prompts for routine tasks instead
+   of full metadata and master templates.
+3. Risk-based testing, preserving mandatory integration,
+   security, evidence and release validation.
+4. Restart only the authorized development server when
+   necessary.
+5. Workspace-specific ports instead of hardcoded 3000.
+6. Autonomous continuation within approved scope,
+   stopping at mandatory approval gates.
+7. AGENTS.md as the canonical permanent instruction
+   source for all coding agents.
+
+Load relevant workstream design and checkpoint context
+at session initialization. Reuse retained context.
+Reload essential instructions after context loss,
+compaction, changes or agent handoff.
+
+Detailed architecture, commercial, design, security,
+documentation and release procedures remain binding
+where applicable.
+
+Where legacy workflow instructions conflict with this
+amendment, ENG-STD-002 takes precedence only within
+the expressly approved scope.
+
+No other existing safeguards are waived.
 
 ---
 
