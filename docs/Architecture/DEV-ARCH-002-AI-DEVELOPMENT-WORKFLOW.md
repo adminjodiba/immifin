@@ -268,3 +268,15 @@ Codex installation and ChatGPT authentication passed.
 Codex coding execution remains pending.
 
 Backup restoration has not been tested.
+
+---
+
+## Single-Repository Consolidation & Antigravity Windows Operating Baseline (2026-11-29)
+
+Status: Founder Approved — Phase 2 & Phase 3 Consolidated Locally (not pushed or deployed)
+
+1. **Restored single-repository architecture:** `C:\Projects\immifin` is restored as the single canonical active repository using feature-level Git branches. Active Finance development lives on `feature/finance-calculator-1-tax-engine-2026` inside `C:\Projects\immifin`. Do not create additional physical application workspaces (e.g. `V5`).
+2. **Legacy isolated workspaces:** `C:\Temp\immifin-finance-calculator-v4` is now frozen/read-only and retained intact until explicit Founder retirement approval. Prior legacy workspaces (`sprint-01`, `v2`, `v3`, `tax-engine-2026`) remain protected and unmodified.
+3. **Preservation baseline:** Both repositories' Git history and relevant working-tree overlays were preserved and SHA256-verified in `C:\Projects\immifin-consolidation-checkpoints\phase2-20261129-164257`, alongside local preservation refs in MAIN (`preservation/main-pre-consolidation-20261129`, `preservation/origin-main-baseline-20261129`, `preservation/v4-baseline-20261129`, `preservation/main-wip-20261129`, and `preservation/main-reconciled-20261129`).
+4. **Validated Antigravity Windows operating mode:** Project `immifin` operates natively in **Request Review** mode (per-command approval, workspace-scoped file access, no Windows ACL/integrity hacks, no `BypassSandbox: true`, no broad permanent command allowlists), paired with the live `PreToolUse` security guard (`~/.gemini/config/hooks.json` → `immifin-pretool-guard.mjs`).
+5. **PreToolUse guard relocation gate:** The live `PreToolUse` guard remains at `C:\Temp\immifin-finance-calculator-v4\.agents\hooks\immifin-pretool-guard.mjs` during consolidation and MUST be relocated to a permanent non-Temp path before any future retirement of V4.

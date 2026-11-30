@@ -1,8 +1,8 @@
 # IMMIFIN - Permanent Development Constitution
 
-Version: 2.0
-Date: 2026-11-28
-Task ID: ENG-STD-002
+Version: 2.1
+Date: 2026-11-29
+Task ID: ENG-STD-002 / Phase 2-3 Single-Repository Consolidation
 Status: Founder Approved
 Applies to: All AI coding agents
 Owner: Technical Architecture / Founder
@@ -192,23 +192,24 @@ Full metadata remains required for high-risk work.
 
 ## 8. Workspace and Version Protection
 
-Main repository:
+Canonical single repository:
 C:\Projects\immifin
 
-Protected workspaces:
+Active Finance feature branch (inside C:\Projects\immifin):
+feature/finance-calculator-1-tax-engine-2026
+
+Protected legacy isolated workspaces (read-only / frozen):
 C:\Temp\immifin-finance-sprint-01
 C:\Temp\immifin-finance-calculator-v2
 C:\Temp\immifin-finance-calculator-v3
 C:\Temp\immifin-finance-tax-engine-2026
+C:\Temp\immifin-finance-calculator-v4 (frozen post-consolidation; retains live PreToolUse guard until explicit relocation prior to V4 retirement)
 
-Active Finance workspace:
-C:\Temp\immifin-finance-calculator-v4
-
-- Modify only the explicitly authorized workspace.
-- Main repository is read-only during isolated V4 work.
-- Do not modify protected or frozen workspaces.
-- Do not create another version without approval.
-- Do not access or modify recovery backups.
+- Modify only the explicitly authorized branch inside C:\Projects\immifin.
+- Do not modify or delete protected or frozen legacy workspaces.
+- Do not create another physical application workspace (e.g. V5).
+- Use Git feature branches inside C:\Projects\immifin for feature-level versioning.
+- Do not access or modify recovery backups or private consolidation checkpoints destructively.
 - Preserve approved UI and existing functionality.
 - Preserve pre-existing uncommitted and untracked work.
 - Never reset, restore, clean or discard unrelated work.
@@ -256,15 +257,15 @@ Standard workflow:
 8. Report results and outstanding gates.
 9. Proceed to the next authorized task or approval gate.
 
-Use feature branches for normal repository development.
+Use feature branches inside C:\Projects\immifin for all repository development.
 Do not develop directly on production main.
-Preserve approved isolated workspace workflows.
+Do not create additional physical temp application workspaces.
 
 Workspace ports:
-- Main development default: 3000.
-- V3 reserved: 3200.
-- Frozen tax engine reserved: 3300.
-- Active V4: 3400.
+- Canonical MAIN development default: 3000.
+- Legacy V3 reserved: 3200.
+- Legacy frozen tax engine reserved: 3300.
+- Legacy frozen V4 reserved: 3400.
 
 - Never stop or restart protected workspace servers.
 - Identify the exact process before stopping a server.
@@ -516,3 +517,11 @@ Founder-approved consolidation of permanent engineering,
 design, governance, efficiency and agent operating rules.
 Preserves v1.0 safeguards and applicable historical
 standards while introducing session-based initialization.
+
+v2.1 - 2026-11-29 - Phase 2/3 Single-Repository Consolidation
+Founder-approved restoration of the single canonical repository
+architecture (C:\Projects\immifin) with Git feature-branch
+versioning (feature/finance-calculator-1-tax-engine-2026).
+Freezes legacy isolated V4 pending PreToolUse guard relocation
+and explicit retirement approval; preserves all security,
+evidence, write-freeze and release safeguards.

@@ -12,9 +12,12 @@ See also: [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md) · [SYSTEM_ARCHIT
 |------|---------|
 | **Node.js LTS** | Next.js runtime (`npm run dev`, `npm run build`) |
 | **Git** | Version control |
-| **Cursor** | Primary IDE / AI-assisted development |
+| **Antigravity** | Primary AI-assisted development environment (`Request Review` mode + `PreToolUse` security guard; see `docs/Architecture/DEV-ARCH-002-AI-DEVELOPMENT-WORKFLOW.md`) |
+| **Codex CLI** | Backup AI coding agent in integrated terminal (never run simultaneously with modifying primary agent) |
+| **Cursor** | Historical / optional IDE |
 | **Cloudflared** | Dev HTTPS tunnel for `dev.immifin.com` and Clerk webhooks |
-| **Supabase CLI** | Migrations and remote database operations (`supabase login`, `supabase db push`) |
+| **Supabase CLI** | Pinned devDependency (`supabase` in `package.json`) for migrations and remote database operations (`npx supabase login`, `npx supabase db push`) |
+| **tsx** | Pinned devDependency (`tsx` in `package.json`) for deterministic local TypeScript test and script execution |
 | **npm** | Package manager (included with Node.js) |
 
 Install cloudflared (Windows):
@@ -405,10 +408,20 @@ https://dev.immifin.com/api/webhooks/clerk
 ## Related commands
 
 ```powershell
-npm run dev              # Next.js only (localhost)
-npm run dev:local        # Next.js + Cloudflare tunnel
-npm run build            # Production build gate
+npm run dev                  # Next.js only (localhost:3000)
+npm run dev:local            # Next.js + Cloudflare tunnel
+npm run lint                 # ESLint check
+npm run test:finance-tax-rules # Finance tax-rules & write-freeze test suite
+npm run build                # Production build gate
 cloudflared tunnel list
 cloudflared tunnel info immifin-dev
 cloudflared tunnel run immifin-dev
 ```
+
+---
+
+## Single-Repository & Antigravity Windows Notes (2026-11-29)
+
+- **Single canonical workspace:** All active IMMIFIN feature development runs inside `C:\Projects\immifin` using Git feature branches (e.g., `feature/finance-calculator-1-tax-engine-2026`). Do not develop directly on `main` and do not create additional physical temp workspaces.
+- **Antigravity on Windows:** Configure project `immifin` in **Request Review** mode (per-command Founder approval, workspace-only file access, no broad permanent command allowlists, no sandbox bypass) with the live `PreToolUse` security guard active (`~/.gemini/config/hooks.json`).
+- **Pinned tooling:** `tsx` and `supabase` are pinned in `devDependencies` so test suites and CLI helpers run deterministically after `npm install`.

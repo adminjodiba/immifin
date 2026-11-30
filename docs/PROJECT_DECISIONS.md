@@ -504,3 +504,18 @@ The Product Owner tested the isolated V2 route and approved it. Checkpoint-019 o
 
 The seven approved governance amendments are recorded
 in AGENTS.md section 19 and the AI Development Charter.
+
+---
+
+## Decision 014 — Single-Repository Consolidation & Feature-Branch Finance Architecture
+
+| Field | Value |
+|-------|-------|
+| **Date** | 2026-11-29 |
+| **Status** | Accepted — Founder Approved (local consolidation; not pushed or deployed) |
+| **Decision** | Restore `C:\Projects\immifin` as the single canonical IMMIFIN application repository and integrate Finance Calculator #1, the reusable 2026 tax engine, Admin tax rules management, evidence, tests, and migrations 024–028 on `feature/finance-calculator-1-tax-engine-2026` using selective reconciliation. |
+| **Rationale** | Eliminates multi-workspace drift between MAIN and isolated `C:\Temp\immifin-finance-calculator-*` copies, reconciles local `main` with `origin/main` without losing Production fixes or unrelated MAIN work, and restores standard Git feature-branch development. |
+| **Alternatives** | Continuing isolated physical temp workspaces (`V4`/`V5`) or wholesale overwriting MAIN with V4. Both rejected due to drift and regression risk. |
+| **Impact** | All future IMMIFIN feature development uses Git feature branches inside `C:\Projects\immifin`. Unrelated pre-consolidation MAIN WIP (Hero DS2, Immigration V2/V3, reference assets) is preserved on local branch/tag `preservation/main-wip-20261129`. Legacy V4 remains frozen until guard relocation and explicit retirement approval. |
+| **Safeguards** | Durable SHA256-verified checkpoint created outside both repos; zero destructive Git operations; zero DB writes, migration applies, tax runtime activations, remote pushes, or production deployments; live `PreToolUse` guard and Request Review mode retained. |
+| **Reference** | `AGENTS.md` v2.1, `docs/Architecture/DEV-ARCH-002-AI-DEVELOPMENT-WORKFLOW.md`, `docs/FIN-SPRINT-01-HANDOFF.md` |

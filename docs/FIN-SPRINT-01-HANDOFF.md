@@ -411,3 +411,4 @@ Until a subsequent Product Owner-authorized task says otherwise:
 | Date | Task | Description |
 |---|---|---|
 | 2026-10-19 | FIN-01-002 | Created Finance sprint documentation baseline in isolated worktree at verified remote-main commit `e48ee1…`; recorded Product Owner final approval of State & Local Tax Public/Free/Pro/Power PNG references; recorded unresolved architecture and asset-tracking decisions. |
+| 2026-11-29 | Phase 2/3 Consolidation | Restored single-repository development inside `C:\Projects\immifin` on `feature/finance-calculator-1-tax-engine-2026`; selectively integrated V4 Calculator #1, reusable 2026 tax engine, Admin Tax Rules Management, saved scenarios, evidence registry, tests, and migrations 024–028 (separately gated; not applied during consolidation). Legacy V4 frozen pending PreToolUse guard relocation and retirement approval. `FIN-01-TAX-014` continuation deferred to a separate authorized task. |

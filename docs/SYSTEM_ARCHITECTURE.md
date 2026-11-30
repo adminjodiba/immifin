@@ -6,7 +6,7 @@
 |-------|-------|
 | **Title** | IMMIFIN System Architecture |
 | **Purpose** | Authoritative technical architecture for Immifin — infrastructure plus major platform subsystems. |
-| **Last Updated** | 2026-10-17 (NOTIF-DS2-CLOSE-039 — Notification recipient delivery evidence and recovery closure) |
+| **Last Updated** | 2026-11-29 (Phase 2/3 Single-Repository Finance Consolidation — local feature branch; not Production-deployed) |
 | **Owner** | Technical Architecture (CTO) |
 | **As-built baseline** | Sprint 7 commercial platform (application code); Live Stripe validation pending; S8-IIP-001–003 Intelligence foundation |
 
@@ -818,6 +818,7 @@ See [PRODUCT_VISION.md §22](./PRODUCT_VISION.md#22-design-system-20-preparation
 | v1.24 | 2026-09-20 | S7A-SUPABASE-CUTOVER-FREEZE-002 — runtime `IMMIFIN_WRITE_FREEZE` (default off) blocks application Supabase writes; verified webhooks return 503. |
 | v1.25 | 2026-09-20 | S7A-SUPABASE-PROD-CUTOVER-CLOSE-001 — `immifin.com` on Production `pmkx...ysdv`; localhost/CLI remain Dev `vnhn...toxs`; freeze disabled; 021 unapplied (historical; later applied). |
 | v1.26 | 2026-09-24 | SEC-IP-PROD-012 — H-1B Official Wage Platform Production LIVE; HUD 2026 Q2 + OFLC 2026-27 ACTIVE; AbuseGate + DO v2; post-v2 rollback; VB server enforcement DEPLOYED / account-level smoke PENDING. |
+| v1.28 | 2026-11-29 | Single-Repository Consolidation (local `feature/finance-calculator-1-tax-engine-2026`, not Production-deployed) — restored single-repo feature-branch architecture inside `C:\Projects\immifin`; integrated Finance Calculator #1, reusable 2026 tax engine, Admin Tax Rules Management (`/admin/tax-rules`), saved scenarios/comparison APIs, Finance capabilities (`accessFinanceTakeHomePayDetails`, `accessFinanceTakeHomePayScenarioPlanning`), write-freeze protection for Finance tax-ruleset mutating RPCs (`import_finance_tax_ruleset`, `record_finance_tax_ruleset_source_verification`, `publish_finance_tax_ruleset`), and migration files 024–028 (separately gated; not applied during consolidation). |
 
 ---
 

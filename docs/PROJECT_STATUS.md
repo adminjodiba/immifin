@@ -66,6 +66,9 @@
 | ⏳ Admin archive UI / richer ops panel | Deferred from Sprint 6 (S6-ADM-001) |
 | ⏳ AI & Personalization | Deferred from Sprint 6 (S6-AI-xxx) |
 | ⏳ Remaining DS 2.0 page redesigns | Homepage, full Manage Profile polish |
+| ⏳ Finance Personal Profile defaults | Deferred: future Finance calculators may derive residence state, ZIP code, county, city, marital status, preferred tax filing status, qualifying children, and other dependents from Personal Profile, always allowing customer override. Marital status remains distinct from tax filing status; dependent eligibility remains tax-year aware. No schema or profile implementation is included in FIN-01-RELEASE-005E. |
+| ⏳ FIN-01-LEGAL-001 — Mandatory Finance Disclaimer & Terms of Use acceptance | Approved production requirement. On initial Finance entry, present a version-controlled Finance disclaimer and Terms of Use acceptance. Deferred until nationwide state-income-tax calculation work is complete; do not implement UI, persistence, or access gating before that milestone. |
+| 🔄 Finance Calculator #1 & 2026 Tax Engine (Consolidated locally) | Consolidated into `C:\Projects\immifin` on `feature/finance-calculator-1-tax-engine-2026` (2026-11-29). Not pushed, not deployed, and `FIN-01-TAX-014` continuation deferred to a separate authorized task. |
 
 ### Parked (post–July 16, 2026 MVP)
 
