@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "FIN-01-TAX-004A-004D-texas-source-retrieval-2026",
+  "taxYear": 2026,
+  "jurisdiction": "TX",
+  "retrievalCompletedAt": "2026-11-23T00:00:00.000Z",
+  "methodology": "Raw official responses were retrieved with curl.exe using an IMMIFIN audit user agent. SHA-256 values are calculated from retained local bytes. A failed retrieval has no retained file and no hash.",
+  "sources": [
+    {
+      "sourceId": "texas-constitution-article-viii",
+      "authority": "Texas Constitution and Statutes",
+      "title": "The Texas Constitution, Article VIII — Taxation and Revenue",
+      "officialUrl": "https://statutes.capitol.texas.gov/Docs/CN/htm/CN.8.htm",
+      "publicationOrRevisionDate": null,
+      "effectivePeriod": "Current constitutional provisions through amendments approved in November 2025; applicable to tax year 2026.",
+      "relevantProvision": "Article VIII, Section 24-a, Individual Income Tax Prohibited: The legislature may not impose a tax on the net incomes of individuals, including an individual's share of partnership and unincorporated association income.",
+      "localEvidenceFile": "sources/texas-constitution-article-8.html",
+      "sha256": "dbfba8a96dc3cd584157ca66aaafdf67e0ed15dd5a0c8a58f3d4bd0f109fc646",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_URL_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "The retained response is the official statutes site's client-rendered shell; the provision text was confirmed from the official rendered page during review.",
+        "This provision establishes the state constitutional prohibition. It does not by itself provide an exhaustive survey of every potential employee payroll contribution or local payroll levy."
+      ]
+    },
+    {
+      "sourceId": "texas-comptroller-field-guide-96-1774",
+      "authority": "Texas Comptroller of Public Accounts",
+      "title": "A Field Guide to the Taxes of Texas",
+      "officialUrl": "https://comptroller.texas.gov/transparency/revenue/docs/96-1774.pdf",
+      "publicationOrRevisionDate": null,
+      "effectivePeriod": "The official document contains fiscal 2026 and 2027 estimates, but direct raw retrieval was blocked.",
+      "relevantProvision": "Taxes That Texas Does Not Levy: Texans pay federal income taxes but not state or local income taxes.",
+      "localEvidenceFile": null,
+      "sha256": null,
+      "retrievalStatus": "RETRIEVAL_FAILED_HTTP_403",
+      "verificationStatus": "NOT_LOCALLY_HASH_VERIFIED",
+      "limitations": [
+        "The official PDF returned HTTP 403 to the local raw retrieval attempt.",
+        "No local file or SHA-256 hash is claimed for this document.",
+        "The document is a corroborative current official source only until locally retrievable bytes are retained and hash-verified."
+      ]
+    },
+    {
+      "sourceId": "texas-comptroller-star-9610803l",
+      "authority": "Texas Comptroller of Public Accounts",
+      "title": "STAR 9610803L",
+      "officialUrl": "https://api.comptroller.texas.gov/star/v1/view/9610803L",
+      "publicationOrRevisionDate": "1996-10-01",
+      "effectivePeriod": "The official API response identifies the memorandum as Current and superseded N as retrieved for this packet; the memorandum itself is dated 1996-10-01 and does not state a 2026 effective date.",
+      "relevantProvision": "The memo states that Texas and its political subdivisions impose no income tax and that individual wages are not subject to Texas state or local income tax.",
+      "localEvidenceFile": "sources/comptroller-star-9610803l.json",
+      "sha256": "ff5ece374ae44b9c49e78428143b89a4cdc5c49a3ba101546dc3f16a397ddec8",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_API_CONTENT_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "The memorandum is dated 1996; the official API status is Current and superseded N, but no separate 2026 revision date is stated.",
+        "The conclusion is limited to individual income tax and does not establish local employee payroll-tax coverage."
+      ]
+    },
+    {
+      "sourceId": "texas-gov-taxes",
+      "authority": "State of Texas",
+      "title": "Texas Taxes | Texas.gov",
+      "officialUrl": "https://www.texas.gov/business-taxes/taxes",
+      "publicationOrRevisionDate": "2026",
+      "effectivePeriod": "Current page retrieved in 2026; page copyright is 2026.",
+      "relevantProvision": "Texas does not have a state personal income tax.",
+      "localEvidenceFile": "sources/texas-gov-business-taxes.html",
+      "sha256": "e5768e5b58d62ca5084a1b1d20f0202c6b78bcd66f2c5715994d107afa59bb67",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_URL_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "This statewide Texas.gov page supports the state personal-income-tax conclusion only.",
+        "It does not independently establish local individual income-tax or employee payroll-tax coverage."
+      ]
+    },
+    {
+      "sourceId": "twc-unemployment-benefits-faq",
+      "authority": "Texas Workforce Commission",
+      "title": "Unemployment Benefit Services Frequently Asked Questions",
+      "officialUrl": "https://apps.twc.texas.gov/UBS/prfaq.do",
+      "publicationOrRevisionDate": null,
+      "effectivePeriod": "Page copyright is 2026; the page states the current unemployment-benefit funding and paycheck-deduction treatment.",
+      "relevantProvision": "Who pays for Unemployment Benefits? The money for Unemployment Benefits comes from taxes the employers pay to the state and federal governments. The law does not allow employers to deduct money from your paycheck to pay for Unemployment Benefits.",
+      "localEvidenceFile": "sources/twc-unemployment-benefits-faq.html",
+      "sha256": "4e396da28f75f558d0ac4d1153d451528fad705202bb811f6a54a75bccfcfd80",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_URL_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "This source addresses unemployment-benefit funding only.",
+        "It does not establish the absence or applicability of every other possible employee-paid Texas payroll contribution."
+      ]
+    },
+    {
+      "sourceId": "twc-texas-payday-law-deduction-summary",
+      "authority": "Texas Workforce Commission",
+      "title": "Texas Payday Law Deduction Summary",
+      "officialUrl": "https://efte.twc.texas.gov/texas_payday_law_deduction_summary.html",
+      "publicationOrRevisionDate": null,
+      "effectivePeriod": "Current page; no tax-year-specific effective date is stated.",
+      "relevantProvision": "Required-by-law deductions listed include withholding tax and FICA tax. The page also states that employers should not attempt to deduct routine business costs from regular pay.",
+      "localEvidenceFile": "sources/twc-payday-law-deduction-summary.html",
+      "sha256": "74d70ad50eb0bcd0988ca8541acd5ec1bbb773efe7676d46b9b317cfd727953b",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_URL_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "This page is a payroll-deduction summary, not an exhaustive statewide or local tax-jurisdiction survey.",
+        "It cannot establish that every potential local mandatory employee payroll tax is inapplicable."
+      ]
+    },
+    {
+      "sourceId": "twc-texas-unemployment-compensation-act",
+      "authority": "Texas Workforce Commission",
+      "title": "Texas Unemployment Compensation Act",
+      "officialUrl": "https://www.twc.texas.gov/sites/default/files/ui/docs/tuca-2021-twc.pdf",
+      "publicationOrRevisionDate": "2021",
+      "effectivePeriod": "Historical codified reference retained for corroborative statutory research; not relied on for a 2026 rate or payroll calculation.",
+      "relevantProvision": "Retained as supporting unemployment-compensation statutory material; no tax rate, wage base, or employee deduction is extracted for this evidence packet.",
+      "localEvidenceFile": "sources/twc-texas-unemployment-code-2021.pdf",
+      "sha256": "954b7d9f56b7b365c57db1df9537c3b84559ddeb341e4add006f6c4014eadb0c",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_URL_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "The document is not used to establish a 2026 contribution amount or a general employee-payroll-tax absence.",
+        "The current TWC FAQ is the clearer evidence for the employer-paid unemployment-tax exclusion."
+      ]
+    },
+    {
+      "sourceId": "twc-texas-unemployment-compensation-act-2025",
+      "authority": "Texas Workforce Commission",
+      "title": "Texas Unemployment Compensation Act, 2025 Edition",
+      "officialUrl": "https://www.twc.texas.gov/sites/default/files/ui/docs/tuca-2025-twc.pdf",
+      "publicationOrRevisionDate": "2025",
+      "effectivePeriod": "2025 official compilation retained as current statutory context for 2026 research; not used for a tax rate, wage base, or employee calculation.",
+      "relevantProvision": "Labor Code Chapter 204 governs employer unemployment contributions. It corroborates the current TWC FAQ conclusion that unemployment is an employer-paid program and is not an employee paycheck deduction.",
+      "localEvidenceFile": "sources/twc-texas-unemployment-compensation-act-2025.pdf",
+      "sha256": "b0a3ecaca826931c06b2f18d25635fcbadf9b332a64491d24152dba9f67de1a5",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_URL_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "This statutory compilation corroborates the employer-paid UI exclusion; it is not an exhaustive inventory of every employee-paid state contribution.",
+        "The component conclusion continues to rely on the current 2026 TWC FAQ for its direct paycheck-deduction statement."
+      ]
+    },
+    {
+      "sourceId": "twc-allowable-deductions-under-flsa",
+      "authority": "Texas Workforce Commission",
+      "title": "Allowable Deductions Under the FLSA",
+      "officialUrl": "https://efte.twc.texas.gov/allowable_deductions.html",
+      "publicationOrRevisionDate": null,
+      "effectivePeriod": "Page copyright is 2026; current TWC employer guidance as retrieved.",
+      "relevantProvision": "The Employee-Owed Payroll Taxes discussion gives withholding tax and FICA as common payroll-tax examples. The page separately describes written-authorization requirements for several non-tax deductions.",
+      "localEvidenceFile": "sources/twc-allowable-deductions-under-flsa.html",
+      "sha256": "dff569a9815b14edd8b4183534b7e9bcc5764513a6d4890cc94b353a16f8d34a",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_URL_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "The FICA and withholding examples are federal payroll taxes, not proof that no Texas employee payroll contribution can apply in every employment arrangement.",
+        "The page is wage-deduction guidance, not an exhaustive statewide or local payroll-tax inventory."
+      ]
+    },
+    {
+      "sourceId": "twc-salary-and-benefits",
+      "authority": "Texas Workforce Commission",
+      "title": "Pay and Benefits - General",
+      "officialUrl": "https://efte.twc.texas.gov/salary_and_benefits.html",
+      "publicationOrRevisionDate": null,
+      "effectivePeriod": "Page copyright is 2026; current TWC employer guidance as retrieved.",
+      "relevantProvision": "TWC states that health care and retirement-plan benefits are not required under Texas or federal law and discusses plan participation only if a company offers a plan.",
+      "localEvidenceFile": "sources/twc-salary-and-benefits.html",
+      "sha256": "a10311c71225b3bc18d1264c2e0c7d7748d64814d43c782e2d8d39ce24130ce8",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "verificationStatus": "OFFICIAL_URL_AND_LOCAL_BYTES_VERIFIED",
+      "limitations": [
+        "This source distinguishes ordinary voluntary benefits from generally applicable payroll taxes, but does not resolve governmental-employer or statutory retirement-system-specific obligations.",
+        "Voluntary deductions are outside the calculator's tax-component scope."
+      ]
+    }
+  ]
+}

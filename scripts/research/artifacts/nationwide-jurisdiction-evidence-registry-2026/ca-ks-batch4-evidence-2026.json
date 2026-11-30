@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "packetId": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+  "taxYear": 2026,
+  "reconciledFrom": "FIN-01-TAX-010 / FIN-01-TAX-010B retained source captures",
+  "runtimeAuthorization": "NOT_AUTHORIZED",
+  "reviewerAttested": false,
+  "jurisdictions": [
+    {
+      "stateCode": "CA",
+      "profileStatus": "PROVISIONAL_TAX_BEFORE_CREDITS_ONLY",
+      "summary": "2026 FTB Schedule X/Y/Z, ,900/,800 standard deductions, and 1% Mental Health Services Tax above ,000,000 taxable income. Exemption-credit phaseouts and ordinary credits remain unresolved; SDI/PFL is tracked separately.",
+      "sources": [
+        {
+          "sourceId": "CA-FTB-2026-RATE-SCHEDULES",
+          "officialUrl": "https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/ca-2026-rate-schedules.pdf",
+          "sha256": "17d22dcf30285cc45c692f6c7ad2805593d95d5c264887da14156d4b992643b3",
+          "effectivePeriod": "2026"
+        },
+        {
+          "sourceId": "CA-FTB-2026-TAX-NEWS-INDEXING",
+          "officialUrl": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/october-2026/index.html",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/ca-2026-tax-news.html",
+          "sha256": "9f138c312ad93bf32011bf74906d19e50f147bb5598d8cc43da1f6f1c778fa5e",
+          "effectivePeriod": "2026"
+        }
+      ]
+    },
+    {
+      "stateCode": "KS",
+      "profileStatus": "PROVISIONAL_TAX_BEFORE_CREDITS_ONLY",
+      "summary": "Statutory federal-AGI starting point (K.S.A. 79-32,117), standard deductions (,605/,240/,120/,180 under K.S.A. 79-32,119), ordinary personal/dependent/HOH exemptions (,160/,320/,320 under K.S.A. 79-32,121b), and 2024-and-later rates (5.20%/5.58% under K.S.A. 79-32,110). HB 2629 died and is excluded. Individual credits remain unresolved.",
+      "sources": [
+        {
+          "sourceId": "KS-KSA-79-32-110",
+          "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0110.html",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010A/ks-79-32-110.html",
+          "sha256": "09a3780223f6adc47c541dbc4b26f6a7b1a656cd65728ecf16788db27e835102",
+          "effectivePeriod": "2026"
+        },
+        {
+          "sourceId": "KS-KSA-79-32-110B",
+          "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0110b.html",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010A/ks-79-32-110b.html",
+          "sha256": "358e45e5b65a01c7092c61c8f1ff06a08e6fbc2c2832d59d80893670c4bb5f29",
+          "effectivePeriod": "2026"
+        },
+        {
+          "sourceId": "KS-KSA-79-32-117",
+          "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0117.html",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010A/ks-79-32-117.html",
+          "sha256": "39b6021effd34cf8c2c0de299d9e4a4981c6520ecb6d06914c18549cc45b6577",
+          "effectivePeriod": "2026"
+        },
+        {
+          "sourceId": "KS-KSA-79-32-119",
+          "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0119.html",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010B/ks-79-32-119-current.html",
+          "sha256": "c46b4dddb4b189ea96a3e109334e207341884466b00bc773cfc0722044992ccd",
+          "effectivePeriod": "2026"
+        },
+        {
+          "sourceId": "KS-KSA-79-32-121B",
+          "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0121b.html",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010B/ks-79-32-121b.html",
+          "sha256": "c11c66f6ff4241650a40b84cbe159804eab583ba1d4622e81e4adf6a2350db62",
+          "effectivePeriod": "2026"
+        },
+        {
+          "sourceId": "KS-2026-HB-2029",
+          "officialUrl": "https://www.kslegislature.gov/li/b2025_26/measures/hb2029/",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010B/ks-2026-hb-2029.html",
+          "sha256": "bb85a801a0f2c5f5ffb72106bd3607dec726d7c9915cd9c6a8b3c741037f546a",
+          "effectivePeriod": "2026"
+        },
+        {
+          "sourceId": "KS-2026-HB-2629-DIED",
+          "officialUrl": "https://www.kslegislature.gov/li/b2025_26/measures/hb2629/",
+          "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010B/ks-hb2629-status.html",
+          "sha256": "32fc19d52e8889719988b0a1ae2da1079a62c352e0c0e1fc0e701b7ed93015bb",
+          "effectivePeriod": "2026"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "packetId": "FIN-01-TAX-005A-NV-2026-v1",
+  "jurisdiction": "NV",
+  "taxYear": 2026,
+  "reviewerAttestation": {
+    "required": true,
+    "attested": false
+  },
+  "components": {
+    "stateIncomeTax": {
+      "coverage": "NOT_APPLICABLE",
+      "finding": "Nevada Department of Taxation retained guidance identifies no state income tax; ordinary individual W-2 wage income tax is recommended not applicable pending reviewer attestation.",
+      "evidenceSourceIds": [
+        "nv-income-tax"
+      ],
+      "requiredFacts": []
+    },
+    "stateEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "The official UI page was identified but raw retrieval returned HTTP 403; complete employee-paid state payroll coverage was not established.",
+      "evidenceSourceIds": [
+        "nv-ui-tax"
+      ],
+      "requiredFacts": [
+        "employment classification",
+        "program applicability"
+      ]
+    },
+    "localIncomeTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official statewide legal authority establishes exhaustive local individual wage-income-tax treatment.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction"
+      ]
+    },
+    "localEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained statewide local employee-payroll authority or inventory was established.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction",
+        "employment classification"
+      ]
+    }
+  },
+  "implementationReadiness": "PARTIAL_REVIEW_ONLY"
+}

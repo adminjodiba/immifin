@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "registerId": "FIN-01-009B.34-supplied-register-2026",
+  "rulesetKey": "us-w2-income-payroll",
+  "taxYear": 2026,
+  "acceptanceStatus": "NEEDS_LOCAL_VERIFICATION",
+  "researchLimitations": [
+    "This register records structured official-source evidence supplied through ChatGPT; it does not contain locally retrieved official document bytes.",
+    "No source in this register has a locally verified content hash, so this register cannot establish Research Acceptance Contract V1.0 Conditions 3 through 5 or change the M2 audit status.",
+    "The finding dispositions are limited to the supplied register and are not a negative-search or no-amendments conclusion.",
+    "Notice 2026-58 review is limited to Notice 2026-58 Sections 3 and 4; it does not establish that the remainder of IRB 2026-42 was fully screened."
+  ],
+  "sources": [
+    {
+      "sourceId": "irs-irb-2026-46",
+      "authority": "Internal Revenue Service",
+      "title": "Internal Revenue Bulletin 2026-46",
+      "officialUrl": "https://www.irs.gov/irb/2026-46_IRB",
+      "publicationDate": "2026-11-09",
+      "evidenceKind": "EXTERNALLY_REVIEWED",
+      "externallyReviewed": {
+        "suppliedBy": "ChatGPT",
+        "reviewedAt": "2026-11-12T00:00:00.000Z"
+      },
+      "locallyRetrieved": null,
+      "limitations": [
+        "The official bulletin bytes were not locally retrieved, retained, or hash-verified.",
+        "No claim is made that all items in the bulletin were independently screened locally."
+      ]
+    },
+    {
+      "sourceId": "irs-irb-2026-42-notice-2026-58",
+      "authority": "Internal Revenue Service",
+      "title": "Internal Revenue Bulletin 2026-42 — Notice 2026-58, Eliminating Unnecessary IRS Internal Revenue Bulletin Guidance",
+      "officialUrl": "https://www.irs.gov/irb/2026-42_IRB",
+      "publicationDate": "2026-10-13",
+      "evidenceKind": "EXTERNALLY_REVIEWED",
+      "externallyReviewed": {
+        "suppliedBy": "ChatGPT",
+        "reviewedAt": "2026-11-12T00:00:00.000Z"
+      },
+      "locallyRetrieved": null,
+      "limitations": [
+        "Review is limited to Notice 2026-58 Sections 3 and 4; the broader IRB 2026-42 issue was not fully screened.",
+        "The official bulletin bytes and the 71 individual historical guidance documents were not locally retrieved, retained, or hash-verified.",
+        "The 71 individual historical guidance documents have not all been independently examined."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "NOTICE-2026-65",
+      "sourceId": "irs-irb-2026-46",
+      "officialIdentifiers": ["Notice 2026-65"],
+      "disposition": "NO_MODEL_IMPACT",
+      "summary": "Supplied register classification: Notice 2026-65 has no impact on the modeled 2026 us-w2-income-payroll fields.",
+      "limitations": [
+        "Classification is externally reviewed evidence only and remains subject to local official-source verification."
+      ]
+    },
+    {
+      "findingId": "REV-PROC-2026-33",
+      "sourceId": "irs-irb-2026-46",
+      "officialIdentifiers": ["Rev. Proc. 2026-33"],
+      "disposition": "NO_MODEL_IMPACT",
+      "summary": "Supplied register classification: Rev. Proc. 2026-33 has no impact on the modeled 2026 us-w2-income-payroll fields.",
+      "limitations": [
+        "Classification is externally reviewed evidence only and remains subject to local official-source verification."
+      ]
+    },
+    {
+      "findingId": "REV-PROC-2026-34",
+      "sourceId": "irs-irb-2026-46",
+      "officialIdentifiers": ["Rev. Proc. 2026-34"],
+      "disposition": "NO_MODEL_IMPACT",
+      "summary": "Supplied register classification: Rev. Proc. 2026-34 has no impact on the modeled 2026 us-w2-income-payroll fields.",
+      "limitations": [
+        "Classification is externally reviewed evidence only and remains subject to local official-source verification."
+      ]
+    },
+    {
+      "findingId": "ANNOUNCEMENT-2026-17",
+      "sourceId": "irs-irb-2026-46",
+      "officialIdentifiers": ["Announcement 2026-17"],
+      "disposition": "NO_MODEL_IMPACT",
+      "summary": "Supplied register classification: Announcement 2026-17 has no impact on the modeled 2026 us-w2-income-payroll fields.",
+      "limitations": [
+        "Classification is externally reviewed evidence only and remains subject to local official-source verification."
+      ]
+    },
+    {
+      "findingId": "NOTICE-2026-58-OBSOLESCENCE",
+      "sourceId": "irs-irb-2026-42-notice-2026-58",
+      "officialIdentifiers": [
+        "Rev. Rul. 2003-6", "Rev. Rul. 2000-4", "Rev. Rul. 98-25", "Rev. Rul. 94-12", "Rev. Rul. 90-85", "Rev. Rul. 89-23", "Rev. Rul. 88-77", "Rev. Rul. 88-57", "Rev. Rul. 82-174", "Rev. Rul. 81-99", "Rev. Rul. 78-125", "Rev. Rul. 75-112", "Rev. Rul. 70-248", "Rev. Rul. 69-615", "Rev. Rul. 69-330", "Rev. Rul. 68-607", "Rev. Rul. 57-78", "Rev. Rul. 56-290", "Rev. Rul. 56-60", "Rev. Rul. 55-334", "Rev. Rul. 55-333", "Rev. Rul. 54-135", "Rev. Rul. 54-106",
+        "Rev. Proc. 2019-30", "Rev. Proc. 2014-18", "Rev. Proc. 2009-43", "Rev. Proc. 2009-23", "Rev. Proc. 2008-47", "Rev. Proc. 2004-68", "Rev. Proc. 2004-67", "Rev. Proc. 98-47", "Rev. Proc. 86-48", "Rev. Proc. 81-27", "Rev. Proc. 59-31",
+        "Notice 2024-85", "Notice 2023-74", "Notice 2023-10", "Notice 2017-8", "Notice 2013-56", "Notice 2012-34", "Notice 2012-11", "Notice 2011-89", "Notice 2011-18", "Notice 2010-51", "Notice 2010-17", "Notice 2009-79", "Notice 2009-42", "Notice 2009-36", "Notice 2009-31", "Notice 2009-19", "Notice 2008-70", "Notice 2008-2", "Notice 2007-76", "Notice 2007-56", "Notice 2006-34", "Notice 2004-6", "Notice 2002-33", "Notice 2001-79", "Notice 2001-7", "Notice 98-57", "Notice 97-65", "Notice 96-8", "Notice 96-7", "Notice 93-7", "Notice 89-36", "Notice 88-48",
+        "Announcement 2010-54", "Announcement 2006-50", "Announcement 99-1", "Announcement 98-77", "Announcement 90-39"
+      ],
+      "disposition": "NO_MODEL_IMPACT",
+      "summary": "Preliminary externally reviewed disposition: the 71 guidance documents listed in Notice 2026-58 Section 4 have no identified impact on the modeled 2026 federal W-2 tax fields: income-tax brackets, standard deductions, regular Medicare rate, Additional Medicare rate, and Additional Medicare thresholds.",
+      "limitations": [
+        "Section 4 is recorded as the authoritative enumerated list of the 71 obsoleted guidance identifiers.",
+        "The individual historical guidance documents have not all been independently examined, so this is not a complete historical-document coverage claim.",
+        "This finding does not classify the entire IRB 2026-42 issue as fully screened and remains subject to local official-source verification."
+      ]
+    }
+  ]
+}

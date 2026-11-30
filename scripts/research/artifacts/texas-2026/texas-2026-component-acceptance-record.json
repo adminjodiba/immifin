@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "recordId": "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
+  "jurisdiction": "TX",
+  "taxYear": 2026,
+  "recordPurpose": "Component-level acceptance recommendation for Texas. This record is not a reviewer attestation, canonical ruleset publication, runtime rule, or approval for deployment.",
+  "evidenceManifest": "texas-2026-source-retrieval.json",
+  "evidencePacket": "texas-2026-tax-evidence-packet.json",
+  "reviewerAttestation": {
+    "required": true,
+    "attested": false,
+    "attestedBy": null,
+    "attestedAt": null,
+    "requirement": "A designated reviewer must inspect the retained official source bytes, verify the cited provisions and 2026 applicability, and record an explicit attestation before any runtime use or canonical publication."
+  },
+  "componentDecisions": [
+    {
+      "component": "stateIncomeTax",
+      "recommendedCoverage": "NOT_APPLICABLE",
+      "recommendedModel": "none",
+      "annualAmountCents": null,
+      "decision": "ACCEPTANCE_READY_PENDING_REVIEWER_ATTESTATION",
+      "effectivePeriod": "2026-01-01 through 2026-12-31",
+      "evidenceSourceIds": [
+        "texas-constitution-article-viii",
+        "texas-gov-taxes"
+      ],
+      "conclusion": "Texas does not impose state individual income tax on W-2 wages.",
+      "implementationCondition": "Reviewer attestation required; no additional taxpayer fact is required for this narrow state income-tax applicability conclusion."
+    },
+    {
+      "component": "texasUnemploymentEmployerPaidExclusion",
+      "recommendedCoverage": "NOT_APPLICABLE",
+      "recommendedModel": "employerPaidExclusion",
+      "annualAmountCents": null,
+      "decision": "ACCEPTANCE_READY_PENDING_REVIEWER_ATTESTATION",
+      "effectivePeriod": "2026 current TWC FAQ",
+      "evidenceSourceIds": [
+        "twc-unemployment-benefits-faq"
+      ],
+      "conclusion": "Texas unemployment-benefit taxes are employer-paid and may not be deducted from employee paychecks.",
+      "implementationCondition": "Reviewer attestation required; this exclusion must not be generalized to all possible Texas employee payroll components."
+    },
+    {
+      "component": "stateEmployeePayrollTax",
+      "recommendedCoverage": "UNAVAILABLE",
+      "recommendedModel": "requiresAdditionalInputs",
+      "annualAmountCents": null,
+      "decision": "NOT_ACCEPTED_FOR_RUNTIME",
+      "effectivePeriod": "2026 unresolved",
+      "evidenceSourceIds": [
+        "twc-unemployment-benefits-faq",
+        "twc-texas-payday-law-deduction-summary",
+        "twc-texas-unemployment-compensation-act",
+        "twc-texas-unemployment-compensation-act-2025",
+        "twc-allowable-deductions-under-flsa",
+        "twc-salary-and-benefits"
+      ],
+      "conclusion": "The available evidence excludes employer-paid unemployment taxes, distinguishes federal withholding/FICA from Texas taxes, and identifies ordinary benefits as voluntary. It does not establish exhaustive statewide employee-paid payroll-tax coverage because public-employer, retirement-system-membership, and plan-specific cases require unsupported facts.",
+      "implementationCondition": "Retain null amount and explicit unavailable reason until a current authoritative statewide contribution inventory or statutory analysis resolves applicability, including public-employer and retirement-system-specific cases."
+    },
+    {
+      "component": "localIncomeTax",
+      "recommendedCoverage": "NOT_APPLICABLE",
+      "recommendedModel": "none",
+      "annualAmountCents": null,
+      "decision": "ACCEPTANCE_READY_PENDING_REVIEWER_ATTESTATION",
+      "effectivePeriod": "2026-01-01 through 2026-12-31",
+      "evidenceSourceIds": [
+        "texas-comptroller-star-9610803l",
+        "texas-constitution-article-viii"
+      ],
+      "conclusion": "The current, non-superseded official Comptroller memorandum states that Texas and its political subdivisions impose no individual income tax; individual income is not subject to Texas state or local income tax.",
+      "implementationCondition": "Reviewer attestation required. This decision covers local individual income tax only; it does not resolve local employee payroll taxes."
+    },
+    {
+      "component": "localEmployeePayrollTax",
+      "recommendedCoverage": "UNAVAILABLE",
+      "recommendedModel": "unavailable",
+      "annualAmountCents": null,
+      "decision": "NOT_ACCEPTED_FOR_RUNTIME",
+      "effectivePeriod": "2026 unresolved",
+      "evidenceSourceIds": [
+        "twc-texas-payday-law-deduction-summary"
+      ],
+      "conclusion": "No retained official statewide source establishes an exhaustive legal conclusion for local mandatory employee payroll levies across Texas jurisdictions. The local-income-tax conclusion does not resolve this component.",
+      "implementationCondition": "Retain null amount and explicit unavailable reason until an authoritative statewide local-payroll conclusion or jurisdiction resolution plus locally retained official local-source evidence is available."
+    }
+  ],
+  "partialCalculationContract": {
+    "federalAndFica": "Federal income tax, Social Security, and Medicare calculate from separately approved federal rules.",
+    "texasIncomeTax": "Use NOT_APPLICABLE only after reviewer attestation of this component record.",
+    "texasUnemployment": "Exclude it from employee deductions only after reviewer attestation of this component record.",
+    "unresolvedComponents": "State employee payroll tax and local employee payroll tax remain UNAVAILABLE with null amounts and explicit reasons.",
+    "knownTaxResults": "Known-tax take-home and known-tax savings remain available from known components.",
+    "completeTotals": "Complete totals remain unavailable while required unresolved payroll components remain unavailable.",
+    "futureUi": "Any future V4 integration must retain the red partial-tax coverage indicator."
+  },
+  "implementationReadiness": "COMPONENTS_READY_FOR_REVIEW_ONLY"
+}

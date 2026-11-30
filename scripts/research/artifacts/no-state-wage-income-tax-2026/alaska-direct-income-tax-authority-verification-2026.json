@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "FIN-01-TAX-005C-AK-direct-income-tax-authority-verification-v1",
+  "jurisdiction": "AK",
+  "taxYear": 2026,
+  "purpose": "Targeted verification record closing the direct-Alaska-authority gap for the ordinary individual W-2 state-income-tax exclusion. This record is evidence packaging only; it is not reviewer attestation, production authorization, canonical publication, or runtime authorization.",
+  "officialAuthority": {
+    "authority": "State of Alaska, Department of Commerce, Community, and Economic Development, Division of Community and Regional Affairs, Office of the State Assessor",
+    "title": "Alaska Tax Facts",
+    "officialUrl": "https://www.commerce.alaska.gov/web/dcra/officeofthestateassessor/alaskataxfacts.aspx",
+    "relevantOfficialExcerpt": "There is no personal state income tax.",
+    "pageRevisionDate": "November 4, 2026",
+    "applicableTreatment": "Ordinary individual W-2 wage income has no Alaska state individual income-tax component for tax year 2026."
+  },
+  "verification": {
+    "verifiedOn": "2026-11-26",
+    "verificationMethod": "Targeted human-readable official-page verification. Direct automated retrieval is access-controlled and must not be represented as retained raw source bytes.",
+    "rawSourceBytesRetained": false,
+    "limitations": [
+      "This record establishes only the statewide Alaska individual-income-tax exclusion for ordinary 2026 W-2 wage income.",
+      "It does not establish local income-tax treatment, Alaska employee UI applicability, employee-payroll coverage, or employment-category facts.",
+      "Reviewer attestation and explicit production authorization remain required before runtime activation."
+    ]
+  }
+}

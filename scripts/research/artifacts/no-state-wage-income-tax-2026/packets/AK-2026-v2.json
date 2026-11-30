@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "packetId": "FIN-01-TAX-005C-AK-2026-v2",
+  "supersedesPacketId": "FIN-01-TAX-005A-AK-2026-v1",
+  "jurisdiction": "AK",
+  "taxYear": 2026,
+  "reviewerAttestation": {
+    "required": true,
+    "attested": false
+  },
+  "components": {
+    "stateIncomeTax": {
+      "coverage": "NOT_APPLICABLE",
+      "finding": "State of Alaska DCCED Office of the State Assessor's Alaska Tax Facts states, \"There is no personal state income tax.\" Ordinary 2026 individual W-2 state wage income tax is recommended not applicable pending reviewer attestation and explicit production authorization.",
+      "evidenceSourceIds": [
+        "ak-direct-income-tax-authority-verification-2026",
+        "ak-mn-mmb-corroboration"
+      ],
+      "requiredFacts": []
+    },
+    "stateEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "Retained Alaska UI sources establish a 2026 employee contribution context, but this packet does not promote a complete W-2 employee-payroll calculation without reviewer confirmation of rate, wage base, employee-share treatment, covered-employment status, exemption status, and public/employer-category applicability.",
+      "evidenceSourceIds": [
+        "ak-ui-2026-rates",
+        "ak-ui-first-time-filers-2026",
+        "ak-wages-deductions"
+      ],
+      "requiredFacts": [
+        "employment classification",
+        "employer UI liability/category",
+        "employee UI contribution applicability"
+      ]
+    },
+    "localIncomeTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official statewide legal authority establishes complete local individual wage-income-tax treatment.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction"
+      ]
+    },
+    "localEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official statewide local payroll levy inventory or exemption was established.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction",
+        "employment classification"
+      ]
+    }
+  },
+  "implementationReadiness": "INCOME_ONLY_REVIEW_READY_PAYROLL_UNAVAILABLE"
+}

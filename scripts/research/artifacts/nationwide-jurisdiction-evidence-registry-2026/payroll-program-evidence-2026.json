@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "FIN-01-TAX-006A-payroll-program-evidence-v1",
+  "taxYear": 2026,
+  "purpose": "Program-level, retained-official-source evidence for pending-review annual contribution estimates only. This artifact is not reviewer attestation, production authorization, canonical publication, or runtime calculator integration.",
+  "reviewerDecisions": [
+    {
+      "decisionId": "FIN-01-TAX-006A-AK-UI-pending-review",
+      "programId": "AK-employee-unemployment-insurance-2026",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "reviewerAttestation": { "required": true, "attested": false },
+      "productionUseAuthorized": false
+    },
+    {
+      "decisionId": "FIN-01-TAX-006A-WA-PFML-pending-review",
+      "programId": "WA-paid-leave-2026",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "reviewerAttestation": { "required": true, "attested": false },
+      "productionUseAuthorized": false
+    },
+    {
+      "decisionId": "FIN-01-TAX-006A-WA-CARES-pending-review",
+      "programId": "WA-cares-2026",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "reviewerAttestation": { "required": true, "attested": false },
+      "productionUseAuthorized": false
+    }
+  ],
+  "programs": [
+    {
+      "programId": "AK-employee-unemployment-insurance-2026",
+      "jurisdiction": "AK",
+      "calculation": { "employeeRateBasisPoints": 50, "wageBaseCents": 5420000, "annualEstimateRounding": "Round the final annual contribution to nearest cent; this is not a paycheck-withholding calculation." },
+      "ordinaryCoveredScenario": "Ordinary Alaska employee wages reported for Employment Security Tax.",
+      "requiredFacts": ["AK employee UI ordinary covered-employment status", "AK employee UI exemption status", "AK UI covered wages excluding known statutory exclusions"],
+      "coveredWageTreatment": { "qualified401kExcluded": true, "bonusesIncluded": true },
+      "knownLimitations": ["Corporate-officer, partner, sole-proprietor, LLC-member, elected-coverage, and multiple-employer allocation arrangements require explicit facts and are not inferred. In particular, retained evidence does not establish a multiple-employer credit/allocation method.", "No official paycheck-rounding rule was retained; annual estimate rounds only at final cents."],
+      "evidence": [
+        { "sourceId": "ak-ui-2026-rates", "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/sources/AK/alaska-ui-2026-rates.html", "sha256": "c980258b3d7c90c644a28c9122b64ef10fb58be5b8c938418ee4e50475bfa919" },
+        { "sourceId": "ak-wages-deductions", "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/sources/AK/alaska-wages-deductions-faq.html", "sha256": "efd1c7589e8ad8e2c81813c063d5842a19480e29b8af8ab095169d146cc3c93b" }
+      ],
+      "reviewerDecisionId": "FIN-01-TAX-006A-AK-UI-pending-review"
+    },
+    {
+      "programId": "WA-paid-leave-2026",
+      "jurisdiction": "WA",
+      "calculation": { "totalRateBasisPoints": 113, "employeeAllocationBasisPoints": 7143, "employeeRateBasisPoints": 80.7159, "wageBaseCents": 18450000, "annualEstimateRounding": "Multiply annual covered wages by 1.13% and 71.43%, then round the final annual employee contribution to nearest cent; official reports/paychecks can differ under toolkit rounding." },
+      "ordinaryCoveredScenario": "Ordinary Washington employee covered by the state Paid Leave plan, excluding federal employees, self-employed workers not opted in, and employees of tribally-owned businesses on tribal land.",
+      "requiredFacts": ["Washington Paid Leave ordinary covered-employment status", "approved Paid Leave voluntary-plan status", "Paid Leave covered gross wages excluding tips", "Paid Leave exemption status"],
+      "knownLimitations": ["Voluntary-plan calculations may differ and remain unavailable here.", "Employer size does not change the 71.43% employee allocation; employers below 50 are not required to pay employer share but must collect/pay employee premium. Employer absorption of some or all employee share reduces employee-paid contribution only.", "No paycheck-level withholding calculation is claimed."],
+      "evidence": [
+        { "sourceId": "wa-paid-leave-2026", "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/sources/WA/washington-paid-leave-2026-paycheck-insert.pdf", "sha256": "5c8f5a951fff223c8d16ec9c2355f049c89c8c40545ed2d785b35551ff802de3" },
+        { "sourceId": "wa-paid-leave-estimator", "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/sources/WA/washington-paid-leave-estimator.html", "sha256": "022de0ad893892053cab2dc76ae83352ae9f4c768e0e2161b6a2adcadde18484" }
+      ],
+      "reviewerDecisionId": "FIN-01-TAX-006A-WA-PFML-pending-review"
+    },
+    {
+      "programId": "WA-cares-2026",
+      "jurisdiction": "WA",
+      "calculation": { "employeeRateBasisPoints": 58, "wageBaseCents": null, "annualEstimateRounding": "Round the final annual employee contribution to nearest cent; this is not a paycheck-withholding calculation." },
+      "ordinaryCoveredScenario": "Washington-localized employment included in Paid Leave and without an effective WA Cares exemption.",
+      "requiredFacts": ["Washington-localized ordinary covered-employment status", "effective WA Cares exemption status", "WA Cares covered gross wages excluding tips"],
+      "knownLimitations": ["Approved exemptions take effect on the first day of the quarter after approval and employer notice is required; non-immigrant work-visa workers are automatically exempt from January 1, 2026 unless they elect in writing to continue contributions. A partial-year exemption requires actual contribution-period covered wages and is never estimated by salary proration.", "No wage cap applies.", "No paycheck-level withholding calculation is claimed."],
+      "evidence": [
+        { "sourceId": "wa-cares-employer-role", "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/sources/WA/washington-wa-cares-employer-role.html", "sha256": "bc36dc7217ecf5d80c94339c8b6a4bc83afccecdad3fe5268ccd21ec104052a9" }
+      ],
+      "reviewerDecisionId": "FIN-01-TAX-006A-WA-CARES-pending-review"
+    }
+  ]
+}

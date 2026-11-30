@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "packetId": "FIN-01-TAX-005B-WY-2026-v2",
+  "jurisdiction": "WY",
+  "taxYear": 2026,
+  "reviewerAttestation": {
+    "required": true,
+    "attested": false
+  },
+  "components": {
+    "stateIncomeTax": {
+      "coverage": "NOT_APPLICABLE",
+      "finding": "Wyoming Statutes Section 39-12-101 reserves to the state the field of income, earning, and wage-or-other-income taxes. Retained Wyoming ACFR is corroborative tax-structure context. Ordinary 2026 W-2 state wage income tax is recommended not applicable pending reviewer attestation.",
+      "evidenceSourceIds": [
+        "wy-title-39",
+        "wy-acfr-2025"
+      ],
+      "requiredFacts": []
+    },
+    "stateEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "The identified official Wyoming UI business page returned HTTP 504; no retained current source establishes complete employee-paid statewide payroll coverage.",
+      "evidenceSourceIds": [
+        "wy-ui-business"
+      ],
+      "requiredFacts": [
+        "employment classification",
+        "program applicability"
+      ]
+    },
+    "localIncomeTax": {
+      "coverage": "NOT_APPLICABLE",
+      "finding": "Wyoming Statutes Section 39-12-101 expressly prohibits counties, cities, towns, and other political subdivisions from imposing, levying, or collecting income, earning, or wage-or-other-income taxes. No county, city, ZIP, or other local resolver fact is required for this wage-income conclusion pending reviewer attestation.",
+      "evidenceSourceIds": [
+        "wy-title-39"
+      ],
+      "requiredFacts": []
+    },
+    "localEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official statewide local employee-payroll authority or inventory was established.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction",
+        "employment classification"
+      ]
+    }
+  },
+  "implementationReadiness": "INCOME_ONLY_REVIEW_READY_PAYROLL_UNAVAILABLE"
+}

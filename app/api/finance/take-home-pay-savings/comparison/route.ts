@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { AuthError, isAuthError } from "@/lib/auth/errors";
+import { listSavedScenarios } from "@/lib/finance/savedScenarioService";
+import { authErrorResponse } from "@/lib/auth/http";
+import { validateTakeHomePaySavingsScenarioInput } from "@/lib/finance/savedScenarios";
+import { calculateSavedScenarioComparison, calculateTakeHomePayComparison } from "@/lib/finance/takeHomePay/comparison";
+import { requireCapability } from "@/lib/subscription/requireCapability";
+
+export const runtime = "nodejs";
+const MAX_BODY_BYTES = 40_000;
+
+function errorResponse(error: unknown) {
+  if (isAuthError(error)) return authErrorResponse(error);
+  return NextResponse.json({ error: "Unable to compare the selected scenarios." }, { status: 500 });
+}
+
+export async function POST(request: Request) {
+  try {
+    const profileWithRelations = await requireCapability("accessFinanceTakeHomePayScenarioPlanning");
+    const contentLength = Number(request.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) throw new AuthError("Comparison request is too large.", 400);
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) throw new AuthError("Comparison request is too large.", 400);
+    let body: unknown;
+    try { body = JSON.parse(raw); } catch { throw new AuthError("Comparison request is invalid.", 400); }
+    if (typeof body !== "object" || body === null || Array.isArray(body)) throw new AuthError("Comparison request is invalid.", 400);
+    const record = body as Record<string, unknown>;
+    if (Object.keys(record).length === 1 && Array.isArray(record.scenarioIds)) {
+      if (record.scenarioIds.length < 2 || record.scenarioIds.length > 4 || record.scenarioIds.some((id) => typeof id !== "string" || !id)) throw new AuthError("Select between 2 and 4 saved scenarios to compare.", 400);
+      if (new Set(record.scenarioIds).size !== record.scenarioIds.length) throw new AuthError("Each selected scenario must be unique.", 400);
+      const savedById = new Map((await listSavedScenarios(profileWithRelations.profile.id)).map((scenario) => [scenario.id, scenario]));
+      const scenarios = record.scenarioIds.map((id) => savedById.get(id));
+      if (scenarios.some((scenario) => !scenario)) throw new AuthError("One or more selected scenarios are no longer available.", 409);
+      return NextResponse.json({ comparison: calculateSavedScenarioComparison(scenarios as NonNullable<typeof scenarios[number]>[]) });
+    }
+    if (Object.keys(record).some((key) => key !== "left" && key !== "right")) throw new AuthError("Comparison request is invalid.", 400);
+    const left = validateTakeHomePaySavingsScenarioInput(record.left);
+    const right = validateTakeHomePaySavingsScenarioInput(record.right);
+    if (!left.ok) throw new AuthError(left.error, 400);
+    if (!right.ok) throw new AuthError(right.error, 400);
+    return NextResponse.json({ comparison: calculateTakeHomePayComparison(left.input, right.input) });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

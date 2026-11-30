@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "packetId": "FIN-01-TAX-005A-AK-2026-v1",
+  "jurisdiction": "AK",
+  "taxYear": 2026,
+  "reviewerAttestation": {
+    "required": true,
+    "attested": false
+  },
+  "components": {
+    "stateIncomeTax": {
+      "coverage": "PREVIOUSLY_RESEARCHED_REQUIRING_VERIFICATION",
+      "finding": "Alaska is researched as having no individual wage income tax. Retained Minnesota Management and Budget material corroborates that characterization, but no newly retained direct Alaska authority expressly establishes the conclusion; it remains pending direct-source verification.",
+      "evidenceSourceIds": [
+        "ak-tax-facts",
+        "ak-mn-mmb-corroboration"
+      ],
+      "requiredFacts": []
+    },
+    "stateEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "Retained Alaska UI sources establish a 2026 employee contribution context, but this packet does not promote a complete W-2 employee-payroll calculation without reviewer confirmation of rate, wage base, employee-share treatment, and public/employer-category applicability.",
+      "evidenceSourceIds": [
+        "ak-ui-2026-rates",
+        "ak-ui-first-time-filers-2026",
+        "ak-wages-deductions"
+      ],
+      "requiredFacts": [
+        "employment classification",
+        "employer UI liability/category",
+        "employee UI contribution applicability"
+      ]
+    },
+    "localIncomeTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official statewide legal authority establishes complete local individual wage-income-tax treatment.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction"
+      ]
+    },
+    "localEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official statewide local payroll levy inventory or exemption was established.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction",
+        "employment classification"
+      ]
+    }
+  },
+  "implementationReadiness": "RESEARCH_ONLY_PENDING_REVIEW"
+}

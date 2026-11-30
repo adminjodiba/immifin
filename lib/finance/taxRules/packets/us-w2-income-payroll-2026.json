@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "rulesetKey": "us-w2-income-payroll",
+  "id": "us-federal-w2-2026-v1",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "effectiveStart": "2026-01-01",
+  "effectiveEnd": "2026-12-31",
+  "sources": [
+    {
+      "authority": "Internal approved calculator provenance",
+      "title": "Existing Take-Home Pay 2026 ruleset source note",
+      "citation": "IRS Rev. Proc. 2025-32 / IRB 2025-45 §4.01 and §4.14; SSA 2026 Contribution and Benefit Base; IRS Topic No. 560",
+      "url": null,
+      "publishedDate": null,
+      "notes": "Copied verbatim from the existing approved application ruleset. This packet does not independently verify or expand the existing citation."
+    }
+  ],
+  "federalIncomeTax": {
+    "standardDeductionByStatus": {
+      "single": 1610000,
+      "marriedFilingJointly": 3220000,
+      "marriedFilingSeparately": 1610000,
+      "headOfHousehold": 2415000
+    },
+    "bracketsByStatus": {
+      "single": [{ "upToCents": 1240000, "rateBasisPoints": 1000 }, { "upToCents": 5040000, "rateBasisPoints": 1200 }, { "upToCents": 10570000, "rateBasisPoints": 2200 }, { "upToCents": 20177500, "rateBasisPoints": 2400 }, { "upToCents": 25622500, "rateBasisPoints": 3200 }, { "upToCents": 64060000, "rateBasisPoints": 3500 }, { "upToCents": null, "rateBasisPoints": 3700 }],
+      "marriedFilingJointly": [{ "upToCents": 2480000, "rateBasisPoints": 1000 }, { "upToCents": 10080000, "rateBasisPoints": 1200 }, { "upToCents": 21140000, "rateBasisPoints": 2200 }, { "upToCents": 40355000, "rateBasisPoints": 2400 }, { "upToCents": 51245000, "rateBasisPoints": 3200 }, { "upToCents": 76870000, "rateBasisPoints": 3500 }, { "upToCents": null, "rateBasisPoints": 3700 }],
+      "marriedFilingSeparately": [{ "upToCents": 1240000, "rateBasisPoints": 1000 }, { "upToCents": 5040000, "rateBasisPoints": 1200 }, { "upToCents": 10570000, "rateBasisPoints": 2200 }, { "upToCents": 20177500, "rateBasisPoints": 2400 }, { "upToCents": 25622500, "rateBasisPoints": 3200 }, { "upToCents": 38435000, "rateBasisPoints": 3500 }, { "upToCents": null, "rateBasisPoints": 3700 }],
+      "headOfHousehold": [{ "upToCents": 1770000, "rateBasisPoints": 1000 }, { "upToCents": 6745000, "rateBasisPoints": 1200 }, { "upToCents": 10570000, "rateBasisPoints": 2200 }, { "upToCents": 20175000, "rateBasisPoints": 2400 }, { "upToCents": 25620000, "rateBasisPoints": 3200 }, { "upToCents": 64060000, "rateBasisPoints": 3500 }, { "upToCents": null, "rateBasisPoints": 3700 }]
+    }
+  },
+  "payrollTax": {
+    "socialSecurityRateBasisPoints": 620,
+    "socialSecurityWageBaseCents": 18450000,
+    "medicareRateBasisPoints": 145,
+    "additionalMedicareRateBasisPoints": 90,
+    "additionalMedicareThresholdByStatus": {
+      "single": 20000000,
+      "marriedFilingJointly": 25000000,
+      "marriedFilingSeparately": 12500000,
+      "headOfHousehold": 20000000
+    }
+  },
+  "supportedStateWageTaxTreatments": [
+    { "stateCode": "TX", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "Texas", "citation": "Texas Comptroller — Texas has no personal income tax.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } },
+    { "stateCode": "AK", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "Alaska", "citation": "Alaska Department of Revenue — no individual income tax.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } },
+    { "stateCode": "FL", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "Florida", "citation": "Florida Department of Revenue — no individual income tax.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } },
+    { "stateCode": "NV", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "Nevada", "citation": "Nevada Department of Taxation — no individual income tax.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } },
+    { "stateCode": "NH", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "New Hampshire", "citation": "New Hampshire DRA — no tax on earned wage income.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } },
+    { "stateCode": "SD", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "South Dakota", "citation": "South Dakota Department of Revenue — no individual income tax.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } },
+    { "stateCode": "TN", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "Tennessee", "citation": "Tennessee Department of Revenue — no individual income tax.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } },
+    { "stateCode": "WA", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "Washington", "citation": "Washington DOR — no individual income tax on wages.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } },
+    { "stateCode": "WY", "individualWageIncomeTax": "none", "sourceReference": { "authority": "Existing Calculator 1 jurisdiction registry", "title": "Wyoming", "citation": "Wyoming Department of Revenue — no individual income tax.", "url": null, "publishedDate": null, "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet." } }
+  ]
+}

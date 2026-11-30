@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "packetId": "FIN-01-TAX-005B-NH-2026-v2",
+  "jurisdiction": "NH",
+  "taxYear": 2026,
+  "reviewerAttestation": {
+    "required": true,
+    "attested": false
+  },
+  "components": {
+    "stateIncomeTax": {
+      "coverage": "NOT_APPLICABLE",
+      "finding": "New Hampshire RSA chapter 77 (Taxation of Incomes) is repealed in its entirety effective January 1, 2025. The repealed chapter was the historical interest-and-dividends tax; this is retained statutory support for the 2026 absence of that tax and supports the narrow ordinary W-2 wage-income no-tax recommendation pending reviewer attestation.",
+      "evidenceSourceIds": [
+        "nh-rsa-77-repealed"
+      ],
+      "requiredFacts": []
+    },
+    "stateEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official 2026 statewide employee payroll program inventory was obtained.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "employment classification",
+        "program applicability"
+      ]
+    },
+    "localIncomeTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official statewide legal authority establishes local individual wage-income-tax treatment.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction"
+      ]
+    },
+    "localEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "No retained official statewide local employee-payroll authority or inventory was established.",
+      "evidenceSourceIds": [],
+      "requiredFacts": [
+        "local jurisdiction",
+        "employment classification"
+      ]
+    }
+  },
+  "implementationReadiness": "RESEARCH_REQUIRES_VERIFICATION"
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "packetId": "FIN-01-TAX-005A-WA-2026-v1",
+  "jurisdiction": "WA",
+  "taxYear": 2026,
+  "reviewerAttestation": {
+    "required": true,
+    "attested": false
+  },
+  "components": {
+    "stateIncomeTax": {
+      "coverage": "NOT_APPLICABLE",
+      "finding": "Washington DOR says Washington has no individual income tax through 2026, and RCW 1.90.100 prohibits state and local personal-income taxation subject to the statute's stated future exception. Ordinary 2026 W-2 wage income tax is recommended not applicable pending reviewer attestation.",
+      "evidenceSourceIds": [
+        "wa-income-tax",
+        "wa-personal-income-prohibition"
+      ],
+      "requiredFacts": []
+    },
+    "stateEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "Washington has applicable employee payroll programs: 2026 Paid Leave premium is 1.13% of gross wages up to the 2026 Social Security cap with employee/employer allocation, and WA Cares premium is 0.58% employee-paid subject to exemptions. Complete calculation remains unavailable pending accepted program rules, exemptions, employer-size facts, and employment-category analysis.",
+      "evidenceSourceIds": [
+        "wa-paid-leave-2026",
+        "wa-paid-leave-estimator",
+        "wa-cares-employer-role"
+      ],
+      "requiredFacts": [
+        "employer employee-count",
+        "employee Paid Leave exemption/status",
+        "WA Cares exemption status",
+        "employment classification",
+        "gross wage definition"
+      ]
+    },
+    "localIncomeTax": {
+      "coverage": "NOT_APPLICABLE",
+      "finding": "RCW 1.90.100 expressly prohibits county, city, and other local jurisdiction taxation of individual personal income, subject to the statute's stated exception; 2026 ordinary wage-income conclusion is recommended pending reviewer attestation.",
+      "evidenceSourceIds": [
+        "wa-personal-income-prohibition"
+      ],
+      "requiredFacts": []
+    },
+    "localEmployeePayrollTax": {
+      "coverage": "UNAVAILABLE",
+      "finding": "The statutory personal-income prohibition does not establish complete local employee payroll-program treatment. Retained city revenue guidance is not an exhaustive payroll-levy authority.",
+      "evidenceSourceIds": [
+        "wa-cities-revenue-guide"
+      ],
+      "requiredFacts": [
+        "local jurisdiction",
+        "employment classification"
+      ]
+    }
+  },
+  "implementationReadiness": "INCOME_ONLY_REVIEW_READY_PAYROLL_COMPLEX"
+}

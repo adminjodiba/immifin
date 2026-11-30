@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "FIN-01-TAX-005B-source-retrieval-v2",
+  "taxYear": 2026,
+  "methodology": "Raw official responses were requested with curl.exe and an IMMIFIN research user agent. SHA-256 values are calculated from retained local bytes only. HTTP/access failures have no retained path or hash and are not treated as evidence of a tax conclusion.",
+  "sources": [
+    {
+      "id": "ak-tax-facts",
+      "jurisdiction": "AK",
+      "authority": "State of Alaska, DCCED",
+      "title": "Alaska Tax Facts",
+      "officialUrl": "https://www.commerce.alaska.gov/web/dcra/officeofthestateassessor/alaskataxfacts",
+      "relevantProvision": "Identified official tax overview for the Alaska individual-income-tax research conclusion.",
+      "effectivePeriod": "2026 research target",
+      "retrievalStatus": "RETRIEVAL_FAILED_HTTP_403",
+      "localEvidencePath": null,
+      "sha256": null,
+      "limitations": [
+        "No raw bytes retained; not acceptance-ready."
+      ]
+    },
+    {
+      "id": "ak-ui-2026-rates",
+      "jurisdiction": "AK",
+      "authority": "Alaska Department of Labor and Workforce Development",
+      "title": "2026 Experience Rating Information",
+      "officialUrl": "https://labor.alaska.gov/estax/2026-experience-rates.html",
+      "relevantProvision": "Official 2026 unemployment-insurance rate and wage-base context; employee contribution requires review in conjunction with the 2026 filer material.",
+      "effectivePeriod": "2026",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/AK/alaska-ui-2026-rates.html",
+      "sha256": "c980258b3d7c90c644a28c9122b64ef10fb58be5b8c938418ee4e50475bfa919",
+      "limitations": [
+        "Not independently treated as a complete employee-payroll inventory."
+      ]
+    },
+    {
+      "id": "ak-ui-first-time-filers-2026",
+      "jurisdiction": "AK",
+      "authority": "Alaska Department of Labor and Workforce Development",
+      "title": "2026 First Time Filers",
+      "officialUrl": "https://dol.alaska.gov/estax/forms/2026_First_Time_Filers.pdf",
+      "relevantProvision": "Official 2026 UI filer material retained for employee/employer contribution review.",
+      "effectivePeriod": "2026",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/AK/alaska-ui-first-time-filers-2026.pdf",
+      "sha256": "283aea8bc65d8911d000297704f91c526115fb57c8aab30bc48def67675a03b2",
+      "limitations": [
+        "Reviewer must confirm employee share, rate, wage base, and category applicability before calculation."
+      ]
+    },
+    {
+      "id": "ak-wages-deductions",
+      "jurisdiction": "AK",
+      "authority": "Alaska Department of Labor and Workforce Development",
+      "title": "FAQs: Wages and deduction questions",
+      "officialUrl": "https://labor.alaska.gov/estax/faq/WagesDeductions.htm",
+      "relevantProvision": "Discusses UI wage base and employer UI contribution treatment.",
+      "effectivePeriod": "Current guidance retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/AK/alaska-wages-deductions-faq.html",
+      "sha256": "efd1c7589e8ad8e2c81813c063d5842a19480e29b8af8ab095169d146cc3c93b",
+      "limitations": [
+        "Not a complete payroll-program inventory."
+      ]
+    },
+    {
+      "id": "fl-personal-income-tax-faq",
+      "jurisdiction": "FL",
+      "authority": "Florida Department of Revenue",
+      "title": "Personal Income Tax FAQ",
+      "officialUrl": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+      "relevantProvision": "Florida does not impose a personal income tax, so there are no filing requirements.",
+      "effectivePeriod": "Current guidance retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/FL/florida-personal-income-tax-faq.html",
+      "sha256": "82abbc207a44e3edd784921230f88dbaaa610b659bbcb9b9ea733d0d780be43c",
+      "limitations": [
+        "Does not establish local payroll coverage."
+      ]
+    },
+    {
+      "id": "fl-reemployment-tax",
+      "jurisdiction": "FL",
+      "authority": "Florida Department of Revenue",
+      "title": "Florida Reemployment Tax",
+      "officialUrl": "https://floridarevenue.com/taxes/taxesfees/pages/reemployment.aspx",
+      "relevantProvision": "Reemployment tax is paid by employers.",
+      "effectivePeriod": "Current guidance retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/FL/florida-reemployment-tax.html",
+      "sha256": "43168d69bfa2c9c06736fcb2fbb61876be87297d5cbcd36e97ce53326c69622a",
+      "limitations": [
+        "Narrow employer-paid exclusion only."
+      ]
+    },
+    {
+      "id": "fl-reemployment-tax-guide-2026",
+      "jurisdiction": "FL",
+      "authority": "Florida Department of Revenue",
+      "title": "Reemployment Tax Guide",
+      "officialUrl": "https://floridarevenue.com/Forms_library/current/guides/gt300015.pdf",
+      "relevantProvision": "Official Reemployment Tax guide retained as corroboration of employer tax treatment.",
+      "effectivePeriod": "Current guide retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/FL/florida-reemployment-tax-guide.pdf",
+      "sha256": "c7220c0a1fb8a6d20c9609c321338a6394ce6de7b9ec210e79c521b328f07ca1",
+      "limitations": [
+        "No local employee-payroll conclusion."
+      ]
+    },
+    {
+      "id": "nv-income-tax",
+      "jurisdiction": "NV",
+      "authority": "Nevada Department of Taxation",
+      "title": "Income Tax in Nevada",
+      "officialUrl": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada/",
+      "relevantProvision": "Department guidance identifies no state income tax.",
+      "effectivePeriod": "Current guidance retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/NV/nevada-income-tax.html",
+      "sha256": "ba084c29cb71d19ceb4837d5a80df10e22f04f46c13b6367525c148fd35fb552",
+      "limitations": [
+        "Does not establish payroll or local tax coverage."
+      ]
+    },
+    {
+      "id": "nv-ui-tax",
+      "jurisdiction": "NV",
+      "authority": "Nevada Department of Employment, Training and Rehabilitation",
+      "title": "Unemployment Insurance Tax",
+      "officialUrl": "https://detr.nv.gov/Page/UI_Tax",
+      "relevantProvision": "Identified official UI tax page.",
+      "effectivePeriod": "2026 research target",
+      "retrievalStatus": "RETRIEVAL_FAILED_HTTP_403",
+      "localEvidencePath": null,
+      "sha256": null,
+      "limitations": [
+        "No raw bytes retained."
+      ]
+    },
+    {
+      "id": "nh-interest-dividends-tax",
+      "jurisdiction": "NH",
+      "authority": "New Hampshire Department of Revenue Administration",
+      "title": "Interest and Dividends Tax",
+      "officialUrl": "https://www.revenue.nh.gov/taxes-glance/interest-and-dividends-tax",
+      "relevantProvision": "Identified official source for the post-repeal interest-and-dividends-tax and wage-income distinction.",
+      "effectivePeriod": "2026 research target",
+      "retrievalStatus": "RETRIEVAL_FAILED_HTTP_403",
+      "localEvidencePath": null,
+      "sha256": null,
+      "limitations": [
+        "No raw bytes retained; verification required."
+      ]
+    },
+    {
+      "id": "sd-taxes",
+      "jurisdiction": "SD",
+      "authority": "South Dakota Department of Revenue",
+      "title": "Taxes",
+      "officialUrl": "https://dor.sd.gov/individuals/taxes/",
+      "relevantProvision": "South Dakota is one of seven states that does not impose a state income tax.",
+      "effectivePeriod": "Current guidance retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/SD/south-dakota-taxes.html",
+      "sha256": "31ff945c62311dd40e236712f58742679b354763837af0573d71341d0facfcbf",
+      "limitations": [
+        "Does not establish local payroll coverage."
+      ]
+    },
+    {
+      "id": "sd-reemployment-benefits",
+      "jurisdiction": "SD",
+      "authority": "South Dakota Department of Labor and Regulation",
+      "title": "Reemployment Assistance",
+      "officialUrl": "https://dlr.sd.gov/ra/individuals/default.aspx",
+      "relevantProvision": "Official reemployment-assistance material retained for payroll research.",
+      "effectivePeriod": "Current guidance retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/SD/south-dakota-reemployment-benefits.html",
+      "sha256": "96aaa08bb377af6b18bf04542b3618a485b7b0a97e8b64ced1066907685e1e75",
+      "limitations": [
+        "Not sufficient for complete employee-payroll coverage."
+      ]
+    },
+    {
+      "id": "sd-municipal-tax-newsletter",
+      "jurisdiction": "SD",
+      "authority": "South Dakota Department of Revenue",
+      "title": "DOR Winter 2025 Newsletter",
+      "officialUrl": "https://dor.sd.gov/media/p3jloayh/dorwinter2025newsletter.pdf",
+      "relevantProvision": "Official municipal-tax-program material retained only as local-tax context.",
+      "effectivePeriod": "2025 newsletter; not independently a 2026 wage-tax conclusion",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/SD/south-dakota-no-municipal-tax-changes.pdf",
+      "sha256": "c130230671d48b3b4a045ae1b026d2932a062b5765c7753588e7dfdf997be8bc",
+      "limitations": [
+        "Not an exhaustive local wage-income or payroll-tax authority."
+      ]
+    },
+    {
+      "id": "tn-income-withholding",
+      "jurisdiction": "TN",
+      "authority": "Tennessee Department of Revenue",
+      "title": "GEN-34 Income Tax Withholding",
+      "officialUrl": "https://revenue.support.tn.gov/hc/en-us/articles/360057595051-GEN-34-Income-Tax-Withholding",
+      "relevantProvision": "Identified official withholding source for Tennessee wage-income research.",
+      "effectivePeriod": "2026 research target",
+      "retrievalStatus": "RETRIEVAL_FAILED_HTTP_403",
+      "localEvidencePath": null,
+      "sha256": null,
+      "limitations": [
+        "No raw bytes retained."
+      ]
+    },
+    {
+      "id": "tn-hall-income-tax",
+      "jurisdiction": "TN",
+      "authority": "Tennessee Department of Revenue",
+      "title": "Hall Income Tax",
+      "officialUrl": "https://www.tn.gov/revenue/taxes/hall-income-tax.html.html",
+      "relevantProvision": "Identified official Hall income-tax repeal context.",
+      "effectivePeriod": "2026 research target",
+      "retrievalStatus": "RETRIEVAL_FAILED_TLS",
+      "localEvidencePath": null,
+      "sha256": null,
+      "limitations": [
+        "No raw bytes retained."
+      ]
+    },
+    {
+      "id": "tn-ui-tax",
+      "jurisdiction": "TN",
+      "authority": "Tennessee Department of Labor and Workforce Development",
+      "title": "Unemployment Insurance Tax",
+      "officialUrl": "https://www.tn.gov/workforce/employers/tax-and-insurance-redirect/unemployment-insurance-tax.html",
+      "relevantProvision": "Employers liable to pay unemployment taxes are described by the agency.",
+      "effectivePeriod": "Current guidance retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/TN/tennessee-ui-tax.html",
+      "sha256": "bd4c144cd61015e7ebc31fafbf8408da6c38bd84aa972f7777f7fe921e34ac97",
+      "limitations": [
+        "Narrow UI employer-liability conclusion only."
+      ]
+    },
+    {
+      "id": "tn-employer-tax-accounts",
+      "jurisdiction": "TN",
+      "authority": "Tennessee General Assembly",
+      "title": "Department of Labor and Workforce Development Sunset Audit",
+      "officialUrl": "https://capitol.tn.gov/Archives/Joint/committees/gov-opps/com/LWFD%20Sunset%20Audit_2025.pdf",
+      "relevantProvision": "Retained official legislative audit context for employer unemployment-tax accounts.",
+      "effectivePeriod": "2025; corroborative only",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/TN/tennessee-employer-tax-accounts.pdf",
+      "sha256": "7386313f1c8995e25f746529e4658d129d4e0912706844b042e1cb03511ddb42",
+      "limitations": [
+        "Not relied upon for a 2026 tax rate or complete employee-payroll inventory."
+      ]
+    },
+    {
+      "id": "wa-income-tax",
+      "jurisdiction": "WA",
+      "authority": "Washington Department of Revenue",
+      "title": "Income tax",
+      "officialUrl": "https://dor.wa.gov/taxes-rates/income-tax",
+      "relevantProvision": "Washington does not currently have an individual income tax; the new income tax takes effect January 1, 2028.",
+      "effectivePeriod": "2026",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WA/washington-income-tax.html",
+      "sha256": "4e6764f0cfce3b573454a9c7f97543aba610ece4b3549c4271d2f78350dae9ba",
+      "limitations": [
+        "Does not itself resolve local payroll coverage."
+      ]
+    },
+    {
+      "id": "wa-personal-income-prohibition",
+      "jurisdiction": "WA",
+      "authority": "Washington State Legislature",
+      "title": "RCW 1.90.100 Personal income tax prohibition",
+      "officialUrl": "https://app.leg.wa.gov/RCW/default.aspx?cite=1.90.100",
+      "relevantProvision": "Neither the state nor county, city, or other local jurisdiction may tax an individual on personal income, subject to the statute's stated exception.",
+      "effectivePeriod": "Applicable to 2026 ordinary wage-income analysis",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WA/washington-personal-income-prohibition.html",
+      "sha256": "10ada5fd192710b66056b219eb68bb38eafbd5cccfbef6b8dff631c37829c467",
+      "limitations": [
+        "Does not establish all local employee payroll-program treatment."
+      ]
+    },
+    {
+      "id": "wa-paid-leave-2026",
+      "jurisdiction": "WA",
+      "authority": "Washington Paid Family and Medical Leave",
+      "title": "2026 Paycheck Insert",
+      "officialUrl": "https://paidleave.wa.gov/app/uploads/2025/04/Paycheck-insert-2026-1.pdf",
+      "relevantProvision": "Official 2026 Paid Leave premium information.",
+      "effectivePeriod": "2026",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WA/washington-paid-leave-2026-paycheck-insert.pdf",
+      "sha256": "5c8f5a951fff223c8d16ec9c2355f049c89c8c40545ed2d785b35551ff802de3",
+      "limitations": [
+        "Requires accepted detailed program-rule review before calculations."
+      ]
+    },
+    {
+      "id": "wa-paid-leave-estimator",
+      "jurisdiction": "WA",
+      "authority": "Washington Paid Family and Medical Leave",
+      "title": "Estimate your Paid Leave payments",
+      "officialUrl": "https://paidleave.wa.gov/estimate-your-paid-leave-payments/",
+      "relevantProvision": "As of January 1, 2026 the premium is 1.13% of gross wages up to the 2026 Social Security cap; employee/employer allocation depends on employer size.",
+      "effectivePeriod": "2026",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WA/washington-paid-leave-estimator.html",
+      "sha256": "022de0ad893892053cab2dc76ae83352ae9f4c768e0e2161b6a2adcadde18484",
+      "limitations": [
+        "Exemptions and detailed applicability must be separately accepted."
+      ]
+    },
+    {
+      "id": "wa-cares-employer-role",
+      "jurisdiction": "WA",
+      "authority": "WA Cares Fund",
+      "title": "Employer role",
+      "officialUrl": "https://wacaresfund.wa.gov/so/node/304",
+      "relevantProvision": "Employer collects 0.58% WA Cares premium from employee paychecks; exemptions may apply.",
+      "effectivePeriod": "Current guidance retrieved for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WA/washington-wa-cares-employer-role.html",
+      "sha256": "bc36dc7217ecf5d80c94339c8b6a4bc83afccecdad3fe5268ccd21ec104052a9",
+      "limitations": [
+        "Requires exemption and employment-category facts."
+      ]
+    },
+    {
+      "id": "wa-cities-revenue-guide",
+      "jurisdiction": "WA",
+      "authority": "Washington State Auditor's Office",
+      "title": "Revenue Guide for Washington Cities and Towns",
+      "officialUrl": "https://sao.wa.gov/sites/default/files/2023-05/Revenue-Guide-For-Washington-Cities-And-Towns_1.pdf",
+      "relevantProvision": "Official local-government revenue reference retained as limited local coverage context.",
+      "effectivePeriod": "2023; not independently a 2026 payroll conclusion",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WA/washington-cities-revenue-guide.pdf",
+      "sha256": "7f36bca79a85637c254b6adc3e6320e9913964eba64519c1299fca9b6717006a",
+      "limitations": [
+        "Not an exhaustive local payroll-tax inventory."
+      ]
+    },
+    {
+      "id": "wy-constitution-taxation",
+      "jurisdiction": "WY",
+      "authority": "Wyoming Legislature",
+      "title": "Wyoming Constitution, Taxation",
+      "officialUrl": "https://statutes.wyoleg.gov/NXT/gateway.dll/2025%20Wyoming%20Statutes/2025%20Constitution/1/16",
+      "relevantProvision": "Retained constitutional taxation context.",
+      "effectivePeriod": "2025 published code; not direct 2026 wage-income proof",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WY/wyoming-constitution-taxation.html",
+      "sha256": "6483fab2841e8da6c21b79bc2cf8b0fa225920273a80d9857fc929693a2c2b00",
+      "limitations": [
+        "Does not directly establish the complete 2026 individual W-2 conclusion."
+      ]
+    },
+    {
+      "id": "wy-acfr-2025",
+      "jurisdiction": "WY",
+      "authority": "State of Wyoming, State Auditor",
+      "title": "2025 Annual Comprehensive Financial Report",
+      "officialUrl": "https://sao.wyo.gov/wp-content/uploads/2026/01/2025-ACFR-12.22.25.pdf",
+      "relevantProvision": "Retained official tax/revenue context.",
+      "effectivePeriod": "2025 report; corroborative only",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WY/wyoming-acfr-2025.pdf",
+      "sha256": "020892c90b715ab8dcba19db0971441e75ac7cdabb7c90ec76e0b7ab5532d232",
+      "limitations": [
+        "Does not directly establish a complete 2026 W-2 income/payroll conclusion."
+      ]
+    },
+    {
+      "id": "wy-ui-business",
+      "jurisdiction": "WY",
+      "authority": "Wyoming Department of Workforce Services",
+      "title": "Unemployment Insurance for Businesses",
+      "officialUrl": "https://dws.wyo.gov/businesses/i-need-help-with-unemployment-insurance-for-my-business/",
+      "relevantProvision": "Identified official UI business source.",
+      "effectivePeriod": "2026 research target",
+      "retrievalStatus": "RETRIEVAL_FAILED_HTTP_504",
+      "localEvidencePath": null,
+      "sha256": null,
+      "limitations": [
+        "No raw bytes retained."
+      ]
+    },
+    {
+      "id": "nh-rsa-77-repealed",
+      "jurisdiction": "NH",
+      "authority": "New Hampshire General Court",
+      "title": "RSA Chapter 77 � Taxation of Incomes",
+      "officialUrl": "https://www.gencourt.state.nh.us/rsa/html/V/77/77-mrg.htm",
+      "relevantProvision": "Entire Chapter 77 repealed by 2021, 91:99, II, effective January 1, 2025.",
+      "effectivePeriod": "Effective January 1, 2025; applicable during 2026",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/NH/new-hampshire-rsa-77-repealed.html",
+      "sha256": "ee47f4063c84be2d86e84542932cc7b39e8ac767491c1b14382e2c8f0dd0d938",
+      "limitations": [
+        "The repeal page identifies the historical chapter as Taxation of Incomes; reviewer should confirm final ordinary W-2 scope before production authorization."
+      ]
+    },
+    {
+      "id": "wy-legislative-tax-guide",
+      "jurisdiction": "WY",
+      "authority": "Wyoming Legislative Service Office",
+      "title": "Guide to Wyoming Taxes",
+      "officialUrl": "https://legisweb.state.wy.us/LSOWEB/2025/GuideToWyomingTaxes.pdf",
+      "relevantProvision": "Official tax-policy context retained; not independently sufficient direct proof for a complete 2026 W-2 conclusion.",
+      "effectivePeriod": "2025 publication retained for 2026 research",
+      "retrievalStatus": "RETRIEVED_AND_HASH_VERIFIED",
+      "localEvidencePath": "sources/WY/wyoming-taxpayers-guide-2025.pdf",
+      "sha256": "401e1647ff2fdba97bccd5b669762610083cd6f2522c73dbd7092be21e461144",
+      "limitations": [
+        "Corroborative only; state wage-income component remains unresolved."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "generatedAt": "2026-11-13T05:44:35.943Z",
+  "auditConfiguration": {
+    "auditId": "FIN-01-009B.28A-irs-m2-2026",
+    "taxYear": 2026,
+    "rulesetKey": "us-w2-income-payroll",
+    "researchCutoff": "2026-11-12",
+    "range": {
+      "start": {
+        "year": 2025,
+        "issue": 45
+      },
+      "end": {
+        "year": 2026,
+        "issue": 46
+      }
+    },
+    "requestTimeoutMs": 12000,
+    "retryLimit": 2,
+    "requestPacingMs": 150,
+    "officialHost": "www.irs.gov"
+  },
+  "modeledScope": {
+    "localInputsReadOnly": [
+      {
+        "path": "lib/finance/taxRules/packets/us-w2-income-payroll-2026.json",
+        "sha256": "472891303ba95d8a65c9878af390f5ec9d794d891fc8f84710005910a6d69654"
+      },
+      {
+        "path": "docs/FINANCE_ANNUAL_TAX_RULES_ADMIN_DESIGN.md",
+        "sha256": "4680cd279716db3554608162de307017164f88a9234449d0bf4f623863c3987c"
+      }
+    ],
+    "modeledFederalProvisions": {
+      "federalIncomeTaxBracketsByStatus": [
+        "single",
+        "marriedFilingJointly",
+        "marriedFilingSeparately",
+        "headOfHousehold"
+      ],
+      "standardDeductionsByStatus": [
+        "single",
+        "marriedFilingJointly",
+        "marriedFilingSeparately",
+        "headOfHousehold"
+      ],
+      "payrollTaxFields": [
+        "medicareRateBasisPoints",
+        "additionalMedicareRateBasisPoints",
+        "additionalMedicareThresholdByStatus"
+      ],
+      "excludedFromThisAudit": [
+        "Social Security wage base/rate",
+        "state wage-income-tax assertions",
+        "all tax subjects not represented by the listed federal fields"
+      ]
+    }
+  },
+  "issueInventory": {
+    "expected": 2,
+    "examined": 2
+  },
+  "results": [
+    {
+      "issue": {
+        "year": 2025,
+        "issue": 45,
+        "identifier": "2025-45",
+        "sourceUrl": "https://www.irs.gov/irb/2025-45_IRB"
+      },
+      "publicationDate": null,
+      "cutoffStatus": "UNKNOWN_BLOCKED",
+      "retrieval": {
+        "status": "FAILED",
+        "attempts": 3,
+        "retrievedAt": "2026-11-13T05:44:35.655Z",
+        "httpStatus": 403,
+        "error": "HTTP 403",
+        "contentHashSha256": null
+      },
+      "parsing": {
+        "status": "INCOMPLETE",
+        "numericalFindingListDetected": false,
+        "currentActionListDetected": false,
+        "correctionTermsDetected": [],
+        "method": "No parsing possible because official source retrieval failed."
+      },
+      "screening": {
+        "terms": [
+          "Rev. Proc. 2025-32",
+          "Revenue Procedure 2025-32",
+          "tax rate tables",
+          "standard deduction",
+          "Medicare tax",
+          "Medicare withholding",
+          "Additional Medicare",
+          "section 3101",
+          "section 3103",
+          "section 3402"
+        ],
+        "method": "No screening possible because official source retrieval failed.",
+        "findings": [],
+        "negativeResult": false,
+        "exclusions": [],
+        "limitations": [
+          "Official source could not be retrieved; this mandatory issue is not covered."
+        ]
+      }
+    },
+    {
+      "issue": {
+        "year": 2026,
+        "issue": 46,
+        "identifier": "2026-46",
+        "sourceUrl": "https://www.irs.gov/irb/2026-46_IRB"
+      },
+      "publicationDate": null,
+      "cutoffStatus": "UNKNOWN_BLOCKED",
+      "retrieval": {
+        "status": "FAILED",
+        "attempts": 3,
+        "retrievedAt": "2026-11-13T05:44:35.942Z",
+        "httpStatus": 403,
+        "error": "HTTP 403",
+        "contentHashSha256": null
+      },
+      "parsing": {
+        "status": "INCOMPLETE",
+        "numericalFindingListDetected": false,
+        "currentActionListDetected": false,
+        "correctionTermsDetected": [],
+        "method": "No parsing possible because official source retrieval failed."
+      },
+      "screening": {
+        "terms": [
+          "Rev. Proc. 2025-32",
+          "Revenue Procedure 2025-32",
+          "tax rate tables",
+          "standard deduction",
+          "Medicare tax",
+          "Medicare withholding",
+          "Additional Medicare",
+          "section 3101",
+          "section 3103",
+          "section 3402"
+        ],
+        "method": "No screening possible because official source retrieval failed.",
+        "findings": [],
+        "negativeResult": false,
+        "exclusions": [],
+        "limitations": [
+          "Official source could not be retrieved; this mandatory issue is not covered."
+        ]
+      }
+    }
+  ],
+  "coverageGaps": [
+    {
+      "issue": {
+        "year": 2025,
+        "issue": 45,
+        "identifier": "2025-45",
+        "sourceUrl": "https://www.irs.gov/irb/2025-45_IRB"
+      },
+      "publicationDate": null,
+      "cutoffStatus": "UNKNOWN_BLOCKED",
+      "retrieval": {
+        "status": "FAILED",
+        "attempts": 3,
+        "retrievedAt": "2026-11-13T05:44:35.655Z",
+        "httpStatus": 403,
+        "error": "HTTP 403",
+        "contentHashSha256": null
+      },
+      "parsing": {
+        "status": "INCOMPLETE",
+        "numericalFindingListDetected": false,
+        "currentActionListDetected": false,
+        "correctionTermsDetected": [],
+        "method": "No parsing possible because official source retrieval failed."
+      },
+      "screening": {
+        "terms": [
+          "Rev. Proc. 2025-32",
+          "Revenue Procedure 2025-32",
+          "tax rate tables",
+          "standard deduction",
+          "Medicare tax",
+          "Medicare withholding",
+          "Additional Medicare",
+          "section 3101",
+          "section 3103",
+          "section 3402"
+        ],
+        "method": "No screening possible because official source retrieval failed.",
+        "findings": [],
+        "negativeResult": false,
+        "exclusions": [],
+        "limitations": [
+          "Official source could not be retrieved; this mandatory issue is not covered."
+        ]
+      }
+    },
+    {
+      "issue": {
+        "year": 2026,
+        "issue": 46,
+        "identifier": "2026-46",
+        "sourceUrl": "https://www.irs.gov/irb/2026-46_IRB"
+      },
+      "publicationDate": null,
+      "cutoffStatus": "UNKNOWN_BLOCKED",
+      "retrieval": {
+        "status": "FAILED",
+        "attempts": 3,
+        "retrievedAt": "2026-11-13T05:44:35.942Z",
+        "httpStatus": 403,
+        "error": "HTTP 403",
+        "contentHashSha256": null
+      },
+      "parsing": {
+        "status": "INCOMPLETE",
+        "numericalFindingListDetected": false,
+        "currentActionListDetected": false,
+        "correctionTermsDetected": [],
+        "method": "No parsing possible because official source retrieval failed."
+      },
+      "screening": {
+        "terms": [
+          "Rev. Proc. 2025-32",
+          "Revenue Procedure 2025-32",
+          "tax rate tables",
+          "standard deduction",
+          "Medicare tax",
+          "Medicare withholding",
+          "Additional Medicare",
+          "section 3101",
+          "section 3103",
+          "section 3402"
+        ],
+        "method": "No screening possible because official source retrieval failed.",
+        "findings": [],
+        "negativeResult": false,
+        "exclusions": [],
+        "limitations": [
+          "Official source could not be retrieved; this mandatory issue is not covered."
+        ]
+      }
+    }
+  ],
+  "overallCoverage": {
+    "status": "BLOCKED",
+    "reasons": [
+      "2 mandatory issue(s) could not be retrieved or publication-dated, so coverage cannot be reliably accepted."
+    ]
+  }
+}

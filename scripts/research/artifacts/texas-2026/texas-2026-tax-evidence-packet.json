@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "packetId": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+  "jurisdiction": {
+    "stateCode": "TX",
+    "name": "Texas",
+    "taxYear": 2026,
+    "effectiveStart": "2026-01-01",
+    "effectiveEnd": "2026-12-31"
+  },
+  "packetPurpose": "Texas-only official-source evidence collection and review packet. This packet does not publish a canonical ruleset, add calculation parameters, or authorize runtime integration.",
+  "sourceManifest": "texas-2026-source-retrieval.json",
+  "coveragePolicy": {
+    "verifiedMeaning": "The conclusion is supported by retained, hash-verified official-source bytes or a reviewed official rendered source, applies to tax year 2026, and needs no uncollected fact for the stated component conclusion.",
+    "notApplicableMeaning": "A component is affirmatively inapplicable; this is distinct from a zero-dollar calculated tax.",
+    "unavailableMeaning": "Evidence or required facts do not establish the component. The amount must remain null and must never be substituted with zero.",
+    "previouslyVerifiedMeaning": "Not used by this packet. Historical or non-locally-verifiable material is not promoted to verified status."
+  },
+  "components": [
+    {
+      "id": "stateIncomeTax",
+      "coverage": "NOT_APPLICABLE",
+      "annualAmountCents": null,
+      "requiredForCompleteTotals": true,
+      "finding": "Texas state individual net-income tax does not apply to W-2 wages for tax year 2026.",
+      "modelRecommendation": "none",
+      "calculationScope": "household",
+      "requiredInputFacts": [],
+      "evidence": [
+        "texas-constitution-article-viii"
+      ],
+      "limitations": [
+        "This conclusion is limited to Texas state individual net-income tax. It does not resolve local taxes or unrelated employee payroll contributions."
+      ]
+    },
+    {
+      "id": "stateEmployeePayrollTax",
+      "coverage": "UNAVAILABLE",
+      "annualAmountCents": null,
+      "requiredForCompleteTotals": true,
+      "finding": "Texas unemployment-benefit taxes are employer-paid and may not be deducted from employee paychecks. Current TWC guidance identifies withholding tax and FICA as payroll-tax examples and identifies ordinary health/retirement benefits as voluntary. However, the supported W-2 input does not collect public-employer, retirement-system-membership, or plan-specific facts needed to establish exhaustive statewide employee-payroll coverage.",
+      "modelRecommendation": "requiresAdditionalInputs",
+      "calculationScope": null,
+      "requiredInputFacts": [],
+      "evidence": [
+        "twc-unemployment-benefits-faq",
+        "twc-texas-payday-law-deduction-summary",
+        "twc-texas-unemployment-compensation-act",
+        "twc-texas-unemployment-compensation-act-2025",
+        "twc-allowable-deductions-under-flsa",
+        "twc-salary-and-benefits"
+      ],
+      "missingEvidence": [
+        "A current authoritative Texas statewide inventory or statutory analysis establishing every employee-paid state payroll contribution applicable to 2026 W-2 wages, including governmental-employer and retirement-system-specific arrangements.",
+        "If a contribution applies, its employee-paid status, rate, wage base, employer class, retirement-system membership, plan-election or authorization facts, exemptions, and scope."
+      ],
+      "limitations": [
+        "Employer-paid unemployment tax is explicitly excluded from employee deductions.",
+        "Federal withholding and FICA are not Texas state payroll taxes and remain governed by separately approved federal rules.",
+        "Voluntary employee benefits are outside this tax-component scope.",
+        "No zero employee payroll amount is inferred from the unemployment exclusion or from voluntary-benefit guidance."
+      ]
+    },
+    {
+      "id": "localIncomeTax",
+      "coverage": "NOT_APPLICABLE",
+      "annualAmountCents": null,
+      "requiredForCompleteTotals": true,
+      "finding": "The official Comptroller STAR API returns current, non-superseded memorandum 9610803L stating that Texas and its political subdivisions impose no income tax and that individual income is not subject to Texas state or local income tax. The conclusion is corroborated by the current Texas constitutional prohibition on individual net-income tax.",
+      "modelRecommendation": "none",
+      "calculationScope": "household",
+      "requiredInputFacts": [],
+      "evidence": [
+        "texas-comptroller-star-9610803l",
+        "texas-constitution-article-viii"
+      ],
+      "limitations": [
+        "The STAR memorandum is dated 1996; its official API status is Current and superseded N, but reviewer attestation is still required before runtime use.",
+        "This conclusion covers local individual income tax only and does not establish local employee payroll-tax coverage."
+      ]
+    },
+    {
+      "id": "localEmployeePayrollTax",
+      "coverage": "UNAVAILABLE",
+      "annualAmountCents": null,
+      "requiredForCompleteTotals": true,
+      "finding": "No retained official statewide source establishes an exhaustive 2026 legal conclusion for every possible Texas county, city, school-district, or other local mandatory employee payroll levy. The income-tax evidence resolves local individual income tax only, not local employee payroll coverage.",
+      "modelRecommendation": "unavailable",
+      "calculationScope": null,
+      "requiredInputFacts": [
+        "zipCode or explicit city/county/school-district resolution is required for future local coverage resolution."
+      ],
+      "evidence": [
+        "twc-texas-payday-law-deduction-summary"
+      ],
+      "missingEvidence": [
+        "An authoritative statewide legal conclusion expressly covering local employee payroll levies, or an official jurisdiction resolver/data inventory.",
+        "If statewide absence is not established, locally retained official payroll-levy sources for each applicable resolved jurisdiction."
+      ],
+      "limitations": [
+        "The Texas Payday Law and FLSA deduction guidance are not exhaustive local tax surveys.",
+        "Do not substitute zero for this unavailable local component."
+      ]
+    }
+  ],
+  "partialTaxContract": {
+    "federalIncomeTax": "Calculated from separately approved federal rules.",
+    "socialSecurityAndMedicare": "Calculated from separately approved federal payroll rules.",
+    "stateIncomeTax": "NOT_APPLICABLE only for the Texas state individual net-income-tax component supported above.",
+    "stateEmployeePayrollTax": "UNAVAILABLE; do not infer zero from the employer-paid unemployment-tax exclusion, federal-tax examples, or voluntary-benefit guidance.",
+    "localIncomeTax": "NOT_APPLICABLE for the Texas local individual-income-tax component only when the component acceptance record receives reviewer attestation.",
+    "localEmployeePayrollTax": "UNAVAILABLE and null pending local resolver/data/evidence coverage.",
+    "knownTaxTakeHome": "Available from verified or not-applicable known components.",
+    "knownTaxSavings": "Available from verified or not-applicable known components.",
+    "completeTotals": "Unavailable while required state employee-payroll or local components are unresolved.",
+    "eventualIntegration": "Must retain the existing red partial-tax coverage indicator."
+  },
+  "acceptanceRecommendation": {
+    "status": "PARTIAL_ACCEPTANCE_RECOMMENDED_PENDING_REVIEWER_ATTESTATION",
+    "acceptedConclusion": "Texas state and local individual income taxes are not applicable to 2026 W-2 wages; Texas unemployment taxes are employer-paid and excluded from employee deductions.",
+    "notAcceptedAsComplete": [
+      "Texas statewide employee-paid payroll-tax coverage, including public-employer and retirement-system-specific applicability",
+      "Texas local employee payroll-tax coverage"
+    ],
+    "implementationReadiness": "NOT_READY_FOR_COMPLETE_TEXAS_REAL_RULE_IMPLEMENTATION",
+    "nextRequiredAction": "Reviewer must attest to the retained official evidence for the state/local individual-income-tax and unemployment-exclusion conclusions. Complete statewide employee-payroll and local employee-payroll evidence before any complete-total or production-rule implementation."
+  }
+}

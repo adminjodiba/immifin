@@ -1,0 +1,66 @@
+import { NextResponse } from "next/server";
+import { AuthError, isAuthError } from "@/lib/auth/errors";
+import { authErrorResponse } from "@/lib/auth/http";
+import {
+  createSavedScenario,
+  listSavedScenarios,
+} from "@/lib/finance/savedScenarioService";
+import {
+  validateScenarioName,
+  validateTakeHomePaySavingsScenarioInput,
+} from "@/lib/finance/savedScenarios";
+import { requireCapability } from "@/lib/subscription/requireCapability";
+import { resolveSubscriptionEntitlement } from "@/lib/subscription/resolveSubscriptionEntitlement";
+
+export const runtime = "nodejs";
+const MAX_BODY_BYTES = 20_000;
+
+async function requireScenarioUser() {
+  const profileWithRelations = await requireCapability("accessFinanceTakeHomePayScenarioPlanning");
+  const entitlement = resolveSubscriptionEntitlement({
+    profile: profileWithRelations.profile,
+    subscription: profileWithRelations.subscription,
+    clerkUserId: profileWithRelations.profile.clerk_user_id,
+  });
+  if (entitlement.tier !== "pro" && entitlement.tier !== "power") {
+    throw new AuthError("Saved scenarios require Pro.", 403);
+  }
+  return { profileId: profileWithRelations.profile.id, tier: entitlement.tier };
+}
+
+function errorResponse(error: unknown) {
+  if (isAuthError(error)) return authErrorResponse(error);
+  return NextResponse.json({ error: "Unable to complete the saved scenario request." }, { status: 500 });
+}
+
+export async function GET() {
+  try {
+    const user = await requireScenarioUser();
+    return NextResponse.json({ scenarios: await listSavedScenarios(user.profileId), limit: user.tier === "power" ? 20 : 5 });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const contentLength = Number(request.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) throw new AuthError("Scenario request is too large.", 400);
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) throw new AuthError("Scenario request is too large.", 400);
+    let body: unknown;
+    try { body = JSON.parse(raw); } catch { throw new AuthError("Scenario request is invalid.", 400); }
+    if (typeof body !== "object" || body === null || Array.isArray(body)) throw new AuthError("Scenario request is invalid.", 400);
+    const record = body as Record<string, unknown>;
+    if (Object.keys(record).some((key) => key !== "name" && key !== "input")) throw new AuthError("Scenario request is invalid.", 400);
+    const name = validateScenarioName(record.name);
+    if (!name.ok) throw new AuthError(name.error, 400);
+    const scenario = validateTakeHomePaySavingsScenarioInput(record.input);
+    if (!scenario.ok) throw new AuthError(scenario.error, 400);
+    const user = await requireScenarioUser();
+    const saved = await createSavedScenario({ profileId: user.profileId, tier: user.tier, name: name.name, scenarioInput: scenario.input, calculation: scenario.calculation });
+    return NextResponse.json({ scenario: saved, limit: user.tier === "power" ? 20 : 5 }, { status: 201 });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

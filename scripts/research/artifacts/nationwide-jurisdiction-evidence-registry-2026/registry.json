@@ -1,0 +1,4110 @@
+{
+  "schemaVersion": 1,
+  "registryId": "FIN-01-TAX-008A-nationwide-jurisdiction-evidence-registry-v8",
+  "taxYear": 2026,
+  "runtimeCoverageBoundary": "RESEARCH_STATUS_IS_NOT_RUNTIME_TAX_COVERAGE",
+  "payrollProgramEvidence": [
+    {
+      "jurisdiction": "AK",
+      "programId": "AK-employee-unemployment-insurance-2026",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-006A-payroll-program-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
+        "sha256": "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
+      },
+      "reviewerDecisionId": "FIN-01-TAX-006A-AK-UI-pending-review",
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED"
+    },
+    {
+      "jurisdiction": "WA",
+      "programId": "WA-paid-leave-2026",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-006A-payroll-program-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
+        "sha256": "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
+      },
+      "reviewerDecisionId": "FIN-01-TAX-006A-WA-PFML-pending-review",
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED"
+    },
+    {
+      "jurisdiction": "WA",
+      "programId": "WA-cares-2026",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-006A-payroll-program-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
+        "sha256": "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
+      },
+      "reviewerDecisionId": "FIN-01-TAX-006A-WA-CARES-pending-review",
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED"
+    }
+  ],
+  "records": [
+    {
+      "jurisdiction": "AL",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "AK",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005C-AK-2026-v2",
+        "sha256": "25bda5d0b977c1b672e697cfefe18872816f4ba5a2e48d154c50216402abb13e",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "State of Alaska DCCED Office of the State Assessor's Alaska Tax Facts states, \"There is no personal state income tax.\" Ordinary 2026 individual W-2 state wage income tax is recommended not applicable pending reviewer attestation and explicit production authorization.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "ak-direct-income-tax-authority-verification-2026",
+              "officialUrl": "https://www.commerce.alaska.gov/web/dcra/officeofthestateassessor/alaskataxfacts.aspx",
+              "retainedPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/alaska-direct-income-tax-authority-verification-2026.json",
+              "sha256": "202539ac50735a68e153dec8b0419ac4cd3d670a3a0c4b810ef9ba25a3a093a2",
+              "effectivePeriod": "Page revised November 4, 2026; applicable to tax year 2026 ordinary individual W-2 wage income"
+            },
+            {
+              "sourceId": "ak-mn-mmb-alaska-tax-corroboration",
+              "officialUrl": "https://mn.gov/mmb/assets/20260331a_tcm1059-736941.pdf",
+              "retainedPath": "sources/AK/mn-mmb-alaska-tax-corroboration.pdf",
+              "sha256": "754623c514dc5c59442e36cf13acc29e2a958e229bd91389d6061e9965e775bc",
+              "effectivePeriod": "2026 corroboration; not direct Alaska authority"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No statewide local wage-income conclusion is inferred from state income-tax treatment.",
+          "requiredInputFacts": [
+            "local jurisdiction"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "Alaska UI employee contribution: 2026 rate/wage-base context retained, but employee share, applicability, categories, exclusions, and rounding are unresolved.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [
+            {
+              "sourceId": "ak-ui-2026-rates",
+              "officialUrl": "https://labor.alaska.gov/estax/2026-experience-rates.html",
+              "retainedPath": "sources/AK/alaska-ui-2026-rates.html",
+              "sha256": "c980258b3d7c90c644a28c9122b64ef10fb58be5b8c938418ee4e50475bfa919",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "ak-ui-first-time-filers-2026",
+              "officialUrl": "https://dol.alaska.gov/estax/forms/2026_First_Time_Filers.pdf",
+              "retainedPath": "sources/AK/alaska-ui-first-time-filers-2026.pdf",
+              "sha256": "283aea8bc65d8911d000297704f91c526115fb57c8aab30bc48def67675a03b2",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "No separate employer-paid exclusion recommendation is ready beyond packet-specific research.",
+          "requiredInputFacts": [
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "AZ",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-008A-state-income-tax-evidence-v7",
+        "sha256": "3d55c4cdea3ae442da003f117efb6d3a14ef13cd5f7b120f4306f64d024d4127",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "2.5% flat tax beginning with federal adjusted gross income. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "requiredInputFacts": [
+            "AZ annual taxable/base income",
+            "full-year resident status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "AR",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "CA",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+        "sha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "2026 FTB Schedule X/Y/Z, ,900/,800 standard deductions, and 1% Mental Health Services Tax above ,000,000 taxable income are provisionally implemented for tax-before-credits under Standard W-2 Estimation Profile V2.0. Exemption-credit phaseouts and ordinary credits remain unresolved; runtime authorization is NOT granted.",
+          "requiredInputFacts": [
+            "CA full-year resident status",
+            "federal AGI",
+            "filing status"
+          ],
+          "evidence": [
+            {
+              "sourceId": "CA-FTB-2026-RATE-SCHEDULES",
+              "officialUrl": "https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/ca-2026-rate-schedules.pdf",
+              "sha256": "17d22dcf30285cc45c692f6c7ad2805593d95d5c264887da14156d4b992643b3",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "CA-FTB-2026-TAX-NEWS-INDEXING",
+              "officialUrl": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/october-2026/index.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/ca-2026-tax-news.html",
+              "sha256": "9f138c312ad93bf32011bf74906d19e50f147bb5598d8cc43da1f6f1c778fa5e",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 California personal/dependent exemption-credit phaseout rules, ordinary credit eligibility, and external reviewer attestation.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010 retained FTB 2026 rate schedules PDF and October 2026 Tax News indexing notice"
+            ],
+            "alternativesAttempted": [
+              "Direct FTB official file capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Normalize 2026 exemption-credit phaseouts and complete formal reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010 retained FTB 2026 captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010 retained FTB 2026 captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Keep state employee payroll programs (including CA SDI/PFL) tracked independently from income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010 retained FTB 2026 captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010 retained FTB 2026 captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010 retained FTB 2026 captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "CO",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
+        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "4.4% flat tax using Colorado taxable income / modified federal taxable income. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "requiredInputFacts": [
+            "CO annual taxable/base income",
+            "full-year resident status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "CT",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "DE",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "DC",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "FL",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-FL-2026-v1",
+        "sha256": "2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Florida Department of Revenue states Florida does not impose a personal income tax; ordinary W-2 wage income-tax component is recommended not applicable pending reviewer attestation.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "fl-personal-income-tax-faq",
+              "officialUrl": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+              "retainedPath": "sources/FL/florida-personal-income-tax-faq.html",
+              "sha256": "82abbc207a44e3edd784921230f88dbaaa610b659bbcb9b9ea733d0d780be43c",
+              "effectivePeriod": "Current guidance retrieved for 2026 research"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No statewide local wage-income conclusion is inferred from state income-tax treatment.",
+          "requiredInputFacts": [
+            "local jurisdiction"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this registry.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Florida reemployment tax is documented as employer-paid; narrow employee-deduction exclusion pending review.",
+          "requiredInputFacts": [
+            "employment classification"
+          ],
+          "evidence": [
+            {
+              "sourceId": "fl-reemployment-tax",
+              "officialUrl": "https://floridarevenue.com/taxes/taxesfees/pages/reemployment.aspx",
+              "retainedPath": "sources/FL/florida-reemployment-tax.html",
+              "sha256": "43168d69bfa2c9c06736fcb2fbb61876be87297d5cbcd36e97ce53326c69622a",
+              "effectivePeriod": "Current guidance retrieved for 2026 research"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "GA",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v6",
+        "sha256": "d3bf2088be78f1cb143defb1b4c6f5ff8999bc32e7b6801f0fb151123d59a930",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Standard W-2 Profile V1.0 automatically applies the $15,000/$30,000 standard deduction, $5,000 qualifying-dependent deduction, and 4.99% rate without state-tax-return inputs for full-year resident ordinary W-2 households at federal AGI of $20,000 or more. Below $20,000, Georgia low-income-credit calculation parameters are not retained. Itemization, special exclusions, and residency allocation remain unsupported.",
+          "requiredInputFacts": [
+            "filing status",
+            "full-year resident status",
+            "ordinary W-2 income",
+            "qualifying dependent/child facts",
+            "canonical federal income or profile pre-tax safeguard"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Georgia low-income-credit calculation parameters for federal AGI below $20,000, plus excluded itemization, special exclusions, and residency allocation.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007B retained official-source packet",
+              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review",
+              "2026 ERSGA HB 463 notice",
+              "2026 NFC Georgia withholding formula"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, deduction, exemption, and credit authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review Georgia low-income-credit calculation parameters before expanding below the $20,000 federal-AGI boundary; do not infer tax-return facts."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "HI",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "ID",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
+        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Flat-rate structure requires complete current Idaho annual-return parameters. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "requiredInputFacts": [
+            "ID annual taxable/base income",
+            "full-year resident status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "IL",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-008A-state-income-tax-evidence-v7",
+        "sha256": "3d55c4cdea3ae442da003f117efb6d3a14ef13cd5f7b120f4306f64d024d4127",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Bounded Standard W-2 Profile support is implemented pending review: 4.95% of Illinois base income after the retained $2,925 taxpayer/spouse/dependent exemption allowance at or below $250,000 non-MFJ / $500,000 MFJ federal AGI. It requires explicit full-year residency plus confirmations of no Schedule M modifications and no unsupported Illinois credits.",
+          "requiredInputFacts": [
+            "filing status",
+            "full-year resident status",
+            "ordinary W-2 income",
+            "qualifying dependent count",
+            "canonical federal income or profile pre-tax safeguard",
+            "IL-2026-noStateModificationsConfirmed",
+            "IL-2026-noUnsupportedCreditsConfirmed"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Illinois Schedule M modifications and credits (including EITC/Expanded EITC and property-tax credit) cannot be inferred from the ordinary W-2 profile.",
+            "sourcesExamined": [
+              "FIN-01-TAX-008A retained official-source packet",
+              "Illinois 2026 IL-1040 instructions and Schedule IL-E/EITC instructions retained in the packet"
+            ],
+            "alternativesAttempted": [
+              "Explicit confirmation-gated bounded resident W-2 profile"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Expand only with source-backed Schedule M and credit eligibility facts; do not treat absent Illinois credits or modifications as zero."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "IN",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
+        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Flat-rate federal-AGI-based state income tax with county income-tax interaction. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "requiredInputFacts": [
+            "IN annual taxable/base income",
+            "full-year resident status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "County income tax requires county of residence on the applicable date and separate county-rate resolver.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "County income tax requires county of residence on the applicable date and separate county-rate resolver.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "IA",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v5",
+        "sha256": "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "The profile can use canonical federal taxable income but final Iowa liability remains unavailable: retained evidence does not establish all ordinary credit eligibility inputs, including age/blind and federal-credit-dependent paths, and those taxes are not silently zeroed.",
+          "requiredInputFacts": [
+            "filing status",
+            "full-year resident status",
+            "ordinary W-2 income",
+            "qualifying dependent/child facts",
+            "canonical federal income or profile pre-tax safeguard"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "The profile can use canonical federal taxable income but final Iowa liability remains unavailable: retained evidence does not establish all ordinary credit eligibility inputs, including age/blind and federal-credit-dependent paths, and those taxes are not silently zeroed.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007B retained official-source packet",
+              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, deduction, exemption, and credit authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review missing official return/credit parameters before expanding the profile; do not infer tax-return facts."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "KS",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+        "sha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Statutory Kansas federal-AGI starting point (K.S.A. 79-32,117), standard deductions (,605/,240/,120/,180), ordinary personal/dependent/HOH exemptions (,160/,320/,320), and 2024-and-later rates (5.20%/5.58%) are provisionally implemented for tax-before-credits under Standard W-2 Estimation Profile V2.0. Individual credits remain unresolved; runtime authorization is NOT granted.",
+          "requiredInputFacts": [
+            "KS full-year resident status",
+            "federal AGI",
+            "filing status",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "KS-KSA-79-32-110",
+              "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0110.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010A/ks-79-32-110.html",
+              "sha256": "09a3780223f6adc47c541dbc4b26f6a7b1a656cd65728ecf16788db27e835102",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "KS-KSA-79-32-110B",
+              "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0110b.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010A/ks-79-32-110b.html",
+              "sha256": "358e45e5b65a01c7092c61c8f1ff06a08e6fbc2c2832d59d80893670c4bb5f29",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "KS-KSA-79-32-117",
+              "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0117.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010A/ks-79-32-117.html",
+              "sha256": "39b6021effd34cf8c2c0de299d9e4a4981c6520ecb6d06914c18549cc45b6577",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "KS-KSA-79-32-119",
+              "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0119.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010B/ks-79-32-119-current.html",
+              "sha256": "c46b4dddb4b189ea96a3e109334e207341884466b00bc773cfc0722044992ccd",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "KS-KSA-79-32-121B",
+              "officialUrl": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0121b.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010B/ks-79-32-121b.html",
+              "sha256": "c11c66f6ff4241650a40b84cbe159804eab583ba1d4622e81e4adf6a2350db62",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "KS-2026-HB-2029",
+              "officialUrl": "https://www.kslegislature.gov/li/b2025_26/measures/hb2029/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010B/ks-2026-hb-2029.html",
+              "sha256": "bb85a801a0f2c5f5ffb72106bd3607dec726d7c9915cd9c6a8b3c741037f546a",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "KS-2026-HB-2629-DIED",
+              "officialUrl": "https://www.kslegislature.gov/li/b2025_26/measures/hb2629/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010B/ks-hb2629-status.html",
+              "sha256": "32fc19d52e8889719988b0a1ae2da1079a62c352e0c0e1fc0e701b7ed93015bb",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Kansas individual credit eligibility/amounts, final KDOR K-40 instruction verification, and external reviewer attestation.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010A/010B retained Kansas statutes (79-32,110/110b/117/119/121b), enacted HB 2029, and died HB 2629 status"
+            ],
+            "alternativesAttempted": [
+              "Official Kansas Revisor of Statutes and Kansas Legislature captures"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Capture final 2026 K-40 instructions when TLS-accessible and complete formal reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010A/010B retained Kansas statutory captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010A/010B retained Kansas statutory captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Keep state employee payroll programs (including CA SDI/PFL) tracked independently from income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010A/010B retained Kansas statutory captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010A/010B retained Kansas statutory captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-010A/010B retained Kansas statutory captures"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "KY",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
+        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Flat-rate state tax with material reciprocity and local occupational/license-tax interaction. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "requiredInputFacts": [
+            "KY annual taxable/base income",
+            "full-year resident status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "Local occupational/license taxes may depend on work and residence locality; geographic resolver required.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local occupational/license taxes may depend on work and residence locality; geographic resolver required.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "LA",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v5",
+        "sha256": "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Rate model is retained at 3%, but a complete 2026 ordinary-resident taxable-income bridge and confirmed indexed deduction parameters are not retained; final Standard W-2 liability remains unavailable.",
+          "requiredInputFacts": [
+            "filing status",
+            "full-year resident status",
+            "ordinary W-2 income",
+            "qualifying dependent/child facts",
+            "canonical federal income or profile pre-tax safeguard"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Rate model is retained at 3%, but a complete 2026 ordinary-resident taxable-income bridge and confirmed indexed deduction parameters are not retained; final Standard W-2 liability remains unavailable.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007B retained official-source packet",
+              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, deduction, exemption, and credit authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review missing official return/credit parameters before expanding the profile; do not infer tax-return facts."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "ME",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "MD",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "MA",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "MI",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
+        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Annual individual rate determination; city income-tax interaction is material. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "requiredInputFacts": [
+            "MI annual taxable/base income",
+            "full-year resident status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "Michigan city income tax may apply; city residence/work-location resolver required.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Michigan city income tax may apply; city residence/work-location resolver required.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "MN",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "MS",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-008A-state-income-tax-evidence-v7",
+        "sha256": "d3bf2088be78f1cb143defb1b4c6f5ff8999bc32e7b6801f0fb151123d59a930",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Standard W-2 Profile V1.0 automatically applies retained standard deduction, personal exemption, dependent exemption, and the separate $10,000 zero-rate band for single/MFS/HOH ordinary W-2 residents at the retained 2026 4.0% excess rate. MFJ remains unavailable because Mississippi permits taxpayer-selected allocation of joint deductions between spouses.",
+          "requiredInputFacts": [
+            "filing status",
+            "full-year resident status",
+            "ordinary W-2 income",
+            "qualifying dependent/child facts",
+            "canonical federal income or profile pre-tax safeguard"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Taxpayer-selected Mississippi MFJ deduction allocation between spouses.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007B retained official-source packet",
+              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review",
+              "2026 Mississippi Form 89-700 withholding instructions",
+              "Mississippi individual income-tax FAQ retained as stale/conflicting 4.4% guidance"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, deduction, exemption, and credit authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review officially supported Mississippi MFJ deduction-allocation treatment before expanding the profile; do not infer a taxpayer election."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "MO",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "MT",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "NE",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "NV",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-NV-2026-v1",
+        "sha256": "2a2acc1a485a5e367254b0a676391becdce5b01c92fb359068e4d68524c5ef3a",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Nevada Department of Taxation retained guidance identifies no state income tax; ordinary individual W-2 wage income tax is recommended not applicable pending reviewer attestation.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "nv-income-tax",
+              "officialUrl": "https://tax.nv.gov/FAQs/General_Questions/Does_Nevada_have_a_state_income_tax_/",
+              "retainedPath": "sources/NV/nevada-income-tax.html",
+              "sha256": "ba084c29cb71d19ceb4837d5a80df10e22f04f46c13b6367525c148fd35fb552",
+              "effectivePeriod": "Current guidance retrieved for 2026 research"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No statewide local wage-income conclusion is inferred from state income-tax treatment.",
+          "requiredInputFacts": [
+            "local jurisdiction"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this registry.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "No separate employer-paid exclusion recommendation is ready beyond packet-specific research.",
+          "requiredInputFacts": [
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "NH",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005B-NH-2026-v2",
+        "sha256": "0d0e2e08ee3362771019cc46695b48670aff0345d8ee1ecf3fe8306ff5e0d4e7",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "New Hampshire RSA chapter 77 (Taxation of Incomes) is repealed in its entirety effective January 1, 2025. The repealed chapter was the historical interest-and-dividends tax; this is retained statutory support for the 2026 absence of that tax and supports the narrow ordinary W-2 wage-income no-tax recommendation pending reviewer attestation.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "nh-rsa-77-repealed",
+              "officialUrl": "https://www.gencourt.state.nh.us/rsa/html/V/77/77-mrg.htm",
+              "retainedPath": "sources/NH/new-hampshire-rsa-77-repealed.html",
+              "sha256": "ee47f4063c84be2d86e84542932cc7b39e8ac767491c1b14382e2c8f0dd0d938",
+              "effectivePeriod": "Effective January 1, 2025; applicable during 2026"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No statewide local wage-income conclusion is inferred from state income-tax treatment.",
+          "requiredInputFacts": [
+            "local jurisdiction"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this registry.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "No separate employer-paid exclusion recommendation is ready beyond packet-specific research.",
+          "requiredInputFacts": [
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "NJ",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "NM",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "NY",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "NC",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v5",
+        "sha256": "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Standard W-2 Profile V1.0 automatically applies the standard deduction, statutory child deduction by filing status/federal AGI/qualifying-child count, and 3.99% rate for ordinary full-year-resident W-2 households. Itemization, exceptional additions/subtractions, credits outside the profile, and residency allocation remain unsupported.",
+          "requiredInputFacts": [
+            "filing status",
+            "full-year resident status",
+            "ordinary W-2 income",
+            "qualifying dependent/child facts",
+            "canonical federal income or profile pre-tax safeguard"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Standard W-2 Profile V1.0 automatically applies the standard deduction, statutory child deduction by filing status/federal AGI/qualifying-child count, and 3.99% rate for ordinary full-year-resident W-2 households. Itemization, exceptional additions/subtractions, credits outside the profile, and residency allocation remain unsupported.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007B retained official-source packet",
+              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, deduction, exemption, and credit authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review missing official return/credit parameters before expanding the profile; do not infer tax-return facts."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "ND",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "OH",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
+        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "0% through $26,050, then $332 plus 2.75% of excess; municipal and school-district systems apply. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "requiredInputFacts": [
+            "OH annual taxable/base income",
+            "full-year resident status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "Municipal income tax and school-district income tax require work/residence and school-district resolver facts.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Municipal income tax and school-district income tax require work/residence and school-district resolver facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "OK",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "OR",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "PA",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v5",
+        "sha256": "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Standard W-2 Profile V1.0 derives Pennsylvania taxable compensation for ordinary full-year-resident W-2 salary scenarios from annual gross compensation, preserves traditional retirement deferrals, and subtracts only explicit supported pre-tax health/benefit deductions. An actual PA W-2 Box 16 amount remains an optional authoritative override and is mutually exclusive with a derived health/benefit reduction for the same earner. Schedule SP uses the official annually rounded whole-dollar eligibility-income table under the profile?s no-other-income assumption. Local EIT/LST remains unresolved separately.",
+          "requiredInputFacts": [
+            "filing status",
+            "full-year resident status",
+            "per-earner annual W-2 gross compensation",
+            "optional per-earner PA W-2 Box 16 override when available",
+            "explicit supported Pennsylvania pre-tax health/benefit deduction when applicable to derived compensation",
+            "qualifying child facts",
+            "no other eligibility income under Standard W-2 Profile V1.0",
+            "canonical federal income or profile pre-tax safeguard"
+          ],
+          "evidence": [
+            {
+              "sourceId": "PA-DOR-tax-forgiveness",
+              "officialUrl": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/tax-forgiveness",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-tax-forgiveness.html",
+              "sha256": "89d35504414a91347570c782096849ff4c2114000c1ceeb1422b21296a3c8e5e",
+              "effectivePeriod": "Schedule SP Tax Forgiveness program currently published; table retained in REV-631."
+            },
+            {
+              "sourceId": "PA-DOR-REV-631",
+              "officialUrl": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/rev-631.pdf",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-rev-631-tax-forgiveness.pdf",
+              "sha256": "9e1a30a0e46a1486d3610792712a8ce0be8694cd935015925110717458b72c39",
+              "effectivePeriod": "Official Schedule SP eligibility-income and tax-back table; retained continued program table."
+            },
+            {
+              "sourceId": "PA-DOR-gross-compensation",
+              "officialUrl": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-gross-compensation.html",
+              "sha256": "20c2bd8e8acbea7f7769047cf31aede0df0831c4c9d2c768be44e805a68942df",
+              "effectivePeriod": "Current PA Personal Income Tax Guide; Pennsylvania taxable-compensation and Box 16 treatment."
+            },
+            {
+              "sourceId": "PA-DOR-REV-581",
+              "officialUrl": "https://www.revenue.pa.gov/FormsandPublications/FormsforIndividuals/PIT/Documents/rev-581.pdf",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-rev-581-official.pdf",
+              "sha256": "d4ec277d1c68c6192316c001845a16f1d69e9c0cab88a0a306b2cab3117978ac",
+              "effectivePeriod": "Official Pennsylvania personal income tax rate notice retained for the 2026 annual-estimate research packet."
+            }
+          ],
+          "unresolved": {
+            "missingFact": "PA Schedule SP remains unavailable for married filing separately, a taxpayer potentially claimed by another taxpayer, or any scenario with other eligibility income. Pennsylvania compensation also remains unavailable when a supplied Box 16 override is paired with a derived health/benefit deduction or a supplied material compensation fact is invalid. Local earned-income tax/local services tax coverage remains separate.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007C retained official-source packet",
+              "FIN-01-TAX-007E PA Department of Revenue Tax Forgiveness, REV-631, compensation guide, and rate packet"
+            ],
+            "alternativesAttempted": [
+              "Parameter-level official tax-forgiveness table",
+              "Official Pennsylvania W-2 compensation treatment"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Retain the bounded Box 16/no-other-income calculation; obtain additional household and local-geography facts before expanding Schedule SP or local coverage."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "Local earned income tax and local services tax require residence/work-location resolver facts.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local earned income tax and local services tax require residence/work-location resolver facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "RI",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "SC",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "SD",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-SD-2026-v1",
+        "sha256": "18784bd153bba85d4f54ccfb4c4b8d2e66d0631ffda42947aa3214090401d566",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "South Dakota Department of Revenue states South Dakota is one of seven states that does not impose a state income tax; ordinary W-2 wage income tax is recommended not applicable pending reviewer attestation.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "sd-taxes",
+              "officialUrl": "https://dor.sd.gov/individuals/taxes/",
+              "retainedPath": "sources/SD/south-dakota-taxes.html",
+              "sha256": "31ff945c62311dd40e236712f58742679b354763837af0573d71341d0facfcbf",
+              "effectivePeriod": "Current guidance retrieved for 2026 research"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No statewide local wage-income conclusion is inferred from state income-tax treatment.",
+          "requiredInputFacts": [
+            "local jurisdiction"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this registry.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "No separate employer-paid exclusion recommendation is ready beyond packet-specific research.",
+          "requiredInputFacts": [
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "TN",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-TN-2026-v1",
+        "sha256": "6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Tennessee Department of Revenue states the Hall income tax was fully repealed for tax years beginning on or after January 1, 2021; its former tax did not apply to salaries, wages, or commissions. Ordinary 2026 W-2 state wage income tax is recommended not applicable pending reviewer attestation.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "tn-hall-income-tax",
+              "officialUrl": "https://www.tn.gov/content/dam/tn/revenue/documents/tax_manuals/august-2022/Hall-Income-Tax.pdf",
+              "retainedPath": "sources/TN/tn-hall-income-tax.pdf",
+              "sha256": "8ab4244c3bd41aebbcd9ccf34f9e9ddd8f8fd2acdd0908717a8409d11eb67192",
+              "effectivePeriod": "Tax years beginning on or after January 1, 2021; retained for 2026 research"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No statewide local wage-income conclusion is inferred from state income-tax treatment.",
+          "requiredInputFacts": [
+            "local jurisdiction"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this registry.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Tennessee unemployment tax is documented as employer-paid; narrow employee-deduction exclusion pending review.",
+          "requiredInputFacts": [
+            "employment classification"
+          ],
+          "evidence": [
+            {
+              "sourceId": "tn-ui-tax",
+              "officialUrl": "https://www.tn.gov/workforce/employers/tax-and-premium-rates.html",
+              "retainedPath": "sources/TN/tennessee-ui-tax.html",
+              "sha256": "bd4c144cd61015e7ebc31fafbf8408da6c38bd84aa972f7777f7fe921e34ac97",
+              "effectivePeriod": "Current guidance retrieved for 2026 research"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "TX",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+        "sha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Texas state individual net-income tax does not apply to 2026 W-2 wages. Consolidated from the original 004D acceptance record.",
+          "requiredInputFacts": [],
+          "evidence": [],
+          "unresolved": null,
+          "priorAcceptanceLineage": {
+            "acceptanceRecord": {
+              "id": "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
+              "path": "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
+              "sha256": "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
+            },
+            "evidencePacket": {
+              "id": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+              "path": "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
+              "sha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
+            },
+            "componentDecision": "stateIncomeTax",
+            "status": "ACCEPTANCE_READY_PENDING_REVIEWER_ATTESTATION",
+            "intentionalDowngrade": null
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Texas and its political subdivisions impose no individual income tax for the stated 2026 W-2 scope. Consolidated from the original 004D acceptance record; no ZIP, city, or county fact is required for this narrow statewide local-income conclusion.",
+          "requiredInputFacts": [],
+          "evidence": [],
+          "unresolved": null,
+          "priorAcceptanceLineage": {
+            "acceptanceRecord": {
+              "id": "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
+              "path": "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
+              "sha256": "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
+            },
+            "evidencePacket": {
+              "id": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+              "path": "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
+              "sha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
+            },
+            "componentDecision": "localIncomeTax",
+            "status": "ACCEPTANCE_READY_PENDING_REVIEWER_ATTESTATION",
+            "intentionalDowngrade": null
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this registry.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Texas unemployment-benefit taxes are employer-paid and excluded from employee deductions. Consolidated from the original 004D acceptance record; this exclusion does not resolve statewide employee payroll coverage.",
+          "requiredInputFacts": [],
+          "evidence": [],
+          "unresolved": null,
+          "priorAcceptanceLineage": {
+            "acceptanceRecord": {
+              "id": "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
+              "path": "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
+              "sha256": "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
+            },
+            "evidencePacket": {
+              "id": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+              "path": "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
+              "sha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
+            },
+            "componentDecision": "texasUnemploymentEmployerPaidExclusion",
+            "status": "ACCEPTANCE_READY_PENDING_REVIEWER_ATTESTATION",
+            "intentionalDowngrade": null
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "UT",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
+        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Flat-tax framework with taxpayer/dependent credits and phaseout mechanics. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "requiredInputFacts": [
+            "UT annual taxable/base income",
+            "full-year resident status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax batch.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "FIN-01-TAX-007A retained official-source batch artifact"
+            ],
+            "alternativesAttempted": [
+              "Official annual-return, rate, and local-tax authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "VT",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "VA",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "WA",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-WA-2026-v1",
+        "sha256": "064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Washington DOR says Washington has no individual income tax through 2026, and RCW 1.90.100 prohibits state and local personal-income taxation subject to the statute's stated future exception. Ordinary 2026 W-2 wage income tax is recommended not applicable pending reviewer attestation.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "wa-income-tax",
+              "officialUrl": "https://dor.wa.gov/taxes-rates/income-tax",
+              "retainedPath": "sources/WA/washington-income-tax.html",
+              "sha256": "4e6764f0cfce3b573454a9c7f97543aba610ece4b3549c4271d2f78350dae9ba",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "wa-personal-income-prohibition",
+              "officialUrl": "https://app.leg.wa.gov/RCW/default.aspx?cite=1.90.100",
+              "retainedPath": "sources/WA/washington-personal-income-prohibition.html",
+              "sha256": "10ada5fd192710b66056b219eb68bb38eafbd5cccfbef6b8dff631c37829c467",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Washington RCW 1.90.100 is retained as state-level prohibition evidence for local individual personal income taxation, pending review.",
+          "requiredInputFacts": [
+            "local jurisdiction"
+          ],
+          "evidence": [
+            {
+              "sourceId": "wa-personal-income-prohibition",
+              "officialUrl": "https://app.leg.wa.gov/RCW/default.aspx?cite=1.90.100",
+              "retainedPath": "sources/WA/washington-personal-income-prohibition.html",
+              "sha256": "10ada5fd192710b66056b219eb68bb38eafbd5cccfbef6b8dff631c37829c467",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "Washington Paid Leave (1.13% 2026 premium, capped by the 2026 Social Security cap) and WA Cares (0.58% employee premium) are independently documented but calculation-unready pending full applicability, exemption, employer-fact, wage-definition, and rounding rules. Paid Leave maximum employee withholding must be distinguished from employers voluntarily paying some or all of that employee share.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [
+            {
+              "sourceId": "wa-paid-leave-2026",
+              "officialUrl": "https://paidleave.wa.gov/2026-premium-rate/",
+              "retainedPath": "sources/WA/washington-paid-leave-2026-paycheck-insert.pdf",
+              "sha256": "5c8f5a951fff223c8d16ec9c2355f049c89c8c40545ed2d785b35551ff802de3",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "wa-paid-leave-estimator",
+              "officialUrl": "https://paidleave.wa.gov/estimate-your-paid-leave-payments/",
+              "retainedPath": "sources/WA/washington-paid-leave-estimator.html",
+              "sha256": "022de0ad893892053cab2dc76ae83352ae9f4c768e0e2161b6a2adcadde18484",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "wa-cares-employer-role",
+              "officialUrl": "https://wacaresfund.wa.gov/so/node/304",
+              "retainedPath": "sources/WA/washington-wa-cares-employer-role.html",
+              "sha256": "bc36dc7217ecf5d80c94339c8b6a4bc83afccecdad3fe5268ccd21ec104052a9",
+              "effectivePeriod": "Current guidance retrieved for 2026 research"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "No separate employer-paid exclusion recommendation is ready beyond packet-specific research.",
+          "requiredInputFacts": [
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "WV",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "WI",
+      "researchStatus": "NOT_RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": null,
+      "components": []
+    },
+    {
+      "jurisdiction": "WY",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005B-WY-2026-v2",
+        "sha256": "2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Wyoming Statutes ? 39-12-101 reserves to the state the field of income, earning, and wage-or-other-income taxes. Retained Wyoming ACFR is corroborative tax-structure context. Ordinary 2026 W-2 state wage income tax is recommended not applicable pending reviewer attestation.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "wy-title-39",
+              "officialUrl": "https://www.wyoleg.gov/statutes/compress/title39.pdf",
+              "retainedPath": "sources/WY/wy-title-39.pdf",
+              "sha256": "f5d0b10433ddd2e7b135e3f53a87496f0bd705dcd1981807a70478a6ce338ede",
+              "effectivePeriod": "Current statute retained for 2026 research"
+            },
+            {
+              "sourceId": "wy-acfr-2025",
+              "officialUrl": "https://sao.wyo.gov/wp-content/uploads/2026/01/2025-ACFR-12.22.25.pdf",
+              "retainedPath": "sources/WY/wy-2025-acfr.pdf",
+              "sha256": "020892c90b715ab8dcba19db0971441e75ac7cdabb7c90ec76e0b7ab5532d232",
+              "effectivePeriod": "2025 ACFR published January 2026; corroborative context"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "NOT_APPLICABLE_PENDING_REVIEW",
+          "finding": "Wyoming Statutes ? 39-12-101 expressly prohibits counties, cities, towns, and other political subdivisions from imposing, levying, or collecting income, earning, or wage-or-other-income taxes. No county, city, ZIP, or other local resolver fact is required for this wage-income conclusion pending reviewer attestation.",
+          "requiredInputFacts": [],
+          "evidence": [
+            {
+              "sourceId": "wy-title-39",
+              "officialUrl": "https://www.wyoleg.gov/statutes/compress/title39.pdf",
+              "retainedPath": "sources/WY/wy-title-39.pdf",
+              "sha256": "f5d0b10433ddd2e7b135e3f53a87496f0bd705dcd1981807a70478a6ce338ede",
+              "effectivePeriod": "Current statute retained for 2026 research"
+            }
+          ],
+          "unresolved": null
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this registry.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Statewide legal authority establishing local individual wage-income-tax treatment or an explicit local-tax prohibition.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Statewide statutory and municipal-authority sources where retrievable"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Research statewide delegation/prohibition authority and then any identified exception; do not infer from state income-tax status."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "No separate employer-paid exclusion recommendation is ready beyond packet-specific research.",
+          "requiredInputFacts": [
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "Existing packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific official pages retained for AK/WA/FL/TN"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Review each independently supported program; preserve null coverage for all remaining programs."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Employment applicability is a separate evidence question and is not presumed from an ordinary W-2 label.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Employment-category applicability for each unresolved component.",
+            "sourcesExamined": [
+              "FIN-01-TAX-004E employment-applicability checkpoint",
+              "Packet-specific official sources"
+            ],
+            "alternativesAttempted": [
+              "Program-specific guidance"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain source-specific private/public/federal employment coverage and exemption facts before implementation."
+          }
+        }
+      ]
+    }
+  ],
+  "stateIncomeTaxEvidence": [
+    {
+      "jurisdiction": "GA",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "IMPLEMENTED",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "CALCULABLE",
+        "creditsAndPhaseouts": "PARTIAL",
+        "standardW2EstimationProfile": "IMPLEMENTED",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "IA",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "PARTIAL",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "PARTIAL",
+        "standardW2EstimationProfile": "UNAVAILABLE",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "CALCULABLE",
+        "creditsAndPhaseouts": "PARTIAL",
+        "standardW2EstimationProfile": "IMPLEMENTED",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "LA",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "UNAVAILABLE",
+        "taxBeforeCredits": "UNAVAILABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "UNAVAILABLE",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "PARTIAL",
+        "supportedAnnualLiability": "PARTIAL",
+        "creditsAndPhaseouts": "PARTIAL",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "IMPLEMENTED",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "CALCULABLE",
+        "creditsAndPhaseouts": "IMPLEMENTED",
+        "standardW2EstimationProfile": "IMPLEMENTED",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "IMPLEMENTED",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "CALCULABLE",
+        "creditsAndPhaseouts": "PARTIAL",
+        "standardW2EstimationProfile": "IMPLEMENTED",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    }
+  ]
+}
