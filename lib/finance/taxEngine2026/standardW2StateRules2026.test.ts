@@ -147,6 +147,17 @@ describe("FIN-01-TAX-012 / FIN-01-TAX-013 — Extended 2026 Standard W-2 State R
     const meFullPhaseout = estimateStandardW2StateIncomeTax2026("ME", makeInput("ME", 466_000), baseProfile);
     assert.equal(meFullPhaseout.taxableIncomeCents, dollars(466_000));
 
+    // ME 2026 2% Income Tax Surcharge (Rev. May 20, 2026 Note 1): >$1,000,000 Single, >$750,000 MFS, >$1,500,000 MFJ/HOH
+    const meSingle1_2m = estimateStandardW2StateIncomeTax2026("ME", makeInput("ME", 1_200_000), baseProfile);
+    // Base schedule on $1.2M: $4,117 + 7.15% * ($1,200,000 - $64,850) = $85,280.23; + 2% * $200,000 ($4,000) = $89,280.23
+    assert.equal(meSingle1_2m.taxBeforeCreditsCents, 8_928_023);
+    const meMfs800k = estimateStandardW2StateIncomeTax2026("ME", makeInput("ME", 800_000, "marriedFilingSeparately"), baseProfile);
+    // Base schedule on $800k: $4,117 + 7.15% * ($800,000 - $64,850) = $56,680.23; + 2% * $50,000 ($1,000) = $57,680.23
+    assert.equal(meMfs800k.taxBeforeCreditsCents, 5_768_023);
+    const meMfj1_6m = estimateStandardW2StateIncomeTax2026("ME", makeInput("ME", 1_600_000, "marriedFilingJointly", true), baseProfile);
+    // Base schedule on $1.6M: $8,237 + 7.15% * ($1,600,000 - $129,750) = $113,359.88; + 2% * $100,000 ($2,000) = $115,359.88
+    assert.equal(meMfj1_6m.taxBeforeCreditsCents, 11_535_988);
+
     // WI dependent filer: $0 self exemption + sliding-scale std ded ($13,374 at $25k wages) -> $11,626 taxable -> 3.5% = $406.91
     const wiDep = estimateStandardW2StateIncomeTax2026("WI", makeInput("WI", 25_000), { ...baseProfile, taxpayerCanBeClaimedAsDependent: true });
     assert.equal(wiDep.taxBeforeCreditsCents, 40_690);
@@ -243,5 +254,18 @@ describe("FIN-01-TAX-012 / FIN-01-TAX-013 — Extended 2026 Standard W-2 State R
       taxingSupported += 1;
     }
     assert.equal(taxingSupported, 42); // 42 taxing + 9 no-income-tax = 51 / 51
+  });
+
+  it("enforces strict tax-year isolation and never silently falls back to 2026 rules (FIN-01-ARCH-001)", () => {
+    const unsupportedYearInput = {
+      ...makeInput("CA", 100_000),
+      taxYear: 2027 as unknown as 2026,
+    };
+    const res = estimateStandardW2StateIncomeTax2026("CA", unsupportedYearInput, baseProfile);
+    assert.equal(res.finalEstimatedAnnualLiabilityCalculable, false);
+    assert.equal(res.annualEstimatedStateIncomeTaxCents, null);
+    assert.equal(res.taxBeforeCreditsCents, null);
+    assert.deepEqual(res.missingFactKeys, ["taxYear"]);
+    assert.match(res.unsupportedReason ?? "", /2027/);
   });
 });

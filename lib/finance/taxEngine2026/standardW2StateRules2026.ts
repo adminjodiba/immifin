@@ -1,6 +1,5 @@
 import { addCents, scaleCents, subtractCents, type MoneyCents } from "@/lib/finance/calculationFoundation";
 import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
-import { TAX_YEAR_2026_DEPENDENT_CREDITS_RULESET } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
 import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
 import type { StateOrDistrictCode, TaxEngine2026Input } from "./contracts";
 import type { StandardW2EstimatedStateIncomeTax2026, StandardW2ProfileInput } from "./standardW2EstimationProfile2026";
@@ -605,7 +604,8 @@ function estimateOrdinaryFederalIncomeTax2026Cents(
   federal: FederalIncomePair,
   profile: StandardW2ProfileInput,
 ): MoneyCents {
-  const ruleset = getTakeHomePayRuleset(input.taxYear) ?? TAX_YEAR_2026_DEPENDENT_CREDITS_RULESET;
+  const ruleset = getTakeHomePayRuleset(input.taxYear);
+  if (!ruleset) throw new Error(`No federal W-2 ruleset exists for ${input.taxYear}.`);
   const brackets = ruleset.federalBracketsByStatus[input.filingStatus];
   let remaining = federal.taxable;
   let lower = 0;
@@ -972,13 +972,25 @@ export function estimateExtendedStandardW2StateIncomeTax2026(
       const personalEx = floor(baseEx - ratioReduceCents(baseEx, federal.agi - exStart, exSpan));
 
       const taxable = floor(federal.agi - stdDed - personalEx);
-      const gross = evalMarginal(taxable, ME_SCHEDULES[status]);
+      const baseScheduleTax = evalMarginal(taxable, ME_SCHEDULES[status]);
+      // Maine 2026 Individual Income Tax Rates Note (1) (Rev. May 20, 2026): 2% surcharge on taxable income over
+      // $1,000,000 Single, $750,000 MFS, or $1,500,000 MFJ/HOH for tax years beginning on or after Jan 1, 2026.
+      const surchargeThreshold = dollars(
+        byStatus(status, {
+          single: 1_000_000,
+          marriedFilingSeparately: 750_000,
+          marriedFilingJointly: 1_500_000,
+          headOfHousehold: 1_500_000,
+        }),
+      );
+      const surcharge = taxable > surchargeThreshold ? scaleDecimal(cents(taxable - surchargeThreshold), "0.0200") : ZERO;
+      const gross = valueOrThrow(addCents(baseScheduleTax, surcharge));
       return beforeCredit(
         "ME",
         federal,
         taxable,
         gross,
-        "Maine's 2026 Form 1040ME standard deduction, $5,300 personal exemptions, statutory phaseouts (36 M.R.S. §5126-A(2)), and 5.80%/6.75%/7.15% rate schedules are supported under the ordinary no-modification boundary. Maine's Dependent Exemption Tax Credit and other household credits remain separate, so statewide tax before credits is shown.",
+        "Maine's 2026 Form 1040ME standard deduction, $5,300 personal exemptions, statutory phaseouts (36 M.R.S. §5126-A(2)), 5.80%/6.75%/7.15% rate schedules, and 2026 2% high-income surcharge ($1,000,000 Single / $750,000 MFS / $1,500,000 MFJ & HOH) are supported under the ordinary no-modification boundary. Maine's Dependent Exemption Tax Credit and other household credits remain separate, so statewide tax before credits is shown.",
         ["ME-2026-dependentExemptionAndHouseholdCredits"],
       );
     }
@@ -1419,7 +1431,7 @@ export function estimateExtendedStandardW2StateIncomeTax2026(
         federal,
         taxable,
         gross,
-        "Oregon's 2026 Form OR-40 standard deductions ($2,910/$4,685/$5,820), ORS 316.695 federal tax subtraction (up to $8,750 / $4,375 MFS with AGI phaseout), and 4.75%-9.90% brackets are supported under the ordinary W-2 boundary. Oregon's $256 personal exemption credit, kicker/other credits, statewide transit tax, Paid Leave Oregon, and Metro/Multnomah local taxes remain separate.",
+        "Oregon's 2026 Form OR-40 standard deductions ($2,910/$4,685/$5,820), ORS 316.695 federal tax subtraction (up to $8,750 / $4,375 MFS with AGI phaseout), and 4.75%-9.90% brackets are supported under the ordinary W-2 boundary. Oregon's $263 personal exemption credit, kicker/other credits, statewide transit tax, Paid Leave Oregon, and Metro/Multnomah local taxes remain separate.",
         ["OR-2026-personalExemptionCreditAndLocalTransitTaxes"],
       );
     }

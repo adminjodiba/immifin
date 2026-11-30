@@ -149,6 +149,13 @@ function beforeCreditEstimate(stateCode: StateOrDistrictCode, federal: Readonly<
  * and never turns unresolved local/payroll coverage into zero.
  */
 export function estimateStandardW2StateIncomeTax2026(stateCode: StateOrDistrictCode, input: TaxEngine2026Input, profile: StandardW2ProfileInput): StandardW2EstimatedStateIncomeTax2026 {
+  if (input.taxYear !== STANDARD_W2_ESTIMATION_PROFILE_2026.taxYear) {
+    return unavailable(
+      stateCode,
+      `The 2026 Standard W-2 Estimation Profile supports only tax year ${STANDARD_W2_ESTIMATION_PROFILE_2026.taxYear}; requested tax year ${String(input.taxYear)} cannot silently fall back to 2026 rules.`,
+      ["taxYear"],
+    );
+  }
   if (input.geography.residenceStateCode !== stateCode || input.householdStateSpecificFacts?.[`${stateCode}-2026-residency`] !== "FULL_YEAR_RESIDENT") return unavailable(stateCode, "The Standard W-2 Estimation Profile supports only explicitly confirmed full-year residents.", [`${stateCode}-2026-residency`]);
   if (!Number.isSafeInteger(profile.qualifyingDependentCount) || profile.qualifyingDependentCount < 0 || !Number.isSafeInteger(profile.qualifyingChildCount) || profile.qualifyingChildCount < 0) return unavailable(stateCode, "Qualifying dependent and child counts must be non-negative whole numbers.", ["qualifyingDependentCount", "qualifyingChildCount"]);
   const federal = federalIncome(input, profile);

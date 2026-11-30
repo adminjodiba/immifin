@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryId": "FIN-01-TAX-014-nationwide-jurisdiction-evidence-registry-v9",
+  "registryId": "FIN-01-TAX-014-nationwide-jurisdiction-evidence-registry-v10",
   "taxYear": 2026,
   "runtimeCoverageBoundary": "RESEARCH_STATUS_IS_NOT_RUNTIME_TAX_COVERAGE",
   "payrollProgramEvidence": [
@@ -47,15 +47,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Code of Ala. §§40-18-5, 40-18-15, 40-18-19: Form 40 sliding-scale standard deduction ($3,000-$2,500 Single; $8,500-$5,000 MFJ; $5,200-$2,500 HOH; $4,250-$2,500 MFS), personal exemptions ($1,500/$3,000), AGI-tiered dependent exemptions ($1,000/$500/$300), 100% federal income tax liability deduction, and 2%/4%/5% brackets. Nonrefundable credits and local occupational taxes remain unresolved.",
+          "finding": "Code of Ala. §§40-18-5, 40-18-15, 40-18-19 & Form 40 Instruction Booklet (2025 statutory baseline): sliding-scale standard deduction ($3,000-$2,500 Single; $8,500-$5,000 MFJ; $5,200-$2,500 HOH; $4,250-$2,500 MFS), personal exemptions ($1,500/$3,000), AGI-tiered dependent exemptions ($1,000/$500/$300), 100% federal income tax liability deduction, and 2%/4%/5% brackets. Nonrefundable credits and local occupational taxes remain unresolved.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -69,18 +69,27 @@
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/al-individual-income-tax.html",
               "sha256": "118ffbe54744fa41189c2ce49f3ea4e09cd8c9dd3f9c92e1ab96f3286ed576ec",
               "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "AL-ADOR-2025-FORM40-BOOKLET",
+              "officialUrl": "https://www.revenue.alabama.gov/ultraviewer/viewer/basic_viewer/index.html?form=2025/12/2025-Form-40-Booklet.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/al-2025-form40-booklet.pdf",
+              "sha256": "7871a80bd580dff9bbfe0fd8252664bfd2394d3c51bd98199cdd5162a4b46699",
+              "effectivePeriod": "2025 Form 40 statutory baseline (pending 2026 Form 40 booklet release)"
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Alabama individual credits (e.g., Schedule OC/AATC), municipal occupational taxes, and external reviewer attestation.",
+            "missingFact": "2026 Alabama Form 40 final publication confirmation (currently corroborated by 2025 Form 40 booklet), individual credits (Schedule OC/AATC), municipal occupational taxes, and external reviewer attestation.",
             "sourcesExamined": [
-              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX",
+              "AL-ADOR-2025-FORM40-BOOKLET"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -96,7 +105,8 @@
           "unresolved": {
             "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
             "sourcesExamined": [
-              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX",
+              "AL-ADOR-2025-FORM40-BOOKLET"
             ],
             "alternativesAttempted": [
               "Official statewide annual-return and statutory authority"
@@ -117,7 +127,8 @@
           "unresolved": {
             "missingFact": "Complete employee payroll program applicability and calculation facts.",
             "sourcesExamined": [
-              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX",
+              "AL-ADOR-2025-FORM40-BOOKLET"
             ],
             "alternativesAttempted": [
               "Official statewide annual-return and statutory authority"
@@ -138,7 +149,8 @@
           "unresolved": {
             "missingFact": "Local payroll authority and geographic resolver requirements.",
             "sourcesExamined": [
-              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX",
+              "AL-ADOR-2025-FORM40-BOOKLET"
             ],
             "alternativesAttempted": [
               "Official statewide annual-return and statutory authority"
@@ -159,7 +171,8 @@
           "unresolved": {
             "missingFact": "Program-specific employer-paid exclusion evidence.",
             "sourcesExamined": [
-              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX",
+              "AL-ADOR-2025-FORM40-BOOKLET"
             ],
             "alternativesAttempted": [
               "Official statewide annual-return and statutory authority"
@@ -180,7 +193,8 @@
           "unresolved": {
             "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
             "sourcesExamined": [
-              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX",
+              "AL-ADOR-2025-FORM40-BOOKLET"
             ],
             "alternativesAttempted": [
               "Official statewide annual-return and statutory authority"
@@ -489,15 +503,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "2026 Arkansas Form AR1000ES & DFA individual tax guidance: $2,470/$4,940 standard deductions, dual-table schedules (<= $94,700 vs > $94,700) with 3.70% top rate, and $94,701-$97,600 bracket-adjustment phaseout ($290 stepping down $10 per $100). Personal tax credits and other credits remain unresolved.",
+          "finding": "2026 Arkansas Form AR1000ES (Rev. 5/6/2026) & DFA individual tax guidance: $2,470/$4,940 standard deductions, dual-table schedules (<= $94,700 vs > $94,700) with 3.70% top rate, and $94,701-$97,600.99 bracket-adjustment phaseout ($290 stepping down $10 per $100). Personal tax credits and other credits remain unresolved.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -510,7 +524,7 @@
               "officialUrl": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ar-2026-ar1000es.pdf",
               "sha256": "724b350ba495c54a21299ee57aa68c1038a0c0809011940a04a38eb4896002db",
-              "effectivePeriod": "2026"
+              "effectivePeriod": "2026 (Rev. 5/6/2026)"
             },
             {
               "sourceId": "AR-DFA-INDIVIDUAL-FORMS",
@@ -521,16 +535,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Arkansas personal tax credits ($29+ inflation-indexed), low-income tax tables, and external reviewer attestation.",
+            "missingFact": "2026 Arkansas personal tax credits ($29+ inflation-indexed), low-income tax tables, minor whole-dollar table-vs-continuous rounding reconciliation ($1.60-$2.10), and external reviewer attestation.",
             "sourcesExamined": [
               "AR-DFA-2026-AR1000ES",
               "AR-DFA-INDIVIDUAL-FORMS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -945,15 +960,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "2026 Form CT-1040ES (Rev. 01/26): exact Table A Personal Exemptions, Table B Initial Tax (2.00%-6.99%), Table C 2% Phase-Out Add-Back, Table D Tax Recapture, and Table E Personal Tax Credits (Tax Calculation Schedule Lines 1-10). Property tax credit, CT EITC, and Schedule CT-IT credits remain unresolved.",
+          "finding": "2026 Form CT-1040ES (Rev. 01/26, pp. 5-8): exact Table A Personal Exemptions, Table B Initial Tax (2.00%-6.99%), Table C 2% Phase-Out Add-Back, Table D Tax Recapture, and Table E Personal Tax Credits (Tax Calculation Schedule Lines 1-10). Property tax credit, CT EITC, and Schedule CT-IT credits remain unresolved.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -966,7 +981,7 @@
               "officialUrl": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040es_0126.pdf",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/ct-2026-1040es.pdf",
               "sha256": "9acc155236a24c9bce3ab62d6604036c16d60bb425c37778814d770f34765068",
-              "effectivePeriod": "2026"
+              "effectivePeriod": "2026 (Rev. 01/26)"
             }
           ],
           "unresolved": {
@@ -975,10 +990,11 @@
               "CT-DRS-2026-CT1040ES"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -1094,15 +1110,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "30 Del. C. §1102 & Delaware Division of Revenue guidance: statutory PIT-RES standard deductions ($3,250 Single/HOH/MFS, $6,500 MFJ) and 0%-6.60% brackets. $110 personal credit, child/dependent credits, and Wilmington local earned income tax remain unresolved.",
+          "finding": "30 Del. C. §§1102 & 1108 & Delaware Division of Revenue guidance: statutory PIT-RES standard deductions ($3,250 Single/HOH/MFS, $6,500 MFJ — verified verbatim in 30 Del. C. §1108) and 0%-6.60% brackets (verified verbatim in §1102). $110 personal credit, child/dependent credits, and Wilmington local earned income tax remain unresolved.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -1118,6 +1134,13 @@
               "effectivePeriod": "2026"
             },
             {
+              "sourceId": "DE-CODE-TITLE30-1108",
+              "officialUrl": "https://delcode.delaware.gov/title30/c011/sc02/index.html#1108",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/de-code-30-1108.html",
+              "sha256": "7a336a49f12f9deb685a088634974c34df460487e553b6c4f4f84ed0a3bd62f5",
+              "effectivePeriod": "2026"
+            },
+            {
               "sourceId": "DE-DOR-PIT-FAQS",
               "officialUrl": "https://revenue.delaware.gov/frequently-asked-questions/personal-income-tax-faqs/",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/de-personal-income-tax.html",
@@ -1129,13 +1152,15 @@
             "missingFact": "2026 Delaware $110 personal credits, dependent/EITC credits, local earned income tax (Wilmington), DE Paid Leave payroll, and external reviewer attestation.",
             "sourcesExamined": [
               "DE-CODE-TITLE30-1102",
+              "DE-CODE-TITLE30-1108",
               "DE-DOR-PIT-FAQS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -1152,6 +1177,7 @@
             "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
             "sourcesExamined": [
               "DE-CODE-TITLE30-1102",
+              "DE-CODE-TITLE30-1108",
               "DE-DOR-PIT-FAQS"
             ],
             "alternativesAttempted": [
@@ -1174,6 +1200,7 @@
             "missingFact": "Complete employee payroll program applicability and calculation facts.",
             "sourcesExamined": [
               "DE-CODE-TITLE30-1102",
+              "DE-CODE-TITLE30-1108",
               "DE-DOR-PIT-FAQS"
             ],
             "alternativesAttempted": [
@@ -1196,6 +1223,7 @@
             "missingFact": "Local payroll authority and geographic resolver requirements.",
             "sourcesExamined": [
               "DE-CODE-TITLE30-1102",
+              "DE-CODE-TITLE30-1108",
               "DE-DOR-PIT-FAQS"
             ],
             "alternativesAttempted": [
@@ -1218,6 +1246,7 @@
             "missingFact": "Program-specific employer-paid exclusion evidence.",
             "sourcesExamined": [
               "DE-CODE-TITLE30-1102",
+              "DE-CODE-TITLE30-1108",
               "DE-DOR-PIT-FAQS"
             ],
             "alternativesAttempted": [
@@ -1240,6 +1269,7 @@
             "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
             "sourcesExamined": [
               "DE-CODE-TITLE30-1102",
+              "DE-CODE-TITLE30-1108",
               "DE-DOR-PIT-FAQS"
             ],
             "alternativesAttempted": [
@@ -1256,15 +1286,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "2026 Form D-40ES & DC OTR guidance (D.C. Law 26-189): decoupled 2026 DC standard deductions ($15,000 Single/MFS, $22,500 HOH, $30,000 MFJ) and progressive 4.00%-10.75% brackets. DC EITC, Child Tax Credit, and Schedule U credits remain unresolved.",
+          "finding": "2026 Form D-40ES (Rev. 03/2026, p. 11) & DC OTR guidance (D.C. Law 26-189): progressive 4.00%-10.75% brackets (verified in D-40ES p. 11) and decoupled 2026 DC standard deductions ($15,000 Single/MFS, $22,500 HOH, $30,000 MFJ). DC EITC, Child Tax Credit, and Schedule U credits remain unresolved.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -1277,7 +1307,7 @@
               "officialUrl": "https://otr.cfo.dc.gov/page/individual-income-tax-forms",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/dc-2026-d40es.pdf",
               "sha256": "fcce08263b771ebdb42910e9b5e181de0c5d151ef15790a7e48d69ad29c6373b",
-              "effectivePeriod": "2026"
+              "effectivePeriod": "2026 (Rev. 03/2026)"
             },
             {
               "sourceId": "DC-OTR-INDIVIDUAL-FORMS",
@@ -1288,16 +1318,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 District of Columbia EITC, Child Tax Credit, Schedule U credits, and external reviewer attestation.",
+            "missingFact": "Reconciliation between D-40ES Rev. 03/2026 printed standard deduction ($16,100/$24,150/$32,200) and DC OTR decoupled guidance ($15,000/$22,500/$30,000), DC EITC, Child Tax Credit, Schedule U credits, and external reviewer attestation.",
             "sourcesExamined": [
               "DC-OTR-2026-D40ES",
               "DC-OTR-INDIVIDUAL-FORMS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -1693,15 +1724,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Hawaii Act 46 (2024) & Department of Taxation rate schedules / Form N-11 instructions: 2026 standard deductions ($8,000 Single/MFS, $12,000 HOH, $16,000 MFJ), $1,144 exemptions, and 12-bracket schedules (1.40%-11.00%). Food/excise credit, EITC, and other credits remain unresolved.",
+          "finding": "Hawaii Act 46 (2024) & Department of Taxation rate schedules / Form N-11 instructions (2025 baseline): 2026 standard deductions ($8,000 Single/MFS, $12,000 HOH, $16,000 MFJ), $1,144 exemptions, and 12-bracket schedules (1.40%-11.00%). Food/excise credit, EITC, and other credits remain unresolved.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -1725,16 +1756,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Hawaii Food/Excise Tax Credit, EITC, low-income renter credit, HI TDI employee payroll, and external reviewer attestation.",
+            "missingFact": "Final 2026 Form N-11 instructions publication confirmation (currently corroborated by 2025 Form N-11 baseline + Act 46 statutory schedule), Food/Excise Tax Credit, EITC, low-income renter credit, HI TDI employee payroll, and external reviewer attestation.",
             "sourcesExamined": [
               "HI-DOTAX-RATE-SCHEDULES",
               "HI-DOTAX-N11-INSTRUCTIONS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -2894,15 +2926,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Maine Revenue Services 2026 Form 1040ME guidance & 36 M.R.S. §5126-A: 2026 standard deductions ($15,700/$23,550/$31,400) with AGI phaseouts, $5,300 taxpayer/spouse exemptions with phaseout, dependent-filer IRC §63(c)(5) rule, and 5.80%/6.75%/7.15% brackets. Dependent Exemption Tax Credit, ME EITC, and ME PFML remain separate.",
+          "finding": "Maine Revenue Services 2026 Individual Income Tax Rate Schedules (Rev. May 20, 2026), Standard Deduction Phaseout Table, Personal Exemption Phaseout Table, and 36 M.R.S. §5126-A: 2026 standard deductions ($15,700/$23,550/$31,400) with AGI phaseouts, $5,300 taxpayer/spouse exemptions with phaseout, dependent-filer IRC §63(c)(5) rule, 5.80%/6.75%/7.15% brackets, and Note (1) 2.00% high-income surcharge on Maine taxable income above $1,000,000 (Single), $750,000 (MFS), or $1,500,000 (MFJ/HOH). Dependent Exemption Tax Credit, ME EITC, and ME PFML remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -2910,6 +2942,27 @@
             "qualifying dependent count"
           ],
           "evidence": [
+            {
+              "sourceId": "ME-MRS-2026-RATE-SCHEDULES",
+              "officialUrl": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/2026_Rate_Schedules.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/me-2026-rate-schedules.pdf",
+              "sha256": "64946a135ef18e8a0085fb47b67e99968467fd0b8d8932ea68d9f3c7560d6d80",
+              "effectivePeriod": "2026 (Rev. May 20, 2026 — includes 2% surcharge Note 1)"
+            },
+            {
+              "sourceId": "ME-MRS-2026-STD-DED-PHASEOUT",
+              "officialUrl": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/2026_Std_Ded_Phaseout.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/me-2026-std-ded-phaseout.pdf",
+              "sha256": "5898818e895c09a7d6debda2981b3714bbdd2b721645b47cecfd532aeb2d91f0",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "ME-MRS-2026-PERS-EXEMPT-PHASEOUT",
+              "officialUrl": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/2026_Pers_Exempt_Phaseout.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/me-2026-pers-exempt-phaseout.pdf",
+              "sha256": "529058bbee8a3b30af7757508d60f992ab3cf40aa94a447227b4d5a80b4d517d",
+              "effectivePeriod": "2026"
+            },
             {
               "sourceId": "ME-MRS-1040ME-OVERVIEW",
               "officialUrl": "https://www.maine.gov/revenue/taxes/income-estate-tax/individual-income-tax-1040me",
@@ -2928,14 +2981,18 @@
           "unresolved": {
             "missingFact": "2026 Maine Dependent Exemption Tax Credit ($300), ME EITC, Property Tax Fairness Credit, ME PFML employee payroll, and external reviewer attestation.",
             "sourcesExamined": [
+              "ME-MRS-2026-RATE-SCHEDULES",
+              "ME-MRS-2026-STD-DED-PHASEOUT",
+              "ME-MRS-2026-PERS-EXEMPT-PHASEOUT",
               "ME-MRS-1040ME-OVERVIEW",
               "ME-MRS-2026-INDIVIDUAL-FORMS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -2951,6 +3008,9 @@
           "unresolved": {
             "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
             "sourcesExamined": [
+              "ME-MRS-2026-RATE-SCHEDULES",
+              "ME-MRS-2026-STD-DED-PHASEOUT",
+              "ME-MRS-2026-PERS-EXEMPT-PHASEOUT",
               "ME-MRS-1040ME-OVERVIEW",
               "ME-MRS-2026-INDIVIDUAL-FORMS"
             ],
@@ -2973,6 +3033,9 @@
           "unresolved": {
             "missingFact": "Complete employee payroll program applicability and calculation facts.",
             "sourcesExamined": [
+              "ME-MRS-2026-RATE-SCHEDULES",
+              "ME-MRS-2026-STD-DED-PHASEOUT",
+              "ME-MRS-2026-PERS-EXEMPT-PHASEOUT",
               "ME-MRS-1040ME-OVERVIEW",
               "ME-MRS-2026-INDIVIDUAL-FORMS"
             ],
@@ -2995,6 +3058,9 @@
           "unresolved": {
             "missingFact": "Local payroll authority and geographic resolver requirements.",
             "sourcesExamined": [
+              "ME-MRS-2026-RATE-SCHEDULES",
+              "ME-MRS-2026-STD-DED-PHASEOUT",
+              "ME-MRS-2026-PERS-EXEMPT-PHASEOUT",
               "ME-MRS-1040ME-OVERVIEW",
               "ME-MRS-2026-INDIVIDUAL-FORMS"
             ],
@@ -3017,6 +3083,9 @@
           "unresolved": {
             "missingFact": "Program-specific employer-paid exclusion evidence.",
             "sourcesExamined": [
+              "ME-MRS-2026-RATE-SCHEDULES",
+              "ME-MRS-2026-STD-DED-PHASEOUT",
+              "ME-MRS-2026-PERS-EXEMPT-PHASEOUT",
               "ME-MRS-1040ME-OVERVIEW",
               "ME-MRS-2026-INDIVIDUAL-FORMS"
             ],
@@ -3039,6 +3108,9 @@
           "unresolved": {
             "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
             "sourcesExamined": [
+              "ME-MRS-2026-RATE-SCHEDULES",
+              "ME-MRS-2026-STD-DED-PHASEOUT",
+              "ME-MRS-2026-PERS-EXEMPT-PHASEOUT",
               "ME-MRS-1040ME-OVERVIEW",
               "ME-MRS-2026-INDIVIDUAL-FORMS"
             ],
@@ -3056,15 +3128,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "MD Tax-General §§10-105 & 10-217 & Comptroller guidance: 2026 inflation-adjusted flat standard deductions ($3,400 Single/MFS/Dependent; $6,850 MFJ/HOH), AGI-tiered personal/dependent exemptions ($3,200/$1,600/$800/$0), and 2026 Schedule I/II brackets (2.00%-6.50%). Mandatory county/Baltimore City local income tax and credits remain separate.",
+          "finding": "MD Tax-General §§10-105 & 10-217 & Enacted Chapter 604 / HB 352 (2025 Budget Reconciliation and Financing Act): 2026 inflation-adjusted flat standard deductions ($3,400 Single/MFS/Dependent; $6,850 MFJ/HOH), AGI-tiered personal/dependent exemptions ($3,200/$1,600/$800/$0), and 2026 Schedule I/II brackets (2.00%-6.50%). Mandatory county/Baltimore City local income tax and credits remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -3073,11 +3145,11 @@
           ],
           "evidence": [
             {
-              "sourceId": "MD-COMPTROLLER-INDIVIDUAL-RATES",
-              "officialUrl": "https://www.marylandtaxes.gov/individual/income/tax-info/tax-rates.php",
-              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/md-individual-rates.html",
-              "sha256": "663ab22591cae8ba78f5596599aaf62c48b0816afa5620ba3fef9be66ac183c3",
-              "effectivePeriod": "2026"
+              "sourceId": "MD-2025-HB352-CH604-ENACTED",
+              "officialUrl": "https://mgaleg.maryland.gov/2025RS/chapters_noln/Ch_604_hb0352E.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/md-2025-hb352-budget-tax.pdf",
+              "sha256": "7b8ecc16640cc2fb635d309cd36ab23b41773c6b144b2af2db2b332c39e0b004",
+              "effectivePeriod": "2025 Ch. 604 (enacted brackets/standard deduction framework effective 2025-2026)"
             },
             {
               "sourceId": "MD-CODE-TG-10-105",
@@ -3095,17 +3167,18 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Maryland county/Baltimore City local income tax (mandatory for residents), Poverty Level Credit, EITC, Child Tax Credit, and external reviewer attestation.",
+            "missingFact": "Final 2026 Maryland Comptroller Form 502 instruction publication confirming indexed $3,400/$6,850 standard deduction amounts, mandatory county/Baltimore City local income tax, Poverty Level Credit, EITC, Child Tax Credit, and external reviewer attestation.",
             "sourcesExamined": [
-              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-2025-HB352-CH604-ENACTED",
               "MD-CODE-TG-10-105",
               "MD-CODE-TG-10-217"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -3121,7 +3194,7 @@
           "unresolved": {
             "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
             "sourcesExamined": [
-              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-2025-HB352-CH604-ENACTED",
               "MD-CODE-TG-10-105",
               "MD-CODE-TG-10-217"
             ],
@@ -3144,7 +3217,7 @@
           "unresolved": {
             "missingFact": "Complete employee payroll program applicability and calculation facts.",
             "sourcesExamined": [
-              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-2025-HB352-CH604-ENACTED",
               "MD-CODE-TG-10-105",
               "MD-CODE-TG-10-217"
             ],
@@ -3167,7 +3240,7 @@
           "unresolved": {
             "missingFact": "Local payroll authority and geographic resolver requirements.",
             "sourcesExamined": [
-              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-2025-HB352-CH604-ENACTED",
               "MD-CODE-TG-10-105",
               "MD-CODE-TG-10-217"
             ],
@@ -3190,7 +3263,7 @@
           "unresolved": {
             "missingFact": "Program-specific employer-paid exclusion evidence.",
             "sourcesExamined": [
-              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-2025-HB352-CH604-ENACTED",
               "MD-CODE-TG-10-105",
               "MD-CODE-TG-10-217"
             ],
@@ -3213,7 +3286,7 @@
           "unresolved": {
             "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
             "sourcesExamined": [
-              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-2025-HB352-CH604-ENACTED",
               "MD-CODE-TG-10-105",
               "MD-CODE-TG-10-217"
             ],
@@ -3231,15 +3304,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Massachusetts DOR tax rates & 4% surtax guidance: 5.00% Part B wage income rate, 4.00% Fair Share Surtax on taxable income above the 2026 inflation-adjusted $1,107,750 threshold, $4,400/$6,800/$8,800 personal + $1,000 dependent exemptions, per-earner $2,000 FICA/Medicare deduction cap, and No Tax Status thresholds. Limited Income Credit, EITC, Child & Family Tax Credit, and MA PFML remain separate.",
+          "finding": "Massachusetts DOR tax rates & 4% surtax guidance: 5.00% Part B wage income rate, 4.00% Fair Share Surtax on taxable income above the 2026 inflation-adjusted $1,107,750 threshold (verified directly in mass.gov captures), $4,400/$6,800/$8,800 personal + $1,000 dependent exemptions, per-earner $2,000 FICA/Medicare deduction cap, and No Tax Status thresholds. Limited Income Credit, EITC, Child & Family Tax Credit, and MA PFML remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -3263,16 +3336,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Massachusetts Limited Income Credit, Child & Family Tax Credit, EITC, MA PFML employee payroll, and external reviewer attestation.",
+            "missingFact": "Final 2026 Form 1 confirmation for exemptions/FICA cap/No Tax Status, Limited Income Credit, Child & Family Tax Credit, EITC, MA PFML employee payroll, and external reviewer attestation.",
             "sourcesExamined": [
               "MA-DOR-TAX-RATES",
               "MA-DOR-4-PERCENT-SURTAX"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -3532,8 +3606,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
@@ -3570,10 +3644,11 @@
               "MN-DOR-2026-M1-INSTRUCTIONS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -3836,25 +3911,194 @@
     },
     {
       "jurisdiction": "MO",
-      "researchStatus": "NOT_RESEARCHED",
-      "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
-    },
-    {
-      "jurisdiction": "MT",
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Montana Code Annotated §15-30-2103 (HB 337) & Montana DOR individual income tax guidance: federal taxable income starting point and 2026 two-bracket rates (4.70% / 5.65% above $47,500 Single/MFS, $71,250 HOH, $95,000 MFJ). Montana EITC and nonrefundable credits remain separate.",
+          "finding": "Missouri House 2026 legislative texts (HB 2247 setting out RSMo §143.011 & HB 2575 setting out RSMo §§143.011, 143.031, 143.131) & official federal payroll corroboration (USDA NFC Bulletin NFC-26-1773783048, May 14, 2026): federal standard deduction conformity ($16,100/$24,150/$32,200 through Dec 31, 2026 under RSMo §143.131.2(1)), RSMo §143.171 federal tax deduction (20%/15%/10%/5%/0% AGI tiers capped at $5,000 Single / $10,000 MFJ), and 2026 indexed brackets ($1,348 steps through $9,436; 0.00%-4.70%). Direct dor.mo.gov MO-1040 & revisor.mo.gov RSMo §143.171 capture blocked by host WAF/connection reset.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "MO-HOUSE-2026-HB2247-RSMO-143-011",
+              "officialUrl": "https://documents.house.mo.gov/billtracking/bills261/hlrbillspdf/5138H.01I.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/mo-2026-hb2247-143-011.pdf",
+              "sha256": "259bdbe1b1dd1f520631aa9866f9880f90f119ff36ab8f8428024b3fc5d9fddd",
+              "effectivePeriod": "2026 (sets out existing statutory RSMo §143.011)"
+            },
+            {
+              "sourceId": "MO-HOUSE-2026-HB2575-RSMO-143-131",
+              "officialUrl": "https://documents.house.mo.gov/billtracking/bills261/hlrbillspdf/6018H.01I.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/mo-2026-hb2575-143-131.pdf",
+              "sha256": "0c3a5416fbf5b3e375c62bb22c45955a66b58a0b665e60c46873fee6bc3b858e",
+              "effectivePeriod": "2026 (sets out existing statutory RSMo §§143.011, 143.031, 143.131)"
+            },
+            {
+              "sourceId": "MO-USDA-NFC-2026-1773783048",
+              "officialUrl": "https://help.nfc.usda.gov/bulletins/2026/1773783048.htm",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/mo-nfc-2026-1773783048.html",
+              "sha256": "d991c916d4750e8e135c143960d61d25b80d9755e0373687b0262690aa4a3aa6",
+              "effectivePeriod": "2026 (official federal payroll corroboration, published May 14, 2026; not a substitute for direct MO DOR annual form before attestation)"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "Direct Missouri DOR 2026 Form MO-1040 / RSMo §143.171 primary capture (dor.mo.gov returned HTTP 403 Imperva WAF Error 16; revisor.mo.gov closed connection), Missouri Working Family Credit, Kansas City/St. Louis 1% local earnings taxes, and external reviewer attestation.",
+            "sourcesExamined": [
+              "MO-HOUSE-2026-HB2247-RSMO-143-011",
+              "MO-HOUSE-2026-HB2575-RSMO-143-131",
+              "MO-USDA-NFC-2026-1773783048"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "MO-HOUSE-2026-HB2247-RSMO-143-011",
+              "MO-HOUSE-2026-HB2575-RSMO-143-131",
+              "MO-USDA-NFC-2026-1773783048"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "MO-HOUSE-2026-HB2247-RSMO-143-011",
+              "MO-HOUSE-2026-HB2575-RSMO-143-131",
+              "MO-USDA-NFC-2026-1773783048"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "MO-HOUSE-2026-HB2247-RSMO-143-011",
+              "MO-HOUSE-2026-HB2575-RSMO-143-131",
+              "MO-USDA-NFC-2026-1773783048"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "MO-HOUSE-2026-HB2247-RSMO-143-011",
+              "MO-HOUSE-2026-HB2575-RSMO-143-131",
+              "MO-USDA-NFC-2026-1773783048"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "MO-HOUSE-2026-HB2247-RSMO-143-011",
+              "MO-HOUSE-2026-HB2575-RSMO-143-131",
+              "MO-USDA-NFC-2026-1773783048"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
+    },
+    {
+      "jurisdiction": "MT",
+      "researchStatus": "RESEARCHED",
+      "effectiveTaxYear": 2026,
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Montana Code Annotated §15-30-2103 (HB 337) & Montana DOR individual income tax guidance: federal taxable income starting point and 2026 two-bracket rates (4.70% / 5.65% above $47,500 Single/MFS, $71,250 HOH, $95,000 MFJ — verified directly in MCA §15-30-2103). Montana EITC and nonrefundable credits remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -3884,10 +4128,11 @@
               "MT-DOR-INDIVIDUAL-INCOME-TAX"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -4008,15 +4253,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Nebraska DOR 2026 Final Income Tax Forms & Form 1040N Schedules: 2026 standard deductions ($8,850 Single/MFS, $12,950 HOH, $17,700 MFJ) and 2.46% / 3.51% / 4.55% Tax Calculation Schedules. $176 personal exemption credit, EITC, and Child Tax Credit remain separate.",
+          "finding": "Nebraska DOR 2026 Final Form 1040N, 2026 Nebraska Tax Calculation Schedule, & Form 1040N Schedules: verified 2026 standard deductions ($8,850 Single/MFS, $12,950 HOH, $17,700 MFJ), $176 personal exemption credit, and 2.46% / 3.51% / 4.55% Tax Calculation Schedules. $176 personal exemption credit, EITC, and Child Tax Credit remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -4025,11 +4270,25 @@
           ],
           "evidence": [
             {
+              "sourceId": "NE-DOR-2026-F1040N",
+              "officialUrl": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ne-2026-f1040n.pdf",
+              "sha256": "691ff9ba25574ffa0a55911a8114ba23efbb735f2b96882f730113bcb3cfcece",
+              "effectivePeriod": "2026 (final)"
+            },
+            {
+              "sourceId": "NE-DOR-2026-TAX-CALC-SCHEDULE",
+              "officialUrl": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n_tax_calc_sched.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ne-2026-tax-calc-schedule.pdf",
+              "sha256": "7e280bed2aa212045b469aa3f392a6ebc5da26f7351878542913eb87d2c3498f",
+              "effectivePeriod": "2026 (final)"
+            },
+            {
               "sourceId": "NE-DOR-2026-1040N-SCHEDULES",
               "officialUrl": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n_schs.pdf",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ne-2026-1040n-schs.pdf",
               "sha256": "eeaec4a4a380a362d45dcd2dc7a51b2d49affdb0dd0ca9149c951f1a27bb133c",
-              "effectivePeriod": "2026"
+              "effectivePeriod": "2026 (final)"
             },
             {
               "sourceId": "NE-DOR-2026-FINAL-FORMS",
@@ -4042,14 +4301,17 @@
           "unresolved": {
             "missingFact": "2026 Nebraska personal exemption credit ($176/person), EITC, Child Tax Credit, and external reviewer attestation.",
             "sourcesExamined": [
+              "NE-DOR-2026-F1040N",
+              "NE-DOR-2026-TAX-CALC-SCHEDULE",
               "NE-DOR-2026-1040N-SCHEDULES",
               "NE-DOR-2026-FINAL-FORMS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -4065,6 +4327,8 @@
           "unresolved": {
             "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
             "sourcesExamined": [
+              "NE-DOR-2026-F1040N",
+              "NE-DOR-2026-TAX-CALC-SCHEDULE",
               "NE-DOR-2026-1040N-SCHEDULES",
               "NE-DOR-2026-FINAL-FORMS"
             ],
@@ -4087,6 +4351,8 @@
           "unresolved": {
             "missingFact": "Complete employee payroll program applicability and calculation facts.",
             "sourcesExamined": [
+              "NE-DOR-2026-F1040N",
+              "NE-DOR-2026-TAX-CALC-SCHEDULE",
               "NE-DOR-2026-1040N-SCHEDULES",
               "NE-DOR-2026-FINAL-FORMS"
             ],
@@ -4109,6 +4375,8 @@
           "unresolved": {
             "missingFact": "Local payroll authority and geographic resolver requirements.",
             "sourcesExamined": [
+              "NE-DOR-2026-F1040N",
+              "NE-DOR-2026-TAX-CALC-SCHEDULE",
               "NE-DOR-2026-1040N-SCHEDULES",
               "NE-DOR-2026-FINAL-FORMS"
             ],
@@ -4131,6 +4399,8 @@
           "unresolved": {
             "missingFact": "Program-specific employer-paid exclusion evidence.",
             "sourcesExamined": [
+              "NE-DOR-2026-F1040N",
+              "NE-DOR-2026-TAX-CALC-SCHEDULE",
               "NE-DOR-2026-1040N-SCHEDULES",
               "NE-DOR-2026-FINAL-FORMS"
             ],
@@ -4153,6 +4423,8 @@
           "unresolved": {
             "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
             "sourcesExamined": [
+              "NE-DOR-2026-F1040N",
+              "NE-DOR-2026-TAX-CALC-SCHEDULE",
               "NE-DOR-2026-1040N-SCHEDULES",
               "NE-DOR-2026-FINAL-FORMS"
             ],
@@ -4434,15 +4706,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "New Jersey Division of Taxation Form NJ-1040-ES Instructions & 2026 estimate guidance: statutory filing thresholds ($10,000/$20,000), $1,000 personal / $1,500 dependent exemptions, and continuous Schedule A/B brackets (1.40%-10.75%). Property tax deduction/credit, NJ EITC, Child Tax Credit, and NJ SUI/SDI/FLI payroll remain separate.",
+          "finding": "New Jersey Division of Taxation Form NJ-1040-ES Instructions (pp. 1-3) & 2026 estimate guidance: verified statutory filing thresholds ($10,000/$20,000), $1,000 personal / $1,500 dependent exemptions, and continuous Schedule A/B brackets (1.40%-10.75%). Property tax deduction/credit, NJ EITC, Child Tax Credit, and NJ SUI/SDI/FLI payroll remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -4466,16 +4738,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 New Jersey Child Tax Credit, NJ EITC, property tax deduction/credit, NJ SUI/SDI/FLI employee payroll, and external reviewer attestation.",
+            "missingFact": "2026 New Jersey Table B $70k-$80k $0.50 printed-subtraction rounding note, Child Tax Credit, NJ EITC, property tax deduction/credit, NJ SUI/SDI/FLI employee payroll, and external reviewer attestation.",
             "sourcesExamined": [
               "NJ-TAX-1040ESI",
               "NJ-TAX-2026-ESTIMATE-CALC"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -4596,8 +4869,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
@@ -4628,16 +4901,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 New Mexico Child Tax Credit, Working Families Tax Credit, and external reviewer attestation.",
+            "missingFact": "Final 2026 New Mexico PIT-1 instructions PDF confirmation, Child Tax Credit, Working Families Tax Credit, and external reviewer attestation.",
             "sourcesExamined": [
               "NM-TRD-PIT-OVERVIEW",
               "NM-TRD-PIT-FORMS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -4758,8 +5032,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
@@ -4790,16 +5064,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 New York Empire State Child Credit, NY EITC, Household Credit, NYC/Yonkers local income taxes, NY SDI/PFL employee payroll, and external reviewer attestation.",
+            "missingFact": "Final 2026 NY Form IT-201 instructions rate/recapture worksheet PDF confirmation, Empire State Child Credit, NY EITC, Household Credit, NYC/Yonkers local income taxes, NY SDI/PFL employee payroll, and external reviewer attestation.",
             "sourcesExamined": [
               "NY-DTF-TR-376-2026",
               "NY-DTF-FULLYEAR-FORMS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -5063,8 +5338,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
@@ -5095,16 +5370,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 North Dakota individual credits and external reviewer attestation.",
+            "missingFact": "Final 2026 North Dakota Form ND-1 instruction bracket table PDF confirmation, individual credits, and external reviewer attestation.",
             "sourcesExamined": [
               "ND-TAX-INDIVIDUAL-INCOME-TAX",
               "ND-TAX-FORMS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -5364,8 +5640,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
@@ -5385,7 +5661,7 @@
               "officialUrl": "https://oklahoma.gov/tax/helpcenter/income-tax.html",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ok-2026-dev511-pkt.pdf",
               "sha256": "0aa641c9ecf2d2ebb2a2c102aca5cfce26075963ed438db9b7ae073796f69a68",
-              "effectivePeriod": "2026"
+              "effectivePeriod": "2026 (developer packet)"
             },
             {
               "sourceId": "OK-OTC-INCOME-TAX",
@@ -5396,16 +5672,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Oklahoma Child Tax Credit, OK EITC, Sales Tax Relief Credit, and external reviewer attestation.",
+            "missingFact": "Final 2026 Oklahoma Form 511 published packet confirmation (currently corroborated by 2026 Developer Packet), Child Tax Credit, OK EITC, Sales Tax Relief Credit, and external reviewer attestation.",
             "sourcesExamined": [
               "OK-OTC-2026-DEV511-PKT",
               "OK-OTC-INCOME-TAX"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -5526,15 +5803,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Oregon DOR 2026 guidance & ORS 316.695: 2026 standard deductions ($2,910/$4,685/$5,820), federal tax subtraction ($8,750 cap with 5-step phaseout over $125k-$145k Single, $250k-$290k MFJ/HOH, $4,375 MFS), and 4.75%-9.90% brackets. $256 personal exemption credit, OR Kids Credit, EITC, Paid Leave Oregon, Statewide Transit Tax, and Metro/Multnomah local taxes remain separate.",
+          "finding": "Oregon DOR 2026 guidance & ORS 316.695 (verified via 2026 Oregon Withholding Tax Formulas Rev. 12-31-25, pp. 6-7): 2026 standard deductions ($2,910 Single/MFS, $4,685 HOH, $5,820 MFJ), federal tax subtraction ($8,750 cap with 5-step phaseout over $125k-$145k Single, $250k-$290k MFJ/HOH, $4,375 MFS), and 4.75%-9.90% brackets. $263 personal exemption credit, OR Kids Credit, EITC, Paid Leave Oregon, Statewide Transit Tax, and Metro/Multnomah local taxes remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -5547,7 +5824,7 @@
               "officialUrl": "https://www.oregon.gov/dor/forms/pages/default.aspx",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/or-2026-withholding-formulas.pdf",
               "sha256": "5beea1190b4072da8fb027d211665a4899ffd43d4488ab9e910bde57261ed37d",
-              "effectivePeriod": "2026 (annual ORS 316.695 schedule tracked separately from withholding)"
+              "effectivePeriod": "2026 (Rev. 12-31-25; annual ORS 316.695 schedule tracked separately from withholding)"
             },
             {
               "sourceId": "OR-DOR-FILE",
@@ -5565,17 +5842,18 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Oregon personal exemption credit ($256), OR Kids Credit, EITC, Paid Leave Oregon & Statewide Transit Tax payroll, Portland/Metro/Multnomah local income taxes, and external reviewer attestation.",
+            "missingFact": "Final 2026 Form OR-40 instructions confirmation (including HOH $4,685 standard deduction), $263 personal exemption credit, OR Kids Credit, EITC, Paid Leave Oregon & Statewide Transit Tax payroll, Portland/Metro/Multnomah local income taxes, and external reviewer attestation.",
             "sourcesExamined": [
               "OR-DOR-2026-WITHHOLDING-FORMULAS",
               "OR-DOR-FILE",
               "OR-DOR-FORMS"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -5874,18 +6152,200 @@
     },
     {
       "jurisdiction": "RI",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Rhode Island Secretary of State regulations (280-RICR-20-55-17 & 280-RICR-20-55-10), official RI.gov state portal search index (indexing ADV 2025-22, ADV 2026-24, 2026 RI-1040ES & RI-1040WE), and official federal payroll corroboration (USDA NFC Bulletin NFC-26-1772030778, March 9, 2026): 2026 standard deductions ($11,200 Single/MFS, $16,800 HOH, $22,400 MFJ), $5,250 personal/dependent exemptions, 5-step phaseout ($261,000-$290,800), and 3.75% / 4.75% / 5.99% brackets ($82,050 / $186,450; $3,076.88 / $8,035.88 base tax). Direct tax.ri.gov PDF download blocked by Cloudflare WAF.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "RI-SOS-280-RICR-20-55-17",
+              "officialUrl": "https://rules.sos.ri.gov/regulations/part/280-20-55-17",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ri-sos-280-20-55-17.html",
+              "sha256": "b0d6b6d7fa32182c4b77eba4122305991ef238061cc230e40a1b2c2c6e325bdf",
+              "effectivePeriod": "2026 (federal decoupling regulation)"
+            },
+            {
+              "sourceId": "RI-SOS-280-RICR-20-55-10",
+              "officialUrl": "https://rules.sos.ri.gov/regulations/part/280-20-55-10",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ri-sos-280-20-55-10.html",
+              "sha256": "62800f385fae429b7a97386ee24eda354294495025e38adfb5eb0bf4d616abc7",
+              "effectivePeriod": "2026 (personal income tax withholding regulation)"
+            },
+            {
+              "sourceId": "RI-GOV-PORTAL-2026-RATES-INDEX",
+              "officialUrl": "https://www.ri.gov/search/result.php?q=2026+RI-1040+82%2C050+11%2C200+5%2C250",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ri-gov-search-2026-rates.html",
+              "sha256": "58f1409abee2f054a48df922b3ce5aecde3248cc16cf272ebf754168b40a2aa8",
+              "effectivePeriod": "2026 (official state portal index of ADV 2025-22, ADV 2026-24, 2026 RI-1040ES/WE)"
+            },
+            {
+              "sourceId": "RI-USDA-NFC-2026-1772030778",
+              "officialUrl": "https://help.nfc.usda.gov/bulletins/2026/1772030778.htm",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ri-nfc-2026-1772030778.html",
+              "sha256": "7d22d57ae626ee6cbd8b0ef58460c10c0703a2b1fbc2bf2f0c1dde1e4f19070c",
+              "effectivePeriod": "2026 (official federal payroll corroboration, published March 9, 2026; not a substitute for direct RI DOT annual form before attestation)"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "Direct Rhode Island Division of Taxation 2026 Advisory ADV 2025-22 / Form RI-1040ES primary PDF capture (tax.ri.gov returned HTTP 403 Cloudflare block; webserver.rilegislature.gov closed connection), RI EITC, property tax relief credit, RI TDI/TCI employee payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "RI-SOS-280-RICR-20-55-17",
+              "RI-SOS-280-RICR-20-55-10",
+              "RI-GOV-PORTAL-2026-RATES-INDEX",
+              "RI-USDA-NFC-2026-1772030778"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "RI-SOS-280-RICR-20-55-17",
+              "RI-SOS-280-RICR-20-55-10",
+              "RI-GOV-PORTAL-2026-RATES-INDEX",
+              "RI-USDA-NFC-2026-1772030778"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "RI-SOS-280-RICR-20-55-17",
+              "RI-SOS-280-RICR-20-55-10",
+              "RI-GOV-PORTAL-2026-RATES-INDEX",
+              "RI-USDA-NFC-2026-1772030778"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "RI-SOS-280-RICR-20-55-17",
+              "RI-SOS-280-RICR-20-55-10",
+              "RI-GOV-PORTAL-2026-RATES-INDEX",
+              "RI-USDA-NFC-2026-1772030778"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "RI-SOS-280-RICR-20-55-17",
+              "RI-SOS-280-RICR-20-55-10",
+              "RI-GOV-PORTAL-2026-RATES-INDEX",
+              "RI-USDA-NFC-2026-1772030778"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "RI-SOS-280-RICR-20-55-17",
+              "RI-SOS-280-RICR-20-55-10",
+              "RI-GOV-PORTAL-2026-RATES-INDEX",
+              "RI-USDA-NFC-2026-1772030778"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "SC",
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
@@ -5916,16 +6376,17 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 South Carolina published CPI-U dependent exemption (S.C. Code §12-6-1140(13)), under-age-6 dependent doubling (§12-6-1160), capped EITC ($200 max under Act 110 §7), two-wage-earner credit, and external reviewer attestation.",
+            "missingFact": "STATUTORY/PUBLICATION BLOCKER: 2026 South Carolina published CPI-U dependent exemption (S.C. Code §12-6-1140(13)) not yet published by SCDOR and under-age-6 dependent doubling (§12-6-1160) not collected in StandardW2ProfileInput; capped EITC ($200 max under Act 110 §7), two-wage-earner credit, and external reviewer attestation.",
             "sourcesExamined": [
               "SC-ACT-110-H4216-2026",
               "SC-DOR-INDIVIDUAL-INCOME-TAX"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -6592,8 +7053,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
@@ -6631,17 +7092,18 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Vermont Child Tax Credit, VT EITC, final published 2026 Form IN-111 HOH standard deduction confirmation, VT Child Care Contribution employee payroll, and external reviewer attestation.",
+            "missingFact": "Final published 2026 Form IN-111 instructions confirming indexed HOH standard deduction ($11,450 vs indexed), VT Child Tax Credit, VT EITC, VT Child Care Contribution employee payroll, and external reviewer attestation.",
             "sourcesExamined": [
               "VT-DOT-IN111-INSTRUCTIONS-2025",
               "VT-DOT-2026-TAX-TABLES",
               "VT-DOT-FILING-CHECKLIST"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -6767,15 +7229,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Virginia Department of Taxation 2026 Early Release Draft Form 760 & Va. Code §58.1-320: standard deductions ($8,750 Single/MFS/HOH; $17,500 MFJ), $930 personal/dependent exemptions, and statutory 2%/3%/5%/5.75% brackets. Low-Income Individuals Credit, VA EITC, and Schedule CR credits remain separate.",
+          "finding": "Virginia Department of Taxation 2026 Early Release Draft Form 760, Draft Form 760 Instructions, & Va. Code §58.1-320: standard deductions ($8,750 Single/MFS/HOH; $17,500 MFJ), $930 personal/dependent exemptions, and statutory 2%/3%/5%/5.75% brackets. Low-Income Individuals Credit, VA EITC, and Schedule CR credits remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -6791,6 +7253,13 @@
               "effectivePeriod": "2026 (early release draft)"
             },
             {
+              "sourceId": "VA-TAX-2026-DRAFT-760-INSTRUCTIONS",
+              "officialUrl": "https://www.tax.virginia.gov/sites/default/files/taxforms/early-release/2026-individual/draft-2026-760-instructions-early-release.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/va-2026-draft-760-instructions.pdf",
+              "sha256": "4aa33158ed8a6244c05d1ba9fe738704928b6d561a7ef10f8cef8d79660714dd",
+              "effectivePeriod": "2026 (early release draft)"
+            },
+            {
               "sourceId": "VA-TAX-2026-EARLY-RELEASE",
               "officialUrl": "https://www.tax.virginia.gov/early-release-forms",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/va-2026-early-release.html",
@@ -6799,16 +7268,18 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 Virginia Low-Income Individuals Credit, VA EITC, Schedule CR credits, and external reviewer attestation.",
+            "missingFact": "Final (non-draft) 2026 Virginia Form 760 & Instructions publication confirmation, Low-Income Individuals Credit, VA EITC, Schedule CR credits, and external reviewer attestation.",
             "sourcesExamined": [
               "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-DRAFT-760-INSTRUCTIONS",
               "VA-TAX-2026-EARLY-RELEASE"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -6825,6 +7296,7 @@
             "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
             "sourcesExamined": [
               "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-DRAFT-760-INSTRUCTIONS",
               "VA-TAX-2026-EARLY-RELEASE"
             ],
             "alternativesAttempted": [
@@ -6847,6 +7319,7 @@
             "missingFact": "Complete employee payroll program applicability and calculation facts.",
             "sourcesExamined": [
               "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-DRAFT-760-INSTRUCTIONS",
               "VA-TAX-2026-EARLY-RELEASE"
             ],
             "alternativesAttempted": [
@@ -6869,6 +7342,7 @@
             "missingFact": "Local payroll authority and geographic resolver requirements.",
             "sourcesExamined": [
               "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-DRAFT-760-INSTRUCTIONS",
               "VA-TAX-2026-EARLY-RELEASE"
             ],
             "alternativesAttempted": [
@@ -6891,6 +7365,7 @@
             "missingFact": "Program-specific employer-paid exclusion evidence.",
             "sourcesExamined": [
               "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-DRAFT-760-INSTRUCTIONS",
               "VA-TAX-2026-EARLY-RELEASE"
             ],
             "alternativesAttempted": [
@@ -6913,6 +7388,7 @@
             "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
             "sourcesExamined": [
               "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-DRAFT-760-INSTRUCTIONS",
               "VA-TAX-2026-EARLY-RELEASE"
             ],
             "alternativesAttempted": [
@@ -7088,15 +7564,15 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
-        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
         "reviewerAttested": false
       },
       "components": [
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "West Virginia Tax Division Form IT-140ES Instructions & filing guidance (SB 392 5%-reduced schedules): 2026 brackets (2.11%-4.58%, MFS halved) and $2,000 personal/dependent exemptions ($500 dependent filer). Family Tax Credit and other credits remain separate.",
+          "finding": "West Virginia Tax Division guidance, Form IT-140ES statutory exemption baseline, & official federal payroll corroboration (USDA NFC Bulletin NFC-26-1786455448, Aug 11, 2026) confirming SB 392 5%-reduced 2026 brackets (2.11%/2.81%/3.16%/4.22%/4.58% at $10k/$25k/$40k/$60k, MFS halved) and $2,000 personal/dependent exemptions ($500 dependent filer). Family Tax Credit and other credits remain separate.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -7105,11 +7581,25 @@
           ],
           "evidence": [
             {
+              "sourceId": "WV-USDA-NFC-2026-1786455448",
+              "officialUrl": "https://help.nfc.usda.gov/bulletins/2026/1786455448.htm",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/wv-nfc-2026-1786455448.html",
+              "sha256": "7469943b07d9f7fe0d4f2c9a2fdb3d3da754f1d823659a4c6941624bac5ca77f",
+              "effectivePeriod": "2026 (official federal payroll corroboration confirming exact SB 392 2.11%-4.58% schedules, published Aug 11, 2026)"
+            },
+            {
+              "sourceId": "WV-TAX-2026-RATE-TABLE-NOTICE",
+              "officialUrl": "https://tax.wv.gov/Business/Withholding/Pages/WithholdingTax.aspx",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/wv-2026-rate-table-notice.html",
+              "sha256": "37ad0744c998953d1d1df2dec697f8ecbfefdbd1f3d01abcd965ccd85933a0b9",
+              "effectivePeriod": "2026"
+            },
+            {
               "sourceId": "WV-TAX-IT140ESI",
               "officialUrl": "https://tax.wv.gov/Individuals/TaxFilingSeason",
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/wv-it140esi.pdf",
               "sha256": "bfbc1299c6daf3058f624002dd4395734707ac4f33beef0e7f99d453f4f5960e",
-              "effectivePeriod": "2026"
+              "effectivePeriod": "2023 Form IT-140ES baseline for statutory $2,000/$500 exemptions"
             },
             {
               "sourceId": "WV-TAX-FILING-SEASON",
@@ -7120,16 +7610,19 @@
             }
           ],
           "unresolved": {
-            "missingFact": "2026 West Virginia Family Tax Credit, Senior/other credits, and external reviewer attestation.",
+            "missingFact": "Final 2026 West Virginia Form IT-140 / IT-140ES instructions PDF confirming SB 392 2.11%-4.58% schedules (retained wv-it140esi.pdf is Sept 2023 baseline for exemptions; 2026 rates corroborated by USDA NFC-26-1786455448), Family Tax Credit, Senior/other credits, and external reviewer attestation.",
             "sourcesExamined": [
+              "WV-USDA-NFC-2026-1786455448",
+              "WV-TAX-2026-RATE-TABLE-NOTICE",
               "WV-TAX-IT140ESI",
               "WV-TAX-FILING-SEASON"
             ],
             "alternativesAttempted": [
-              "Direct official state revenue/legislature capture"
+              "Direct official state revenue/legislature/secretary-of-state capture",
+              "Official federal payroll bulletin corroboration where direct state portal was WAF-blocked"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+            "recommendedNextAction": "Complete credit/phaseout normalization, resolve any direct-DOR or statutory publication gaps, and obtain formal external reviewer attestation before any runtime authorization."
           }
         },
         {
@@ -7145,6 +7638,8 @@
           "unresolved": {
             "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
             "sourcesExamined": [
+              "WV-USDA-NFC-2026-1786455448",
+              "WV-TAX-2026-RATE-TABLE-NOTICE",
               "WV-TAX-IT140ESI",
               "WV-TAX-FILING-SEASON"
             ],
@@ -7167,6 +7662,8 @@
           "unresolved": {
             "missingFact": "Complete employee payroll program applicability and calculation facts.",
             "sourcesExamined": [
+              "WV-USDA-NFC-2026-1786455448",
+              "WV-TAX-2026-RATE-TABLE-NOTICE",
               "WV-TAX-IT140ESI",
               "WV-TAX-FILING-SEASON"
             ],
@@ -7189,6 +7686,8 @@
           "unresolved": {
             "missingFact": "Local payroll authority and geographic resolver requirements.",
             "sourcesExamined": [
+              "WV-USDA-NFC-2026-1786455448",
+              "WV-TAX-2026-RATE-TABLE-NOTICE",
               "WV-TAX-IT140ESI",
               "WV-TAX-FILING-SEASON"
             ],
@@ -7211,6 +7710,8 @@
           "unresolved": {
             "missingFact": "Program-specific employer-paid exclusion evidence.",
             "sourcesExamined": [
+              "WV-USDA-NFC-2026-1786455448",
+              "WV-TAX-2026-RATE-TABLE-NOTICE",
               "WV-TAX-IT140ESI",
               "WV-TAX-FILING-SEASON"
             ],
@@ -7233,6 +7734,8 @@
           "unresolved": {
             "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
             "sourcesExamined": [
+              "WV-USDA-NFC-2026-1786455448",
+              "WV-TAX-2026-RATE-TABLE-NOTICE",
               "WV-TAX-IT140ESI",
               "WV-TAX-FILING-SEASON"
             ],
