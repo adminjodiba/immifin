@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryId": "FIN-01-TAX-008A-nationwide-jurisdiction-evidence-registry-v8",
+  "registryId": "FIN-01-TAX-014-nationwide-jurisdiction-evidence-registry-v9",
   "taxYear": 2026,
   "runtimeCoverageBoundary": "RESEARCH_STATUS_IS_NOT_RUNTIME_TAX_COVERAGE",
   "payrollProgramEvidence": [
@@ -44,10 +44,152 @@
   "records": [
     {
       "jurisdiction": "AL",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Code of Ala. §§40-18-5, 40-18-15, 40-18-19: Form 40 sliding-scale standard deduction ($3,000-$2,500 Single; $8,500-$5,000 MFJ; $5,200-$2,500 HOH; $4,250-$2,500 MFS), personal exemptions ($1,500/$3,000), AGI-tiered dependent exemptions ($1,000/$500/$300), 100% federal income tax liability deduction, and 2%/4%/5% brackets. Nonrefundable credits and local occupational taxes remain unresolved.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "AL-ADOR-INDIVIDUAL-INCOME-TAX",
+              "officialUrl": "https://www.revenue.alabama.gov/tax-types/individual-income-tax/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/al-individual-income-tax.html",
+              "sha256": "118ffbe54744fa41189c2ce49f3ea4e09cd8c9dd3f9c92e1ab96f3286ed576ec",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Alabama individual credits (e.g., Schedule OC/AATC), municipal occupational taxes, and external reviewer attestation.",
+            "sourcesExamined": [
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "AL-ADOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "AK",
@@ -344,10 +486,165 @@
     },
     {
       "jurisdiction": "AR",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "2026 Arkansas Form AR1000ES & DFA individual tax guidance: $2,470/$4,940 standard deductions, dual-table schedules (<= $94,700 vs > $94,700) with 3.70% top rate, and $94,701-$97,600 bracket-adjustment phaseout ($290 stepping down $10 per $100). Personal tax credits and other credits remain unresolved.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "AR-DFA-2026-AR1000ES",
+              "officialUrl": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ar-2026-ar1000es.pdf",
+              "sha256": "724b350ba495c54a21299ee57aa68c1038a0c0809011940a04a38eb4896002db",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "AR-DFA-INDIVIDUAL-FORMS",
+              "officialUrl": "https://www.dfa.arkansas.gov/office/taxes/income-tax-administration/individual-income-tax/forms/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ar-individual-forms.html",
+              "sha256": "3c1af6e76c541a7931aedf76be4a64590234e9ce32f55b96e673cce95d3e0814",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Arkansas personal tax credits ($29+ inflation-indexed), low-income tax tables, and external reviewer attestation.",
+            "sourcesExamined": [
+              "AR-DFA-2026-AR1000ES",
+              "AR-DFA-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "AR-DFA-2026-AR1000ES",
+              "AR-DFA-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "AR-DFA-2026-AR1000ES",
+              "AR-DFA-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "AR-DFA-2026-AR1000ES",
+              "AR-DFA-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "AR-DFA-2026-AR1000ES",
+              "AR-DFA-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "AR-DFA-2026-AR1000ES",
+              "AR-DFA-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "CA",
@@ -645,24 +942,476 @@
     },
     {
       "jurisdiction": "CT",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "2026 Form CT-1040ES (Rev. 01/26): exact Table A Personal Exemptions, Table B Initial Tax (2.00%-6.99%), Table C 2% Phase-Out Add-Back, Table D Tax Recapture, and Table E Personal Tax Credits (Tax Calculation Schedule Lines 1-10). Property tax credit, CT EITC, and Schedule CT-IT credits remain unresolved.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "CT-DRS-2026-CT1040ES",
+              "officialUrl": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040es_0126.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/ct-2026-1040es.pdf",
+              "sha256": "9acc155236a24c9bce3ab62d6604036c16d60bb425c37778814d770f34765068",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Connecticut Property Tax Credit, CT EITC, Schedule CT-IT credits, CT Paid Leave payroll tracking, and external reviewer attestation.",
+            "sourcesExamined": [
+              "CT-DRS-2026-CT1040ES"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "CT-DRS-2026-CT1040ES"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "CT-DRS-2026-CT1040ES"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "CT-DRS-2026-CT1040ES"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "CT-DRS-2026-CT1040ES"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "CT-DRS-2026-CT1040ES"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "DE",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "30 Del. C. §1102 & Delaware Division of Revenue guidance: statutory PIT-RES standard deductions ($3,250 Single/HOH/MFS, $6,500 MFJ) and 0%-6.60% brackets. $110 personal credit, child/dependent credits, and Wilmington local earned income tax remain unresolved.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "DE-CODE-TITLE30-1102",
+              "officialUrl": "https://delcode.delaware.gov/title30/c011/sc01/index.html#1102",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/de-code-30-1102.html",
+              "sha256": "bebaed1a53af65fbd189b72a50f90a6879b60a9a37ad42a329309731f2abe2cc",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "DE-DOR-PIT-FAQS",
+              "officialUrl": "https://revenue.delaware.gov/frequently-asked-questions/personal-income-tax-faqs/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/de-personal-income-tax.html",
+              "sha256": "dc6760a70c1a2c7e7888db1074dd04c6469757de83ee69cb5cd2736e1a15f1c1",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Delaware $110 personal credits, dependent/EITC credits, local earned income tax (Wilmington), DE Paid Leave payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "DE-CODE-TITLE30-1102",
+              "DE-DOR-PIT-FAQS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "DE-CODE-TITLE30-1102",
+              "DE-DOR-PIT-FAQS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "DE-CODE-TITLE30-1102",
+              "DE-DOR-PIT-FAQS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "DE-CODE-TITLE30-1102",
+              "DE-DOR-PIT-FAQS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "DE-CODE-TITLE30-1102",
+              "DE-DOR-PIT-FAQS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "DE-CODE-TITLE30-1102",
+              "DE-DOR-PIT-FAQS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "DC",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "2026 Form D-40ES & DC OTR guidance (D.C. Law 26-189): decoupled 2026 DC standard deductions ($15,000 Single/MFS, $22,500 HOH, $30,000 MFJ) and progressive 4.00%-10.75% brackets. DC EITC, Child Tax Credit, and Schedule U credits remain unresolved.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "DC-OTR-2026-D40ES",
+              "officialUrl": "https://otr.cfo.dc.gov/page/individual-income-tax-forms",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/dc-2026-d40es.pdf",
+              "sha256": "fcce08263b771ebdb42910e9b5e181de0c5d151ef15790a7e48d69ad29c6373b",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "DC-OTR-INDIVIDUAL-FORMS",
+              "officialUrl": "https://otr.cfo.dc.gov/page/individual-income-tax-forms",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/dc-individual-forms.html",
+              "sha256": "62406386ed04160f9206e06c6e8e5487273580da82e5d934b8ed7b6c98e9e3ea",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 District of Columbia EITC, Child Tax Credit, Schedule U credits, and external reviewer attestation.",
+            "sourcesExamined": [
+              "DC-OTR-2026-D40ES",
+              "DC-OTR-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "DC-OTR-2026-D40ES",
+              "DC-OTR-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "DC-OTR-2026-D40ES",
+              "DC-OTR-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "DC-OTR-2026-D40ES",
+              "DC-OTR-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "DC-OTR-2026-D40ES",
+              "DC-OTR-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "DC-OTR-2026-D40ES",
+              "DC-OTR-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "FL",
@@ -941,10 +1690,165 @@
     },
     {
       "jurisdiction": "HI",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Hawaii Act 46 (2024) & Department of Taxation rate schedules / Form N-11 instructions: 2026 standard deductions ($8,000 Single/MFS, $12,000 HOH, $16,000 MFJ), $1,144 exemptions, and 12-bracket schedules (1.40%-11.00%). Food/excise credit, EITC, and other credits remain unresolved.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "HI-DOTAX-RATE-SCHEDULES",
+              "officialUrl": "https://tax.hawaii.gov/forms/d_25table-on/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010/hi-rate-schedules.html",
+              "sha256": "d95dce3084e4baa67e10b8d815930130bec2786c78a71ff1cf8690fc85e1d2bb",
+              "effectivePeriod": "2025-2026"
+            },
+            {
+              "sourceId": "HI-DOTAX-N11-INSTRUCTIONS",
+              "officialUrl": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-010A/hi-2025-n11-instructions.pdf",
+              "sha256": "7160595e466b376ba9c14da1540d21532be9e05d48d01d877f5d953c85e4e4d4",
+              "effectivePeriod": "2025 baseline + Act 46 2026 schedule"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Hawaii Food/Excise Tax Credit, EITC, low-income renter credit, HI TDI employee payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "HI-DOTAX-RATE-SCHEDULES",
+              "HI-DOTAX-N11-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "HI-DOTAX-RATE-SCHEDULES",
+              "HI-DOTAX-N11-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "HI-DOTAX-RATE-SCHEDULES",
+              "HI-DOTAX-N11-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "HI-DOTAX-RATE-SCHEDULES",
+              "HI-DOTAX-N11-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "HI-DOTAX-RATE-SCHEDULES",
+              "HI-DOTAX-N11-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "HI-DOTAX-RATE-SCHEDULES",
+              "HI-DOTAX-N11-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "ID",
@@ -1987,24 +2891,502 @@
     },
     {
       "jurisdiction": "ME",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Maine Revenue Services 2026 Form 1040ME guidance & 36 M.R.S. §5126-A: 2026 standard deductions ($15,700/$23,550/$31,400) with AGI phaseouts, $5,300 taxpayer/spouse exemptions with phaseout, dependent-filer IRC §63(c)(5) rule, and 5.80%/6.75%/7.15% brackets. Dependent Exemption Tax Credit, ME EITC, and ME PFML remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "ME-MRS-1040ME-OVERVIEW",
+              "officialUrl": "https://www.maine.gov/revenue/taxes/income-estate-tax/individual-income-tax-1040me",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/me-1040me.html",
+              "sha256": "8aca2c186d0f830386816a68d0897ade9c561ffcfca8aaff687cf95ed7007786",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "ME-MRS-2026-INDIVIDUAL-FORMS",
+              "officialUrl": "https://www.maine.gov/revenue/tax-return-forms/individual-income-tax-2026",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/me-2026-individual-forms.html",
+              "sha256": "3e2f9a7d8825d6decdae90fecc896225c1e36a98bbd2036f6031b6f44f978e77",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Maine Dependent Exemption Tax Credit ($300), ME EITC, Property Tax Fairness Credit, ME PFML employee payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "ME-MRS-1040ME-OVERVIEW",
+              "ME-MRS-2026-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "ME-MRS-1040ME-OVERVIEW",
+              "ME-MRS-2026-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "ME-MRS-1040ME-OVERVIEW",
+              "ME-MRS-2026-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "ME-MRS-1040ME-OVERVIEW",
+              "ME-MRS-2026-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "ME-MRS-1040ME-OVERVIEW",
+              "ME-MRS-2026-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "ME-MRS-1040ME-OVERVIEW",
+              "ME-MRS-2026-INDIVIDUAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "MD",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "MD Tax-General §§10-105 & 10-217 & Comptroller guidance: 2026 inflation-adjusted flat standard deductions ($3,400 Single/MFS/Dependent; $6,850 MFJ/HOH), AGI-tiered personal/dependent exemptions ($3,200/$1,600/$800/$0), and 2026 Schedule I/II brackets (2.00%-6.50%). Mandatory county/Baltimore City local income tax and credits remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "officialUrl": "https://www.marylandtaxes.gov/individual/income/tax-info/tax-rates.php",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/md-individual-rates.html",
+              "sha256": "663ab22591cae8ba78f5596599aaf62c48b0816afa5620ba3fef9be66ac183c3",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "MD-CODE-TG-10-105",
+              "officialUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-105&enactments=true",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/md-tg-10-105.html",
+              "sha256": "a4419b06096c067d39b3a58cb99147e385e695d4c20e12c36ebede8b7cff38a8",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "MD-CODE-TG-10-217",
+              "officialUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-217&enactments=true",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/md-tg-10-217.html",
+              "sha256": "f4cb00fc67d0b72460db9b59bcbee7a43ec47e53cc4a4ee0c34d4919194b4a82",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Maryland county/Baltimore City local income tax (mandatory for residents), Poverty Level Credit, EITC, Child Tax Credit, and external reviewer attestation.",
+            "sourcesExamined": [
+              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-CODE-TG-10-105",
+              "MD-CODE-TG-10-217"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-CODE-TG-10-105",
+              "MD-CODE-TG-10-217"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-CODE-TG-10-105",
+              "MD-CODE-TG-10-217"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-CODE-TG-10-105",
+              "MD-CODE-TG-10-217"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-CODE-TG-10-105",
+              "MD-CODE-TG-10-217"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "MD-COMPTROLLER-INDIVIDUAL-RATES",
+              "MD-CODE-TG-10-105",
+              "MD-CODE-TG-10-217"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "MA",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Massachusetts DOR tax rates & 4% surtax guidance: 5.00% Part B wage income rate, 4.00% Fair Share Surtax on taxable income above the 2026 inflation-adjusted $1,107,750 threshold, $4,400/$6,800/$8,800 personal + $1,000 dependent exemptions, per-earner $2,000 FICA/Medicare deduction cap, and No Tax Status thresholds. Limited Income Credit, EITC, Child & Family Tax Credit, and MA PFML remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "MA-DOR-TAX-RATES",
+              "officialUrl": "https://www.mass.gov/info-details/tax-rates",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ma-personal-income-tax-rates.html",
+              "sha256": "0a229fd3307d6ba40bccc9aa2163a464868094d3ebea544d54299afabcfde1c7",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "MA-DOR-4-PERCENT-SURTAX",
+              "officialUrl": "https://www.mass.gov/info-details/massachusetts-4-surtax-on-taxable-income",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ma-4-percent-surtax.html",
+              "sha256": "1ab854c2b2b015e79a802c59fa9fab5a1487d4b3042fb10335914f4abb3aae33",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Massachusetts Limited Income Credit, Child & Family Tax Credit, EITC, MA PFML employee payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "MA-DOR-TAX-RATES",
+              "MA-DOR-4-PERCENT-SURTAX"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "MA-DOR-TAX-RATES",
+              "MA-DOR-4-PERCENT-SURTAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "MA-DOR-TAX-RATES",
+              "MA-DOR-4-PERCENT-SURTAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "MA-DOR-TAX-RATES",
+              "MA-DOR-4-PERCENT-SURTAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "MA-DOR-TAX-RATES",
+              "MA-DOR-4-PERCENT-SURTAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "MA-DOR-TAX-RATES",
+              "MA-DOR-4-PERCENT-SURTAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "MI",
@@ -2147,10 +3529,165 @@
     },
     {
       "jurisdiction": "MN",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Minnesota DOR 2026 indexed parameters release (Dec 16, 2025) & Form M1 instructions: 2026 standard deduction ($15,300/$23,000/$30,600) with 3%/10% limitation (max 80% reduction), Minn. Stat. §290.0123 Subd. 3 dependent-filer rule, $5,300 dependent exemption with phaseout, and 5.35%-9.85% brackets. Child Tax Credit, Working Family Credit, and MN Paid Leave remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "MN-DOR-2026-INDEXED-PARAMETERS",
+              "officialUrl": "https://www.revenue.state.mn.us/press-release/2025-12-16/minnesota-income-tax-brackets-standard-deduction-and-dependent-exemption",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-011/mn-2026-indexed-parameters.html",
+              "sha256": "bc947076fb2bf88c70163d6524cde4c70dec8672129013729fbb600f0ef0aa53",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "MN-DOR-2026-M1-INSTRUCTIONS",
+              "officialUrl": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-25.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-011/mn-2026-m1-instructions.pdf",
+              "sha256": "dea66f14850458051f39abf04f387f7c2157da870ac47a286de0a645d6d8718c",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Minnesota Child Tax Credit, Working Family Credit, K-12 education credit, MN Paid Leave employee payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "MN-DOR-2026-INDEXED-PARAMETERS",
+              "MN-DOR-2026-M1-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "MN-DOR-2026-INDEXED-PARAMETERS",
+              "MN-DOR-2026-M1-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "MN-DOR-2026-INDEXED-PARAMETERS",
+              "MN-DOR-2026-M1-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "MN-DOR-2026-INDEXED-PARAMETERS",
+              "MN-DOR-2026-M1-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "MN-DOR-2026-INDEXED-PARAMETERS",
+              "MN-DOR-2026-M1-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "MN-DOR-2026-INDEXED-PARAMETERS",
+              "MN-DOR-2026-M1-INSTRUCTIONS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "MS",
@@ -2306,17 +3843,327 @@
     },
     {
       "jurisdiction": "MT",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Montana Code Annotated §15-30-2103 (HB 337) & Montana DOR individual income tax guidance: federal taxable income starting point and 2026 two-bracket rates (4.70% / 5.65% above $47,500 Single/MFS, $71,250 HOH, $95,000 MFJ). Montana EITC and nonrefundable credits remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "MT-MCA-15-30-2103",
+              "officialUrl": "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0030/0150-0300-0210-0030.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/mt-mca-15-30-2103.html",
+              "sha256": "325cb220fefc670cfb5b561ae88a0e504637f41842827a1f7a358f17cddd1672",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "MT-DOR-INDIVIDUAL-INCOME-TAX",
+              "officialUrl": "https://revenue.mt.gov/taxes/individual-income-tax",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/mt-individual-tax.html",
+              "sha256": "72c6a2c0a205a0f7b42312ddb5fa16412fdbe19df88a70555be1cb4aaae4086b",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Montana EITC, nonrefundable individual credits, and external reviewer attestation.",
+            "sourcesExamined": [
+              "MT-MCA-15-30-2103",
+              "MT-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "MT-MCA-15-30-2103",
+              "MT-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "MT-MCA-15-30-2103",
+              "MT-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "MT-MCA-15-30-2103",
+              "MT-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "MT-MCA-15-30-2103",
+              "MT-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "MT-MCA-15-30-2103",
+              "MT-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "NE",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Nebraska DOR 2026 Final Income Tax Forms & Form 1040N Schedules: 2026 standard deductions ($8,850 Single/MFS, $12,950 HOH, $17,700 MFJ) and 2.46% / 3.51% / 4.55% Tax Calculation Schedules. $176 personal exemption credit, EITC, and Child Tax Credit remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "NE-DOR-2026-1040N-SCHEDULES",
+              "officialUrl": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n_schs.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ne-2026-1040n-schs.pdf",
+              "sha256": "eeaec4a4a380a362d45dcd2dc7a51b2d49affdb0dd0ca9149c951f1a27bb133c",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "NE-DOR-2026-FINAL-FORMS",
+              "officialUrl": "https://revenue.nebraska.gov/tax-professionals/2026-final-income-tax-forms",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ne-2026-final-forms.html",
+              "sha256": "ec0be120074ddafd4d56c143ac373cb50629f4a221d2569209a9dd4f745f2c7e",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Nebraska personal exemption credit ($176/person), EITC, Child Tax Credit, and external reviewer attestation.",
+            "sourcesExamined": [
+              "NE-DOR-2026-1040N-SCHEDULES",
+              "NE-DOR-2026-FINAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "NE-DOR-2026-1040N-SCHEDULES",
+              "NE-DOR-2026-FINAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "NE-DOR-2026-1040N-SCHEDULES",
+              "NE-DOR-2026-FINAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "NE-DOR-2026-1040N-SCHEDULES",
+              "NE-DOR-2026-FINAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "NE-DOR-2026-1040N-SCHEDULES",
+              "NE-DOR-2026-FINAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "NE-DOR-2026-1040N-SCHEDULES",
+              "NE-DOR-2026-FINAL-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "NV",
@@ -2584,24 +4431,489 @@
     },
     {
       "jurisdiction": "NJ",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "New Jersey Division of Taxation Form NJ-1040-ES Instructions & 2026 estimate guidance: statutory filing thresholds ($10,000/$20,000), $1,000 personal / $1,500 dependent exemptions, and continuous Schedule A/B brackets (1.40%-10.75%). Property tax deduction/credit, NJ EITC, Child Tax Credit, and NJ SUI/SDI/FLI payroll remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "NJ-TAX-1040ESI",
+              "officialUrl": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/nj-1040esi.pdf",
+              "sha256": "1244bf4fdc04530fe9eae6702012fa7f3d1fc0397d7493e2d719bece508ab7fc",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "NJ-TAX-2026-ESTIMATE-CALC",
+              "officialUrl": "https://www.nj.gov/treasury/taxation/individuals/estimated-tax.shtml",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/nj-2026-estimate-calc.html",
+              "sha256": "3c35e68d0fd9748fad4464f85ad965a8873ff18ab40920595184614296168edd",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 New Jersey Child Tax Credit, NJ EITC, property tax deduction/credit, NJ SUI/SDI/FLI employee payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "NJ-TAX-1040ESI",
+              "NJ-TAX-2026-ESTIMATE-CALC"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "NJ-TAX-1040ESI",
+              "NJ-TAX-2026-ESTIMATE-CALC"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "NJ-TAX-1040ESI",
+              "NJ-TAX-2026-ESTIMATE-CALC"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "NJ-TAX-1040ESI",
+              "NJ-TAX-2026-ESTIMATE-CALC"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "NJ-TAX-1040ESI",
+              "NJ-TAX-2026-ESTIMATE-CALC"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "NJ-TAX-1040ESI",
+              "NJ-TAX-2026-ESTIMATE-CALC"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "NM",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "New Mexico Taxation & Revenue Department 2026 PIT guidance (HB 252): federal taxable income base, PIT-1 Line 14 Low- and Middle-Income Tax Exemption worksheet, and 1.50%-5.90% schedules. Child Tax Credit, Working Families Tax Credit, and other credits remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "NM-TRD-PIT-OVERVIEW",
+              "officialUrl": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information-overview/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/nm-pit-overview.html",
+              "sha256": "822150e0864e5882ffd7d6af62a3be2eb696f0a1d1c52783e7999410eed28711",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "NM-TRD-PIT-FORMS",
+              "officialUrl": "https://www.tax.newmexico.gov/individuals/online-services-overview/personal-income-tax-forms/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/nm-pit-forms.html",
+              "sha256": "45078a620728d24d424bc33e637852669f115c9a0c681ac51d3c7fe6a3cda60b",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 New Mexico Child Tax Credit, Working Families Tax Credit, and external reviewer attestation.",
+            "sourcesExamined": [
+              "NM-TRD-PIT-OVERVIEW",
+              "NM-TRD-PIT-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "NM-TRD-PIT-OVERVIEW",
+              "NM-TRD-PIT-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "NM-TRD-PIT-OVERVIEW",
+              "NM-TRD-PIT-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "NM-TRD-PIT-OVERVIEW",
+              "NM-TRD-PIT-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "NM-TRD-PIT-OVERVIEW",
+              "NM-TRD-PIT-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "NM-TRD-PIT-OVERVIEW",
+              "NM-TRD-PIT-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "NY",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "NY Tax Law §601 (Chapter 59, Laws of 2025) & NY DTF Publication TR-376 / full-year resident guidance: standard deductions ($8,000/$11,200/$16,050; $3,100 dependent), $1,000 dependent exemptions, 2026 reduced rates (3.90%-10.90%), and §601(d) $50,000-window Supplemental Tax Benefit Recapture. NYC/Yonkers local income taxes, NY SDI/PFL, and NY credits remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "NY-DTF-TR-376-2026",
+              "officialUrl": "https://www.tax.ny.gov/pdf/publications/income/pub_tr_376_2026.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ny-tr-376-2026.pdf",
+              "sha256": "61dbab95a1df3dae659a3bec6aa1be1ca573e52619d4b9d7c077d00cbd9ff06e",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "NY-DTF-FULLYEAR-FORMS",
+              "officialUrl": "https://www.tax.ny.gov/forms/income_cur_forms.htm",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ny-fullyear.html",
+              "sha256": "b620b956a0268b9511e0a0a99c6b9b695e016ce938aa535ab90622a8505f91da",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 New York Empire State Child Credit, NY EITC, Household Credit, NYC/Yonkers local income taxes, NY SDI/PFL employee payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "NY-DTF-TR-376-2026",
+              "NY-DTF-FULLYEAR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "NY-DTF-TR-376-2026",
+              "NY-DTF-FULLYEAR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "NY-DTF-TR-376-2026",
+              "NY-DTF-FULLYEAR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "NY-DTF-TR-376-2026",
+              "NY-DTF-FULLYEAR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "NY-DTF-TR-376-2026",
+              "NY-DTF-FULLYEAR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "NY-DTF-TR-376-2026",
+              "NY-DTF-FULLYEAR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "NC",
@@ -2748,10 +5060,165 @@
     },
     {
       "jurisdiction": "ND",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "North Dakota Office of State Tax Commissioner 2026 guidance: federal taxable income base and 2026 three-bracket schedules (0.00% / 1.95% / 2.50%) across all four filing statuses. Individual credits remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "ND-TAX-INDIVIDUAL-INCOME-TAX",
+              "officialUrl": "https://www.tax.nd.gov/individual-income-tax",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/nd-individual-income-tax.html",
+              "sha256": "5be62f7fdb88479aa2aca0064509f26e9a5968bf47408f10c454094f07568648",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "ND-TAX-FORMS",
+              "officialUrl": "https://www.tax.nd.gov/forms",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/nd-forms.html",
+              "sha256": "af4fdfdd6e8b4e7c58f07d56feb232a16ae6050568e93dda4a31ceeca1ef930c",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 North Dakota individual credits and external reviewer attestation.",
+            "sourcesExamined": [
+              "ND-TAX-INDIVIDUAL-INCOME-TAX",
+              "ND-TAX-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "ND-TAX-INDIVIDUAL-INCOME-TAX",
+              "ND-TAX-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "ND-TAX-INDIVIDUAL-INCOME-TAX",
+              "ND-TAX-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "ND-TAX-INDIVIDUAL-INCOME-TAX",
+              "ND-TAX-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "ND-TAX-INDIVIDUAL-INCOME-TAX",
+              "ND-TAX-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "ND-TAX-INDIVIDUAL-INCOME-TAX",
+              "ND-TAX-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "OH",
@@ -2894,17 +5361,340 @@
     },
     {
       "jurisdiction": "OK",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Oklahoma Tax Commission 2026 Form 511 Developer Packet & Income Tax guidance (HB 2764): standard deductions ($6,350 Single/MFS, $9,350 HOH, $12,700 MFJ), $1,000 personal/dependent exemptions, and 0.00%/2.50%/3.50%/4.50% schedules. Child Tax Credit, Sales Tax Relief Credit, and OK EITC remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "OK-OTC-2026-DEV511-PKT",
+              "officialUrl": "https://oklahoma.gov/tax/helpcenter/income-tax.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ok-2026-dev511-pkt.pdf",
+              "sha256": "0aa641c9ecf2d2ebb2a2c102aca5cfce26075963ed438db9b7ae073796f69a68",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "OK-OTC-INCOME-TAX",
+              "officialUrl": "https://oklahoma.gov/tax/helpcenter/income-tax.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/ok-income-tax.html",
+              "sha256": "e75c989af0e4710e40878681de0a6670b79bc7e6c531659579c92653a4216732",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Oklahoma Child Tax Credit, OK EITC, Sales Tax Relief Credit, and external reviewer attestation.",
+            "sourcesExamined": [
+              "OK-OTC-2026-DEV511-PKT",
+              "OK-OTC-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "OK-OTC-2026-DEV511-PKT",
+              "OK-OTC-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "OK-OTC-2026-DEV511-PKT",
+              "OK-OTC-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "OK-OTC-2026-DEV511-PKT",
+              "OK-OTC-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "OK-OTC-2026-DEV511-PKT",
+              "OK-OTC-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "OK-OTC-2026-DEV511-PKT",
+              "OK-OTC-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "OR",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Oregon DOR 2026 guidance & ORS 316.695: 2026 standard deductions ($2,910/$4,685/$5,820), federal tax subtraction ($8,750 cap with 5-step phaseout over $125k-$145k Single, $250k-$290k MFJ/HOH, $4,375 MFS), and 4.75%-9.90% brackets. $256 personal exemption credit, OR Kids Credit, EITC, Paid Leave Oregon, Statewide Transit Tax, and Metro/Multnomah local taxes remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "OR-DOR-2026-WITHHOLDING-FORMULAS",
+              "officialUrl": "https://www.oregon.gov/dor/forms/pages/default.aspx",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/or-2026-withholding-formulas.pdf",
+              "sha256": "5beea1190b4072da8fb027d211665a4899ffd43d4488ab9e910bde57261ed37d",
+              "effectivePeriod": "2026 (annual ORS 316.695 schedule tracked separately from withholding)"
+            },
+            {
+              "sourceId": "OR-DOR-FILE",
+              "officialUrl": "https://www.oregon.gov/dor/pages/file.aspx",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/or-dor-file.html",
+              "sha256": "49d08e9340a17c38436643495e9c5906b995d66bcfd667f7cb361f11501fc338",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "OR-DOR-FORMS",
+              "officialUrl": "https://www.oregon.gov/dor/forms/pages/default.aspx",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/or-dor-forms.html",
+              "sha256": "71d48e9bc936bf7c469a2871ededf42e65ac88c418c5592ec395096e798670df",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Oregon personal exemption credit ($256), OR Kids Credit, EITC, Paid Leave Oregon & Statewide Transit Tax payroll, Portland/Metro/Multnomah local income taxes, and external reviewer attestation.",
+            "sourcesExamined": [
+              "OR-DOR-2026-WITHHOLDING-FORMULAS",
+              "OR-DOR-FILE",
+              "OR-DOR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "OR-DOR-2026-WITHHOLDING-FORMULAS",
+              "OR-DOR-FILE",
+              "OR-DOR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "OR-DOR-2026-WITHHOLDING-FORMULAS",
+              "OR-DOR-FILE",
+              "OR-DOR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "OR-DOR-2026-WITHHOLDING-FORMULAS",
+              "OR-DOR-FILE",
+              "OR-DOR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "OR-DOR-2026-WITHHOLDING-FORMULAS",
+              "OR-DOR-FILE",
+              "OR-DOR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "OR-DOR-2026-WITHHOLDING-FORMULAS",
+              "OR-DOR-FILE",
+              "OR-DOR-FORMS"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "PA",
@@ -3091,10 +5881,165 @@
     },
     {
       "jurisdiction": "SC",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "South Carolina Act 110 (H. 4216, signed March 30, 2026, effective tax years beginning after 2025) & SCDOR IIT guidance: 1.99% up to $30,000 / 5.21% above $30,000 (S.C. Code §12-6-510(C)), non-adoption of federal standard/itemized deductions (§12-6-50(21)), and South Carolina Income Adjusted Deduction (SCIAD, §12-6-1140(15): $15,000/$22,500/$30,000 with AGI phaseout and $10-floor rounding). Explicit unavailable guard preserved when qualifyingDependentCount > 0 pending SCDOR published 2026 indexed dependent exemption (§12-6-1140(13)) and under-age-6 count (§12-6-1160).",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "SC-ACT-110-H4216-2026",
+              "officialUrl": "https://www.scstatehouse.gov/sess126_2025-2026/bills/4216.htm",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/sc-h4216-2026.html",
+              "sha256": "b0594a73b91663a74a3ef8a0318478d01caf869e843e9d8ff11f011c69d19d10",
+              "effectivePeriod": "2026 (Act 110, signed 2026-03-30, effective tax years beginning after 2025)"
+            },
+            {
+              "sourceId": "SC-DOR-INDIVIDUAL-INCOME-TAX",
+              "officialUrl": "https://www.dor.sc.gov/iit",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/sc-dor-iit.html",
+              "sha256": "1110e6e1570526ae390d3fa6c109944a2f7db3d58cc648eb517762b41ff54240",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 South Carolina published CPI-U dependent exemption (S.C. Code §12-6-1140(13)), under-age-6 dependent doubling (§12-6-1160), capped EITC ($200 max under Act 110 §7), two-wage-earner credit, and external reviewer attestation.",
+            "sourcesExamined": [
+              "SC-ACT-110-H4216-2026",
+              "SC-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "SC-ACT-110-H4216-2026",
+              "SC-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "SC-ACT-110-H4216-2026",
+              "SC-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "SC-ACT-110-H4216-2026",
+              "SC-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "SC-ACT-110-H4216-2026",
+              "SC-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "SC-ACT-110-H4216-2026",
+              "SC-DOR-INDIVIDUAL-INCOME-TAX"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "SD",
@@ -3644,17 +6589,340 @@
     },
     {
       "jurisdiction": "VT",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Vermont Department of Taxes Form IN-111 Instructions (whole-dollar base-tax rate schedule convention, Pages 3 & 13) & 2026 indexed parameters: standard deductions ($7,850 Single/MFS, $11,450 HOH, $15,700 MFJ), $5,400 exemptions, 3.35%-8.75% schedules with whole-dollar annual base taxes (distinct from withholding tables), and statutory 3% minimum tax floor above $150,000 federal AGI. VT Child Tax Credit, EITC, and VT Child Care Contribution remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "VT-DOT-IN111-INSTRUCTIONS-2025",
+              "officialUrl": "https://tax.vermont.gov/individuals/how-to-file/checklist",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/vt-in111-instr-2025.pdf",
+              "sha256": "e56ef973b1831973e9448df80feb9ee8540f427794ecdc22352a77f8f4264639",
+              "effectivePeriod": "2025 Form IN-111 annual return methodology (whole-dollar base tax & 3% >$150k AGI floor)"
+            },
+            {
+              "sourceId": "VT-DOT-2026-TAX-TABLES",
+              "officialUrl": "https://tax.vermont.gov/individuals/how-to-file/checklist",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/vt-tax-tables-2026.pdf",
+              "sha256": "cdbd8a03e2b544f6a23d207bd28746c78b0b0d1e9a8ba2e2b698ec164ca231e4",
+              "effectivePeriod": "2026 (withholding table brackets/allowance; annual base tax kept distinct per Form IN-111)"
+            },
+            {
+              "sourceId": "VT-DOT-FILING-CHECKLIST",
+              "officialUrl": "https://tax.vermont.gov/individuals/how-to-file/checklist",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/vt-checklist.html",
+              "sha256": "339f29ad0499a77df4736a715ba7f842c16c8296d748f62fc9c5ab831ec66a90",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Vermont Child Tax Credit, VT EITC, final published 2026 Form IN-111 HOH standard deduction confirmation, VT Child Care Contribution employee payroll, and external reviewer attestation.",
+            "sourcesExamined": [
+              "VT-DOT-IN111-INSTRUCTIONS-2025",
+              "VT-DOT-2026-TAX-TABLES",
+              "VT-DOT-FILING-CHECKLIST"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "VT-DOT-IN111-INSTRUCTIONS-2025",
+              "VT-DOT-2026-TAX-TABLES",
+              "VT-DOT-FILING-CHECKLIST"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "VT-DOT-IN111-INSTRUCTIONS-2025",
+              "VT-DOT-2026-TAX-TABLES",
+              "VT-DOT-FILING-CHECKLIST"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "VT-DOT-IN111-INSTRUCTIONS-2025",
+              "VT-DOT-2026-TAX-TABLES",
+              "VT-DOT-FILING-CHECKLIST"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "VT-DOT-IN111-INSTRUCTIONS-2025",
+              "VT-DOT-2026-TAX-TABLES",
+              "VT-DOT-FILING-CHECKLIST"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "VT-DOT-IN111-INSTRUCTIONS-2025",
+              "VT-DOT-2026-TAX-TABLES",
+              "VT-DOT-FILING-CHECKLIST"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "VA",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "Virginia Department of Taxation 2026 Early Release Draft Form 760 & Va. Code §58.1-320: standard deductions ($8,750 Single/MFS/HOH; $17,500 MFJ), $930 personal/dependent exemptions, and statutory 2%/3%/5%/5.75% brackets. Low-Income Individuals Credit, VA EITC, and Schedule CR credits remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "VA-TAX-2026-DRAFT-760",
+              "officialUrl": "https://www.tax.virginia.gov/sites/default/files/taxforms/early-release/2026-individual/draft-2026-760-early-release.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/va-2026-draft-760.pdf",
+              "sha256": "66585fdd0377462bdc23225ade61eee28e30af45510205181dc9cb8bdde0a0dd",
+              "effectivePeriod": "2026 (early release draft)"
+            },
+            {
+              "sourceId": "VA-TAX-2026-EARLY-RELEASE",
+              "officialUrl": "https://www.tax.virginia.gov/early-release-forms",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/va-2026-early-release.html",
+              "sha256": "d9d8a4025ee92e31dea82041c7f3cb0aedcbeaffaa8a3841620431557845da24",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 Virginia Low-Income Individuals Credit, VA EITC, Schedule CR credits, and external reviewer attestation.",
+            "sourcesExamined": [
+              "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-EARLY-RELEASE"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-EARLY-RELEASE"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-EARLY-RELEASE"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-EARLY-RELEASE"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-EARLY-RELEASE"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "VA-TAX-2026-DRAFT-760",
+              "VA-TAX-2026-EARLY-RELEASE"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "WA",
@@ -3817,10 +7085,165 @@
     },
     {
       "jurisdiction": "WV",
-      "researchStatus": "NOT_RESEARCHED",
+      "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
-      "evidencePacket": null,
-      "components": []
+      "evidencePacket": {
+        "id": "FIN-01-TAX-014-nationwide-22-jurisdictions-evidence-v1",
+        "sha256": "173a6bc69633a5d77137643e510257b13474216a4ec3943a3d8b139b97666efe",
+        "reviewerAttested": false
+      },
+      "components": [
+        {
+          "component": "stateIndividualIncomeTax",
+          "coverage": "RESEARCHED_PENDING_REVIEW",
+          "finding": "West Virginia Tax Division Form IT-140ES Instructions & filing guidance (SB 392 5%-reduced schedules): 2026 brackets (2.11%-4.58%, MFS halved) and $2,000 personal/dependent exemptions ($500 dependent filer). Family Tax Credit and other credits remain separate.",
+          "requiredInputFacts": [
+            "filing status",
+            "annual W-2 wages",
+            "full-year residency confirmation",
+            "qualifying dependent count"
+          ],
+          "evidence": [
+            {
+              "sourceId": "WV-TAX-IT140ESI",
+              "officialUrl": "https://tax.wv.gov/Individuals/TaxFilingSeason",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/wv-it140esi.pdf",
+              "sha256": "bfbc1299c6daf3058f624002dd4395734707ac4f33beef0e7f99d453f4f5960e",
+              "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "WV-TAX-FILING-SEASON",
+              "officialUrl": "https://tax.wv.gov/Individuals/TaxFilingSeason",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/wv-filing-season.html",
+              "sha256": "e4c2e6b81a3c849643c2a2065d29d1fd3155032f27f6eda9b26ae2eda6db5fae",
+              "effectivePeriod": "2026"
+            }
+          ],
+          "unresolved": {
+            "missingFact": "2026 West Virginia Family Tax Credit, Senior/other credits, and external reviewer attestation.",
+            "sourcesExamined": [
+              "WV-TAX-IT140ESI",
+              "WV-TAX-FILING-SEASON"
+            ],
+            "alternativesAttempted": [
+              "Direct official state revenue/legislature capture"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Complete credit/phaseout normalization where applicable and obtain formal external reviewer attestation before any runtime authorization."
+          }
+        },
+        {
+          "component": "localIndividualIncomeTax",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+          "requiredInputFacts": [
+            "residence locality",
+            "work locality",
+            "ZIP/city/county or local resolver key"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "No exhaustive statewide local individual income-tax conclusion is implemented.",
+            "sourcesExamined": [
+              "WV-TAX-IT140ESI",
+              "WV-TAX-FILING-SEASON"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review official local income-tax authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "stateEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete statewide employee payroll-program inventory is authorized by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "program-specific exemption/status"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Complete employee payroll program applicability and calculation facts.",
+            "sourcesExamined": [
+              "WV-TAX-IT140ESI",
+              "WV-TAX-FILING-SEASON"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Track state employee payroll programs independently from state income tax."
+          }
+        },
+        {
+          "component": "localEmployeePayrollPrograms",
+          "coverage": "UNAVAILABLE",
+          "finding": "No exhaustive statewide local employee-payroll authority or inventory is established.",
+          "requiredInputFacts": [
+            "local jurisdiction",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Local payroll authority and geographic resolver requirements.",
+            "sourcesExamined": [
+              "WV-TAX-IT140ESI",
+              "WV-TAX-FILING-SEASON"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Obtain and review local payroll authority separately; do not assume zero."
+          }
+        },
+        {
+          "component": "employerPaidExclusions",
+          "coverage": "UNAVAILABLE",
+          "finding": "No complete employer-paid versus employee-paid payroll exclusion inventory is established by this income-tax reconciliation.",
+          "requiredInputFacts": [
+            "employment classification",
+            "employer category"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Program-specific employer-paid exclusion evidence.",
+            "sourcesExamined": [
+              "WV-TAX-IT140ESI",
+              "WV-TAX-FILING-SEASON"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Document employer-paid exclusions separately with official workforce authority."
+          }
+        },
+        {
+          "component": "employmentApplicability",
+          "coverage": "UNAVAILABLE",
+          "finding": "Residency and employment applicability beyond the supported full-year resident W-2 annual-estimate scope is not inferred.",
+          "requiredInputFacts": [
+            "residency status",
+            "employment classification"
+          ],
+          "evidence": [],
+          "unresolved": {
+            "missingFact": "Official applicability rules for nonresident, part-year, reciprocal, and exceptional employment scenarios.",
+            "sourcesExamined": [
+              "WV-TAX-IT140ESI",
+              "WV-TAX-FILING-SEASON"
+            ],
+            "alternativesAttempted": [
+              "Official statewide annual-return and statutory authority"
+            ],
+            "affectsOrdinaryW2Calculation": true,
+            "recommendedNextAction": "Maintain explicit full-year resident W-2 scope boundary until broader applicability rules are verified."
+          }
+        }
+      ]
     },
     {
       "jurisdiction": "WI",

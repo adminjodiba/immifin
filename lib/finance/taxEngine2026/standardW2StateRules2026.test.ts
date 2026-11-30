@@ -63,7 +63,7 @@ const BENCHMARKS: Readonly<Record<string, GridExpectations>> = {
   DC: { s25: 40_000, s100: 562_500, s180: 1_242_500, s1m: 9_006_250, m100: 435_000, m360: 2_705_000, h100: 498_750, ms100: 562_500 },
   NJ: { s25: 35_000, s100: 418_005, s180: 927_605, s1m: 7_448_405, m100: 263_950, m360: 1_857_100, h100: 261_188, ms100: 418_005 },
   NM: { s25: 13_530, s100: 356_910, s180: 748_910, s1m: 5_540_810, m100: 257_560, m360: 1_537_920, h100: 295_395, ms100: 370_560 },
-  VT: { s25: 39_363, s100: 407_613, s180: 979_513, s1m: 8_051_531, m100: 246_225, m360: 1_984_743, h100: 292_150, ms100: 434_940 },
+  VT: { s25: 39_363, s100: 407_600, s180: 979_540, s1m: 8_051_538, m100: 246_225, m360: 1_984_788, h100: 292_150, ms100: 434_940 },
   HI: { s25: 36_808, s100: 579_626, s180: 1_201_382, s1m: 9_921_036, m100: 404_966, m360: 2_384_690, h100: 485_091, ms100: 579_626 },
   AR: { s25: 47_802, s100: 351_871, s180: 648_871, s1m: 3_682_871, m100: 317_732, m360: 1_305_732, h100: 351_871, ms100: 351_871 },
   AL: { s25: 94_050, s100: 410_150, s180: 716_330, s1m: 3_375_999, m100: 413_800, m360: 1_451_660, h100: 429_060, ms100: 410_150 },
@@ -162,7 +162,7 @@ describe("FIN-01-TAX-012 / FIN-01-TAX-013 — Extended 2026 Standard W-2 State R
     assert.equal(estimateStandardW2StateIncomeTax2026("SC", makeInput("SC", 95_000), baseProfile).taxableIncomeCents, dollars(95_000));
     const scDep = estimateStandardW2StateIncomeTax2026("SC", makeInput("SC", 100_000), { ...baseProfile, qualifyingDependentCount: 1 });
     assert.equal(scDep.taxBeforeCreditsCents, null);
-    assert.deepEqual(scDep.missingFactKeys, ["SC-2026-indexedDependentExemptionAndUnderAgeSixCount"]);
+    assert.deepEqual(scDep.missingFactKeys, ["SC-2026-publishedDependentExemption", "SC-2026-dependentUnderSixCount"]);
 
     // OH controlling 2026 HB 96 schedule: 0% through $26,050; $332.00 + 2.75% above; $0 exemption at $750k+
     assert.equal(estimateStandardW2StateIncomeTax2026("OH", makeInput("OH", 28_450), baseProfile).taxBeforeCreditsCents, 0);

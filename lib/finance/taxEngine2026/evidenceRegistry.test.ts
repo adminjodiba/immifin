@@ -10,6 +10,12 @@ const artifact = <T>(relativePath: string): T => JSON.parse(readFileSync(resolve
 const registry = artifact<unknown>("scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/registry.json");
 const decisions = artifact<{ decisions: readonly { jurisdiction: string; component: string; evidencePacket: { path: string; sha256: string }; acceptanceRecord: { path: string; sha256: string } | null; reviewerAttestation: { attested: boolean } }[] }>("scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/reviewer-decision-register.json");
 const flatRatePacket = artifact<{ jurisdictions: readonly { stateCode: string; sources: readonly { path: string; sha256: string }[] }[] }>("scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json");
+const batch5Packet = artifact<{
+  packetId: string;
+  runtimeAuthorization: string;
+  reviewerAttested: boolean;
+  jurisdictions: readonly { stateCode: string; sources: readonly { sourceId: string; officialUrl: string; retainedPath: string; sha256: string }[] }[];
+}>("scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-22-jurisdictions-evidence-2026.json");
 type RegistryComponentFixture = {
   component: string;
   coverage: string;
@@ -26,19 +32,36 @@ type RegistryComponentFixture = {
     recommendedNextAction: string;
   } | null;
 };
-type RegistryFixture = { runtimeCoverageBoundary: string; records: Array<{ jurisdiction: string; researchStatus: string; components: RegistryComponentFixture[] }> };
+type RegistryFixture = {
+  runtimeCoverageBoundary: string;
+  records: Array<{
+    jurisdiction: string;
+    researchStatus: string;
+    evidencePacket: { id: string; sha256: string; reviewerAttested: boolean } | null;
+    components: RegistryComponentFixture[];
+  }>;
+};
 
 describe("nationwide jurisdiction evidence registry", () => {
   it("contains all state/DC research records and never conflates research progress with runtime coverage", () => {
     assert.deepEqual(validateNationwideJurisdictionEvidenceRegistry(registry), { ok: true });
     const typed = registry as RegistryFixture;
     assert.equal(typed.runtimeCoverageBoundary, "RESEARCH_STATUS_IS_NOT_RUNTIME_TAX_COVERAGE");
-    assert.equal(typed.records.filter((record) => record.researchStatus === "NOT_RESEARCHED").length, 25);
-    for (const jurisdiction of ["CA", "KS"] as const) {
+    const notResearchedCodes = typed.records.filter((record) => record.researchStatus === "NOT_RESEARCHED").map((record) => record.jurisdiction).sort();
+    assert.deepEqual(notResearchedCodes, ["MO", "RI", "WI"]);
+    const batch5Sha = canonicalEvidenceJsonSha256(batch5Packet);
+    assert.equal(batch5Packet.runtimeAuthorization, "NOT_AUTHORIZED");
+    assert.equal(batch5Packet.reviewerAttested, false);
+    for (const jurisdiction of ["CA", "KS", "AL", "AR", "CT", "DC", "DE", "HI", "MA", "MD", "ME", "MN", "MT", "ND", "NE", "NJ", "NM", "NY", "OK", "OR", "SC", "VA", "VT", "WV"] as const) {
       const record = typed.records.find((candidate) => candidate.jurisdiction === jurisdiction);
-      assert.equal(record?.researchStatus, "RESEARCHED");
+      assert.equal(record?.researchStatus, "RESEARCHED", `${jurisdiction} must be RESEARCHED`);
+      assert.equal(record?.evidencePacket?.reviewerAttested, false, `${jurisdiction} must remain unattested`);
       const stateComponent = record?.components.find((component) => component.component === "stateIndividualIncomeTax");
-      assert.equal(stateComponent?.coverage, "RESEARCHED_PENDING_REVIEW");
+      assert.equal(stateComponent?.coverage, "RESEARCHED_PENDING_REVIEW", `${jurisdiction} must be RESEARCHED_PENDING_REVIEW`);
+      if (jurisdiction !== "CA" && jurisdiction !== "KS") {
+        assert.equal(record?.evidencePacket?.id, batch5Packet.packetId);
+        assert.equal(record?.evidencePacket?.sha256, batch5Sha);
+      }
     }
   });
 
@@ -57,6 +80,18 @@ describe("nationwide jurisdiction evidence registry", () => {
     flatRatePacket.jurisdictions.flatMap((jurisdiction) => jurisdiction.sources.map((source) => ({ stateCode: jurisdiction.stateCode, ...source }))).forEach((source) => {
       const bytes = readFileSync(resolve(root, source.path));
       assert.equal(createHash("sha256").update(bytes).digest("hex"), source.sha256, `${source.stateCode}:${source.path}`);
+    });
+  });
+
+  it("validates every FIN-01-TAX-014 retained official source file against its packet SHA-256 across all 22 bound jurisdictions", () => {
+    const allSources = batch5Packet.jurisdictions.flatMap((jurisdiction) =>
+      jurisdiction.sources.map((source) => ({ stateCode: jurisdiction.stateCode, ...source })),
+    );
+    assert.equal(batch5Packet.jurisdictions.length, 22);
+    assert.equal(allSources.length, 45);
+    allSources.forEach((source) => {
+      const bytes = readFileSync(resolve(root, source.retainedPath));
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), source.sha256, `${source.stateCode}:${source.retainedPath}`);
     });
   });
 
