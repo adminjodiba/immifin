@@ -3,8 +3,8 @@ import { siteConfig } from "@/lib/site";
 import { listPublicVisaBulletinCombinations } from "@/lib/visaBulletinPublicSlugs";
 
 /**
- * Public, crawlable, canonical URLs only (S7A-SEO-VB-DYNAMIC-005).
- * 14 static marketing/calculator URLs + 15 public Visa Bulletin search pages = 29.
+ * Public, crawlable, canonical URLs only (S7A-SEO-VB-DYNAMIC-005 + Finance Calculator #1).
+ * 15 static marketing/calculator URLs + 15 public Visa Bulletin search pages = 30.
  * The private Current Visa Bulletin Dashboard is not listed.
  * lastModified is omitted: request-time `new Date()` is not a real content-change date.
  */

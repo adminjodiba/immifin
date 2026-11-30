@@ -4,13 +4,14 @@ import { listPublicVisaBulletinCombinations } from "@/lib/visaBulletinPublicSlug
 import sitemap, { listPublicSitemapPaths } from "./sitemap";
 
 describe("public sitemap cutover (S7A-SEO-VB-DYNAMIC-005)", () => {
-  it("lists exactly 29 public URLs", () => {
+  it("lists exactly 30 public URLs including public Calculator #1", () => {
     const paths = listPublicSitemapPaths();
     const entries = sitemap();
 
-    assert.equal(paths.length, 29);
-    assert.equal(entries.length, 29);
-    assert.equal(new Set(paths).size, 29);
+    assert.equal(paths.length, 30);
+    assert.equal(entries.length, 30);
+    assert.equal(new Set(paths).size, 30);
+    assert.equal(paths.includes("/calculators/take-home-pay-savings"), true);
   });
 
   it("includes all 15 canonical Visa Bulletin search paths from the slug model", () => {
@@ -39,6 +40,9 @@ describe("public sitemap cutover (S7A-SEO-VB-DYNAMIC-005)", () => {
       "/user-profile",
       "/intelligence",
       "/admin",
+      "/admin/tax-rules",
+      "/finance",
+      "/finance/take-home-pay-savings",
     ];
 
     for (const path of forbidden) {
