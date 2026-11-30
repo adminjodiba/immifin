@@ -14,6 +14,7 @@ const PUBLIC_SITEMAP_STATIC_PATHS = [
   "/calculators",
   "/calculators/citizenship-eligibility",
   "/calculators/green-card-wait-time",
+  "/calculators/take-home-pay-savings",
   "/immigration/h1b-wage-level-estimator",
   "/immigration/h1b-lottery-odds-calculator",
   "/immigration/visa-stamping-wait-map",

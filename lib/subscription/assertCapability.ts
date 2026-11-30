@@ -15,6 +15,8 @@ const CAPABILITY_DENIED_MESSAGES: Record<SubscriptionCapability, string> = {
   accessMovementTracker: "Movement Tracker requires Pro.",
   accessAutoCalculatorPopulation: "Calculator autofill requires Pro.",
   accessFavorites: "Favorites are available in Pro.",
+  accessFinanceTakeHomePayDetails: "Detailed Take-Home Pay inputs require Pro.",
+  accessFinanceTakeHomePayScenarioPlanning: "Take-Home Pay scenario planning requires Pro.",
 };
 
 /**

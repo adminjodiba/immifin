@@ -124,3 +124,15 @@ describe("Visa Bulletin public matcher safety (S7A-SEO-VB-DYNAMIC-005)", () => {
     }
   });
 });
+
+describe("Calculator #1 protected API middleware boundary", () => {
+  it("allows Calculator #1 API requests through middleware so handlers can return JSON auth errors", () => {
+    const patterns = PUBLIC_ROUTE_PATTERNS as readonly string[];
+    assert.equal(patterns.includes("/api/finance/take-home-pay-savings(.*)"), true);
+  });
+
+  it("does not make the Calculator #1 application pages public", () => {
+    const patterns = PUBLIC_ROUTE_PATTERNS as readonly string[];
+    assert.equal(patterns.includes("/finance/take-home-pay-savings(.*)"), false);
+  });
+});

@@ -32,6 +32,12 @@ export const ADMIN_DASHBOARD_SECTIONS = [
     description: "Update immigration and wage datasets.",
   },
   {
+    id: "tax-rules",
+    href: "/admin/tax-rules",
+    label: "Tax Rules Management",
+    description: "Review immutable annual tax rulesets and official-source verification history.",
+  },
+  {
     id: "notifications",
     href: "/admin/notifications",
     label: "Notify User Group",
@@ -58,6 +64,29 @@ export const ADMIN_DASHBOARD_SECTIONS = [
 ] as const;
 
 export type AdminDashboardSectionId = (typeof ADMIN_DASHBOARD_SECTIONS)[number]["id"];
+
+/**
+ * Display-only sidebar structure. Section registry IDs and routes remain
+ * canonical so existing Admin deep links continue to resolve unchanged.
+ */
+export const ADMIN_DASHBOARD_NAVIGATION = [
+  { type: "section", sectionId: "overview" },
+  { type: "section", sectionId: "users" },
+  {
+    type: "group",
+    id: "data-refresh-center",
+    label: "Data Refresh Center",
+    sectionIds: ["data-refresh", "tax-rules"],
+  },
+  { type: "section", sectionId: "feedback" },
+  { type: "section", sectionId: "notifications" },
+  { type: "section", sectionId: "content" },
+  { type: "section", sectionId: "logs" },
+  { type: "section", sectionId: "settings" },
+] as const satisfies readonly (
+  | { type: "section"; sectionId: AdminDashboardSectionId }
+  | { type: "group"; id: "data-refresh-center"; label: string; sectionIds: readonly AdminDashboardSectionId[] }
+)[];
 
 export function isAdminDashboardSectionId(value: string): value is AdminDashboardSectionId {
   return ADMIN_DASHBOARD_SECTIONS.some((section) => section.id === value);

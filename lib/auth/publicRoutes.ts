@@ -58,6 +58,11 @@ export const PUBLIC_ROUTE_PATTERNS = [
   // Feedback submit enforces auth inside the route so clients receive JSON 401
   // (not an HTML login redirect from middleware auth.protect).
   "/api/feedback(.*)",
+  // Calculator #1 saved-scenario and comparison APIs enforce Clerk auth plus
+  // the Pro scenario-planning capability inside their route handlers. Keep
+  // them outside middleware auth.protect so programmatic callers receive the
+  // handlers' JSON 401/403 responses rather than Clerk's HTML route response.
+  "/api/finance/take-home-pay-savings(.*)",
   // Cron self-call; route authenticates with DAILY_SHEET_SYNC_SECRET.
   "/api/internal/daily-sheet-sync(.*)",
   "/sitemap.xml",

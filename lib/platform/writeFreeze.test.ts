@@ -55,13 +55,16 @@ describe("WriteFrozenError", () => {
 });
 
 describe("isMutatingSupabaseRpc", () => {
-  it("blocks known 001-020 mutating RPCs and allows unknown names", () => {
+  it("blocks known mutating RPCs and allows unknown names", () => {
     assert.equal(isMutatingSupabaseRpc("upsert_profile_from_clerk"), true);
     assert.equal(isMutatingSupabaseRpc("soft_delete_profile_by_clerk_id"), true);
     assert.equal(isMutatingSupabaseRpc("set_profile_role"), true);
     assert.equal(isMutatingSupabaseRpc("claim_stripe_webhook_event"), true);
     assert.equal(isMutatingSupabaseRpc("complete_stripe_webhook_event"), true);
     assert.equal(isMutatingSupabaseRpc("fail_stripe_webhook_event"), true);
+    assert.equal(isMutatingSupabaseRpc("import_finance_tax_ruleset"), true);
+    assert.equal(isMutatingSupabaseRpc("record_finance_tax_ruleset_source_verification"), true);
+    assert.equal(isMutatingSupabaseRpc("publish_finance_tax_ruleset"), true);
     assert.equal(isMutatingSupabaseRpc("sanitize_stripe_webhook_error_message"), false);
   });
 });

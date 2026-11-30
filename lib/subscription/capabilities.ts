@@ -21,6 +21,8 @@ export const SUBSCRIPTION_CAPABILITIES = [
   "accessMovementTracker",
   "accessAutoCalculatorPopulation",
   "accessFavorites",
+  "accessFinanceTakeHomePayDetails",
+  "accessFinanceTakeHomePayScenarioPlanning",
 ] as const;
 
 export type SubscriptionCapability = (typeof SUBSCRIPTION_CAPABILITIES)[number];
@@ -38,6 +40,8 @@ export const CAPABILITY = {
   movementTracker: "accessMovementTracker",
   autoCalculatorPopulation: "accessAutoCalculatorPopulation",
   favorites: "accessFavorites",
+  financeTakeHomePayDetails: "accessFinanceTakeHomePayDetails",
+  financeTakeHomePayScenarioPlanning: "accessFinanceTakeHomePayScenarioPlanning",
 } as const satisfies Record<string, SubscriptionCapability>;
 
 export type TierCapabilities = Record<SubscriptionCapability, boolean>;
@@ -59,6 +63,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessMovementTracker: false,
     accessAutoCalculatorPopulation: false,
     accessFavorites: false,
+    accessFinanceTakeHomePayDetails: false,
+    accessFinanceTakeHomePayScenarioPlanning: false,
   },
   pro: {
     accessPersonalDashboard: true,
@@ -72,6 +78,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessMovementTracker: true,
     accessAutoCalculatorPopulation: true,
     accessFavorites: true,
+    accessFinanceTakeHomePayDetails: true,
+    accessFinanceTakeHomePayScenarioPlanning: true,
   },
   power: {
     accessPersonalDashboard: true,
@@ -85,6 +93,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessMovementTracker: true,
     accessAutoCalculatorPopulation: true,
     accessFavorites: true,
+    accessFinanceTakeHomePayDetails: true,
+    accessFinanceTakeHomePayScenarioPlanning: true,
   },
 };
 
@@ -152,4 +162,17 @@ export function canAccessAutoCalculatorPopulation(tier: SubscriptionTier): boole
 
 export function canAccessFavorites(tier: SubscriptionTier): boolean {
   return hasCapability(tier, "accessFavorites");
+}
+
+/** Pro household and detailed-expense inputs for the Take-Home Pay calculator. */
+export function canAccessFinanceTakeHomePayDetails(tier: SubscriptionTier): boolean {
+  return hasCapability(tier, "accessFinanceTakeHomePayDetails");
+}
+
+/**
+ * Pro entitlement reserved for approved Take-Home Pay scenario work.
+ * No persistence is implemented until the Finance scenario model and RLS are approved.
+ */
+export function canAccessFinanceTakeHomePayScenarioPlanning(tier: SubscriptionTier): boolean {
+  return hasCapability(tier, "accessFinanceTakeHomePayScenarioPlanning");
 }

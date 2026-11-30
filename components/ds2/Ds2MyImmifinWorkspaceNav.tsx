@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ProtectedLink } from "@/components/auth/ProtectedLink";
 import { ProBadge } from "@/components/common/ProBadge";
@@ -11,6 +11,7 @@ import { useEffectiveSubscriptionTier } from "@/lib/hooks/useEffectiveSubscripti
 import { useIsAdminRole } from "@/lib/hooks/useIsAdminRole";
 import {
   ADMIN_DASHBOARD_NAV_LABEL,
+  ADMIN_DASHBOARD_NAVIGATION,
   ADMIN_DASHBOARD_OVERVIEW_PATH,
   ADMIN_DASHBOARD_SECTIONS,
   type AdminDashboardSectionId,
@@ -175,8 +176,16 @@ export function Ds2MyImmifinWorkspaceNav() {
   const { isAdmin, isLoading: isAdminLoading } = useIsAdminRole();
   const [previewKey, setPreviewKey] = useState<PremiumNavPreviewKey | null>(null);
   const [adminExpanded, setAdminExpanded] = useState(true);
+  const [dataRefreshExpanded, setDataRefreshExpanded] = useState(true);
   const showAdminDashboard = !isAdminLoading && isAdmin;
   const adminSection = ADMIN_DASHBOARD_SECTIONS.find((section) => section.href === pathname)?.id;
+  const isDataRefreshSection = adminSection === "data-refresh" || adminSection === "tax-rules";
+
+  useEffect(() => {
+    if (isDataRefreshSection) {
+      setDataRefreshExpanded(true);
+    }
+  }, [isDataRefreshSection]);
   const active =
     pathname === "/user-profile/personalization"
       ? "personalization"
@@ -226,7 +235,7 @@ export function Ds2MyImmifinWorkspaceNav() {
                       aria-current={active === "admin" && !adminSection ? "page" : undefined}
                     >
                       <NavIcon name={item.icon} />
-                      <span className="ds2-myimmifin-nav-link-text">{item.label}</span>
+                      <span className="ds2-myimmifin-nav-link-text font-bold">{item.label}</span>
                     </ProtectedLink>
                     <button
                       type="button"
@@ -252,21 +261,79 @@ export function Ds2MyImmifinWorkspaceNav() {
                   </div>
                   {adminExpanded ? (
                     <ul id="admin-dashboard-submenu" className="ds2-myimmifin-nav-sublist">
-                      {ADMIN_DASHBOARD_SECTIONS.map((section) => (
-                        <li key={section.id}>
-                          <ProtectedLink
-                            href={section.href}
-                            className={
-                              adminSection === section.id
-                                ? "ds2-myimmifin-nav-sublink ds2-myimmifin-nav-sublink-active"
-                                : "ds2-myimmifin-nav-sublink"
-                            }
-                            aria-current={adminSection === section.id ? "page" : undefined}
-                          >
-                            <span className="ds2-myimmifin-nav-sublink-text">{section.label}</span>
-                          </ProtectedLink>
-                        </li>
-                      ))}
+                      {ADMIN_DASHBOARD_NAVIGATION.map((item) => {
+                        if (item.type === "section") {
+                          const section = ADMIN_DASHBOARD_SECTIONS.find((candidate) => candidate.id === item.sectionId)!;
+                          return (
+                            <li key={section.id}>
+                              <ProtectedLink
+                                href={section.href}
+                                className={
+                                  adminSection === section.id
+                                    ? "ds2-myimmifin-nav-sublink ds2-myimmifin-nav-sublink-active"
+                                    : "ds2-myimmifin-nav-sublink"
+                                }
+                                aria-current={adminSection === section.id ? "page" : undefined}
+                              >
+                                <span className="ds2-myimmifin-nav-sublink-text">{section.label}</span>
+                              </ProtectedLink>
+                            </li>
+                          );
+                        }
+
+                        const childSections = item.sectionIds.map(
+                          (sectionId) => ADMIN_DASHBOARD_SECTIONS.find((section) => section.id === sectionId)!,
+                        );
+                        return (
+                          <li key={item.id} className="ds2-myimmifin-nav-group">
+                            <div className="ds2-myimmifin-nav-admin-row">
+                              <p className="ds2-myimmifin-nav-group-label flex-1">{item.label}</p>
+                              <button
+                                type="button"
+                                className="ds2-myimmifin-nav-group-toggle"
+                                aria-expanded={dataRefreshExpanded}
+                                aria-controls="admin-data-refresh-submenu"
+                                onClick={() => setDataRefreshExpanded((open) => !open)}
+                              >
+                                <span className="sr-only">
+                                  {dataRefreshExpanded ? "Collapse Data Refresh Center" : "Expand Data Refresh Center"}
+                                </span>
+                                <svg
+                                  className={`ds2-myimmifin-nav-group-chevron ${dataRefreshExpanded ? "ds2-myimmifin-nav-group-chevron-open" : ""}`}
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  aria-hidden="true"
+                                >
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+                                </svg>
+                              </button>
+                            </div>
+                            {dataRefreshExpanded ? (
+                              <ul id="admin-data-refresh-submenu" className="ds2-myimmifin-nav-sublist">
+                                {childSections.map((section) => (
+                                  <li key={section.id}>
+                                    <ProtectedLink
+                                      href={section.href}
+                                      className={
+                                        adminSection === section.id
+                                          ? "ds2-myimmifin-nav-sublink !pl-[2.45rem] ds2-myimmifin-nav-sublink-active"
+                                          : "ds2-myimmifin-nav-sublink !pl-[2.45rem]"
+                                      }
+                                      aria-current={adminSection === section.id ? "page" : undefined}
+                                    >
+                                      <span className="ds2-myimmifin-nav-sublink-text">
+                                        {section.id === "data-refresh" ? "Immigration" : "Finance"}
+                                      </span>
+                                    </ProtectedLink>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
+                          </li>
+                        );
+                      })}
                     </ul>
                   ) : null}
                 </li>

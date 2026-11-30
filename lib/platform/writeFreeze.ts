@@ -13,6 +13,9 @@ export const MUTATING_SUPABASE_RPCS = [
   "claim_stripe_webhook_event",
   "complete_stripe_webhook_event",
   "fail_stripe_webhook_event",
+  "import_finance_tax_ruleset",
+  "record_finance_tax_ruleset_source_verification",
+  "publish_finance_tax_ruleset",
 ] as const;
 
 const MUTATING_RPC_SET = new Set<string>(MUTATING_SUPABASE_RPCS);

@@ -559,6 +559,7 @@ export function Header({ mobileMenuOpen, onToggleMenu, variant = "default" }: He
   const isLandingPreview = isV3Preview || isV4Preview || isV5Preview || isV6Preview;
   const usesNavyLogo = isV5Preview || isV6Preview;
   const isImmigrationWorkspace = isImmigrationWorkspacePath(pathname);
+  const isFinanceWorkspace = pathname === "/finance" || pathname.startsWith("/finance/");
   const landingPreviewHomeHref = isV3Ds
     ? "/landing-v3"
     : variant === "ds2"
@@ -659,6 +660,18 @@ export function Header({ mobileMenuOpen, onToggleMenu, variant = "default" }: He
             aria-label={isLandingPreview && variant !== "ds2" ? "Landing preview navigation" : "Main navigation"}
           >
             {menuLinks.map((link) => {
+              if (isDs2 && link.href === "/finance") {
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`${navLinkClassName}${isFinanceWorkspace ? " text-brand-700 font-semibold" : ""}`}
+                    aria-current={isFinanceWorkspace ? "page" : undefined}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              }
               if (isDs2 && "isMyImmifin" in link && link.isMyImmifin) {
                 return (
                   <Fragment key={link.href}>
