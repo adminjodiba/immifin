@@ -63,6 +63,10 @@ export const PUBLIC_ROUTE_PATTERNS = [
   // them outside middleware auth.protect so programmatic callers receive the
   // handlers' JSON 401/403 responses rather than Clerk's HTML route response.
   "/api/finance/take-home-pay-savings(.*)",
+  // Finance legal disclaimer API enforces Clerk auth inside the route handler
+  // (`requireUser()`) so unauthenticated callers receive a JSON 401 rather than
+  // a middleware redirect or HTML response.
+  "/api/finance/legal/disclaimer(.*)",
   // Cron self-call; route authenticates with DAILY_SHEET_SYNC_SECRET.
   "/api/internal/daily-sheet-sync(.*)",
   "/sitemap.xml",

@@ -16,6 +16,8 @@ export const MUTATING_SUPABASE_RPCS = [
   "import_finance_tax_ruleset",
   "record_finance_tax_ruleset_source_verification",
   "publish_finance_tax_ruleset",
+  "create_calculator_saved_scenario",
+  "record_finance_legal_acceptance",
 ] as const;
 
 const MUTATING_RPC_SET = new Set<string>(MUTATING_SUPABASE_RPCS);

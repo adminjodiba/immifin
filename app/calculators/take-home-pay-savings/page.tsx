@@ -1,3 +1,4 @@
+import { FinanceDisclaimerGate } from "@/components/finance/FinanceDisclaimerGate";
 import { FinanceTakeHomePaySavingsCalculator } from "@/components/finance/TakeHomePaySavingsCalculator";
 import { Ds2PublicPageShell } from "@/components/ds2/Ds2PublicPageShell";
 import { createMetadata } from "@/lib/metadata";
@@ -9,5 +10,5 @@ export const metadata = createMetadata({
 });
 
 export default function TakeHomePaySavingsPublicPage() {
-  return <Ds2PublicPageShell eyebrow="Finance calculator" title="Take-Home Pay & Savings" description="See an estimated 2026 known-tax take-home pay from annual W-2 income, filing status, and any U.S. state or Washington, DC. Incomplete state or local coverage remains clearly identified."><FinanceTakeHomePaySavingsCalculator surface="visitor" /></Ds2PublicPageShell>;
+  return <Ds2PublicPageShell eyebrow="Finance calculator" title="Take-Home Pay & Savings" description="See an estimated 2026 known-tax take-home pay from annual W-2 income, filing status, and any U.S. state or Washington, DC. Incomplete state or local coverage remains clearly identified."><FinanceDisclaimerGate surface="public_calculator" /><FinanceTakeHomePaySavingsCalculator surface="visitor" /></Ds2PublicPageShell>;
 }

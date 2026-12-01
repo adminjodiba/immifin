@@ -4,14 +4,41 @@
  * Pure, runtime-portable domain module (safe for Next.js Server Components,
  * Client Components, and Cloudflare Workers). Performs zero I/O or DB writes.
  *
- * Legal wording is Draft v1.0.0 pending Founder/legal final sign-off before
- * production UI wiring and Supabase persistence activation.
+ * Founder Decision (2026-12-01):
+ * - Revised four-clause wording (`finance-disclaimer-v1.0.0`) and canonical SHA-256
+ *   (`df7388c5ea0f5a483764efa234fa3f11f31ddd688404fbbebb7a2d37eff79e96`) are
+ *   approved for DEV implementation (`FINANCE_DISCLAIMER_RELEASE_GATE === "APPROVED_FOR_DEV_IMPLEMENTATION"`).
+ * - Public production release remains separately gated.
  */
 
 export const FINANCE_DISCLAIMER_VERSION = "finance-disclaimer-v1.0.0" as const;
 export const FINANCE_DISCLAIMER_EFFECTIVE_DATE = "2026-11-30" as const;
 export const FINANCE_DISCLAIMER_TERMS_PATH = "/terms" as const;
 export const FINANCE_DISCLAIMER_STORAGE_KEY = "immifin:finance-disclaimer-acceptance:v1" as const;
+
+export type FinanceDisclaimerReleaseGate =
+  | "DRAFT_INACTIVE"
+  | "APPROVED_FOR_DEV_IMPLEMENTATION"
+  | "APPROVED_FOR_PUBLIC_PRODUCTION";
+
+/**
+ * Governance gate separating DEV implementation activation from public
+ * production release while preserving the immutable canonical document hash.
+ */
+export const FINANCE_DISCLAIMER_RELEASE_GATE: FinanceDisclaimerReleaseGate =
+  "APPROVED_FOR_DEV_IMPLEMENTATION";
+
+export const FINANCE_DISCLAIMER_COVERED_CALCULATORS = Object.freeze([
+  "Take-Home Pay & Savings Calculator",
+  "State & Local Tax Calculator",
+  "Salary & Location Comparison",
+  "Home Affordability Calculator",
+  "Mortgage Calculator",
+  "Rent vs. Buy Calculator",
+  "Cost of Living Comparison",
+  "Savings Goal Calculator",
+  "Net Worth Tracker",
+] as const);
 
 export interface FinanceDisclaimerClause {
   readonly id: string;
@@ -26,6 +53,7 @@ export interface FinanceDisclaimerDocument {
   readonly title: string;
   readonly summary: string;
   readonly termsPath: string;
+  readonly coveredCalculators: readonly string[];
   readonly clauses: readonly FinanceDisclaimerClause[];
 }
 
@@ -55,31 +83,47 @@ export const FINANCE_DISCLAIMER_DOCUMENT: FinanceDisclaimerDocument = Object.fre
   status: "DRAFT_PENDING_FOUNDER_LEGAL_APPROVAL",
   title: "IMMIFIN Finance Disclaimer & Terms of Use",
   summary:
-    "Please review and accept these Finance estimation disclosures and IMMIFIN's Terms of Use before using IMMIFIN Finance calculators.",
+    "Please review and accept these Finance disclosures and IMMIFIN's Terms of Use before using any IMMIFIN Finance calculator or planning tool.",
   termsPath: FINANCE_DISCLAIMER_TERMS_PATH,
+  coveredCalculators: FINANCE_DISCLAIMER_COVERED_CALCULATORS,
   clauses: Object.freeze([
     Object.freeze({
-      id: "educational-estimates-only",
-      heading: "Informational & Educational Estimates Only",
-      body: "IMMIFIN Finance calculators provide automated estimates for informational and educational planning purposes only. They do not constitute tax, legal, accounting, payroll, or financial advice and do not create a CPA, attorney, or fiduciary relationship.",
+      id: "informational-estimates-only",
+      heading: "Informational & Educational Planning Only — Scope Across All Nine Finance Tools",
+      body: "IMMIFIN Finance tools—including the Take-Home Pay & Savings Calculator, State & Local Tax Calculator, Salary & Location Comparison, Home Affordability Calculator, Mortgage Calculator, Rent vs. Buy Calculator, Cost of Living Comparison, Savings Goal Calculator, and Net Worth Tracker—provide automated, simplified estimates for general informational and educational planning only. They do not constitute tax, legal, accounting, payroll, mortgage, lending, real-estate, investment, or financial advice, and do not create a CPA, attorney, advisor, broker, or fiduciary relationship.",
     }),
     Object.freeze({
-      id: "annual-liability-vs-withholding",
-      heading: "Estimated Annual Tax Liability vs. Paycheck Withholding",
-      body: "Results model simplified annual tax estimates under stated household assumptions (such as full-year resident W-2 employment) and do not represent employer payroll withholding calculations, exact paycheck amounts, or tax-return preparation.",
+      id: "inaccuracies-omissions-outdated-no-guarantee",
+      heading: "Estimation Inaccuracies, Omissions, Outdated Information & No Guarantee",
+      body: "All outputs rely on simplified models, user-supplied assumptions, and reference tax, housing, cost-of-living, or financial data that may contain estimation inaccuracies, material omissions, or outdated information as statutes, tax rules, interest rates, local ordinances, and market conditions change. IMMIFIN makes no representation, warranty, or guarantee of accuracy, completeness, currency, reliability, or suitability for your individual circumstances or any particular purpose.",
     }),
     Object.freeze({
-      id: "partial-coverage-never-zero",
-      heading: "Partial Estimates & Unavailable Tax Components",
-      body: "Where a state income tax, local or municipal tax, credit, phaseout, or employee payroll program is outside supported scope or unavailable, IMMIFIN labels it as unavailable and never substitutes zero. Partial totals exclude unavailable components.",
+      id: "tax-liability-withholding-and-partial-coverage",
+      heading: "Estimated Annual Tax Liability vs. Withholding & Partial Coverage",
+      body: "Tax-related results model simplified annual tax estimates under stated household assumptions (such as full-year resident W-2 employment) and do not represent employer payroll withholding calculations, exact paycheck amounts, or tax-return preparation. Wherever a state income tax, local or municipal tax, credit, deduction, phaseout, or employee payroll program is outside supported scope or unavailable, IMMIFIN marks it as unavailable, never substitutes zero, and excludes it from partial totals.",
     }),
     Object.freeze({
-      id: "independent-verification",
-      heading: "Independent Verification & Terms of Use",
-      body: "Tax laws, thresholds, and agency guidance change. You are solely responsible for verifying results against official IRS and state revenue publications or a qualified professional. By continuing, you also agree to the IMMIFIN Terms of Use (/terms).",
+      id: "broader-financial-decisions-and-verification",
+      heading: "Broader Financial Decisions, Independent Verification & Terms of Use",
+      body: "Do not rely solely on IMMIFIN Finance estimates when making broader financial decisions—including job or relocation offers, tax planning or filing, home purchases, mortgage or refinancing commitments, rent-versus-buy choices, household budgeting, savings plans, or net-worth management. You remain solely responsible for independently verifying all figures with official government authorities, lenders, or qualified tax, legal, and financial professionals. By continuing, you also agree to the IMMIFIN Terms of Use (/terms).",
     }),
   ]),
 });
+
+/**
+ * Runtime activation guard: returns `true` when the Founder release gate is
+ * approved for DEV implementation or public production release. Preserves
+ * `FINANCE_DISCLAIMER_DOCUMENT` unchanged so the canonical SHA-256 hash remains
+ * identical to the Founder-approved digest (`df7388c5...`).
+ */
+export function isFinanceDisclaimerActive(
+  releaseGate: FinanceDisclaimerReleaseGate = FINANCE_DISCLAIMER_RELEASE_GATE,
+): boolean {
+  return (
+    releaseGate === "APPROVED_FOR_DEV_IMPLEMENTATION" ||
+    releaseGate === "APPROVED_FOR_PUBLIC_PRODUCTION"
+  );
+}
 
 function sortCanonicalValue(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortCanonicalValue);
@@ -115,7 +159,7 @@ export async function computeFinanceDisclaimerSha256(
  * intentional version/hash review.
  */
 export const FINANCE_DISCLAIMER_CANONICAL_SHA256 =
-  "bd935dae42c5623f6027b16db4b89aa11c235ed80dae52046c1b46a3ddb0190d" as const;
+  "df7388c5ea0f5a483764efa234fa3f11f31ddd688404fbbebb7a2d37eff79e96" as const;
 
 export function isFinanceDisclaimerAcceptanceCurrent(
   record: FinanceDisclaimerAcceptanceRecord | null | undefined,
