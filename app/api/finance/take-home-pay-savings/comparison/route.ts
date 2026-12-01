@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AuthError, isAuthError } from "@/lib/auth/errors";
-import { listSavedScenarios } from "@/lib/finance/savedScenarioService";
+import { listSavedScenarios, resolveSavedScenarioBoundRuleset } from "@/lib/finance/savedScenarioService";
+import type { TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 import { authErrorResponse } from "@/lib/auth/http";
 import { validateTakeHomePaySavingsScenarioInput } from "@/lib/finance/savedScenarios";
 import { calculateSavedScenarioComparison, calculateTakeHomePayComparison } from "@/lib/finance/takeHomePay/comparison";
@@ -31,7 +32,15 @@ export async function POST(request: Request) {
       const savedById = new Map((await listSavedScenarios(profileWithRelations.profile.id)).map((scenario) => [scenario.id, scenario]));
       const scenarios = record.scenarioIds.map((id) => savedById.get(id));
       if (scenarios.some((scenario) => !scenario)) throw new AuthError("One or more selected scenarios are no longer available.", 409);
-      return NextResponse.json({ comparison: calculateSavedScenarioComparison(scenarios as NonNullable<typeof scenarios[number]>[]) });
+      const validScenarios = scenarios as NonNullable<typeof scenarios[number]>[];
+      const rulesetsByScenarioId = new Map<string, TakeHomeTaxRuleset>();
+      await Promise.all(
+        validScenarios.map(async (scenario) => {
+          const bound = await resolveSavedScenarioBoundRuleset(scenario);
+          if (bound) rulesetsByScenarioId.set(scenario.id, bound);
+        }),
+      );
+      return NextResponse.json({ comparison: calculateSavedScenarioComparison(validScenarios, rulesetsByScenarioId) });
     }
     if (Object.keys(record).some((key) => key !== "left" && key !== "right")) throw new AuthError("Comparison request is invalid.", 400);
     const left = validateTakeHomePaySavingsScenarioInput(record.left);

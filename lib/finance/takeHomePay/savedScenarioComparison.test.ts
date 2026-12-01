@@ -18,7 +18,7 @@ const input = {
   monthlyLivingExpensesCents: 100_000,
   expenseBreakdownCents: { food: 40_000, transportation: 20_000, utilities: 10_000, childcare: 0, healthcare: 20_000, other: 10_000 },
 };
-const scenario = (id: string, stateCode = "TX") => ({ id, name: `Scenario ${id}`, createdAt: "2026-01-01T00:00:00.000Z", input: { ...input, stateCode }, calculation: { schemaVersion: 1, engineVersion: "finance-calculation-engine-v1", rulesetId: "us-federal-w2-2026-v1", rulesetVersion: "1" } });
+const scenario = (id: string, stateCode = "TX") => ({ id, name: `Scenario ${id}`, createdAt: "2026-01-01T00:00:00.000Z", taxRulesetId: null, input: { ...input, stateCode }, calculation: { schemaVersion: 1, engineVersion: "finance-calculation-engine-v1", rulesetId: "us-federal-w2-2026-v1", rulesetVersion: "2026.1" } });
 
 describe("saved scenario comparison selection", () => {
   it("does not allow comparison with 0 or 1 selections", () => {

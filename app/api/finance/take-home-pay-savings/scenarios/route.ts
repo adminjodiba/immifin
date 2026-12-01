@@ -4,6 +4,7 @@ import { authErrorResponse } from "@/lib/auth/http";
 import {
   createSavedScenario,
   listSavedScenarios,
+  resolveActivePublishedTaxRulesetForScenario,
 } from "@/lib/finance/savedScenarioService";
 import {
   validateScenarioName,
@@ -55,10 +56,25 @@ export async function POST(request: Request) {
     if (Object.keys(record).some((key) => key !== "name" && key !== "input")) throw new AuthError("Scenario request is invalid.", 400);
     const name = validateScenarioName(record.name);
     if (!name.ok) throw new AuthError(name.error, 400);
-    const scenario = validateTakeHomePaySavingsScenarioInput(record.input);
+    const requestedTaxYear =
+      typeof record.input === "object" && record.input !== null && !Array.isArray(record.input)
+        ? (record.input as Record<string, unknown>).taxYear
+        : null;
+    const boundRuleset =
+      typeof requestedTaxYear === "number" && Number.isSafeInteger(requestedTaxYear)
+        ? await resolveActivePublishedTaxRulesetForScenario(requestedTaxYear)
+        : null;
+    const scenario = validateTakeHomePaySavingsScenarioInput(record.input, boundRuleset);
     if (!scenario.ok) throw new AuthError(scenario.error, 400);
     const user = await requireScenarioUser();
-    const saved = await createSavedScenario({ profileId: user.profileId, tier: user.tier, name: name.name, scenarioInput: scenario.input, calculation: scenario.calculation });
+    const saved = await createSavedScenario({
+      profileId: user.profileId,
+      tier: user.tier,
+      name: name.name,
+      scenarioInput: scenario.input,
+      calculation: scenario.calculation,
+      taxRulesetId: scenario.taxRulesetId,
+    });
     return NextResponse.json({ scenario: saved, limit: user.tier === "power" ? 20 : 5 }, { status: 201 });
   } catch (error) {
     return errorResponse(error);

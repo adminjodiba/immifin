@@ -8,6 +8,10 @@ const savedScenariosSource = readFileSync(
   resolve(root, "components/finance/TakeHomePaySavedScenarios.tsx"),
   "utf8",
 );
+const deleteDialogModuleCss = readFileSync(
+  resolve(root, "components/finance/TakeHomePaySavedScenarioDeleteDialog.module.css"),
+  "utf8",
+);
 const globalsCss = readFileSync(resolve(root, "app/globals.css"), "utf8");
 const comparisonSource = readFileSync(
   resolve(root, "components/finance/TakeHomePayScenarioComparison.tsx"),
@@ -23,14 +27,30 @@ const adminTaxRulesSource = readFileSync(
 );
 
 describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () => {
-  it("portals the Delete confirmation dialog to document.body with matching centered overlay class and body scroll lock", () => {
-    assert.ok(savedScenariosSource.includes('createPortal(<div className="finance-scenario-delete-overlay"'));
+  it("portals the Delete confirmation dialog to document.body with dedicated CSS Module + global overlay classes and body scroll lock", () => {
+    assert.ok(savedScenariosSource.includes('import deleteDialogStyles from "./TakeHomePaySavedScenarioDeleteDialog.module.css";'));
+    assert.ok(savedScenariosSource.includes('createPortal(<div className={`${deleteDialogStyles.overlay} finance-scenario-delete-overlay`}'));
+    assert.ok(savedScenariosSource.includes('className={`${deleteDialogStyles.dialog} finance-scenario-delete-dialog`}'));
     assert.ok(savedScenariosSource.includes('role="dialog" aria-modal="true"'));
     assert.ok(savedScenariosSource.includes('document.body.style.overflow = "hidden"'));
     assert.ok(savedScenariosSource.includes("document.body.style.overflow = previousOverflow"));
+    assert.ok(savedScenariosSource.includes('if (event.key === "Escape") { event.preventDefault(); setRenamingId(null); }'));
   });
 
-  it("centers the Delete overlay in the viewport above the header with backdrop styling and h2 heading rules", () => {
+  it("centers the Delete overlay in the visible viewport above the header with backdrop styling in both component CSS Module and globals.css", () => {
+    const moduleOverlayMatch = deleteDialogModuleCss.match(/\.overlay\s*\{([^}]+)\}/);
+    assert.ok(moduleOverlayMatch, "Expected .overlay CSS rule in TakeHomePaySavedScenarioDeleteDialog.module.css");
+    const moduleOverlay = moduleOverlayMatch[1];
+    assert.match(moduleOverlay, /position:\s*fixed/);
+    assert.match(moduleOverlay, /inset:\s*0/);
+    assert.match(moduleOverlay, /display:\s*grid/);
+    assert.match(moduleOverlay, /place-items:\s*center/);
+    assert.match(moduleOverlay, /z-index:\s*1000/);
+    assert.match(moduleOverlay, /width:\s*100vw/);
+    assert.match(moduleOverlay, /min-height:\s*100dvh/);
+    assert.match(moduleOverlay, /background:\s*rgb\(8 24 61 \/ 0\.48\)/);
+    assert.match(moduleOverlay, /backdrop-filter:\s*blur\(2px\)/);
+
     const overlayRuleMatch = globalsCss.match(/\.finance-scenario-delete-overlay[^{]*\{([^}]+)\}/);
     assert.ok(overlayRuleMatch, "Expected .finance-scenario-delete-overlay CSS rule in app/globals.css");
     const overlayBody = overlayRuleMatch[1];

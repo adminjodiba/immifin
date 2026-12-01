@@ -1,6 +1,6 @@
 import { FINANCE_CALCULATION_ENGINE_VERSION, type MoneyCents } from "@/lib/finance/calculationFoundation";
 import { calculateTakeHomePay } from "@/lib/finance/takeHomePay/calculate";
-import { FILING_STATUSES, type FilingStatus, type TakeHomePayInput } from "@/lib/finance/takeHomePay/types";
+import { FILING_STATUSES, type FilingStatus, type TakeHomePayInput, type TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 
 export const TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY = "take-home-pay-savings";
 export const TAKE_HOME_PAY_SAVINGS_SCENARIO_SCHEMA_VERSION = 1;
@@ -44,19 +44,29 @@ export type TakeHomePaySavingsScenarioCalculation = {
   engineVersion: string;
   rulesetId: string;
   rulesetVersion: string;
+  taxYear?: number;
+  rulesetCanonicalSha256?: string | null;
 };
 
 export type SavedScenario = {
   id: string;
   name: string;
   createdAt: string;
+  taxRulesetId: string | null;
   input: TakeHomePaySavingsScenarioInput;
   calculation: TakeHomePaySavingsScenarioCalculation;
 };
 
+export type BoundTaxRulesetForScenario = Readonly<{
+  databaseId: string;
+  ruleset: TakeHomeTaxRuleset;
+  canonicalSha256: string;
+}>;
+
 export type ValidatedScenarioPayload = {
   input: TakeHomePaySavingsScenarioInput;
   calculation: TakeHomePaySavingsScenarioCalculation;
+  taxRulesetId: string | null;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -99,7 +109,10 @@ export function validateScenarioName(value: unknown): { ok: true; name: string }
   return { ok: true, name };
 }
 
-export function validateTakeHomePaySavingsScenarioInput(value: unknown): { ok: true; input: TakeHomePaySavingsScenarioInput; calculation: TakeHomePaySavingsScenarioCalculation } | { ok: false; error: string } {
+export function validateTakeHomePaySavingsScenarioInput(
+  value: unknown,
+  boundRuleset?: BoundTaxRulesetForScenario | null,
+): { ok: true; input: TakeHomePaySavingsScenarioInput; calculation: TakeHomePaySavingsScenarioCalculation; taxRulesetId: string | null } | { ok: false; error: string } {
   if (!isRecord(value)) {
     return { ok: false, error: "Scenario inputs are invalid." };
   }
@@ -170,23 +183,26 @@ export function validateTakeHomePaySavingsScenarioInput(value: unknown): { ok: t
     ...(typeof value.earner2EmploymentClassification === "string" ? { earner2EmploymentClassification: value.earner2EmploymentClassification as TakeHomePaySavingsScenarioInput["earner2EmploymentClassification"] } : {}),
   };
 
-  const result = calculateTakeHomePay({
-    ...input,
-    earner1AnnualW2IncomeCents: input.earner1AnnualW2IncomeCents as MoneyCents,
-    earner2AnnualW2IncomeCents: input.earner2AnnualW2IncomeCents === null ? undefined : input.earner2AnnualW2IncomeCents as MoneyCents,
-    monthlyHousingCents: input.monthlyHousingCents as MoneyCents,
-    monthlyLivingExpensesCents: input.monthlyLivingExpensesCents as MoneyCents,
-    qualifyingChildrenUnder17: input.qualifyingChildrenUnder17,
-    otherQualifyingDependents: input.otherQualifyingDependents,
-    dependentCreditEligibility: input.dependentCreditEligibility,
-    residenceZipCode: input.residenceZipCode,
-    residenceCounty: input.residenceCounty,
-    residenceCity: input.residenceCity,
-    workStateCode: input.workStateCode,
-    fullYearResidentConfirmed: input.fullYearResidentConfirmed,
-    earner1EmploymentClassification: input.earner1EmploymentClassification,
-    earner2EmploymentClassification: input.earner2EmploymentClassification,
-  } satisfies TakeHomePayInput);
+  const result = calculateTakeHomePay(
+    {
+      ...input,
+      earner1AnnualW2IncomeCents: input.earner1AnnualW2IncomeCents as MoneyCents,
+      earner2AnnualW2IncomeCents: input.earner2AnnualW2IncomeCents === null ? undefined : input.earner2AnnualW2IncomeCents as MoneyCents,
+      monthlyHousingCents: input.monthlyHousingCents as MoneyCents,
+      monthlyLivingExpensesCents: input.monthlyLivingExpensesCents as MoneyCents,
+      qualifyingChildrenUnder17: input.qualifyingChildrenUnder17,
+      otherQualifyingDependents: input.otherQualifyingDependents,
+      dependentCreditEligibility: input.dependentCreditEligibility,
+      residenceZipCode: input.residenceZipCode,
+      residenceCounty: input.residenceCounty,
+      residenceCity: input.residenceCity,
+      workStateCode: input.workStateCode,
+      fullYearResidentConfirmed: input.fullYearResidentConfirmed,
+      earner1EmploymentClassification: input.earner1EmploymentClassification,
+      earner2EmploymentClassification: input.earner2EmploymentClassification,
+    } satisfies TakeHomePayInput,
+    boundRuleset ? { rulesetOverride: boundRuleset.ruleset } : undefined,
+  );
 
   if (result.status !== "ok") {
     return { ok: false, error: result.errors[0]?.message ?? "Scenario inputs cannot be calculated." };
@@ -195,11 +211,14 @@ export function validateTakeHomePaySavingsScenarioInput(value: unknown): { ok: t
   return {
     ok: true,
     input,
+    taxRulesetId: boundRuleset ? boundRuleset.databaseId : null,
     calculation: {
       schemaVersion: TAKE_HOME_PAY_SAVINGS_SCENARIO_SCHEMA_VERSION,
       engineVersion: result.metadata.engineVersion,
       rulesetId: result.metadata.ruleset.rulesetId,
       rulesetVersion: result.metadata.ruleset.version,
+      taxYear: input.taxYear,
+      ...(boundRuleset ? { rulesetCanonicalSha256: boundRuleset.canonicalSha256 } : {}),
     },
   };
 }
@@ -210,4 +229,55 @@ export function isSupportedSavedScenarioCalculation(value: unknown): value is Ta
     value.engineVersion === FINANCE_CALCULATION_ENGINE_VERSION &&
     typeof value.rulesetId === "string" &&
     typeof value.rulesetVersion === "string";
+}
+
+/**
+ * Verifies that an evaluated tax ruleset matches a saved scenario's recorded
+ * ruleset provenance. Fails closed so historical scenarios can never silently
+ * recalculate under a newer or different ruleset.
+ */
+export function verifySavedScenarioRulesetMatch(
+  scenario: Readonly<{
+    name: string;
+    input: Pick<TakeHomePaySavingsScenarioInput, "taxYear">;
+    calculation: Pick<TakeHomePaySavingsScenarioCalculation, "rulesetId" | "rulesetVersion" | "taxYear">;
+  }>,
+  evaluated: Readonly<{ rulesetId: string; rulesetVersion: string }>,
+): { ok: true } | { ok: false; error: string } {
+  if (
+    scenario.calculation.taxYear !== undefined &&
+    scenario.calculation.taxYear !== scenario.input.taxYear
+  ) {
+    return {
+      ok: false,
+      error: `Saved scenario "${scenario.name}" has inconsistent tax-year provenance (${scenario.calculation.taxYear} vs ${scenario.input.taxYear}) and cannot be recalculated safely.`,
+    };
+  }
+  if (
+    scenario.calculation.rulesetId !== evaluated.rulesetId ||
+    scenario.calculation.rulesetVersion !== evaluated.rulesetVersion
+  ) {
+    return {
+      ok: false,
+      error: `Saved scenario "${scenario.name}" is bound to tax ruleset ${scenario.calculation.rulesetId} (${scenario.calculation.rulesetVersion}) and cannot silently recalculate under ${evaluated.rulesetId} (${evaluated.rulesetVersion}).`,
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * Validates whether a saved scenario can be safely loaded into the active
+ * client calculator without silently recalculating under a different ruleset.
+ */
+export function validateSavedScenarioForActiveLoad(
+  scenario: Pick<SavedScenario, "name" | "input" | "calculation">,
+): { ok: true; input: TakeHomePaySavingsScenarioInput } | { ok: false; error: string } {
+  const validated = validateTakeHomePaySavingsScenarioInput(scenario.input);
+  if (!validated.ok) return validated;
+  const match = verifySavedScenarioRulesetMatch(scenario, {
+    rulesetId: validated.calculation.rulesetId,
+    rulesetVersion: validated.calculation.rulesetVersion,
+  });
+  if (!match.ok) return match;
+  return { ok: true, input: validated.input };
 }

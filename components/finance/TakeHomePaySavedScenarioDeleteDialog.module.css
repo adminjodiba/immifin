@@ -1,0 +1,89 @@
+.overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100vw;
+  min-height: 100dvh;
+  overflow-y: auto;
+  background: rgb(8 24 61 / 0.48);
+  backdrop-filter: blur(2px);
+  padding: 1rem;
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: min(100%, 26rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow-y: auto;
+  border: 1px solid #dce7f5;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  box-shadow: 0 24px 56px -24px rgb(8 24 61 / 0.62);
+  padding: 1.15rem;
+  color: #08183d;
+}
+
+.title {
+  margin: 0;
+  color: #08183d;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.body {
+  margin: 0.55rem 0 0;
+  color: #526a91;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.name {
+  margin: 0.55rem 0 0;
+  overflow-wrap: anywhere;
+  border-radius: 0.55rem;
+  background: #f5f8fd;
+  padding: 0.55rem 0.65rem;
+  color: #193963;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.error {
+  margin: 0.55rem 0 0;
+  color: #b42318;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.progress {
+  margin: 0.55rem 0 0;
+  color: #315b91;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 440px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
