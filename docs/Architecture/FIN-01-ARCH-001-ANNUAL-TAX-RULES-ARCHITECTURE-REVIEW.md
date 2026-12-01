@@ -1,8 +1,8 @@
 # FIN-01-ARCH-001 — Annual Tax Rules Maintainability Review & Architecture Specification
 
 **Task ID:** `FIN-01-ARCH-001`  
-**Date:** 2026-11-30  
-**Status:** Review Completed — **2 Pre-Activation Architectural Gaps Identified (Founder Approval Required Before State-Rule Externalization)**  
+**Date:** 2026-12-01  
+**Status:** Implemented & DEV-Validated — **`CanonicalTaxRuleset` v2 Complete Lifecycle (Admin Preview/Import/Verification/Publication/Runtime Resolution), All 51/51 Externalized Annual State Parameter Packets, Reusable Annual Evaluator Connected Behind Double Fail-Closed Authorization Gate, and Migration `029` Applied & Validated in DEV (`vnhnagsuhisymougtoxs`); PROD Migration & State Runtime Activation (`0/51`) Remain Separately Gated**  
 **Repository / Branch:** `C:\Projects\immifin` on `feature/finance-calculator-1-tax-engine-2026`  
 **Scope:** As-built architecture audit of IMMIFIN's 2026 Finance Tax Engine, `CanonicalTaxRuleset` storage/Admin Console, and Saved Scenarios against the six mandatory `FIN-01-ARCH-001` pre-production maintainability criteria. Non-authorizing: performs zero database mutations, zero runtime state-income-tax activation, and zero speculative refactoring of the 51 provisional state rules.
 
@@ -133,8 +133,39 @@ export interface AnnualStateIncomeTaxParameterPacket {
 
 ---
 
-## 5. Required Approvals & Next Steps
+## 5. Implementation Update (2026-11-30) & Reconciled Migration Inventory
 
-1. **Founder Architecture Approval:** Approve the additive `CanonicalTaxRuleset` v2 state-parameter externalization contract and `savedScenarioService.ts` `tax_ruleset_id` wiring before implementation.
-2. **External Tax Reviewer Attestation:** State rules remain `reviewerAttested: false` and `runtimeAuthorization: "NOT_AUTHORIZED"` until independently attested and explicitly activated.
-3. **Parallel Gate (`FIN-01-LEGAL-001`):** Tracked separately in `docs/FIN-01-LEGAL-001-FINANCE-DISCLAIMER-AND-TERMS-ACCEPTANCE.md`.
+### 5.1 Completed Local Implementation (`feature/finance-calculator-1-tax-engine-2026`)
+1. **51 / 51 Annual State Parameter Externalization:**
+   - Reusable, year-agnostic stateless evaluator in `lib/finance/taxEngine2026/annualStateTaxEvaluator.ts` (zero hardcoded 2026 annual monetary parameters).
+   - Independently maintainable serializable data packets for all **51 jurisdictions** (9 no-tax + 42 taxing states) in `lib/finance/taxEngine2026/provisionalStateParameterPackets2026.ts`, every packet carrying `runtimeAuthorization: "NOT_AUTHORIZED"`, `reviewerAttested: false`, and exact `registry.json` SHA-256 hashes (`WI: null`).
+   - Verified exact-cent parity against `estimateStandardW2StateIncomeTax2026` across all 51 jurisdictions (297+ parity scenarios including phaseouts, sliding scales, recaptures, surtaxes, federal-tax deductions, multi-earner splits, dependent filers, and `SC` fail-closed dependent guard) and full 51-jurisdiction synthetic 2027 `CanonicalTaxRulesetV2` rollover with zero calculation-code changes (`lib/finance/taxEngine2026/annualStateTaxEvaluator.test.ts`).
+2. **Fail-Closed Saved Scenario Ruleset Binding:**
+   - `lib/finance/savedScenarioService.ts` (`resolveSavedScenarioBoundRuleset`), `lib/finance/takeHomePay/comparison.ts` (`calculateSavedScenarioComparison`), `lib/finance/takeHomePay/rulesets.ts` (`getEmbeddedTakeHomePayRulesetByProvenance`), `lib/finance/savedScenarios.ts` (`verifySavedScenarioRulesetMatch`, `validateSavedScenarioForActiveLoad`), and `components/finance/TakeHomePaySavedScenarios.tsx` fail closed rather than silently recalculating historical or legacy scenarios under a different ruleset.
+   - Existing legacy scenarios (`tax_ruleset_id IS NULL`) are preserved untouched and evaluated strictly under their exact recorded embedded ruleset provenance (`2026.1` or `2026.2`).
+   - Migration `029` (`supabase/migrations/20261130090000_029_saved_scenario_tax_ruleset_binding.sql`) enforces immutability once bound, verifies `status = 'published'`, `tax_year`, `canonical_ruleset_id`, `version`, and `canonical_sha256`, and preserves existing rows without `NOT NULL` alteration. **Not executed in DEV or Production.**
+
+### 5.2 Reconciled Migration Inventory (`supabase/migrations/` vs. Verified DEV History `vnhnagsuhisymougtoxs`, Updated 2026-12-01)
+
+Verified against DEV Supabase (`immifin Dev`, ref `vnhnagsuhisymougtoxs`). Production (`pmkxbxrejvybagqcysdv`) was NOT modified.
+
+| Migration Range | Local Repository (`30` files) | DEV Applied (`28` applied) | Status & Governance Action |
+| --- | --- | --- | --- |
+| `001` – `021` (`20250625120000` – `20260919160000`) | 21 files | **APPLIED (21/21)** | Matched in DEV; not reapplied. |
+| `022` – `023` (`20261005120000` – `20261005130000`) | 2 files (`notification_recipient_delivery_tracking`, `notification_original_delivery_attempt_claim`) | **NOT APPLIED IN DEV (0/2)** | Non-Finance Notification Delivery Tracking migrations; untouched per Founder Decision 2. |
+| `024` – `028` (`20261101090000` – `20261105090000`) | 5 files (`calculator_saved_scenarios`, `finance_tax_rulesets`, `published_resolver`, `source_verification_gate`, `admin_read_contract`) | **APPLIED (5/5)** | Finance foundation already present in DEV; not reapplied. |
+| `029` (`20261130090000_029_saved_scenario_tax_ruleset_binding.sql`) | 1 file (non-destructive 6/7-arg overload + `CREATE OR REPLACE TRIGGER`) | **APPLIED & VALIDATED IN DEV (2026-12-01)** | Preserved all 5 existing saved scenarios (2 bound, 3 legacy unbound); validated immutable bound `tax_ruleset_id`, non-published/mismatch rejections, and `schema_version = 2` V2 ruleset import/publish/resolve/bind in rolled-back DEV checks. **PROD apply separately gated.** |
+| `030` (`20261130100000_030_finance_legal_acceptances.sql`) | 1 file | **APPLIED & VALIDATED IN DEV (2026-12-01)** | Validated persistence, idempotency, immutable `UPDATE` rejection, version-based reacceptance, user isolation, RLS enabled, `service_role`-only grants, and Supabase security advisors. **PROD apply separately gated.** |
+
+### 5.3 2026-12-01 Runtime & Lifecycle Wiring Update
+- `toTakeHomePayTaxRuleset` (`lib/finance/taxRules/toTakeHomePayRuleset.ts`) and `TakeHomeTaxRuleset` (`lib/finance/takeHomePay/types.ts`) now preserve `stateIncomeTaxRulesets` on `CanonicalTaxRuleset` v2 while keeping v1 100% backward-compatible.
+- `evaluateTrustedRuntimeTaxComponents` (`lib/finance/takeHomePay/trustedRuntimeTaxEngine.ts`) and `calculateTakeHomePay` (`lib/finance/takeHomePay/calculate.ts`) now connect to `evaluateAnnualStateIncomeTaxFromPacket` (`lib/finance/taxEngine2026/annualStateTaxEvaluator.ts`) behind a **double fail-closed authorization gate** (requiring BOTH server-owned `TrustedTaxAuthorizationProvider` attestation AND V2 packet `runtimeAuthorization === "AUTHORIZED"` + `reviewerAttested === true` + matching `evidencePacketSha256` + matching `taxYear`), while preventing 2026 CA SDI/PFL leakage into non-2026 years. Runtime state income tax activation remains **`0 / 51`**.
+- Verified end-to-end in `lib/finance/taxRules/canonicalV2Lifecycle.test.ts` (full 51-jurisdiction V2 JSON upload preview within 1 MiB limit, candidate import preparation, evidence contract, runtime resolution, fail-closed default & partial gates, and double-authorized 2026 / synthetic 2027 rollover).
+
+---
+
+## 6. Required Approvals & Next Steps
+
+1. **Production Migration Authorization (`029` & `030`):** DEV execution & validation completed (2026-12-01). Separate explicit Founder authorization and PROD verification remain required before any Production migration apply.
+2. **Public Production Release Gate (`FIN-01-LEGAL-001`):** Approved for DEV implementation (`APPROVED_FOR_DEV_IMPLEMENTATION`). Public production promotion (`APPROVED_FOR_PUBLIC_PRODUCTION`) remains separately gated.
+3. **External Tax Reviewer Attestation:** All 51 state rules remain `reviewerAttested: false` and `runtimeAuthorization: "NOT_AUTHORIZED"` (`0 / 51` runtime activation) until independently attested and explicitly authorized.
