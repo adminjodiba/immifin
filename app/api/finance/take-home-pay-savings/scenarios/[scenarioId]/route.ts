@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { AuthError, isAuthError } from "@/lib/auth/errors";
 import { authErrorResponse } from "@/lib/auth/http";
-import { deleteSavedScenario, renameSavedScenario } from "@/lib/finance/savedScenarioService";
+import {
+  deleteSavedScenario,
+  getSavedScenarioById,
+  renameSavedScenario,
+  resolveSavedScenarioHistoricalRulesetForLoad,
+} from "@/lib/finance/savedScenarioService";
 import { validateScenarioName } from "@/lib/finance/savedScenarios";
 import { requireCapability } from "@/lib/subscription/requireCapability";
 
@@ -14,6 +19,28 @@ async function profileId() {
 function errorResponse(error: unknown) {
   if (isAuthError(error)) return authErrorResponse(error);
   return NextResponse.json({ error: "Unable to complete the saved scenario request." }, { status: 500 });
+}
+
+export async function GET(_request: Request, context: Context) {
+  try {
+    const ownerProfileId = await profileId();
+    const { scenarioId } = await context.params;
+    const scenario = await getSavedScenarioById(ownerProfileId, scenarioId);
+    if (!scenario) {
+      throw new AuthError("Saved scenario was not found.", 404);
+    }
+    const historicalRuleset = await resolveSavedScenarioHistoricalRulesetForLoad(scenario);
+    return NextResponse.json(
+      { scenario, historicalRuleset },
+      {
+        headers: {
+          "Cache-Control": "private, no-store, max-age=0, must-revalidate",
+        },
+      },
+    );
+  } catch (error) {
+    return errorResponse(error);
+  }
 }
 
 export async function PATCH(request: Request, context: Context) {

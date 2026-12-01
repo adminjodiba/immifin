@@ -69,34 +69,49 @@ function notApplicableAmount(availability: "VERIFIED" | "PREVIOUSLY_VERIFIED" | 
 
 const FEDERAL_SOURCE = "IRS Rev. Proc. 2025-32 / IRB 2025-45; SSA 2026 Contribution and Benefit Base; IRS Additional Medicare Tax guidance";
 const FEDERAL_CREDIT_SOURCE = "IRS Rev. Proc. 2025-32 / IRB 2025-45 §3.11 and §3.12; 2026 Schedule 8812 and Instructions";
-const CHILD_TAX_CREDIT_CENTS = 220_000 as MoneyCents;
-const OTHER_DEPENDENT_CREDIT_CENTS = 50_000 as MoneyCents;
-const DEPENDENT_CREDIT_PHASEOUT_REDUCTION_CENTS = 5_000 as MoneyCents;
-const DEPENDENT_CREDIT_PHASEOUT_THRESHOLDS: Record<TakeHomePayInput["filingStatus"], MoneyCents> = { single: 20_000_000 as MoneyCents, marriedFilingJointly: 40_000_000 as MoneyCents, marriedFilingSeparately: 20_000_000 as MoneyCents, headOfHousehold: 20_000_000 as MoneyCents };
+
+function rulesetSupportsDependentCredits(ruleset: TakeHomeTaxRuleset): boolean {
+  return (
+    ruleset.childTaxCreditPerQualifyingChildCents !== undefined &&
+    ruleset.creditForOtherDependentPerDependentCents !== undefined &&
+    ruleset.dependentCreditPhaseoutThresholdByStatus !== undefined &&
+    ruleset.dependentCreditPhaseoutReductionPerThousandCents !== undefined
+  );
+}
 
 function federalDependentCredits(input: TakeHomePayInput, ruleset: TakeHomeTaxRuleset, householdIncome: MoneyCents, taxBeforeCredits: MoneyCents): Readonly<{ appliedCents: MoneyCents; availability: "CALCULATED" | "UNAVAILABLE"; message: string | null }> {
   const eligibility = input.dependentCreditEligibility ?? "UNKNOWN";
   const children = input.qualifyingChildrenUnder17 ?? 0;
   const otherDependents = input.otherQualifyingDependents ?? 0;
   if (!Number.isSafeInteger(children) || children < 0 || !Number.isSafeInteger(otherDependents) || otherDependents < 0) throw new Error("Dependent counts must be non-negative whole numbers.");
+  if (!rulesetSupportsDependentCredits(ruleset)) {
+    if (eligibility === "CONFIRMED_NONE" && children === 0 && otherDependents === 0) {
+      return { appliedCents: ZERO, availability: "CALCULATED", message: null };
+    }
+    return {
+      appliedCents: ZERO,
+      availability: "UNAVAILABLE",
+      message: "Dependent credits are not included in this historical tax ruleset version. Federal income tax is shown before dependent credits.",
+    };
+  }
   if (eligibility === "UNKNOWN") return { appliedCents: ZERO, availability: "UNAVAILABLE", message: "Dependent-credit eligibility has not been confirmed. Federal income tax is shown before any unsupported child or other-dependent credit." };
   if (eligibility === "CONFIRMED_NONE") {
     if (children !== 0 || otherDependents !== 0) throw new Error("Confirmed no dependent credits requires zero qualifying-child and other-dependent counts.");
     return { appliedCents: ZERO, availability: "CALCULATED", message: null };
   }
   const potential = valueOrThrow(addCents(
-    (children * (ruleset.childTaxCreditPerQualifyingChildCents ?? CHILD_TAX_CREDIT_CENTS)) as MoneyCents,
-    (otherDependents * (ruleset.creditForOtherDependentPerDependentCents ?? OTHER_DEPENDENT_CREDIT_CENTS)) as MoneyCents,
+    (children * ruleset.childTaxCreditPerQualifyingChildCents!) as MoneyCents,
+    (otherDependents * ruleset.creditForOtherDependentPerDependentCents!) as MoneyCents,
   ));
-  const threshold = (ruleset.dependentCreditPhaseoutThresholdByStatus ?? DEPENDENT_CREDIT_PHASEOUT_THRESHOLDS)[input.filingStatus];
+  const threshold = ruleset.dependentCreditPhaseoutThresholdByStatus![input.filingStatus];
   const excess = Math.max(0, householdIncome - threshold);
   const phaseoutSteps = Math.ceil(excess / 100_000);
-  const phaseout = (phaseoutSteps * (ruleset.dependentCreditPhaseoutReductionPerThousandCents ?? DEPENDENT_CREDIT_PHASEOUT_REDUCTION_CENTS)) as MoneyCents;
+  const phaseout = (phaseoutSteps * ruleset.dependentCreditPhaseoutReductionPerThousandCents!) as MoneyCents;
   return { appliedCents: Math.min(taxBeforeCredits, Math.max(0, potential - phaseout)) as MoneyCents, availability: "CALCULATED", message: null };
 }
 
-function component(id: TaxComponentResult["id"], availability: TaxComponentResult["availability"], annualCents: MoneyCents | null, source: string, missingReason: string | null): TaxComponentResult {
-  return { id, availability, annualCents, requiredForCompleteTotals: true, missingReason, source: { authority: "IMMIFIN calculator ruleset", title: id, citation: source, url: null, publishedDate: null, accessedDate: null, version: "2026" }, coverageEvidence: availability === "UNAVAILABLE" ? null : { ruleAppliesToTaxYear: true, requiredFactsAvailable: true, previouslyVerifiedRetentionPolicy: null } };
+function component(id: TaxComponentResult["id"], availability: TaxComponentResult["availability"], annualCents: MoneyCents | null, source: string, missingReason: string | null, taxYear = 2026): TaxComponentResult {
+  return { id, availability, annualCents, requiredForCompleteTotals: true, missingReason, source: { authority: "IMMIFIN calculator ruleset", title: id, citation: source, url: null, publishedDate: null, accessedDate: null, version: String(taxYear) }, coverageEvidence: availability === "UNAVAILABLE" ? null : { ruleAppliesToTaxYear: true, requiredFactsAvailable: true, previouslyVerifiedRetentionPolicy: null } };
 }
 
 function asStateCode(value: string): StateOrDistrictCode | null {
@@ -226,14 +241,14 @@ export function calculateTakeHomePayWithTrustedAuthorizationProvider(
       if (engineLocalIncome) localIncomeAvailability = availabilityFromComponent(engineLocalIncome);
     }
     const coverage = aggregateTaxCoverage({ annualHouseholdIncomeCents: householdIncome, annualHousingCents: annualHousing, annualLivingExpensesCents: annualLivingExpenses, components: [
-      component("federalIncomeTax", "VERIFIED", federalIncomeTax, dependentCredits.availability === "CALCULATED" ? FEDERAL_CREDIT_SOURCE : FEDERAL_SOURCE, dependentCredits.message),
-      component("socialSecurity", "VERIFIED", socialSecurityTax, FEDERAL_SOURCE, null),
-      component("medicare", "VERIFIED", medicareTax, FEDERAL_SOURCE, null),
-      component("additionalMedicare", "VERIFIED", additionalMedicareTax, FEDERAL_SOURCE, null),
-      component("stateIncomeTax", stateIncomeAvailability.availability, stateIncomeTax, stateIncomeAvailability.source, stateIncomeAvailability.message),
-      component("stateEmployeePayrollTax", statePayrollAvailability.availability, stateEmployeePayrollTax, statePayrollAvailability.source, statePayrollAvailability.message),
-      component("localIncomeTax", localIncomeAvailability.availability, localIncomeTax, localIncomeAvailability.source, localIncomeAvailability.message),
-      component("localEmployeePayrollTax", jurisdiction.localEmployeePayrollTax.availability, localEmployeePayrollTax, jurisdiction.localEmployeePayrollTax.source, jurisdiction.localEmployeePayrollTax.message),
+      component("federalIncomeTax", "VERIFIED", federalIncomeTax, dependentCredits.availability === "CALCULATED" ? FEDERAL_CREDIT_SOURCE : FEDERAL_SOURCE, dependentCredits.message, ruleset.year),
+      component("socialSecurity", "VERIFIED", socialSecurityTax, FEDERAL_SOURCE, null, ruleset.year),
+      component("medicare", "VERIFIED", medicareTax, FEDERAL_SOURCE, null, ruleset.year),
+      component("additionalMedicare", "VERIFIED", additionalMedicareTax, FEDERAL_SOURCE, null, ruleset.year),
+      component("stateIncomeTax", stateIncomeAvailability.availability, stateIncomeTax, stateIncomeAvailability.source, stateIncomeAvailability.message, ruleset.year),
+      component("stateEmployeePayrollTax", statePayrollAvailability.availability, stateEmployeePayrollTax, statePayrollAvailability.source, statePayrollAvailability.message, ruleset.year),
+      component("localIncomeTax", localIncomeAvailability.availability, localIncomeTax, localIncomeAvailability.source, localIncomeAvailability.message, ruleset.year),
+      component("localEmployeePayrollTax", jurisdiction.localEmployeePayrollTax.availability, localEmployeePayrollTax, jurisdiction.localEmployeePayrollTax.source, jurisdiction.localEmployeePayrollTax.message, ruleset.year),
     ] });
     const verifiedTaxSubtotal = coverage.knownTaxSubtotalCents;
     const completeTotalsAvailable = coverage.completeTotalsEligible;

@@ -40,7 +40,7 @@ describe("Take-Home Pay comparison capability and responsive contracts", () => {
 
   it("keeps the saved-scenario comparison workflow inside the existing Pro branch", async () => {
     const source = await readFile(calculatorPath, "utf8");
-    assert.ok(source.includes("<TakeHomePaySavedScenarios input={scenarioInput} onLoad={loadScenario}/>"));
+    assert.match(source, /<TakeHomePaySavedScenarios\s+input=\{scenarioInput\}[^>]*onLoad=\{loadScenario\}\s*\/>/);
     assert.equal(source.includes("TakeHomePayScenarioComparison input={scenarioInput}"), false);
     assert.equal(source.includes("{visitor?<TakeHomePaySavedScenarios"), false);
   });
@@ -86,7 +86,7 @@ describe("Take-Home Pay comparison capability and responsive contracts", () => {
     assert.ok(scenarios.includes("finance-scenario-comparison-selection-list"));
     assert.ok(scenarios.includes("Remove ${scenario.name} from comparison"));
     assert.ok(scenarios.includes("finance-scenarios-save-action finance-scenario-comparison-action"));
-    assert.ok(scenarios.includes(">Remove All</button>"));
+    assert.match(scenarios, />\s*Remove All\s*<\/button>/);
     assert.equal(scenarios.includes("Compare uses the latest tax engine and saved inputs."), false);
     assert.ok(scenarios.includes("onClick={() => toggleSelection(scenario.id)}"));
     assert.equal(scenarios.includes('className="finance-scenario-table-header"'), false);
@@ -97,7 +97,7 @@ describe("Take-Home Pay comparison capability and responsive contracts", () => {
     assert.ok(scenarios.includes('className="finance-scenario-date"'));
     assert.ok(scenarios.includes('className="finance-scenario-actions"'));
     assert.ok(scenarios.includes('className="finance-scenario-rename"'));
-    assert.ok(scenarios.includes('maxLength={SAVED_SCENARIO_NAME_MAX_LENGTH} autoFocus'));
+    assert.match(scenarios, /maxLength=\{SAVED_SCENARIO_NAME_MAX_LENGTH\}[\s\S]*?autoFocus/);
     assert.ok(scenarios.includes('title={scenario.name}'));
     assert.ok(scenarios.includes("Select {scenario.name} for comparison"));
     assert.equal(scenarios.includes("Created {formatDate(scenario.createdAt)}"), false);
@@ -135,6 +135,6 @@ describe("Take-Home Pay comparison capability and responsive contracts", () => {
     assert.equal(calculator.includes("Enter monthly expenses to calculate savings."), false);
     assert.ok(calculator.includes("<b>{cash(item.value)}</b>"));
     assert.ok(calculator.includes(':"#edf2f8"'));
-    assert.ok(calculator.includes("setExpensesComplete(false);};"));
+    assert.ok(calculator.includes("setExpensesComplete(false);"));
   });
 });

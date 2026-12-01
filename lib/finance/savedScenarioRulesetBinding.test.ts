@@ -73,7 +73,7 @@ describe("FIN-01-ARCH-001 — Fail-Closed Saved Scenario Immutable Tax Ruleset V
     assert.match(scenariosRouteSource, /resolveActivePublishedTaxRulesetForScenario/);
     assert.match(scenariosRouteSource, /taxRulesetId: scenario\.taxRulesetId/);
     assert.match(comparisonRouteSource, /resolveSavedScenarioBoundRuleset/);
-    assert.match(savedScenariosComponentSource, /validateSavedScenarioForActiveLoad\(scenario\)/);
+    assert.match(savedScenariosComponentSource, /inspectSavedScenarioForLoad\(scenario/);
   });
 
   it("binds published ruleset database ID, version, and SHA-256 during scenario validation", () => {

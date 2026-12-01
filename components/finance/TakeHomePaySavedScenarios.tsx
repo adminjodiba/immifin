@@ -1,18 +1,94 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import deleteDialogStyles from "./TakeHomePaySavedScenarioDeleteDialog.module.css";
+import rulesetBannerStyles from "./TakeHomePayRulesetBanner.module.css";
+import { FinanceRulesetUpdateLoadDialog } from "@/components/finance/FinanceRulesetUpdateLoadDialog";
 import { TakeHomePayScenarioComparison } from "@/components/finance/TakeHomePayScenarioComparison";
-import { SAVED_SCENARIO_NAME_MAX_LENGTH, validateSavedScenarioForActiveLoad, type SavedScenario, type TakeHomePaySavingsScenarioInput } from "@/lib/finance/savedScenarios";
-import { canCompareSavedScenarios, MAX_SAVED_SCENARIOS_TO_COMPARE, selectedSavedScenarios, toggleSavedScenarioComparisonSelection } from "@/lib/finance/takeHomePay/savedScenarioComparison";
+import {
+  formatTaxRulesetVersionLabel,
+  type SavedScenarioLoadChoice,
+} from "@/lib/finance/rulesetVersioning";
+import {
+  SAVED_SCENARIO_NAME_MAX_LENGTH,
+  inspectSavedScenarioForLoad,
+  type SavedScenario,
+  type SavedScenarioLoadInspection,
+  type TakeHomePaySavingsScenarioInput,
+} from "@/lib/finance/savedScenarios";
+import {
+  canCompareSavedScenarios,
+  MAX_SAVED_SCENARIOS_TO_COMPARE,
+  selectedSavedScenarios,
+  toggleSavedScenarioComparisonSelection,
+} from "@/lib/finance/takeHomePay/savedScenarioComparison";
+import type { TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 
-type Props = { input: TakeHomePaySavingsScenarioInput | null; onLoad: (input: TakeHomePaySavingsScenarioInput) => void };
+export type LoadedSavedScenarioSelection =
+  | Readonly<{
+      mode: "active";
+      scenario: SavedScenario;
+      input: TakeHomePaySavingsScenarioInput;
+    }>
+  | Readonly<{
+      mode: "historical";
+      scenario: SavedScenario;
+      input: TakeHomePaySavingsScenarioInput;
+      ruleset: TakeHomeTaxRuleset;
+    }>
+  | Readonly<{
+      mode: "latest";
+      scenario: SavedScenario;
+      input: TakeHomePaySavingsScenarioInput;
+      originalTaxYear: number;
+      originalVersion: string;
+    }>;
+
+type Props = {
+  input: TakeHomePaySavingsScenarioInput | null;
+  activeRuleset?: TakeHomeTaxRuleset | null;
+  isHistoricalView?: boolean;
+  onSwitchToLatestRules?: () => void;
+  onLoad: (selection: LoadedSavedScenarioSelection) => void;
+};
+
 type ApiList = { scenarios: SavedScenario[]; limit: number };
-const formatDate = (value: string) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? "Saved recently" : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date); };
-async function readError(response: Response): Promise<string> { const body = await response.json().catch(() => null) as { error?: unknown } | null; return typeof body?.error === "string" ? body.error : "Unable to update saved scenarios."; }
+type HistoricalLoadResponse = {
+  scenario: SavedScenario;
+  historicalRuleset:
+    | { available: true; ruleset: TakeHomeTaxRuleset }
+    | { available: false; unavailableReason: string };
+};
 
-export function TakeHomePaySavedScenarios({ input, onLoad }: Props) {
+type PendingVersionLoad = {
+  scenario: SavedScenario;
+  inspection: Extract<SavedScenarioLoadInspection, { status: "mismatch" }>;
+  isCheckingHistorical: boolean;
+  historicalRuleset: TakeHomeTaxRuleset | null;
+  historicalUnavailableReason: string | null;
+  errorMessage: string | null;
+};
+
+const formatDate = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Saved recently"
+    : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date);
+};
+
+async function readError(response: Response): Promise<string> {
+  const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
+  return typeof body?.error === "string" ? body.error : "Unable to update saved scenarios.";
+}
+
+export function TakeHomePaySavedScenarios({
+  input,
+  activeRuleset = null,
+  isHistoricalView = false,
+  onSwitchToLatestRules,
+  onLoad,
+}: Props) {
   const [scenarios, setScenarios] = useState<SavedScenario[]>([]);
   const [limit, setLimit] = useState(5);
   const [isLoading, setIsLoading] = useState(true);
@@ -26,11 +102,14 @@ export function TakeHomePaySavedScenarios({ input, onLoad }: Props) {
   const [scenarioPendingDeletion, setScenarioPendingDeletion] = useState<SavedScenario | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pendingVersionLoad, setPendingVersionLoad] = useState<PendingVersionLoad | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const deleteDialogRef = useRef<HTMLDivElement>(null);
   const cancelDeleteButtonRef = useRef<HTMLButtonElement>(null);
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
-  const isSaveDisabled = isSaving || !input || scenarios.length >= limit;
+  const loadTriggerRef = useRef<HTMLButtonElement>(null);
+  const loadAbortRef = useRef<AbortController | null>(null);
+  const isSaveDisabled = isSaving || !input || scenarios.length >= limit || isHistoricalView;
   const remainingNameCharacters = SAVED_SCENARIO_NAME_MAX_LENGTH - name.length;
   const selected = useMemo(() => selectedSavedScenarios(scenarios, selectedIds), [scenarios, selectedIds]);
   const canCompare = canCompareSavedScenarios(selectedIds) && selected.length === selectedIds.length;
@@ -41,14 +120,29 @@ export function TakeHomePaySavedScenarios({ input, onLoad }: Props) {
     try {
       const response = await fetch("/api/finance/take-home-pay-savings/scenarios", { cache: "no-store" });
       if (!response.ok) throw new Error(await readError(response));
-      const data = await response.json() as ApiList;
-      setScenarios(data.scenarios); setLimit(data.limit);
+      const data = (await response.json()) as ApiList;
+      setScenarios(data.scenarios);
+      setLimit(data.limit);
       setSelectedIds((current) => current.filter((id) => data.scenarios.some((scenario) => scenario.id === id)));
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load saved scenarios."); }
-    finally { setIsLoading(false); }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to load saved scenarios.");
+    } finally {
+      setIsLoading(false);
+    }
   }
-  useEffect(() => { void load(); }, []);
-  useEffect(() => { if (!comparisonOpen) return; if (!canCompare) setComparisonOpen(false); }, [canCompare, comparisonOpen]);
+
+  useEffect(() => {
+    void load();
+    return () => {
+      loadAbortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!comparisonOpen) return;
+    if (!canCompare) setComparisonOpen(false);
+  }, [canCompare, comparisonOpen]);
+
   useEffect(() => {
     if (!scenarioPendingDeletion) return;
     const previousOverflow = document.body.style.overflow;
@@ -57,61 +151,533 @@ export function TakeHomePaySavedScenarios({ input, onLoad }: Props) {
       document.body.style.overflow = previousOverflow;
     };
   }, [scenarioPendingDeletion]);
+
   useEffect(() => {
     if (!scenarioPendingDeletion) return;
     const trigger = deleteTriggerRef.current;
     cancelDeleteButtonRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); if (!isDeleting) { setScenarioPendingDeletion(null); queueMicrotask(() => trigger?.focus()); } return; }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (!isDeleting) {
+          setScenarioPendingDeletion(null);
+          queueMicrotask(() => trigger?.focus());
+        }
+        return;
+      }
       if (event.key !== "Tab") return;
-      const focusable = deleteDialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      const focusable = deleteDialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
       if (!focusable?.length) return;
-      const first = focusable[0], last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isDeleting, scenarioPendingDeletion]);
 
   async function save() {
-    if (!input) return;
-    setIsSaving(true); setMessage(null);
+    if (!input || isHistoricalView) return;
+    setIsSaving(true);
+    setMessage(null);
     try {
-      const response = await fetch("/api/finance/take-home-pay-savings/scenarios", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, input }) });
+      const response = await fetch("/api/finance/take-home-pay-savings/scenarios", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, input }),
+      });
       if (!response.ok) throw new Error(await readError(response));
-      const data = await response.json() as { scenario: SavedScenario; limit: number };
-      setScenarios((current) => [data.scenario, ...current]); setLimit(data.limit); setName(""); setMessage(`Saved ${data.scenario.name}.`); nameInputRef.current?.focus();
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to save scenario."); }
-    finally { setIsSaving(false); }
+      const data = (await response.json()) as { scenario: SavedScenario; limit: number };
+      setScenarios((current) => [data.scenario, ...current]);
+      setLimit(data.limit);
+      setName("");
+      setMessage(`Saved ${data.scenario.name}.`);
+      nameInputRef.current?.focus();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to save scenario.");
+    } finally {
+      setIsSaving(false);
+    }
   }
+
   async function rename(scenario: SavedScenario) {
     try {
-      const response = await fetch(`/api/finance/take-home-pay-savings/scenarios/${encodeURIComponent(scenario.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: renameValue }) });
+      const response = await fetch(
+        `/api/finance/take-home-pay-savings/scenarios/${encodeURIComponent(scenario.id)}`,
+        {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name: renameValue }),
+        },
+      );
       if (!response.ok) throw new Error(await readError(response));
-      const data = await response.json() as { scenario: SavedScenario };
-      setScenarios((current) => current.map((item) => item.id === scenario.id ? data.scenario : item)); setRenamingId(null); setMessage(`Renamed to ${data.scenario.name}.`);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to rename scenario."); }
+      const data = (await response.json()) as { scenario: SavedScenario };
+      setScenarios((current) => current.map((item) => (item.id === scenario.id ? data.scenario : item)));
+      setRenamingId(null);
+      setMessage(`Renamed to ${data.scenario.name}.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to rename scenario.");
+    }
   }
+
   async function confirmDelete() {
     if (!scenarioPendingDeletion) return;
-    setIsDeleting(true); setDeleteError(null);
+    setIsDeleting(true);
+    setDeleteError(null);
     try {
-      const response = await fetch(`/api/finance/take-home-pay-savings/scenarios/${encodeURIComponent(scenarioPendingDeletion.id)}`, { method: "DELETE" });
+      const response = await fetch(
+        `/api/finance/take-home-pay-savings/scenarios/${encodeURIComponent(scenarioPendingDeletion.id)}`,
+        { method: "DELETE" },
+      );
       if (!response.ok) throw new Error(await readError(response));
       const removed = scenarioPendingDeletion;
       setScenarios((current) => current.filter((scenario) => scenario.id !== removed.id));
       setSelectedIds((current) => current.filter((id) => id !== removed.id));
-      setScenarioPendingDeletion(null); setMessage(`Deleted ${removed.name}.`); queueMicrotask(() => deleteTriggerRef.current?.focus());
-    } catch (error) { setDeleteError(error instanceof Error ? error.message : "Unable to delete scenario."); }
-    finally { setIsDeleting(false); }
+      setScenarioPendingDeletion(null);
+      setMessage(`Deleted ${removed.name}.`);
+      queueMicrotask(() => deleteTriggerRef.current?.focus());
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : "Unable to delete scenario.");
+    } finally {
+      setIsDeleting(false);
+    }
   }
-  function toggleSelection(id: string) {
-    if (!selectedIds.includes(id) && selectionAtLimit) { setMessage("You can compare up to four saved scenarios. Remove one to select another."); return; }
-    setSelectedIds((current) => toggleSavedScenarioComparisonSelection(current, id)); setMessage(null);
-  }
-  function cancelDelete() { if (isDeleting) return; setScenarioPendingDeletion(null); queueMicrotask(() => deleteTriggerRef.current?.focus()); }
-  const deleteDialog = scenarioPendingDeletion && typeof document !== "undefined" ? createPortal(<div className={`${deleteDialogStyles.overlay} finance-scenario-delete-overlay`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) cancelDelete(); }}><div ref={deleteDialogRef} className={`${deleteDialogStyles.dialog} finance-scenario-delete-dialog`} role="dialog" aria-modal="true" aria-labelledby="delete-saved-scenario-title" aria-describedby="delete-saved-scenario-description"><h2 id="delete-saved-scenario-title" className={deleteDialogStyles.title}>Delete saved scenario?</h2><p className={`${deleteDialogStyles.name} finance-scenario-delete-name`}>{scenarioPendingDeletion.name}</p><p id="delete-saved-scenario-description" className={deleteDialogStyles.body}>This action cannot be undone.</p>{deleteError ? <p className={`${deleteDialogStyles.error} finance-scenario-delete-error`} role="alert">{deleteError}</p> : null}{isDeleting ? <p className={`${deleteDialogStyles.progress} finance-scenario-delete-progress`} role="status">Deleting scenario…</p> : null}<div className={`${deleteDialogStyles.actions} finance-scenario-delete-actions`}><button ref={cancelDeleteButtonRef} type="button" className="btn-secondary" onClick={cancelDelete} disabled={isDeleting}>Cancel</button><button type="button" className="btn-danger-solid" onClick={() => void confirmDelete()} disabled={isDeleting}>{isDeleting ? "Deleting…" : "Delete scenario"}</button></div></div></div>, document.body) : null;
 
-  return <section id="saved-scenarios" className="finance-fidelity-scenarios" aria-label="Your saved scenarios"><header className="finance-scenarios-header"><div className="finance-scenarios-header-copy"><h2>Your Saved Scenarios</h2><small>{scenarios.length} of {limit} saved</small></div><button type="submit" form="saved-scenario-form" className="finance-calc-reset btn-secondary finance-scenarios-save-action" disabled={isSaveDisabled}>{isSaving ? "Saving…" : "Save"}</button></header><form id="saved-scenario-form" className="finance-scenarios-save" onSubmit={(event) => { event.preventDefault(); void save(); }}><label htmlFor="saved-scenario-name">Scenario name</label><div className="finance-scenarios-save-controls"><input ref={nameInputRef} id="saved-scenario-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={SAVED_SCENARIO_NAME_MAX_LENGTH} placeholder="e.g., Austin baseline" aria-describedby="saved-scenario-name-count" /><small id="saved-scenario-name-count">{remainingNameCharacters} characters remaining</small></div></form>{message ? <p className="finance-scenarios-message" role="status">{message}</p> : null}<div className="finance-scenarios-list" aria-live="polite">{isLoading ? <p className="finance-scenarios-empty">Loading saved scenarios…</p> : scenarios.length === 0 ? <div className="finance-scenarios-empty"><b>Save your first scenario</b><span>Capture this estimate so you can revisit it later.</span></div> : <><div className="finance-scenario-list-header" aria-hidden="true"><span/><span>Scenario Name</span><span>Creation Date</span></div>{scenarios.map((scenario) => <article key={scenario.id} className="finance-scenario-row">{renamingId === scenario.id ? <form className="finance-scenario-rename" onSubmit={(event) => { event.preventDefault(); void rename(scenario); }}><label htmlFor={`rename-scenario-${scenario.id}`}>Rename scenario</label><input id={`rename-scenario-${scenario.id}`} value={renameValue} onChange={(event) => setRenameValue(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); setRenamingId(null); } }} maxLength={SAVED_SCENARIO_NAME_MAX_LENGTH} autoFocus /><small>{SAVED_SCENARIO_NAME_MAX_LENGTH - renameValue.length} characters remaining</small><div><button type="submit">Save</button><button type="button" onClick={() => setRenamingId(null)}>Cancel</button></div></form> : <><label className="finance-scenario-compare"><input type="checkbox" checked={selectedIds.includes(scenario.id)} onChange={() => toggleSelection(scenario.id)} disabled={!selectedIds.includes(scenario.id) && selectionAtLimit} /><span className="sr-only">Select {scenario.name} for comparison</span></label><div className="finance-scenario-details"><b title={scenario.name}>{scenario.name}</b></div><small className="finance-scenario-date">{formatDate(scenario.createdAt)}</small><div className="finance-scenario-actions"><button type="button" className="finance-scenario-action-load" onClick={() => { const validated = validateSavedScenarioForActiveLoad(scenario); if (!validated.ok) { setMessage(validated.error); return; } onLoad(validated.input); setMessage(`Loaded ${scenario.name}.`); }}>Load</button><button type="button" className="finance-scenario-action-rename" onClick={() => { setRenamingId(scenario.id); setRenameValue(scenario.name); }}>Rename</button><button type="button" className="finance-scenario-action-delete" onClick={(event) => { deleteTriggerRef.current = event.currentTarget; setDeleteError(null); setMessage(null); setScenarioPendingDeletion(scenario); }}>Delete</button></div></>}</article>)}</>}</div>{selected.length > 0 ? <section className="finance-scenario-comparison-tray" role="region" aria-label="Selected scenarios for comparison"><header><b>Selected for Comparison</b><span>{selected.length} of {MAX_SAVED_SCENARIOS_TO_COMPARE} selected</span></header><div className="finance-scenario-comparison-table-header" aria-hidden="true"><span>Scenario Name</span><span>Actions</span></div><ul className="finance-scenario-comparison-selection-list">{selected.map((scenario) => <li key={scenario.id}><span title={scenario.name}>{scenario.name}</span><button type="button" className="finance-calc-reset btn-secondary finance-scenarios-save-action finance-scenario-comparison-action finance-scenario-comparison-remove" onClick={() => toggleSelection(scenario.id)} aria-label={`Remove ${scenario.name} from comparison`}>Remove</button></li>)}</ul><footer><div><button type="button" className="finance-calc-reset btn-secondary finance-scenarios-save-action finance-scenario-comparison-action finance-scenario-comparison-remove-all" onClick={() => setSelectedIds([])}>Remove All</button><button type="button" className="finance-calc-reset btn-secondary finance-scenarios-save-action finance-scenario-comparison-action finance-scenario-compare-submit" disabled={!canCompare} onClick={() => setComparisonOpen(true)}>Compare</button></div></footer></section> : null}{deleteDialog}<TakeHomePayScenarioComparison scenarios={selected} open={comparisonOpen} onClose={() => setComparisonOpen(false)} /></section>;
+  function handleLoadClick(scenario: SavedScenario, trigger: HTMLButtonElement) {
+    loadTriggerRef.current = trigger;
+    setMessage(null);
+    const inspected = inspectSavedScenarioForLoad(scenario, activeRuleset ?? undefined);
+    if (inspected.status === "invalid") {
+      setMessage(inspected.error);
+      return;
+    }
+    if (inspected.status === "match") {
+      onLoad({ mode: "active", scenario, input: inspected.input });
+      setMessage(`Loaded ${scenario.name}.`);
+      return;
+    }
+
+    loadAbortRef.current?.abort();
+    const controller = new AbortController();
+    loadAbortRef.current = controller;
+
+    setPendingVersionLoad({
+      scenario,
+      inspection: inspected,
+      isCheckingHistorical: true,
+      historicalRuleset: null,
+      historicalUnavailableReason: null,
+      errorMessage: null,
+    });
+
+    void (async () => {
+      try {
+        const response = await fetch(
+          `/api/finance/take-home-pay-savings/scenarios/${encodeURIComponent(scenario.id)}`,
+          { cache: "no-store", signal: controller.signal },
+        );
+        if (!response.ok) {
+          throw new Error(await readError(response));
+        }
+        const data = (await response.json()) as HistoricalLoadResponse;
+        if (controller.signal.aborted) return;
+        setPendingVersionLoad((current) => {
+          if (!current || current.scenario.id !== scenario.id) return current;
+          if (data.historicalRuleset.available) {
+            return {
+              ...current,
+              isCheckingHistorical: false,
+              historicalRuleset: data.historicalRuleset.ruleset,
+              historicalUnavailableReason: null,
+            };
+          }
+          return {
+            ...current,
+            isCheckingHistorical: false,
+            historicalRuleset: null,
+            historicalUnavailableReason: data.historicalRuleset.unavailableReason,
+          };
+        });
+      } catch {
+        if (controller.signal.aborted) return;
+        setPendingVersionLoad((current) => {
+          if (!current || current.scenario.id !== scenario.id) return current;
+          return {
+            ...current,
+            isCheckingHistorical: false,
+            historicalRuleset: null,
+            historicalUnavailableReason:
+              "The original tax ruleset for this saved scenario is unavailable or could not be verified.",
+          };
+        });
+      }
+    })();
+  }
+
+  const cancelVersionLoad = useCallback(() => {
+    loadAbortRef.current?.abort();
+    loadAbortRef.current = null;
+    setPendingVersionLoad(null);
+  }, []);
+
+  const confirmVersionLoad = useCallback(
+    (choice: SavedScenarioLoadChoice) => {
+      if (!pendingVersionLoad) return;
+      const { scenario, inspection, historicalRuleset } = pendingVersionLoad;
+      if (choice === "original") {
+        if (!historicalRuleset) return;
+        onLoad({
+          mode: "historical",
+          scenario,
+          input: inspection.originalInput,
+          ruleset: historicalRuleset,
+        });
+        setMessage(
+          `Loaded ${scenario.name} using original ${formatTaxRulesetVersionLabel(inspection.originalTaxYear, inspection.originalVersion)}.`,
+        );
+        setPendingVersionLoad(null);
+        return;
+      }
+
+      if (!inspection.latestRecalculation.available) return;
+      onLoad({
+        mode: "latest",
+        scenario,
+        input: inspection.latestRecalculation.input,
+        originalTaxYear: inspection.originalTaxYear,
+        originalVersion: inspection.originalVersion,
+      });
+      setMessage(
+        `Loaded ${scenario.name} using latest ${formatTaxRulesetVersionLabel(inspection.latestTaxYear, inspection.latestVersion)}. Original saved scenario was not changed.`,
+      );
+      setPendingVersionLoad(null);
+    },
+    [onLoad, pendingVersionLoad],
+  );
+
+  function toggleSelection(id: string) {
+    if (!selectedIds.includes(id) && selectionAtLimit) {
+      setMessage("You can compare up to four saved scenarios. Remove one to select another.");
+      return;
+    }
+    setSelectedIds((current) => toggleSavedScenarioComparisonSelection(current, id));
+    setMessage(null);
+  }
+
+  function cancelDelete() {
+    if (isDeleting) return;
+    setScenarioPendingDeletion(null);
+    queueMicrotask(() => deleteTriggerRef.current?.focus());
+  }
+
+  const deleteDialog =
+    scenarioPendingDeletion && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            className={`${deleteDialogStyles.overlay} finance-scenario-delete-overlay`}
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) cancelDelete();
+            }}
+          >
+            <div
+              ref={deleteDialogRef}
+              className={`${deleteDialogStyles.dialog} finance-scenario-delete-dialog`}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-saved-scenario-title"
+              aria-describedby="delete-saved-scenario-description"
+            >
+              <h2 id="delete-saved-scenario-title" className={deleteDialogStyles.title}>
+                Delete saved scenario?
+              </h2>
+              <p className={`${deleteDialogStyles.name} finance-scenario-delete-name`}>
+                {scenarioPendingDeletion.name}
+              </p>
+              <p id="delete-saved-scenario-description" className={deleteDialogStyles.body}>
+                This action cannot be undone.
+              </p>
+              {deleteError ? (
+                <p className={`${deleteDialogStyles.error} finance-scenario-delete-error`} role="alert">
+                  {deleteError}
+                </p>
+              ) : null}
+              {isDeleting ? (
+                <p className={`${deleteDialogStyles.progress} finance-scenario-delete-progress`} role="status">
+                  Deleting scenario…
+                </p>
+              ) : null}
+              <div className={`${deleteDialogStyles.actions} finance-scenario-delete-actions`}>
+                <button
+                  ref={cancelDeleteButtonRef}
+                  type="button"
+                  className="btn-secondary"
+                  onClick={cancelDelete}
+                  disabled={isDeleting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn-danger-solid"
+                  onClick={() => void confirmDelete()}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? "Deleting…" : "Delete scenario"}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <section id="saved-scenarios" className="finance-fidelity-scenarios" aria-label="Your saved scenarios">
+      <header className="finance-scenarios-header">
+        <div className="finance-scenarios-header-copy">
+          <h2>Your Saved Scenarios</h2>
+          <small>
+            {scenarios.length} of {limit} saved
+          </small>
+        </div>
+        <button
+          type="submit"
+          form="saved-scenario-form"
+          className="finance-calc-reset btn-secondary finance-scenarios-save-action"
+          disabled={isSaveDisabled}
+        >
+          {isSaving ? "Saving…" : "Save"}
+        </button>
+      </header>
+      <form
+        id="saved-scenario-form"
+        className="finance-scenarios-save"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <label htmlFor="saved-scenario-name">Scenario name</label>
+        <div className="finance-scenarios-save-controls">
+          <input
+            ref={nameInputRef}
+            id="saved-scenario-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={SAVED_SCENARIO_NAME_MAX_LENGTH}
+            placeholder="e.g., Austin baseline"
+            aria-describedby="saved-scenario-name-count"
+          />
+          <small id="saved-scenario-name-count">{remainingNameCharacters} characters remaining</small>
+        </div>
+      </form>
+      {isHistoricalView ? (
+        <div className={rulesetBannerStyles.historicalSaveNotice} role="status">
+          <span>Viewing historical tax rules. Switch to latest tax rules to save a new scenario.</span>
+          {onSwitchToLatestRules ? (
+            <button
+              type="button"
+              className={rulesetBannerStyles.historicalSaveSwitchLink}
+              onClick={onSwitchToLatestRules}
+            >
+              Switch to Latest Tax Rules
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {message ? (
+        <p className="finance-scenarios-message" role="status">
+          {message}
+        </p>
+      ) : null}
+      <div className="finance-scenarios-list" aria-live="polite">
+        {isLoading ? (
+          <p className="finance-scenarios-empty">Loading saved scenarios…</p>
+        ) : scenarios.length === 0 ? (
+          <div className="finance-scenarios-empty">
+            <b>Save your first scenario</b>
+            <span>Capture this estimate so you can revisit it later.</span>
+          </div>
+        ) : (
+          <>
+            <div className="finance-scenario-list-header" aria-hidden="true">
+              <span />
+              <span>Scenario Name</span>
+              <span>Creation Date</span>
+            </div>
+            {scenarios.map((scenario) => (
+              <article key={scenario.id} className="finance-scenario-row">
+                {renamingId === scenario.id ? (
+                  <form
+                    className="finance-scenario-rename"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void rename(scenario);
+                    }}
+                  >
+                    <label htmlFor={`rename-scenario-${scenario.id}`}>Rename scenario</label>
+                    <input
+                      id={`rename-scenario-${scenario.id}`}
+                      value={renameValue}
+                      onChange={(event) => setRenameValue(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          event.preventDefault();
+                          setRenamingId(null);
+                        }
+                      }}
+                      maxLength={SAVED_SCENARIO_NAME_MAX_LENGTH}
+                      autoFocus
+                    />
+                    <small>{SAVED_SCENARIO_NAME_MAX_LENGTH - renameValue.length} characters remaining</small>
+                    <div>
+                      <button type="submit">Save</button>
+                      <button type="button" onClick={() => setRenamingId(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <label className="finance-scenario-compare">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(scenario.id)}
+                        onChange={() => toggleSelection(scenario.id)}
+                        disabled={!selectedIds.includes(scenario.id) && selectionAtLimit}
+                      />
+                      <span className="sr-only">Select {scenario.name} for comparison</span>
+                    </label>
+                    <div className="finance-scenario-details">
+                      <b title={scenario.name}>{scenario.name}</b>
+                    </div>
+                    <small className="finance-scenario-date">{formatDate(scenario.createdAt)}</small>
+                    <div className="finance-scenario-actions">
+                      <button
+                        type="button"
+                        className="finance-scenario-action-load"
+                        onClick={(event) => handleLoadClick(scenario, event.currentTarget)}
+                      >
+                        Load
+                      </button>
+                      <button
+                        type="button"
+                        className="finance-scenario-action-rename"
+                        onClick={() => {
+                          setRenamingId(scenario.id);
+                          setRenameValue(scenario.name);
+                        }}
+                      >
+                        Rename
+                      </button>
+                      <button
+                        type="button"
+                        className="finance-scenario-action-delete"
+                        onClick={(event) => {
+                          deleteTriggerRef.current = event.currentTarget;
+                          setDeleteError(null);
+                          setMessage(null);
+                          setScenarioPendingDeletion(scenario);
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </>
+                )}
+              </article>
+            ))}
+          </>
+        )}
+      </div>
+      {selected.length > 0 ? (
+        <section
+          className="finance-scenario-comparison-tray"
+          role="region"
+          aria-label="Selected scenarios for comparison"
+        >
+          <header>
+            <b>Selected for Comparison</b>
+            <span>
+              {selected.length} of {MAX_SAVED_SCENARIOS_TO_COMPARE} selected
+            </span>
+          </header>
+          <div className="finance-scenario-comparison-table-header" aria-hidden="true">
+            <span>Scenario Name</span>
+            <span>Actions</span>
+          </div>
+          <ul className="finance-scenario-comparison-selection-list">
+            {selected.map((scenario) => (
+              <li key={scenario.id}>
+                <span title={scenario.name}>{scenario.name}</span>
+                <button
+                  type="button"
+                  className="finance-calc-reset btn-secondary finance-scenarios-save-action finance-scenario-comparison-action finance-scenario-comparison-remove"
+                  onClick={() => toggleSelection(scenario.id)}
+                  aria-label={`Remove ${scenario.name} from comparison`}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+          <footer>
+            <div>
+              <button
+                type="button"
+                className="finance-calc-reset btn-secondary finance-scenarios-save-action finance-scenario-comparison-action finance-scenario-comparison-remove-all"
+                onClick={() => setSelectedIds([])}
+              >
+                Remove All
+              </button>
+              <button
+                type="button"
+                className="finance-calc-reset btn-secondary finance-scenarios-save-action finance-scenario-comparison-action finance-scenario-compare-submit"
+                disabled={!canCompare}
+                onClick={() => setComparisonOpen(true)}
+              >
+                Compare
+              </button>
+            </div>
+          </footer>
+        </section>
+      ) : null}
+      {deleteDialog}
+      <FinanceRulesetUpdateLoadDialog
+        open={Boolean(pendingVersionLoad)}
+        scenarioName={pendingVersionLoad?.scenario.name ?? ""}
+        originalTaxYear={pendingVersionLoad?.inspection.originalTaxYear ?? 2026}
+        originalVersion={pendingVersionLoad?.inspection.originalVersion ?? ""}
+        latestTaxYear={pendingVersionLoad?.inspection.latestTaxYear ?? 2026}
+        latestVersion={pendingVersionLoad?.inspection.latestVersion ?? ""}
+        isCheckingHistorical={pendingVersionLoad?.isCheckingHistorical ?? false}
+        historicalAvailable={Boolean(pendingVersionLoad?.historicalRuleset)}
+        historicalUnavailableReason={pendingVersionLoad?.historicalUnavailableReason ?? null}
+        latestAvailable={pendingVersionLoad?.inspection.latestRecalculation.available ?? false}
+        latestUnavailableReason={
+          pendingVersionLoad && !pendingVersionLoad.inspection.latestRecalculation.available
+            ? pendingVersionLoad.inspection.latestRecalculation.reason
+            : null
+        }
+        errorMessage={pendingVersionLoad?.errorMessage ?? null}
+        onCancel={cancelVersionLoad}
+        onConfirm={confirmVersionLoad}
+        returnFocusToRef={loadTriggerRef}
+      />
+      <TakeHomePayScenarioComparison
+        scenarios={selected}
+        open={comparisonOpen}
+        onClose={() => setComparisonOpen(false)}
+      />
+    </section>
+  );
 }

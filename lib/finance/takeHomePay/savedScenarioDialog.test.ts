@@ -25,16 +25,33 @@ const adminTaxRulesSource = readFileSync(
   resolve(root, "components/admin/AdminTaxRulesManagement.tsx"),
   "utf8",
 );
+const loadDialogSource = readFileSync(
+  resolve(root, "components/finance/FinanceRulesetUpdateLoadDialog.tsx"),
+  "utf8",
+);
+const loadDialogCss = readFileSync(
+  resolve(root, "components/finance/FinanceRulesetUpdateLoadDialog.module.css"),
+  "utf8",
+);
+const calculatorSource = readFileSync(
+  resolve(root, "components/finance/TakeHomePaySavingsCalculator.tsx"),
+  "utf8",
+);
+const scenarioIdRouteSource = readFileSync(
+  resolve(root, "app/api/finance/take-home-pay-savings/scenarios/[scenarioId]/route.ts"),
+  "utf8",
+);
 
 describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () => {
   it("portals the Delete confirmation dialog to document.body with dedicated CSS Module + global overlay classes and body scroll lock", () => {
     assert.ok(savedScenariosSource.includes('import deleteDialogStyles from "./TakeHomePaySavedScenarioDeleteDialog.module.css";'));
-    assert.ok(savedScenariosSource.includes('createPortal(<div className={`${deleteDialogStyles.overlay} finance-scenario-delete-overlay`}'));
+    assert.match(savedScenariosSource, /createPortal\(\s*<div[\s\S]*?className=\{`\$\{deleteDialogStyles\.overlay\} finance-scenario-delete-overlay`\}/);
     assert.ok(savedScenariosSource.includes('className={`${deleteDialogStyles.dialog} finance-scenario-delete-dialog`}'));
-    assert.ok(savedScenariosSource.includes('role="dialog" aria-modal="true"'));
+    assert.ok(savedScenariosSource.includes('role="dialog"'));
+    assert.ok(savedScenariosSource.includes('aria-modal="true"'));
     assert.ok(savedScenariosSource.includes('document.body.style.overflow = "hidden"'));
     assert.ok(savedScenariosSource.includes("document.body.style.overflow = previousOverflow"));
-    assert.ok(savedScenariosSource.includes('if (event.key === "Escape") { event.preventDefault(); setRenamingId(null); }'));
+    assert.match(savedScenariosSource, /if \(event\.key === "Escape"\) \{\s*event\.preventDefault\(\);\s*setRenamingId\(null\);\s*\}/);
   });
 
   it("centers the Delete overlay in the visible viewport above the header with backdrop styling in both component CSS Module and globals.css", () => {
@@ -84,5 +101,50 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
     assert.equal(adminTaxRulesSource.includes('className="fixed inset-0 z-50 flex items-center justify-center'), false);
     const adminHighZCount = (adminTaxRulesSource.match(/className="fixed inset-0 z-\[1000\] flex items-center justify-center/g) ?? []).length;
     assert.equal(adminHighZCount, 3, "All 3 Admin Tax Rules confirmation modals must render above the z-80 header");
+  });
+
+  it("renders the version-aware Tax Rules Have Been Updated load dialog centered with radio selection, no default choice, required notice, and accessible controls", () => {
+    assert.ok(loadDialogSource.includes("Tax Rules Have Been Updated"));
+    assert.ok(loadDialogSource.includes("Use Original Tax Rules"));
+    assert.ok(loadDialogSource.includes("Use Latest Tax Rules"));
+    assert.ok(loadDialogSource.includes("Your original saved scenario will remain unchanged until you explicitly save your changes."));
+    assert.ok(loadDialogSource.includes("Load Scenario"));
+    assert.ok(loadDialogSource.includes("Cancel"));
+    assert.ok(loadDialogSource.includes("useState<SavedScenarioLoadChoice | null>(null)"));
+    assert.ok(loadDialogSource.includes("disabled={!canSubmit}"));
+    assert.ok(loadDialogSource.includes("createPortal("));
+    assert.ok(loadDialogSource.includes('role="dialog"'));
+    assert.ok(loadDialogSource.includes('aria-modal="true"'));
+    assert.ok(loadDialogSource.includes('document.body.style.overflow = "hidden"'));
+    assert.ok(loadDialogSource.includes('event.key === "Escape"'));
+    assert.ok(loadDialogSource.includes("formatTaxRulesetVersionLabel("));
+
+    const overlayMatch = loadDialogCss.match(/\.overlay\s*\{([^}]+)\}/);
+    assert.ok(overlayMatch, "Expected .overlay CSS rule in FinanceRulesetUpdateLoadDialog.module.css");
+    assert.match(overlayMatch[1], /position:\s*fixed/);
+    assert.match(overlayMatch[1], /inset:\s*0/);
+    assert.match(overlayMatch[1], /display:\s*grid/);
+    assert.match(overlayMatch[1], /place-items:\s*center/);
+    assert.match(overlayMatch[1], /z-index:\s*1000/);
+    assert.match(overlayMatch[1], /background:\s*rgb\(8 24 61 \/ 0\.48\)/);
+
+    // Technical ruleset mismatch error must no longer be shown in saved scenarios panel
+    assert.equal(savedScenariosSource.includes("validateSavedScenarioForActiveLoad"), false);
+    assert.ok(savedScenariosSource.includes("FinanceRulesetUpdateLoadDialog"));
+  });
+
+  it("displays active tax ruleset version near results & Sources & Assumptions, shows historical banner with Switch to Latest, resets to active on Reset All, and enforces read-only ownership-scoped GET route", () => {
+    assert.ok(calculatorSource.includes('data-testid="active-tax-ruleset-label"'));
+    assert.ok(calculatorSource.includes('data-testid="historical-ruleset-banner"'));
+    assert.ok(calculatorSource.includes("Switch to Latest Tax Rules"));
+    assert.ok(calculatorSource.includes("{activeRulesetLabel} · Sources &amp; assumptions"));
+    assert.ok(calculatorSource.includes('setLoadedRulesetState({kind:"active"})'));
+    assert.ok(calculatorSource.includes("activeRuleset?{rulesetOverride:activeRuleset}:undefined"));
+
+    assert.ok(scenarioIdRouteSource.includes("export async function GET("));
+    assert.ok(scenarioIdRouteSource.includes('requireCapability("accessFinanceTakeHomePayScenarioPlanning")'));
+    assert.ok(scenarioIdRouteSource.includes("getSavedScenarioById(ownerProfileId, scenarioId)"));
+    assert.ok(scenarioIdRouteSource.includes("resolveSavedScenarioHistoricalRulesetForLoad(scenario)"));
+    assert.ok(scenarioIdRouteSource.includes("private, no-store, max-age=0, must-revalidate"));
   });
 });

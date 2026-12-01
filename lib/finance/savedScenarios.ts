@@ -1,5 +1,7 @@
 import { FINANCE_CALCULATION_ENGINE_VERSION, type MoneyCents } from "@/lib/finance/calculationFoundation";
+import { compareTaxRulesetProvenance } from "@/lib/finance/rulesetVersioning";
 import { calculateTakeHomePay } from "@/lib/finance/takeHomePay/calculate";
+import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
 import { FILING_STATUSES, type FilingStatus, type TakeHomePayInput, type TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 
 export const TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY = "take-home-pay-savings";
@@ -109,10 +111,9 @@ export function validateScenarioName(value: unknown): { ok: true; name: string }
   return { ok: true, name };
 }
 
-export function validateTakeHomePaySavingsScenarioInput(
+export function parseTakeHomePaySavingsScenarioInputStructure(
   value: unknown,
-  boundRuleset?: BoundTaxRulesetForScenario | null,
-): { ok: true; input: TakeHomePaySavingsScenarioInput; calculation: TakeHomePaySavingsScenarioCalculation; taxRulesetId: string | null } | { ok: false; error: string } {
+): { ok: true; input: TakeHomePaySavingsScenarioInput } | { ok: false; error: string } {
   if (!isRecord(value)) {
     return { ok: false, error: "Scenario inputs are invalid." };
   }
@@ -182,6 +183,17 @@ export function validateTakeHomePaySavingsScenarioInput(
     ...(typeof value.earner1EmploymentClassification === "string" ? { earner1EmploymentClassification: value.earner1EmploymentClassification as TakeHomePaySavingsScenarioInput["earner1EmploymentClassification"] } : {}),
     ...(typeof value.earner2EmploymentClassification === "string" ? { earner2EmploymentClassification: value.earner2EmploymentClassification as TakeHomePaySavingsScenarioInput["earner2EmploymentClassification"] } : {}),
   };
+
+  return { ok: true, input };
+}
+
+export function validateTakeHomePaySavingsScenarioInput(
+  value: unknown,
+  boundRuleset?: BoundTaxRulesetForScenario | null,
+): { ok: true; input: TakeHomePaySavingsScenarioInput; calculation: TakeHomePaySavingsScenarioCalculation; taxRulesetId: string | null } | { ok: false; error: string } {
+  const parsed = parseTakeHomePaySavingsScenarioInputStructure(value);
+  if (!parsed.ok) return parsed;
+  const { input } = parsed;
 
   const result = calculateTakeHomePay(
     {
@@ -280,4 +292,131 @@ export function validateSavedScenarioForActiveLoad(
   });
   if (!match.ok) return match;
   return { ok: true, input: validated.input };
+}
+
+export type SavedScenarioLoadInspection =
+  | Readonly<{
+      status: "match";
+      input: TakeHomePaySavingsScenarioInput;
+      activeTaxYear: number;
+      activeVersion: string;
+    }>
+  | Readonly<{
+      status: "mismatch";
+      mismatchReason: "tax_year_changed" | "ruleset_updated";
+      originalInput: TakeHomePaySavingsScenarioInput;
+      originalTaxYear: number;
+      originalVersion: string;
+      latestTaxYear: number;
+      latestVersion: string;
+      latestRecalculation:
+        | Readonly<{ available: true; input: TakeHomePaySavingsScenarioInput }>
+        | Readonly<{ available: false; reason: string }>;
+    }>
+  | Readonly<{ status: "invalid"; error: string }>;
+
+/**
+ * Inspects a saved scenario before loading into the calculator.
+ * - Returns `"match"` when the saved tax year and ruleset version exactly match
+ *   the current active ruleset (allowing immediate load without a popup).
+ * - Returns `"mismatch"` when the tax year or ruleset version differs, allowing
+ *   the UI to prompt the user explicitly between verified historical rules and
+ *   latest rules without silently recalculating or exposing technical IDs.
+ * - Returns `"invalid"` when stored inputs cannot be parsed safely.
+ */
+export function inspectSavedScenarioForLoad(
+  scenario: Pick<SavedScenario, "name" | "input" | "calculation">,
+  activeRuleset: TakeHomeTaxRuleset | null = getTakeHomePayRuleset(2026),
+): SavedScenarioLoadInspection {
+  if (!activeRuleset) {
+    return { status: "invalid", error: "Active tax rules are currently unavailable." };
+  }
+
+  const parsed = parseTakeHomePaySavingsScenarioInputStructure(scenario.input);
+  if (!parsed.ok) {
+    return { status: "invalid", error: parsed.error };
+  }
+
+  const savedTaxYear = scenario.calculation.taxYear ?? parsed.input.taxYear;
+  const hasInconsistentTaxYear =
+    scenario.calculation.taxYear !== undefined &&
+    scenario.calculation.taxYear !== parsed.input.taxYear;
+
+  const comparison = compareTaxRulesetProvenance(
+    {
+      taxYear: savedTaxYear,
+      rulesetId: scenario.calculation.rulesetId,
+      rulesetVersion: scenario.calculation.rulesetVersion,
+    },
+    {
+      taxYear: activeRuleset.year,
+      rulesetId: activeRuleset.provenance.rulesetId,
+      rulesetVersion: activeRuleset.provenance.version,
+    },
+  );
+
+  if (comparison.matches && !hasInconsistentTaxYear) {
+    const activeCheck = calculateTakeHomePay(
+      {
+        ...parsed.input,
+        earner1AnnualW2IncomeCents: parsed.input.earner1AnnualW2IncomeCents as MoneyCents,
+        earner2AnnualW2IncomeCents:
+          parsed.input.earner2AnnualW2IncomeCents === null
+            ? undefined
+            : (parsed.input.earner2AnnualW2IncomeCents as MoneyCents),
+        monthlyHousingCents: parsed.input.monthlyHousingCents as MoneyCents,
+        monthlyLivingExpensesCents: parsed.input.monthlyLivingExpensesCents as MoneyCents,
+      },
+      { rulesetOverride: activeRuleset },
+    );
+    if (activeCheck.status !== "ok") {
+      return {
+        status: "invalid",
+        error: activeCheck.errors[0]?.message ?? "This saved scenario could not be loaded.",
+      };
+    }
+    return {
+      status: "match",
+      input: parsed.input,
+      activeTaxYear: activeRuleset.year,
+      activeVersion: activeRuleset.provenance.version,
+    };
+  }
+
+  const latestInput: TakeHomePaySavingsScenarioInput = {
+    ...parsed.input,
+    taxYear: activeRuleset.year,
+  };
+  const latestCheck = calculateTakeHomePay(
+    {
+      ...latestInput,
+      earner1AnnualW2IncomeCents: latestInput.earner1AnnualW2IncomeCents as MoneyCents,
+      earner2AnnualW2IncomeCents:
+        latestInput.earner2AnnualW2IncomeCents === null
+          ? undefined
+          : (latestInput.earner2AnnualW2IncomeCents as MoneyCents),
+      monthlyHousingCents: latestInput.monthlyHousingCents as MoneyCents,
+      monthlyLivingExpensesCents: latestInput.monthlyLivingExpensesCents as MoneyCents,
+    },
+    { rulesetOverride: activeRuleset },
+  );
+
+  return {
+    status: "mismatch",
+    mismatchReason: comparison.matches ? "ruleset_updated" : comparison.reason,
+    originalInput: parsed.input,
+    originalTaxYear: savedTaxYear,
+    originalVersion: scenario.calculation.rulesetVersion,
+    latestTaxYear: activeRuleset.year,
+    latestVersion: activeRuleset.provenance.version,
+    latestRecalculation:
+      latestCheck.status === "ok"
+        ? { available: true, input: latestInput }
+        : {
+            available: false,
+            reason:
+              latestCheck.errors[0]?.message ??
+              "These saved inputs cannot be calculated using the latest tax rules.",
+          },
+  };
 }
