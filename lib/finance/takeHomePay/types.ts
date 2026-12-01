@@ -1,4 +1,5 @@
 import type { CalculationRulesetProvenance, MoneyCents } from "@/lib/finance/calculationFoundation";
+import type { AnnualStateIncomeTaxParameterPacket } from "@/lib/finance/taxRules/types";
 
 export const FILING_STATUSES = [
   "single",
@@ -37,6 +38,7 @@ export type TakeHomeTaxRuleset = {
   readonly creditForOtherDependentPerDependentCents?: MoneyCents;
   readonly dependentCreditPhaseoutThresholdByStatus?: Record<FilingStatus, MoneyCents>;
   readonly dependentCreditPhaseoutReductionPerThousandCents?: MoneyCents;
+  readonly stateIncomeTaxRulesets?: readonly AnnualStateIncomeTaxParameterPacket[];
 };
 
 export type W2EmploymentClassification = "PRIVATE_SECTOR_W2" | "FEDERAL_GOVERNMENT_W2" | "STATE_OR_LOCAL_GOVERNMENT_W2" | "OTHER_OR_UNKNOWN";

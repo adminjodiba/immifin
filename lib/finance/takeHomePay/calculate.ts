@@ -130,13 +130,31 @@ function buildTaxEngineInput(input: TakeHomePayInput, householdIncome: MoneyCent
 
 
 /** Pure V1 W-2 model: standard deduction only; unavailable state/local data never becomes zero. */
-export function calculateTakeHomePay(input: TakeHomePayInput): CalculationResult<TakeHomePayBreakdown> {
-  return calculateTakeHomePayWithTrustedAuthorizationProvider(input, publishedTrustedTaxAuthorizationProvider);
+export function calculateTakeHomePay(
+  input: TakeHomePayInput,
+  options?: Readonly<{ rulesetOverride?: TakeHomeTaxRuleset }>,
+): CalculationResult<TakeHomePayBreakdown> {
+  return calculateTakeHomePayWithTrustedAuthorizationProvider(
+    input,
+    publishedTrustedTaxAuthorizationProvider,
+    options?.rulesetOverride,
+  );
 }
 
 /** Internal runtime entry point. The provider is server-owned/immutable and never derives authorization from calculator input. */
-export function calculateTakeHomePayWithTrustedAuthorizationProvider(input: TakeHomePayInput, authorizationProvider: TrustedTaxAuthorizationProvider): CalculationResult<TakeHomePayBreakdown> {
-  const ruleset = getTakeHomePayRuleset(input.taxYear);
+export function calculateTakeHomePayWithTrustedAuthorizationProvider(
+  input: TakeHomePayInput,
+  authorizationProvider: TrustedTaxAuthorizationProvider,
+  rulesetOverride?: TakeHomeTaxRuleset,
+): CalculationResult<TakeHomePayBreakdown> {
+  if (rulesetOverride && rulesetOverride.year !== input.taxYear) {
+    return unsupportedCalculation(
+      "taxYear",
+      `Bound tax ruleset ${rulesetOverride.id} (${rulesetOverride.year}) does not match requested tax year ${input.taxYear}.`,
+      null,
+    );
+  }
+  const ruleset = rulesetOverride ?? getTakeHomePayRuleset(input.taxYear);
   if (!ruleset) return unsupportedCalculation("taxYear", `Tax year ${input.taxYear} is not supported. Select an officially verified ruleset.`, null);
   const metadata = createCalculationMetadata(ruleset.provenance);
 
@@ -157,20 +175,43 @@ export function calculateTakeHomePayWithTrustedAuthorizationProvider(input: Take
     const annualHousing = annualizeMonthly(input.monthlyHousingCents);
     const annualLivingExpenses = annualizeMonthly(input.monthlyLivingExpensesCents);
     const jurisdiction = getWageTaxJurisdictionAvailability(input.stateCode);
-    const engineInput = buildTaxEngineInput(input, householdIncome, taxableIncome, earner2);
-    const earner1StateEmployeePayrollTax = perEarnerStateEmployeePayrollTax(input.earner1AnnualW2IncomeCents, jurisdiction.stateEmployeePayrollTaxRateBasisPoints, jurisdiction.stateEmployeePayrollTaxWageBaseCents);
-    const earner2StateEmployeePayrollTax = perEarnerStateEmployeePayrollTax(earner2, jurisdiction.stateEmployeePayrollTaxRateBasisPoints, jurisdiction.stateEmployeePayrollTaxWageBaseCents);
-    let stateEmployeePayrollTax = earner1StateEmployeePayrollTax === null || earner2StateEmployeePayrollTax === null
-      ? jurisdiction.stateEmployeePayrollTax.availability === "NOT_APPLICABLE" ? ZERO : null
-      : valueOrThrow(addCents(earner1StateEmployeePayrollTax, earner2StateEmployeePayrollTax));
-    let stateIncomeTax = null;
+    const isTaxYear2026 = input.taxYear === 2026;
+    const engineInput = isTaxYear2026 ? buildTaxEngineInput(input, householdIncome, taxableIncome, earner2) : null;
+    const earner1StateEmployeePayrollTax = isTaxYear2026
+      ? perEarnerStateEmployeePayrollTax(input.earner1AnnualW2IncomeCents, jurisdiction.stateEmployeePayrollTaxRateBasisPoints, jurisdiction.stateEmployeePayrollTaxWageBaseCents)
+      : null;
+    const earner2StateEmployeePayrollTax = isTaxYear2026
+      ? perEarnerStateEmployeePayrollTax(earner2, jurisdiction.stateEmployeePayrollTaxRateBasisPoints, jurisdiction.stateEmployeePayrollTaxWageBaseCents)
+      : null;
+    let stateEmployeePayrollTax = !isTaxYear2026
+      ? null
+      : earner1StateEmployeePayrollTax === null || earner2StateEmployeePayrollTax === null
+        ? jurisdiction.stateEmployeePayrollTax.availability === "NOT_APPLICABLE" ? ZERO : null
+        : valueOrThrow(addCents(earner1StateEmployeePayrollTax, earner2StateEmployeePayrollTax));
+    let stateIncomeTax: MoneyCents | null = null;
     const localIncomeTax = notApplicableAmount(jurisdiction.localIncomeTax.availability);
     const localEmployeePayrollTax = notApplicableAmount(jurisdiction.localEmployeePayrollTax.availability);
     let stateIncomeAvailability = jurisdiction.stateIncomeTax;
-    let statePayrollAvailability = jurisdiction.stateEmployeePayrollTax;
+    let statePayrollAvailability = isTaxYear2026
+      ? jurisdiction.stateEmployeePayrollTax
+      : {
+          availability: "UNAVAILABLE" as const,
+          source: "Relevant state workforce or tax authority",
+          message: `Employee-paid state payroll-tax estimate unavailable for tax year ${input.taxYear}.`,
+        };
     let localIncomeAvailability = jurisdiction.localIncomeTax;
-    if (engineInput) {
-      const trustedComponents = evaluateTrustedRuntimeTaxComponents(input, engineInput, authorizationProvider);
+    if (engineInput || asStateCode(input.stateCode)) {
+      const earnerWagesCents =
+        input.earner2AnnualW2IncomeCents === undefined
+          ? [input.earner1AnnualW2IncomeCents]
+          : [input.earner1AnnualW2IncomeCents, earner2];
+      const trustedComponents = evaluateTrustedRuntimeTaxComponents(input, engineInput, authorizationProvider, {
+        ruleset,
+        ordinaryFederalIncomeTaxCents: federalIncomeTaxBeforeCredits,
+        federalAgiCents: householdIncome,
+        federalTaxableIncomeCents: taxableIncome,
+        earnerWagesCents,
+      });
       const engineStateIncome = trustedComponents.stateIncomeTax;
       if (engineStateIncome) {
         stateIncomeTax = engineStateIncome.annualCents;

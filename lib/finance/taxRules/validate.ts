@@ -3,8 +3,15 @@ import { FILING_STATUSES, type FilingStatus } from "@/lib/finance/takeHomePay/ty
 import {
   TAX_RULESET_KEY_US_W2_INCOME_PAYROLL,
   TAX_RULESET_SCHEMA_VERSION,
+  TAX_RULESET_SCHEMA_VERSION_V2,
+  type AnnualStateIncomeTaxAuthorityStatus,
+  type AnnualStateIncomeTaxBase,
+  type AnnualStateIncomeTaxParameterPacket,
+  type AnnualStateIncomeTaxRateModel,
+  type AnnualStateIncomeTaxSurtaxRule,
   type CanonicalTaxRuleset,
   type OfficialSourceReference,
+  type PublishedStateTaxBracketRow,
   type SupportedStateWageTaxTreatment,
   type TaxRateBracket,
   type TaxRulesetValidationIssue,
@@ -13,10 +20,24 @@ import {
 
 const MAX_TAX_YEAR = 9999;
 const MAX_RATE_BASIS_POINTS = 10_000;
+const MAX_RATE_PPM = 1_000_000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VERSION = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const RULESET_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const STATE_CODE = /^[A-Z]{2}$/;
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+const AUTHORITY_STATUSES: readonly AnnualStateIncomeTaxAuthorityStatus[] = [
+  "NO_STATE_INCOME_TAX",
+  "BOUNDED_FULL_LIABILITY",
+  "BOUNDED_TAX_BEFORE_CREDITS",
+];
+const TAX_BASES: readonly AnnualStateIncomeTaxBase[] = [
+  "NONE",
+  "FEDERAL_AGI",
+  "FEDERAL_TAXABLE_INCOME",
+  "W2_GROSS_WAGES",
+  "STATE_MODIFIED_WAGES",
+];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -61,6 +82,14 @@ function moneyCents(value: unknown, path: string, errors: TaxRulesetValidationIs
 function basisPoints(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): number | null {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 || value > MAX_RATE_BASIS_POINTS) {
     errors.push({ path, message: `Must be an integer rate from 0 through ${MAX_RATE_BASIS_POINTS} basis points.` });
+    return null;
+  }
+  return value;
+}
+
+function ratePpmValue(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): number | null {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 || value > MAX_RATE_PPM) {
+    errors.push({ path, message: `Must be an integer rate from 0 through ${MAX_RATE_PPM} parts per million.` });
     return null;
   }
   return value;
@@ -155,19 +184,280 @@ function parseStateTreatments(value: unknown, path: string, errors: TaxRulesetVa
   });
 }
 
+function parsePublishedStateBrackets(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): PublishedStateTaxBracketRow[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push({ path, message: "At least one state bracket row is required." });
+    return [];
+  }
+  let previousLower: MoneyCents | null = null;
+  const rows: PublishedStateTaxBracketRow[] = [];
+  value.forEach((row, index) => {
+    const rowPath = `${path}[${index}]`;
+    if (!isRecord(row)) {
+      errors.push({ path: rowPath, message: "Must be an object." });
+      return;
+    }
+    onlyExpectedKeys(row, ["lowerCents", "baseTaxCents", "ratePpm"], rowPath, errors);
+    const lowerCents = moneyCents(row.lowerCents, `${rowPath}.lowerCents`, errors);
+    const baseTaxCents = moneyCents(row.baseTaxCents, `${rowPath}.baseTaxCents`, errors);
+    const ratePpm = ratePpmValue(row.ratePpm, `${rowPath}.ratePpm`, errors);
+    if (index === 0 && lowerCents !== null && lowerCents !== 0) {
+      errors.push({ path: `${rowPath}.lowerCents`, message: "First marginal bracket row must begin at 0 cents." });
+    }
+    if (lowerCents !== null && previousLower !== null && lowerCents <= previousLower) {
+      errors.push({ path: `${rowPath}.lowerCents`, message: "Marginal bracket lower bounds must be strictly increasing." });
+    }
+    if (lowerCents !== null) previousLower = lowerCents;
+    if (lowerCents !== null && baseTaxCents !== null && ratePpm !== null) {
+      rows.push({ lowerCents, baseTaxCents, ratePpm });
+    }
+  });
+  return rows;
+}
+
+function parseStateRateModel(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): AnnualStateIncomeTaxRateModel | null {
+  if (!isRecord(value)) {
+    errors.push({ path, message: "Must be an object." });
+    return null;
+  }
+  if (value.kind === "none") {
+    onlyExpectedKeys(value, ["kind"], path, errors);
+    return { kind: "none" };
+  }
+  if (value.kind === "flat") {
+    onlyExpectedKeys(value, ["kind", "ratePpm"], path, errors);
+    const ratePpm = ratePpmValue(value.ratePpm, `${path}.ratePpm`, errors);
+    return ratePpm === null ? null : { kind: "flat", ratePpm };
+  }
+  if (value.kind === "marginal") {
+    onlyExpectedKeys(value, ["kind", "schedulesByStatus"], path, errors);
+    if (!isRecord(value.schedulesByStatus)) {
+      errors.push({ path: `${path}.schedulesByStatus`, message: "Must be an object keyed by every filing status." });
+      return null;
+    }
+    const schedulesInput = value.schedulesByStatus;
+    onlyExpectedKeys(schedulesInput, FILING_STATUSES, `${path}.schedulesByStatus`, errors);
+    const schedulesByStatus = Object.fromEntries(
+      FILING_STATUSES.map((status) => [
+        status,
+        parsePublishedStateBrackets(schedulesInput[status], `${path}.schedulesByStatus.${status}`, errors),
+      ]),
+    ) as unknown as Record<FilingStatus, readonly PublishedStateTaxBracketRow[]>;
+    return { kind: "marginal", schedulesByStatus };
+  }
+  errors.push({ path: `${path}.kind`, message: "Rate model kind must be 'none', 'flat', or 'marginal'." });
+  return null;
+}
+
+function parseSurtaxes(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): AnnualStateIncomeTaxSurtaxRule[] {
+  if (!Array.isArray(value)) {
+    errors.push({ path, message: "Must be an array." });
+    return [];
+  }
+  const seenIds = new Set<string>();
+  return value.flatMap((entry, index) => {
+    const entryPath = `${path}[${index}]`;
+    if (!isRecord(entry)) {
+      errors.push({ path: entryPath, message: "Must be an object." });
+      return [];
+    }
+    onlyExpectedKeys(entry, ["id", "thresholdByStatusCents", "ratePpm"], entryPath, errors);
+    const id = stringValue(entry.id, `${entryPath}.id`, errors, false, RULESET_ID);
+    if (id && seenIds.has(id)) errors.push({ path: `${entryPath}.id`, message: "Duplicate surtax id." });
+    if (id) seenIds.add(id);
+    const thresholdByStatusCents = parseStatusMoney(entry.thresholdByStatusCents, `${entryPath}.thresholdByStatusCents`, errors);
+    const ratePpm = ratePpmValue(entry.ratePpm, `${entryPath}.ratePpm`, errors);
+    return id && ratePpm !== null ? [{ id, thresholdByStatusCents, ratePpm }] : [];
+  });
+}
+
+function parseStateSpecificParameters(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): Readonly<Record<string, number | string | boolean>> {
+  if (!isRecord(value)) {
+    errors.push({ path, message: "Must be an object of primitive parameters." });
+    return {};
+  }
+  const parsed: Record<string, number | string | boolean> = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (typeof item === "number") {
+      if (!Number.isFinite(item)) {
+        errors.push({ path: `${path}.${key}`, message: "Numeric parameter must be finite." });
+      } else {
+        parsed[key] = item;
+      }
+    } else if (typeof item === "string" || typeof item === "boolean") {
+      parsed[key] = item;
+    } else {
+      errors.push({ path: `${path}.${key}`, message: "State parameter values must be finite numbers, strings, or booleans." });
+    }
+  }
+  return parsed;
+}
+
+function parseStateIncomeTaxRulesets(
+  value: unknown,
+  parentTaxYear: number | null,
+  path: string,
+  errors: TaxRulesetValidationIssue[],
+): AnnualStateIncomeTaxParameterPacket[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push({ path, message: "Schema version 2 requires at least one stateIncomeTaxRulesets entry." });
+    return [];
+  }
+  const seenStates = new Set<string>();
+  return value.flatMap((entry, index) => {
+    const entryPath = `${path}[${index}]`;
+    if (!isRecord(entry)) {
+      errors.push({ path: entryPath, message: "Must be an object." });
+      return [];
+    }
+    onlyExpectedKeys(
+      entry,
+      [
+        "stateCode",
+        "taxYear",
+        "authorityStatus",
+        "runtimeAuthorization",
+        "reviewerAttested",
+        "evidencePacketSha256",
+        "taxBase",
+        "rateModel",
+        "standardDeductionByStatus",
+        "personalExemptionByStatus",
+        "dependentExemptionCents",
+        "surtaxes",
+        "stateSpecificParameters",
+        "sourceReference",
+      ],
+      entryPath,
+      errors,
+    );
+    const stateCode = stringValue(entry.stateCode, `${entryPath}.stateCode`, errors, false, STATE_CODE);
+    if (stateCode && seenStates.has(stateCode)) errors.push({ path: `${entryPath}.stateCode`, message: "Duplicate stateCode in stateIncomeTaxRulesets." });
+    if (stateCode) seenStates.add(stateCode);
+
+    const taxYear = entry.taxYear;
+    if (typeof taxYear !== "number" || !Number.isSafeInteger(taxYear) || taxYear < 2000 || taxYear > MAX_TAX_YEAR) {
+      errors.push({ path: `${entryPath}.taxYear`, message: "Must be an integer tax year from 2000 through 9999." });
+    } else if (parentTaxYear !== null && taxYear !== parentTaxYear) {
+      errors.push({ path: `${entryPath}.taxYear`, message: `State ruleset taxYear (${taxYear}) must match parent ruleset taxYear (${parentTaxYear}).` });
+    }
+
+    const authorityStatus = entry.authorityStatus;
+    if (typeof authorityStatus !== "string" || !AUTHORITY_STATUSES.includes(authorityStatus as AnnualStateIncomeTaxAuthorityStatus)) {
+      errors.push({ path: `${entryPath}.authorityStatus`, message: "Invalid state authorityStatus." });
+    }
+    const runtimeAuthorization = entry.runtimeAuthorization;
+    if (runtimeAuthorization !== "NOT_AUTHORIZED" && runtimeAuthorization !== "AUTHORIZED") {
+      errors.push({ path: `${entryPath}.runtimeAuthorization`, message: "runtimeAuthorization must be 'NOT_AUTHORIZED' or 'AUTHORIZED'." });
+    }
+    if (typeof entry.reviewerAttested !== "boolean") {
+      errors.push({ path: `${entryPath}.reviewerAttested`, message: "reviewerAttested must be a boolean." });
+    }
+    if (runtimeAuthorization === "AUTHORIZED" && entry.reviewerAttested !== true) {
+      errors.push({ path: `${entryPath}.runtimeAuthorization`, message: "Unattested state rules cannot be runtime-authorized." });
+    }
+
+    const evidencePacketSha256 = stringValue(entry.evidencePacketSha256, `${entryPath}.evidencePacketSha256`, errors, true, SHA256_HEX);
+    if ((runtimeAuthorization === "AUTHORIZED" || entry.reviewerAttested === true) && !evidencePacketSha256) {
+      errors.push({ path: `${entryPath}.evidencePacketSha256`, message: "Attested or runtime-authorized state rules require a non-null evidencePacketSha256." });
+    }
+    const taxBase = entry.taxBase;
+    if (typeof taxBase !== "string" || !TAX_BASES.includes(taxBase as AnnualStateIncomeTaxBase)) {
+      errors.push({ path: `${entryPath}.taxBase`, message: "Invalid state taxBase." });
+    }
+    const rateModel = parseStateRateModel(entry.rateModel, `${entryPath}.rateModel`, errors);
+    const standardDeductionByStatus =
+      entry.standardDeductionByStatus === null
+        ? null
+        : parseStatusMoney(entry.standardDeductionByStatus, `${entryPath}.standardDeductionByStatus`, errors);
+    const personalExemptionByStatus =
+      entry.personalExemptionByStatus === null
+        ? null
+        : parseStatusMoney(entry.personalExemptionByStatus, `${entryPath}.personalExemptionByStatus`, errors);
+    const dependentExemptionCents =
+      entry.dependentExemptionCents === null
+        ? null
+        : moneyCents(entry.dependentExemptionCents, `${entryPath}.dependentExemptionCents`, errors);
+    const surtaxes = parseSurtaxes(entry.surtaxes, `${entryPath}.surtaxes`, errors);
+    const stateSpecificParameters = parseStateSpecificParameters(entry.stateSpecificParameters, `${entryPath}.stateSpecificParameters`, errors);
+    const sourceReference = parseSource(entry.sourceReference, `${entryPath}.sourceReference`, errors);
+
+    if (
+      stateCode &&
+      typeof taxYear === "number" &&
+      Number.isSafeInteger(taxYear) &&
+      typeof authorityStatus === "string" &&
+      AUTHORITY_STATUSES.includes(authorityStatus as AnnualStateIncomeTaxAuthorityStatus) &&
+      (runtimeAuthorization === "NOT_AUTHORIZED" || runtimeAuthorization === "AUTHORIZED") &&
+      typeof entry.reviewerAttested === "boolean" &&
+      (evidencePacketSha256 !== null || entry.evidencePacketSha256 === null) &&
+      typeof taxBase === "string" &&
+      TAX_BASES.includes(taxBase as AnnualStateIncomeTaxBase) &&
+      rateModel &&
+      sourceReference
+    ) {
+      return [
+        {
+          stateCode,
+          taxYear,
+          authorityStatus: authorityStatus as AnnualStateIncomeTaxAuthorityStatus,
+          runtimeAuthorization,
+          reviewerAttested: entry.reviewerAttested,
+          evidencePacketSha256,
+          taxBase: taxBase as AnnualStateIncomeTaxBase,
+          rateModel,
+          standardDeductionByStatus,
+          personalExemptionByStatus,
+          dependentExemptionCents,
+          surtaxes,
+          stateSpecificParameters,
+          sourceReference,
+        },
+      ];
+    }
+    return [];
+  });
+}
+
+const V1_KEYS = [
+  "schemaVersion",
+  "rulesetKey",
+  "id",
+  "taxYear",
+  "version",
+  "effectiveStart",
+  "effectiveEnd",
+  "sources",
+  "federalIncomeTax",
+  "payrollTax",
+  "supportedStateWageTaxTreatments",
+] as const;
+
+const V2_KEYS = [...V1_KEYS, "stateIncomeTaxRulesets"] as const;
+
 export function validateCanonicalTaxRuleset(value: unknown): TaxRulesetValidationResult {
   const errors: TaxRulesetValidationIssue[] = [];
   if (!isRecord(value)) return { ok: false, errors: [{ path: "$", message: "Ruleset must be an object." }] };
-  onlyExpectedKeys(value, ["schemaVersion", "rulesetKey", "id", "taxYear", "version", "effectiveStart", "effectiveEnd", "sources", "federalIncomeTax", "payrollTax", "supportedStateWageTaxTreatments"], "$", errors);
-  if (value.schemaVersion !== TAX_RULESET_SCHEMA_VERSION) errors.push({ path: "$.schemaVersion", message: `Only schema version ${TAX_RULESET_SCHEMA_VERSION} is supported.` });
+
+  const isV1 = value.schemaVersion === TAX_RULESET_SCHEMA_VERSION;
+  const isV2 = value.schemaVersion === TAX_RULESET_SCHEMA_VERSION_V2;
+  if (!isV1 && !isV2) {
+    errors.push({
+      path: "$.schemaVersion",
+      message: `Only schema versions ${TAX_RULESET_SCHEMA_VERSION} and ${TAX_RULESET_SCHEMA_VERSION_V2} are supported.`,
+    });
+  }
+  onlyExpectedKeys(value, isV2 ? V2_KEYS : V1_KEYS, "$", errors);
+
   if (value.rulesetKey !== TAX_RULESET_KEY_US_W2_INCOME_PAYROLL) errors.push({ path: "$.rulesetKey", message: `Only '${TAX_RULESET_KEY_US_W2_INCOME_PAYROLL}' is supported.` });
   const id = stringValue(value.id, "$.id", errors, false, RULESET_ID);
   const version = stringValue(value.version, "$.version", errors, false, VERSION);
   const taxYear = value.taxYear;
-  if (typeof taxYear !== "number" || !Number.isSafeInteger(taxYear) || taxYear < 2000 || taxYear > MAX_TAX_YEAR) errors.push({ path: "$.taxYear", message: "Must be an integer tax year from 2000 through 9999." });
+  const validTaxYear = typeof taxYear === "number" && Number.isSafeInteger(taxYear) && taxYear >= 2000 && taxYear <= MAX_TAX_YEAR;
+  if (!validTaxYear) errors.push({ path: "$.taxYear", message: "Must be an integer tax year from 2000 through 9999." });
   const effectiveStart = dateValue(value.effectiveStart, "$.effectiveStart", errors);
   const effectiveEnd = dateValue(value.effectiveEnd, "$.effectiveEnd", errors);
-  if (typeof taxYear === "number" && Number.isSafeInteger(taxYear) && effectiveStart && effectiveEnd && (effectiveStart.slice(0, 4) !== String(taxYear) || effectiveEnd.slice(0, 4) !== String(taxYear) || effectiveStart > effectiveEnd)) {
+  if (validTaxYear && effectiveStart && effectiveEnd && (effectiveStart.slice(0, 4) !== String(taxYear) || effectiveEnd.slice(0, 4) !== String(taxYear) || effectiveStart > effectiveEnd)) {
     errors.push({ path: "$.effectiveStart", message: "Effective dates must be ordered and remain within the declared tax year." });
   }
   const sources = parseSources(value.sources, "$.sources", errors);
@@ -208,6 +498,46 @@ export function validateCanonicalTaxRuleset(value: unknown): TaxRulesetValidatio
     }
   }
   const supportedStateWageTaxTreatments = parseStateTreatments(value.supportedStateWageTaxTreatments, "$.supportedStateWageTaxTreatments", errors);
-  if (errors.length || !id || !version || typeof taxYear !== "number" || !Number.isSafeInteger(taxYear) || !effectiveStart || !effectiveEnd || !federalIncomeTax || !payrollTax) return { ok: false, errors };
-  return { ok: true, value: { schemaVersion: TAX_RULESET_SCHEMA_VERSION, rulesetKey: TAX_RULESET_KEY_US_W2_INCOME_PAYROLL, id, taxYear, version, effectiveStart, effectiveEnd, sources, federalIncomeTax, payrollTax, supportedStateWageTaxTreatments } };
+  const stateIncomeTaxRulesets = isV2
+    ? parseStateIncomeTaxRulesets(value.stateIncomeTaxRulesets, validTaxYear ? taxYear : null, "$.stateIncomeTaxRulesets", errors)
+    : [];
+
+  if (errors.length || !id || !version || !validTaxYear || !effectiveStart || !effectiveEnd || !federalIncomeTax || !payrollTax) return { ok: false, errors };
+
+  if (isV2) {
+    return {
+      ok: true,
+      value: {
+        schemaVersion: TAX_RULESET_SCHEMA_VERSION_V2,
+        rulesetKey: TAX_RULESET_KEY_US_W2_INCOME_PAYROLL,
+        id,
+        taxYear,
+        version,
+        effectiveStart,
+        effectiveEnd,
+        sources,
+        federalIncomeTax,
+        payrollTax,
+        supportedStateWageTaxTreatments,
+        stateIncomeTaxRulesets,
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    value: {
+      schemaVersion: TAX_RULESET_SCHEMA_VERSION,
+      rulesetKey: TAX_RULESET_KEY_US_W2_INCOME_PAYROLL,
+      id,
+      taxYear,
+      version,
+      effectiveStart,
+      effectiveEnd,
+      sources,
+      federalIncomeTax,
+      payrollTax,
+      supportedStateWageTaxTreatments,
+    },
+  };
 }

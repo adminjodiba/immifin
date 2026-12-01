@@ -1,0 +1,908 @@
+/**
+ * FIN-01-ARCH-001 — Year-Agnostic Reusable Annual State Income Tax Evaluator.
+ *
+ * Architectural boundary:
+ * - Contains ONLY reusable, stateless statutory calculation logic (marginal
+ *   brackets, linear/step/sliding-scale phaseouts, tiered exemptions, federal
+ *   tax deductions, surtaxes, recapture tables, and fail-closed guards).
+ * - Contains ZERO tax-year-specific annual monetary parameters. All annual
+ *   CPI-indexed thresholds, standard deductions, exemption amounts, rates, and
+ *   bracket tables live in serializable `AnnualStateIncomeTaxParameterPacket`
+ *   data (e.g., `provisionalStateParameterPackets2026.ts` or a future 2027 JSON
+ *   `CanonicalTaxRulesetV2` packet).
+ * - Never activates state income tax at runtime: callers and validators enforce
+ *   `runtimeAuthorization: "NOT_AUTHORIZED"` / `reviewerAttested: false` until
+ *   independently attested and explicitly authorized.
+ * - Fails closed on tax-year mismatch, missing residency confirmation, missing
+ *   required federal deduction inputs, or statutory missing-fact guards (e.g. SC
+ *   dependent exemption).
+ */
+
+import { addCents, scaleCents, type MoneyCents } from "@/lib/finance/calculationFoundation";
+import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
+import {
+  TAX_RULESET_SCHEMA_VERSION_V2,
+  type AnnualStateIncomeTaxParameterPacket,
+  type CanonicalTaxRulesetV1,
+  type CanonicalTaxRulesetV2,
+  type PublishedStateTaxBracketRow,
+} from "@/lib/finance/taxRules/types";
+
+export { PROVISIONAL_2026_STATE_PARAMETER_PACKETS } from "./provisionalStateParameterPackets2026";
+
+export type EvaluateAnnualStateIncomeTaxInput = Readonly<{
+  taxYear: number;
+  filingStatus: FilingStatus;
+  federalAgiCents: MoneyCents;
+  federalTaxableIncomeCents: MoneyCents;
+  w2GrossWagesCents: MoneyCents;
+  qualifyingDependentCount: number;
+  fullYearResidentConfirmed: boolean;
+  /** Optional extended profile inputs used by states with child, dependent-filer, multi-earner, or federal-tax-deduction rules. */
+  qualifyingChildCount?: number;
+  taxpayerCanBeClaimedAsDependent?: boolean;
+  earnerWagesCents?: readonly MoneyCents[];
+  federalStandardDeductionCents?: MoneyCents;
+  ordinaryFederalIncomeTaxCents?: MoneyCents;
+  firstTimeAdditionalDependentChildCount?: number;
+  stateModifiedWagesCents?: MoneyCents;
+}>;
+
+export type EvaluatedAnnualStateIncomeTax = Readonly<{
+  stateCode: string;
+  taxYear: number;
+  calculable: boolean;
+  taxableIncomeCents: MoneyCents | null;
+  baseTaxCents: MoneyCents | null;
+  surtaxCents: MoneyCents | null;
+  taxBeforeCreditsCents: MoneyCents | null;
+  missingFactKeys: readonly string[];
+  unsupportedReason: string | null;
+}>;
+
+const ZERO = 0 as MoneyCents;
+const cents = (value: number): MoneyCents => value as MoneyCents;
+const dollars = (value: number): MoneyCents => cents(Math.round(value * 100));
+
+function valueOrThrow(value: ReturnType<typeof addCents> | ReturnType<typeof scaleCents>): MoneyCents {
+  if (value.status !== "ok") {
+    throw new Error("Annual state tax evaluation exceeded the supported safe-integer money range.");
+  }
+  return value.value;
+}
+
+function sumCents(values: readonly MoneyCents[]): MoneyCents {
+  return values.reduce((total, value) => valueOrThrow(addCents(total, value)), ZERO);
+}
+
+function floorCents(value: number): MoneyCents {
+  return cents(Math.max(0, Math.round(value)));
+}
+
+function ratePpmToDecimal(ratePpm: number): string {
+  const whole = Math.floor(ratePpm / 1_000_000);
+  const frac = String(ratePpm % 1_000_000).padStart(6, "0");
+  return `${whole}.${frac}`;
+}
+
+function scaleByPpm(amount: MoneyCents, ratePpm: number, label: string): MoneyCents {
+  return valueOrThrow(scaleCents(amount, ratePpmToDecimal(ratePpm), label));
+}
+
+function ratioReduceCents(base: MoneyCents, excess: number, span: number): MoneyCents {
+  if (excess <= 0 || span <= 0) return ZERO;
+  if (excess >= span) return base;
+  const num = BigInt(base) * BigInt(excess);
+  const den = BigInt(span);
+  return cents(Number((num * BigInt(2) + den) / (den * BigInt(2))));
+}
+
+function statusParamKey(prefix: string, status: FilingStatus, suffix = "Cents"): string {
+  const statusTag =
+    status === "single"
+      ? "Single"
+      : status === "marriedFilingJointly"
+        ? "Mfj"
+        : status === "marriedFilingSeparately"
+          ? "Mfs"
+          : "Hoh";
+  return `${prefix}${statusTag}${suffix}`;
+}
+
+function optionalNumberParam(
+  params: Readonly<Record<string, number | string | boolean>>,
+  key: string,
+): number | null {
+  const raw = params[key];
+  return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+}
+
+function optionalStringParam(
+  params: Readonly<Record<string, number | string | boolean>>,
+  key: string,
+): string | null {
+  const raw = params[key];
+  return typeof raw === "string" && raw.length > 0 ? raw : null;
+}
+
+function optionalBoolParam(
+  params: Readonly<Record<string, number | string | boolean>>,
+  key: string,
+): boolean {
+  return params[key] === true;
+}
+
+function failClosed(
+  packet: AnnualStateIncomeTaxParameterPacket,
+  reason: string,
+  missingFactKeys: readonly string[],
+): EvaluatedAnnualStateIncomeTax {
+  return {
+    stateCode: packet.stateCode,
+    taxYear: packet.taxYear,
+    calculable: false,
+    taxableIncomeCents: null,
+    baseTaxCents: null,
+    surtaxCents: null,
+    taxBeforeCreditsCents: null,
+    missingFactKeys,
+    unsupportedReason: reason,
+  };
+}
+
+function evaluateMarginalSchedule(
+  taxable: MoneyCents,
+  rows: readonly PublishedStateTaxBracketRow[],
+): MoneyCents {
+  for (let i = rows.length - 1; i >= 0; i -= 1) {
+    const row = rows[i];
+    if (taxable >= row.lowerCents) {
+      const excess = cents(taxable - row.lowerCents);
+      const marginal = scaleByPpm(excess, row.ratePpm, "annual-state-marginal-tax");
+      return valueOrThrow(addCents(row.baseTaxCents, marginal));
+    }
+  }
+  return ZERO;
+}
+
+/**
+ * Parses threshold bands encoded as `"<=4000000:240000;<75000000:190000;*:0"`
+ * (upper bound in cents with `<=`, `<`, or `*` wildcard -> numeric value).
+ */
+function lookupCentsBand(encoded: string, valueCents: number): number {
+  for (const segment of encoded.split(";")) {
+    const trimmed = segment.trim();
+    if (!trimmed) continue;
+    const colonIdx = trimmed.indexOf(":");
+    if (colonIdx <= 0) continue;
+    const cond = trimmed.slice(0, colonIdx).trim();
+    const out = Number(trimmed.slice(colonIdx + 1).trim());
+    if (!Number.isFinite(out)) continue;
+    if (cond === "*") return out;
+    if (cond.startsWith("<=")) {
+      const limit = Number(cond.slice(2));
+      if (valueCents <= limit) return out;
+    } else if (cond.startsWith("<")) {
+      const limit = Number(cond.slice(1));
+      if (valueCents < limit) return out;
+    }
+  }
+  return 0;
+}
+
+function evaluateRateSlidingScale(
+  params: Readonly<Record<string, number | string | boolean>>,
+  baseStdByStatus: Record<FilingStatus, MoneyCents>,
+  status: FilingStatus,
+  agi: MoneyCents,
+): MoneyCents {
+  const evalFor = (s: FilingStatus): MoneyCents => {
+    const base = baseStdByStatus[s];
+    const start = optionalNumberParam(params, statusParamKey("stdDedSlideStart", s));
+    const end = optionalNumberParam(params, statusParamKey("stdDedSlideEnd", s));
+    const ratePpm = optionalNumberParam(params, statusParamKey("stdDedSlideRate", s, "Ppm"));
+    if (start === null || ratePpm === null) return base;
+    if (agi <= start) return base;
+    if (end !== null && agi > end) return ZERO;
+    return floorCents(base - scaleByPpm(cents(agi - start), ratePpm, "annual-state-std-ded-slide"));
+  };
+
+  if (status === "headOfHousehold") {
+    const hohFallbackAbove = optionalNumberParam(params, "stdDedSlideHohFallbackToSingleAboveCents");
+    if (hohFallbackAbove !== null && agi > hohFallbackAbove) {
+      return evalFor("single");
+    }
+  }
+  return evalFor(status);
+}
+
+function evaluateStepSlidingScaleStdDed(
+  params: Readonly<Record<string, number | string | boolean>>,
+  baseStd: MoneyCents,
+  status: FilingStatus,
+  agi: MoneyCents,
+): MoneyCents {
+  const start = optionalNumberParam(params, statusParamKey("stdDedStepStart", status));
+  const end = optionalNumberParam(params, statusParamKey("stdDedStepEnd", status));
+  const stepSize = optionalNumberParam(params, statusParamKey("stdDedStepSize", status));
+  const minCents = optionalNumberParam(params, statusParamKey("stdDedStepMin", status));
+  const decTenthsDollars = optionalNumberParam(params, statusParamKey("stdDedStepDecrement", status, "TenthsDollars"));
+  if (start === null || end === null || stepSize === null || minCents === null || decTenthsDollars === null) {
+    return baseStd;
+  }
+  if (agi < start) return baseStd;
+  if (agi >= end) return cents(minCents);
+  const step = Math.floor((agi - start) / stepSize) + 1;
+  const maxDollars = Math.round(baseStd / 100);
+  const minDollars = Math.round(minCents / 100);
+  const reductionDollars = Math.round((step * decTenthsDollars) / 10);
+  return dollars(Math.max(minDollars, maxDollars - reductionDollars));
+}
+
+function evaluateStandardDeduction(
+  packet: AnnualStateIncomeTaxParameterPacket,
+  status: FilingStatus,
+  agi: MoneyCents,
+  wages: MoneyCents,
+  taxpayerCanBeClaimedAsDependent: boolean,
+): MoneyCents {
+  const params = packet.stateSpecificParameters;
+  let stdDed = packet.standardDeductionByStatus ? packet.standardDeductionByStatus[status] : ZERO;
+
+  const depSingleStd = optionalNumberParam(params, "dependentFilerSingleStdDedCents");
+  if (taxpayerCanBeClaimedAsDependent && status === "single" && depSingleStd !== null) {
+    stdDed = cents(depSingleStd);
+  }
+
+  const depMin = optionalNumberParam(params, "dependentFilerStdDedMinCents");
+  const depEarnedAdd = optionalNumberParam(params, "dependentFilerStdDedEarnedAddCents");
+  const depCapAfterPhaseout = optionalBoolParam(params, "stdDedDependentCapAfterPhaseout");
+
+  if (taxpayerCanBeClaimedAsDependent && !depCapAfterPhaseout && depMin !== null && depEarnedAdd !== null) {
+    stdDed = cents(Math.min(stdDed, Math.max(depMin, valueOrThrow(addCents(wages, cents(depEarnedAdd))))));
+  }
+
+  // Sliding scale (rate-based, e.g., WI)
+  if (
+    packet.standardDeductionByStatus &&
+    optionalNumberParam(params, statusParamKey("stdDedSlideStart", status)) !== null
+  ) {
+    stdDed = evaluateRateSlidingScale(params, packet.standardDeductionByStatus, status, agi);
+  }
+
+  // Sliding scale (step-down, e.g., AL)
+  if (optionalNumberParam(params, statusParamKey("stdDedStepStart", status)) !== null) {
+    stdDed = evaluateStepSlidingScaleStdDed(params, stdDed, status, agi);
+  }
+
+  // Linear ratio phaseout (e.g., ME, SC)
+  const stdStart = optionalNumberParam(params, statusParamKey("stdDedPhaseoutStart", status));
+  const stdSpan = optionalNumberParam(params, statusParamKey("stdDedPhaseoutSpan", status));
+  if (stdDed > 0 && stdStart !== null && stdSpan !== null && stdSpan > 0) {
+    stdDed = floorCents(stdDed - ratioReduceCents(stdDed, agi - stdStart, stdSpan));
+  }
+
+  // Two-tier marginal reduction with max cap (e.g., MN)
+  const t1 = optionalNumberParam(params, statusParamKey("stdDedTier1Start", status));
+  const t2 = optionalNumberParam(params, statusParamKey("stdDedTier2Start", status));
+  const r1Ppm = optionalNumberParam(params, "stdDedTier1RatePpm");
+  const r2Ppm = optionalNumberParam(params, "stdDedTier2RatePpm");
+  const maxRedPpm = optionalNumberParam(params, "stdDedMaxReductionPpm");
+  if (stdDed > 0 && t1 !== null && t2 !== null && r1Ppm !== null && r2Ppm !== null && maxRedPpm !== null && agi > t1) {
+    const tier1 = scaleByPpm(cents(Math.min(agi, t2) - t1), r1Ppm, "annual-state-std-ded-tier1");
+    const tier2 = agi > t2 ? scaleByPpm(cents(agi - t2), r2Ppm, "annual-state-std-ded-tier2") : ZERO;
+    const maxReduction = scaleByPpm(stdDed, maxRedPpm, "annual-state-std-ded-max-reduction");
+    const totalReduction = cents(Math.min(maxReduction, valueOrThrow(addCents(tier1, tier2))));
+    stdDed = floorCents(stdDed - totalReduction);
+  }
+
+  if (taxpayerCanBeClaimedAsDependent && depCapAfterPhaseout && depMin !== null && depEarnedAdd !== null) {
+    stdDed = cents(Math.min(stdDed, Math.max(depMin, valueOrThrow(addCents(wages, cents(depEarnedAdd))))));
+  }
+
+  return stdDed;
+}
+
+function evaluateExemptions(
+  packet: AnnualStateIncomeTaxParameterPacket,
+  status: FilingStatus,
+  agi: MoneyCents,
+  qualifyingDependentCount: number,
+  qualifyingChildCount: number,
+  firstTimeAdditionalDependentChildCount: number,
+  taxpayerCanBeClaimedAsDependent: boolean,
+): Readonly<{ personalExemption: MoneyCents; dependentExemption: MoneyCents }> {
+  const params = packet.stateSpecificParameters;
+
+  // Fixed replacement exemption for dependent filers (e.g., WV $500)
+  const depFilerFixed = optionalNumberParam(params, "dependentFilerFixedExemptionCents");
+  if (taxpayerCanBeClaimedAsDependent && depFilerFixed !== null) {
+    return { personalExemption: cents(depFilerFixed), dependentExemption: ZERO };
+  }
+
+  // AGI cliff elimination (e.g., IL)
+  const exemptionCliff = optionalNumberParam(params, statusParamKey("exemptionAgiCliff", status));
+  if (exemptionCliff !== null && agi > exemptionCliff) {
+    return { personalExemption: ZERO, dependentExemption: ZERO };
+  }
+
+  const selfCount = taxpayerCanBeClaimedAsDependent && optionalBoolParam(params, "dependentFilerZeroSelfExemption") ? 0 : 1;
+  const spouseCount = status === "marriedFilingJointly" ? 1 : 0;
+  const totalPersonCount = selfCount + spouseCount + qualifyingDependentCount;
+
+  // AGI-tiered per-person exemptions (e.g., OH, MD)
+  const tieredPersonBands =
+    optionalStringParam(params, statusParamKey("tieredExemptionBands", status, "")) ??
+    optionalStringParam(params, "tieredExemptionBands");
+  if (tieredPersonBands !== null) {
+    const perPerson = lookupCentsBand(tieredPersonBands, agi);
+    return {
+      personalExemption: cents(perPerson * (selfCount + spouseCount)),
+      dependentExemption: cents(perPerson * qualifyingDependentCount),
+    };
+  }
+
+  // Linear AGI phaseout per-person exemption (e.g., NM Low- and Middle-Income exemption)
+  const perPersonBase = optionalNumberParam(params, "perPersonExPhaseoutBaseCents");
+  const perPersonStart = optionalNumberParam(params, statusParamKey("perPersonExPhaseoutStart", status));
+  const perPersonRatePpm = optionalNumberParam(params, statusParamKey("perPersonExPhaseoutRate", status, "Ppm"));
+  if (perPersonBase !== null && perPersonStart !== null && perPersonRatePpm !== null) {
+    const perPerson =
+      agi <= perPersonStart
+        ? cents(perPersonBase)
+        : floorCents(
+            perPersonBase - scaleByPpm(cents(agi - perPersonStart), perPersonRatePpm, "annual-state-per-person-ex-phaseout"),
+          );
+    return {
+      personalExemption: cents(perPerson * totalPersonCount),
+      dependentExemption: ZERO,
+    };
+  }
+
+  let personalExemption = packet.personalExemptionByStatus ? packet.personalExemptionByStatus[status] : ZERO;
+
+  // Zero out self exemption when taxpayer can be claimed as dependent (e.g., ME, OK, RI, WI, VT, HI)
+  if (taxpayerCanBeClaimedAsDependent && optionalBoolParam(params, "dependentFilerZeroSelfExemption")) {
+    const selfExCents = optionalNumberParam(params, "selfExemptionCents");
+    if (selfExCents !== null) {
+      personalExemption = floorCents(personalExemption - selfExCents);
+    }
+  }
+
+  // Step-down personal exemption (e.g., CT Table A)
+  const exStepStart = optionalNumberParam(params, statusParamKey("personalExStepStart", status));
+  const exStepSize = optionalNumberParam(params, "personalExStepSizeCents");
+  const exStepDec = optionalNumberParam(params, "personalExStepDecrementCents");
+  if (personalExemption > 0 && exStepStart !== null && exStepSize !== null && exStepDec !== null && agi > exStepStart) {
+    const steps = Math.ceil((agi - exStepStart) / exStepSize);
+    personalExemption = floorCents(personalExemption - steps * exStepDec);
+  }
+
+  // Linear ratio personal exemption phaseout (e.g., ME)
+  const exStart = optionalNumberParam(params, statusParamKey("personalExPhaseoutStart", status));
+  const exSpan = optionalNumberParam(params, statusParamKey("personalExPhaseoutSpan", status));
+  if (personalExemption > 0 && exStart !== null && exSpan !== null && exSpan > 0) {
+    personalExemption = floorCents(
+      personalExemption - ratioReduceCents(personalExemption, agi - exStart, exSpan),
+    );
+  }
+
+  // Dependent / child exemptions
+  let dependentExemption = ZERO;
+  const tieredDepBands = optionalStringParam(params, "tieredDependentExemptionBands");
+  if (tieredDepBands !== null) {
+    const perDep = lookupCentsBand(tieredDepBands, agi);
+    dependentExemption = cents(perDep * qualifyingDependentCount);
+  } else if (
+    !(taxpayerCanBeClaimedAsDependent && optionalBoolParam(params, "dependentFilerZeroDependentExemption")) &&
+    packet.dependentExemptionCents !== null
+  ) {
+    dependentExemption = cents(packet.dependentExemptionCents * qualifyingDependentCount);
+  }
+
+  // Step-percentage dependent exemption phaseout (e.g., MN)
+  const depStart = optionalNumberParam(params, statusParamKey("depExPhaseoutStart", status));
+  const depStep = optionalNumberParam(params, statusParamKey("depExPhaseoutStep", status));
+  const depMaxExcess = optionalNumberParam(params, statusParamKey("depExPhaseoutMaxExcess", status));
+  const depStepPct = optionalNumberParam(params, "depExPhaseoutStepPct");
+  if (
+    dependentExemption > 0 &&
+    depStart !== null &&
+    depStep !== null &&
+    depMaxExcess !== null &&
+    depStepPct !== null &&
+    agi > depStart
+  ) {
+    const excess = agi - depStart;
+    if (excess > depMaxExcess) {
+      dependentExemption = ZERO;
+    } else {
+      const steps = Math.ceil(excess / depStep);
+      const retainPct = Math.max(0, 100 - steps * depStepPct);
+      dependentExemption = scaleByPpm(dependentExemption, retainPct * 10_000, "annual-state-dep-ex-phaseout");
+    }
+  }
+
+  // AGI-banded per-child deduction (e.g., NC)
+  const childBands = optionalStringParam(params, statusParamKey("childDeductionBands", status, ""));
+  if (childBands !== null && qualifyingChildCount > 0) {
+    const perChild = lookupCentsBand(childBands, agi);
+    dependentExemption = valueOrThrow(addCents(dependentExemption, cents(perChild * qualifyingChildCount)));
+  }
+
+  // Additional qualifying child & first-time child exemptions (e.g., IN)
+  const addChildEx = optionalNumberParam(params, "additionalChildExemptionCents");
+  if (addChildEx !== null && qualifyingChildCount > 0) {
+    dependentExemption = valueOrThrow(addCents(dependentExemption, cents(addChildEx * qualifyingChildCount)));
+  }
+  const firstTimeChildEx = optionalNumberParam(params, "firstTimeAdditionalChildExemptionCents");
+  if (firstTimeChildEx !== null && firstTimeAdditionalDependentChildCount > 0) {
+    dependentExemption = valueOrThrow(
+      addCents(dependentExemption, cents(firstTimeChildEx * firstTimeAdditionalDependentChildCount)),
+    );
+  }
+
+  return { personalExemption, dependentExemption };
+}
+
+function evaluateCtRecapture(encodedTiers: string, maxDollars: number, agi: MoneyCents): MoneyCents {
+  // Tiers encoded in ascending order: "startDollars:endDollars:stepDollars:addDollars:prevPlateauDollars;..."
+  const tiers = encodedTiers
+    .split(";")
+    .map((segment) => segment.trim())
+    .filter(Boolean)
+    .map((segment) => {
+      const [s, e, step, add, prevPlateau, endPlateau] = segment.split(":").map(Number);
+      return { s, e, step, add, prevPlateau, endPlateau };
+    });
+  if (tiers.length === 0) return ZERO;
+  const highest = tiers[tiers.length - 1];
+  if (agi > dollars(highest.e)) return dollars(maxDollars);
+  for (let i = tiers.length - 1; i >= 0; i -= 1) {
+    const t = tiers[i];
+    if (agi > dollars(t.e)) return dollars(t.endPlateau);
+    if (agi > dollars(t.s)) {
+      return dollars(t.prevPlateau + Math.ceil((agi - dollars(t.s)) / dollars(t.step)) * t.add);
+    }
+  }
+  return ZERO;
+}
+
+function evaluateBenefitRecapture(
+  rows: readonly PublishedStateTaxBracketRow[],
+  encodedTiers: string,
+  windowCents: number,
+  agi: MoneyCents,
+): MoneyCents {
+  // Tiers encoded as "agiThresholdDollars:targetBracketIndex;..."
+  const tiers = encodedTiers
+    .split(";")
+    .map((segment) => segment.trim())
+    .filter(Boolean)
+    .map((segment) => {
+      const [thresholdDollars, bracketIdx] = segment.split(":").map(Number);
+      return [thresholdDollars, bracketIdx] as const;
+    });
+
+  let totalRecapture = ZERO;
+  let prevFullBenefit = ZERO;
+  for (const [thresholdDollars, bracketIdx] of tiers) {
+    const targetRow = rows[bracketIdx];
+    const cutoffCents = targetRow.lowerCents;
+    const flatAtCutoff = scaleByPpm(cutoffCents, targetRow.ratePpm, "annual-state-recapture-flat");
+    const progAtCutoff = targetRow.baseTaxCents;
+    const fullBenefit = floorCents(flatAtCutoff - progAtCutoff);
+    const incrementalBenefit = floorCents(fullBenefit - prevFullBenefit);
+    prevFullBenefit = fullBenefit;
+    const thresholdCents = dollars(thresholdDollars);
+    if (agi > thresholdCents) {
+      const excess = agi - thresholdCents;
+      totalRecapture = valueOrThrow(
+        addCents(totalRecapture, ratioReduceCents(incrementalBenefit, excess, windowCents)),
+      );
+    }
+  }
+  return totalRecapture;
+}
+
+export function createCanonicalTaxRulesetV2(
+  v1: CanonicalTaxRulesetV1,
+  stateIncomeTaxRulesets: readonly AnnualStateIncomeTaxParameterPacket[],
+): CanonicalTaxRulesetV2 {
+  return {
+    schemaVersion: TAX_RULESET_SCHEMA_VERSION_V2,
+    rulesetKey: v1.rulesetKey,
+    id: v1.id,
+    taxYear: v1.taxYear,
+    version: v1.version,
+    effectiveStart: v1.effectiveStart,
+    effectiveEnd: v1.effectiveEnd,
+    sources: v1.sources,
+    federalIncomeTax: v1.federalIncomeTax,
+    payrollTax: v1.payrollTax,
+    supportedStateWageTaxTreatments: v1.supportedStateWageTaxTreatments,
+    stateIncomeTaxRulesets: [...stateIncomeTaxRulesets],
+  };
+}
+
+export function evaluateAnnualStateIncomeTaxFromPacket(
+  packet: AnnualStateIncomeTaxParameterPacket,
+  input: EvaluateAnnualStateIncomeTaxInput,
+): EvaluatedAnnualStateIncomeTax {
+  if (input.taxYear !== packet.taxYear) {
+    return failClosed(
+      packet,
+      `State tax parameter packet for ${packet.stateCode} applies only to tax year ${packet.taxYear}; requested tax year ${String(input.taxYear)} cannot silently reuse another year's parameters.`,
+      ["taxYear"],
+    );
+  }
+
+  if (!input.fullYearResidentConfirmed) {
+    return failClosed(
+      packet,
+      "Annual state parameter evaluation supports only explicitly confirmed full-year residents.",
+      [`${packet.stateCode}-${packet.taxYear}-residency`],
+    );
+  }
+
+  if (!Number.isSafeInteger(input.qualifyingDependentCount) || input.qualifyingDependentCount < 0) {
+    return failClosed(
+      packet,
+      "Qualifying dependent count must be a non-negative whole number.",
+      ["qualifyingDependentCount"],
+    );
+  }
+
+  const qualifyingChildCount = input.qualifyingChildCount ?? input.qualifyingDependentCount;
+  if (!Number.isSafeInteger(qualifyingChildCount) || qualifyingChildCount < 0) {
+    return failClosed(
+      packet,
+      "Qualifying child count must be a non-negative whole number.",
+      ["qualifyingChildCount"],
+    );
+  }
+
+  const firstTimeChildCount = input.firstTimeAdditionalDependentChildCount ?? 0;
+  const params = packet.stateSpecificParameters;
+  if (
+    optionalBoolParam(params, "validateFirstTimeChildCount") &&
+    (!Number.isSafeInteger(firstTimeChildCount) || firstTimeChildCount < 0 || firstTimeChildCount > qualifyingChildCount)
+  ) {
+    return failClosed(
+      packet,
+      "First-time additional dependent-child count must be a non-negative whole number no greater than qualifying-child count.",
+      [`${packet.stateCode}-${packet.taxYear}-firstTimeAdditionalDependentChildCount`],
+    );
+  }
+
+  // Statutory fail-closed guard when dependents are present (e.g., SC §§12-6-1140(13), 12-6-1160)
+  if (optionalBoolParam(params, "failClosedWhenDependentsPresent") && input.qualifyingDependentCount > 0) {
+    const rawKeys = optionalStringParam(params, "failClosedDependentMissingFactKeys") ?? "";
+    const missingFactKeys = rawKeys
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean);
+    const reason =
+      optionalStringParam(params, "failClosedDependentReason") ??
+      `Dependent-household calculation for ${packet.stateCode} (${packet.taxYear}) requires unpublished or uncollected statutory facts.`;
+    return failClosed(packet, reason, missingFactKeys);
+  }
+
+  if (packet.rateModel.kind === "none" || packet.taxBase === "NONE") {
+    return {
+      stateCode: packet.stateCode,
+      taxYear: packet.taxYear,
+      calculable: true,
+      taxableIncomeCents: ZERO,
+      baseTaxCents: ZERO,
+      surtaxCents: ZERO,
+      taxBeforeCreditsCents: ZERO,
+      missingFactKeys: [],
+      unsupportedReason: null,
+    };
+  }
+
+  const status = input.filingStatus;
+  const taxpayerCanBeClaimedAsDependent = input.taxpayerCanBeClaimedAsDependent ?? false;
+  const earnerWages = input.earnerWagesCents?.length ? input.earnerWagesCents : [input.w2GrossWagesCents];
+  const grossWagesTotal = sumCents(earnerWages);
+
+  const startingBase =
+    packet.taxBase === "FEDERAL_AGI"
+      ? input.federalAgiCents
+      : packet.taxBase === "FEDERAL_TAXABLE_INCOME"
+        ? input.federalTaxableIncomeCents
+        : packet.taxBase === "STATE_MODIFIED_WAGES"
+          ? (input.stateModifiedWagesCents ?? grossWagesTotal)
+          : grossWagesTotal;
+
+  // 1. Standard deduction
+  const standardDeduction = evaluateStandardDeduction(
+    packet,
+    status,
+    input.federalAgiCents,
+    grossWagesTotal,
+    taxpayerCanBeClaimedAsDependent,
+  );
+
+  // 2. Personal, spouse, HOH, dependent, and child exemptions
+  const { personalExemption, dependentExemption } = evaluateExemptions(
+    packet,
+    status,
+    input.federalAgiCents,
+    input.qualifyingDependentCount,
+    qualifyingChildCount,
+    firstTimeChildCount,
+    taxpayerCanBeClaimedAsDependent,
+  );
+
+  // 3. Combined standard deduction + exemptions step-percentage phaseout (e.g., RI)
+  let combinedStdAndEx = valueOrThrow(
+    addCents(valueOrThrow(addCents(standardDeduction, personalExemption)), dependentExemption),
+  );
+  const combStart = optionalNumberParam(params, "combinedDedExPhaseoutStartCents");
+  const combStep = optionalNumberParam(params, "combinedDedExPhaseoutStepCents");
+  const combStepPct = optionalNumberParam(params, "combinedDedExPhaseoutStepPct");
+  if (combStart !== null && combStep !== null && combStepPct !== null && input.federalAgiCents > combStart) {
+    const steps = Math.ceil((input.federalAgiCents - combStart) / combStep);
+    const retainPct = Math.max(0, 100 - steps * combStepPct);
+    combinedStdAndEx = scaleByPpm(combinedStdAndEx, retainPct * 10_000, "annual-state-combined-phaseout");
+  }
+
+  // 4. Per-earner FICA deduction (e.g., MA)
+  let ficaDeduction = ZERO;
+  const ficaCap = optionalNumberParam(params, "perEarnerFicaDeductionCapCents");
+  const ficaSsWageBase = optionalNumberParam(params, "ficaSsWageBaseCents");
+  const ficaSsRatePpm = optionalNumberParam(params, "ficaSsRatePpm");
+  const ficaMedRatePpm = optionalNumberParam(params, "ficaMedicareRatePpm");
+  if (ficaCap !== null && ficaSsWageBase !== null && ficaSsRatePpm !== null && ficaMedRatePpm !== null) {
+    ficaDeduction = sumCents(
+      earnerWages.map((earnerWage) => {
+        const ss = scaleByPpm(cents(Math.min(earnerWage, ficaSsWageBase)), ficaSsRatePpm, "annual-state-fica-ss");
+        const med = scaleByPpm(earnerWage, ficaMedRatePpm, "annual-state-fica-medicare");
+        return cents(Math.min(ficaCap, valueOrThrow(addCents(ss, med))));
+      }),
+    );
+  }
+
+  // 5. Federal income tax deduction (e.g., AL full, MO AGI-pct-capped, OR AGI-tiered-cap)
+  let federalTaxDeduction = ZERO;
+  const fedTaxDedMode = optionalStringParam(params, "federalTaxDeductionMode");
+  if (fedTaxDedMode !== null) {
+    if (input.ordinaryFederalIncomeTaxCents === undefined) {
+      return failClosed(
+        packet,
+        `${packet.stateCode} (${packet.taxYear}) requires ordinary federal income tax liability to compute its federal tax deduction.`,
+        ["ordinaryFederalIncomeTaxCents"],
+      );
+    }
+    const fedTax = input.ordinaryFederalIncomeTaxCents;
+    if (fedTaxDedMode === "full") {
+      federalTaxDeduction = fedTax;
+    } else if (fedTaxDedMode === "agi_pct_capped") {
+      const pctBands = optionalStringParam(params, "fedTaxDedPctBands") ?? "";
+      const cap = optionalNumberParam(params, statusParamKey("fedTaxDedCap", status)) ?? 0;
+      const pctPpm = lookupCentsBand(pctBands, input.federalAgiCents);
+      federalTaxDeduction =
+        pctPpm <= 0 ? ZERO : cents(Math.min(cap, scaleByPpm(fedTax, pctPpm, "annual-state-fed-tax-ded")));
+    } else if (fedTaxDedMode === "agi_tiered_cap") {
+      const capBands = optionalStringParam(params, statusParamKey("fedTaxDedCapBands", status, "")) ?? "";
+      const cap = lookupCentsBand(capBands, input.federalAgiCents);
+      federalTaxDeduction = cents(Math.min(fedTax, cap));
+    }
+  }
+
+  const totalDeductions = valueOrThrow(
+    addCents(valueOrThrow(addCents(combinedStdAndEx, ficaDeduction)), federalTaxDeduction),
+  );
+  const taxableIncomeCents = floorCents(startingBase - totalDeductions);
+
+  // 6. Statutory zero-tax thresholds
+  const filingThreshold = optionalNumberParam(params, statusParamKey("filingThreshold", status));
+  if (filingThreshold !== null && input.federalAgiCents <= filingThreshold) {
+    return {
+      stateCode: packet.stateCode,
+      taxYear: packet.taxYear,
+      calculable: true,
+      taxableIncomeCents,
+      baseTaxCents: ZERO,
+      surtaxCents: ZERO,
+      taxBeforeCreditsCents: ZERO,
+      missingFactKeys: [],
+      unsupportedReason: null,
+    };
+  }
+
+  const ntsBase = optionalNumberParam(params, statusParamKey("noTaxStatusBase", status));
+  if (ntsBase !== null) {
+    const ntsPerDep = optionalNumberParam(params, statusParamKey("noTaxStatusPerDependent", status)) ?? 0;
+    const ntsThreshold = ntsBase + ntsPerDep * input.qualifyingDependentCount;
+    if (grossWagesTotal <= ntsThreshold) {
+      return {
+        stateCode: packet.stateCode,
+        taxYear: packet.taxYear,
+        calculable: true,
+        taxableIncomeCents,
+        baseTaxCents: ZERO,
+        surtaxCents: ZERO,
+        taxBeforeCreditsCents: ZERO,
+        missingFactKeys: [],
+        unsupportedReason: null,
+      };
+    }
+  }
+
+  if (optionalBoolParam(params, "lowIncomeThresholdUsesFedStdDed")) {
+    const fedStd =
+      input.federalStandardDeductionCents ??
+      cents(Math.max(0, input.federalAgiCents - input.federalTaxableIncomeCents));
+    const perDep = optionalNumberParam(params, "lowIncomeThresholdPerDependentCents") ?? 0;
+    const exemptThreshold = valueOrThrow(addCents(fedStd, cents(perDep * input.qualifyingDependentCount)));
+    if (taxableIncomeCents <= exemptThreshold) {
+      return {
+        stateCode: packet.stateCode,
+        taxYear: packet.taxYear,
+        calculable: true,
+        taxableIncomeCents,
+        baseTaxCents: ZERO,
+        surtaxCents: ZERO,
+        taxBeforeCreditsCents: ZERO,
+        missingFactKeys: [],
+        unsupportedReason: null,
+      };
+    }
+  }
+
+  // 7. Base tax calculation
+  const zeroTaxUpTo = optionalNumberParam(params, "zeroTaxUpToTaxableCents");
+  const mfjPerEarnerZeroBand = optionalNumberParam(params, "mfjOptimalPerEarnerZeroBandCents");
+  const highIncomeAbove = optionalNumberParam(params, "highIncomeScheduleAboveCents");
+
+  let baseTaxCents: MoneyCents;
+
+  if (zeroTaxUpTo !== null && taxableIncomeCents <= zeroTaxUpTo) {
+    baseTaxCents = ZERO;
+  } else if (status === "marriedFilingJointly" && mfjPerEarnerZeroBand !== null) {
+    // Optimal combined per-earner zero-band allocation (e.g., MS)
+    const excessAboveZeroBands = sumCents(earnerWages.map((w) => floorCents(w - mfjPerEarnerZeroBand)));
+    const optimalTaxable = floorCents(excessAboveZeroBands - totalDeductions);
+    const excessRatePpm = optionalNumberParam(params, "mfjOptimalExcessRatePpm") ?? 0;
+    baseTaxCents = scaleByPpm(optimalTaxable, excessRatePpm, "annual-state-mfj-optimal-tax");
+  } else if (highIncomeAbove !== null && taxableIncomeCents > highIncomeAbove) {
+    // Alternate high-income flat/offset schedule with optional transition step-down (e.g., AR)
+    const highBaseTax = optionalNumberParam(params, "highIncomeBaseTaxCents") ?? 0;
+    const highOffset = optionalNumberParam(params, "highIncomeBaseOffsetCents") ?? 0;
+    const highRatePpm = optionalNumberParam(params, "highIncomeRatePpm") ?? 0;
+    const highBase = valueOrThrow(
+      addCents(
+        cents(highBaseTax),
+        scaleByPpm(cents(taxableIncomeCents - highOffset), highRatePpm, "annual-state-high-income"),
+      ),
+    );
+    const transUpper = optionalNumberParam(params, "highIncomeTransitionUpperCents");
+    let adjustment = ZERO;
+    if (transUpper !== null && taxableIncomeCents <= transUpper) {
+      const startDollars = optionalNumberParam(params, "highIncomeTransitionBaseStartDollars") ?? 0;
+      const stepDollars = optionalNumberParam(params, "highIncomeTransitionStepDollars") ?? 100;
+      const maxAdjCents = optionalNumberParam(params, "highIncomeTransitionMaxAdjustmentCents") ?? 0;
+      const decCents = optionalNumberParam(params, "highIncomeTransitionStepDecrementCents") ?? 0;
+      const wholeDollars = Math.ceil(taxableIncomeCents / 100);
+      const stepIndex = Math.max(0, Math.floor((wholeDollars - startDollars) / stepDollars));
+      adjustment = cents(Math.max(0, maxAdjCents - stepIndex * decCents));
+    }
+    baseTaxCents = floorCents(highBase - adjustment);
+  } else if (
+    optionalBoolParam(params, "mfjDualEarnerProportionalSplit") &&
+    status === "marriedFilingJointly" &&
+    earnerWages.length === 2 &&
+    earnerWages[0] > 0 &&
+    earnerWages[1] > 0 &&
+    packet.rateModel.kind === "marginal"
+  ) {
+    // Combined-return proportional spousal income split (e.g., MO)
+    const totalW = earnerWages[0] + earnerWages[1];
+    const t1 = ratioReduceCents(taxableIncomeCents, earnerWages[0], totalW);
+    const t2 = floorCents(taxableIncomeCents - t1);
+    const schedule = packet.rateModel.schedulesByStatus[status];
+    baseTaxCents = valueOrThrow(
+      addCents(evaluateMarginalSchedule(t1, schedule), evaluateMarginalSchedule(t2, schedule)),
+    );
+  } else if (packet.rateModel.kind === "flat") {
+    baseTaxCents = scaleByPpm(taxableIncomeCents, packet.rateModel.ratePpm, "annual-state-flat-tax");
+  } else {
+    baseTaxCents = evaluateMarginalSchedule(taxableIncomeCents, packet.rateModel.schedulesByStatus[status]);
+  }
+
+  // 8. Optional post-schedule add-backs, recaptures, personal credit tables, and minimum tax floors
+  // 8a. Step-based phase-out add-back (e.g., CT Table C)
+  const addBackStart = optionalNumberParam(params, statusParamKey("phaseoutAddBackStart", status));
+  const addBackStep = optionalNumberParam(params, statusParamKey("phaseoutAddBackStep", status));
+  const addBackInc = optionalNumberParam(params, statusParamKey("phaseoutAddBackIncrement", status));
+  const addBackMax = optionalNumberParam(params, statusParamKey("phaseoutAddBackMax", status));
+  if (
+    addBackStart !== null &&
+    addBackStep !== null &&
+    addBackInc !== null &&
+    addBackMax !== null &&
+    input.federalAgiCents > addBackStart
+  ) {
+    const steps = Math.ceil((input.federalAgiCents - addBackStart) / addBackStep);
+    const addBack = cents(Math.min(addBackMax, steps * addBackInc));
+    baseTaxCents = valueOrThrow(addCents(baseTaxCents, addBack));
+  }
+
+  // 8b. Multi-tier step tax recapture (e.g., CT Table D)
+  const ctRecaptureTiers = optionalStringParam(params, statusParamKey("recaptureTiers", status, ""));
+  const ctRecaptureMax = optionalNumberParam(params, statusParamKey("recaptureMax", status, "Dollars"));
+  if (ctRecaptureTiers !== null && ctRecaptureMax !== null) {
+    const recapture = evaluateCtRecapture(ctRecaptureTiers, ctRecaptureMax, input.federalAgiCents);
+    baseTaxCents = valueOrThrow(addCents(baseTaxCents, recapture));
+  }
+
+  // 8c. Percentage personal tax credit table applied to combined initial+addback+recapture tax (e.g., CT Table E)
+  const creditTable = optionalStringParam(params, statusParamKey("personalCreditTable", status, ""));
+  const creditMinAgi = optionalNumberParam(params, statusParamKey("personalCreditMinAgi", status));
+  if (creditTable !== null && creditMinAgi !== null && input.federalAgiCents > creditMinAgi) {
+    const creditRatePpm = lookupCentsBand(creditTable, input.federalAgiCents);
+    if (creditRatePpm > 0) {
+      const credit = scaleByPpm(baseTaxCents, creditRatePpm, "annual-state-personal-credit-table");
+      baseTaxCents = floorCents(baseTaxCents - credit);
+    }
+  }
+
+  // 8d. Progressive bracket benefit recapture over AGI window (e.g., NY §601(d))
+  const benefitRecaptureMinAgi = optionalNumberParam(params, "benefitRecaptureMinAgiCents");
+  const benefitRecaptureWindow = optionalNumberParam(params, "benefitRecaptureWindowCents");
+  const benefitRecaptureTiers = optionalStringParam(params, statusParamKey("benefitRecaptureTiers", status, ""));
+  if (
+    taxableIncomeCents > 0 &&
+    packet.rateModel.kind === "marginal" &&
+    benefitRecaptureMinAgi !== null &&
+    benefitRecaptureWindow !== null &&
+    benefitRecaptureTiers !== null &&
+    input.federalAgiCents > benefitRecaptureMinAgi
+  ) {
+    const recapture = evaluateBenefitRecapture(
+      packet.rateModel.schedulesByStatus[status],
+      benefitRecaptureTiers,
+      benefitRecaptureWindow,
+      input.federalAgiCents,
+    );
+    baseTaxCents = valueOrThrow(addCents(baseTaxCents, recapture));
+  }
+
+  // 8e. Statutory minimum tax floor on federal AGI (e.g., VT >$150k 3% floor)
+  const minFloorThreshold = optionalNumberParam(params, "minTaxFloorAgiThresholdCents");
+  const minFloorRatePpm = optionalNumberParam(params, "minTaxFloorRatePpm");
+  if (minFloorThreshold !== null && minFloorRatePpm !== null && input.federalAgiCents > minFloorThreshold) {
+    const floorTax = scaleByPpm(input.federalAgiCents, minFloorRatePpm, "annual-state-min-tax-floor");
+    if (floorTax > baseTaxCents) {
+      baseTaxCents = floorTax;
+    }
+  }
+
+  // 9. Surtaxes (e.g., CA Mental Health Services Tax, MA Fair Share Surtax, ME 2% High-Income Surcharge)
+  let surtaxCents = ZERO;
+  for (const surtax of packet.surtaxes) {
+    const threshold = surtax.thresholdByStatusCents[status];
+    if (taxableIncomeCents > threshold) {
+      const excess = cents(taxableIncomeCents - threshold);
+      const addition = scaleByPpm(excess, surtax.ratePpm, `annual-state-surtax-${surtax.id}`);
+      surtaxCents = valueOrThrow(addCents(surtaxCents, addition));
+    }
+  }
+
+  const taxBeforeCreditsCents = valueOrThrow(addCents(baseTaxCents, surtaxCents));
+
+  return {
+    stateCode: packet.stateCode,
+    taxYear: packet.taxYear,
+    calculable: true,
+    taxableIncomeCents,
+    baseTaxCents,
+    surtaxCents,
+    taxBeforeCreditsCents,
+    missingFactKeys: [],
+    unsupportedReason: null,
+  };
+}

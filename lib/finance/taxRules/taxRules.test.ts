@@ -3,8 +3,13 @@ import { describe, it } from "node:test";
 import packet from "./packets/us-w2-income-payroll-2026.json";
 import { hashCanonicalTaxRuleset, serializeCanonicalTaxRuleset } from "./canonical";
 import { toTakeHomePayTaxRuleset } from "./toTakeHomePayRuleset";
+import { TAX_RULESET_SCHEMA_VERSION_V2, type CanonicalTaxRulesetV1 } from "./types";
 import { validateCanonicalTaxRuleset } from "./validate";
 import { TAX_YEAR_2026_RULESET } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
+import {
+  PROVISIONAL_2026_STATE_PARAMETER_PACKETS,
+  createCanonicalTaxRulesetV2,
+} from "@/lib/finance/taxEngine2026/annualStateTaxEvaluator";
 
 function valid() {
   const result = validateCanonicalTaxRuleset(packet);
@@ -32,7 +37,7 @@ describe("canonical annual tax rules", () => {
   it("rejects unsupported or missing fields and invalid year/date identity", () => {
     assert.match(invalid((draft) => { draft.extra = true; })[0]?.message ?? "", /Unsupported/);
     assert.match(invalid((draft) => { delete draft.version; })[0]?.message ?? "", /Required/);
-    assert.match(invalid((draft) => { draft.schemaVersion = 2; })[0]?.message ?? "", /Only schema/);
+    assert.match(invalid((draft) => { draft.schemaVersion = 99; })[0]?.message ?? "", /Only schema/);
     assert.match(invalid((draft) => { draft.taxYear = 1999; })[0]?.message ?? "", /tax year/);
     assert.match(invalid((draft) => { draft.effectiveEnd = "2027-01-01"; })[0]?.message ?? "", /Effective dates/);
   });
@@ -61,5 +66,50 @@ describe("canonical annual tax rules", () => {
 
   it("converts exactly into the existing 2026 calculator ruleset", () => {
     assert.deepEqual(toTakeHomePayTaxRuleset(valid()), TAX_YEAR_2026_RULESET);
+  });
+
+  it("supports additive CanonicalTaxRuleset v2 with externalized state parameters while preserving v1 compatibility (FIN-01-ARCH-001)", () => {
+    const v1 = valid() as CanonicalTaxRulesetV1;
+    const v2Candidate = createCanonicalTaxRulesetV2(v1, PROVISIONAL_2026_STATE_PARAMETER_PACKETS);
+    const result = validateCanonicalTaxRuleset(v2Candidate);
+    assert.equal(result.ok, true, result.ok ? "" : JSON.stringify(result.errors));
+    if (!result.ok) throw new Error("Expected valid v2 ruleset.");
+    assert.equal(result.value.schemaVersion, TAX_RULESET_SCHEMA_VERSION_V2);
+    assert.equal(result.value.stateIncomeTaxRulesets.length, PROVISIONAL_2026_STATE_PARAMETER_PACKETS.length);
+    const convertedV2 = toTakeHomePayTaxRuleset(result.value);
+    const { stateIncomeTaxRulesets, ...convertedFederalPayroll } = convertedV2;
+    assert.deepEqual(convertedFederalPayroll, TAX_YEAR_2026_RULESET);
+    assert.deepEqual(stateIncomeTaxRulesets, result.value.stateIncomeTaxRulesets);
+    assert.equal(hashCanonicalTaxRuleset(result.value), hashCanonicalTaxRuleset(structuredClone(result.value)));
+
+    // v2 without stateIncomeTaxRulesets is rejected
+    const missingStateField = { ...structuredClone(v1), schemaVersion: 2 };
+    const missingRes = validateCanonicalTaxRuleset(missingStateField);
+    assert.equal(missingRes.ok, false);
+
+    // v1 with unexpected stateIncomeTaxRulesets is rejected
+    const pollutedV1 = { ...structuredClone(v1), stateIncomeTaxRulesets: PROVISIONAL_2026_STATE_PARAMETER_PACKETS };
+    const pollutedRes = validateCanonicalTaxRuleset(pollutedV1);
+    assert.equal(pollutedRes.ok, false);
+
+    // Cross-year state packet inside 2026 parent ruleset is rejected
+    const crossYear = createCanonicalTaxRulesetV2(v1, [
+      { ...PROVISIONAL_2026_STATE_PARAMETER_PACKETS[0], taxYear: 2027 },
+    ]);
+    const crossYearRes = validateCanonicalTaxRuleset(crossYear);
+    assert.equal(crossYearRes.ok, false);
+    if (!crossYearRes.ok) {
+      assert.ok(crossYearRes.errors.some((e) => /must match parent ruleset taxYear/.test(e.message)));
+    }
+
+    // Unattested state rule cannot be marked runtime-authorized
+    const unattestedAuth = createCanonicalTaxRulesetV2(v1, [
+      { ...PROVISIONAL_2026_STATE_PARAMETER_PACKETS[0], reviewerAttested: false, runtimeAuthorization: "AUTHORIZED" },
+    ]);
+    const unattestedRes = validateCanonicalTaxRuleset(unattestedAuth);
+    assert.equal(unattestedRes.ok, false);
+    if (!unattestedRes.ok) {
+      assert.ok(unattestedRes.errors.some((e) => /Unattested state rules cannot be runtime-authorized/.test(e.message)));
+    }
   });
 });

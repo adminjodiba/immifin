@@ -1,5 +1,5 @@
 import type { TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
-import type { CanonicalTaxRuleset } from "./types";
+import { TAX_RULESET_SCHEMA_VERSION_V2, type CanonicalTaxRuleset } from "./types";
 
 export function toTakeHomePayTaxRuleset(ruleset: CanonicalTaxRuleset): TakeHomeTaxRuleset {
   return {
@@ -18,5 +18,8 @@ export function toTakeHomePayTaxRuleset(ruleset: CanonicalTaxRuleset): TakeHomeT
     medicareRateBasisPoints: ruleset.payrollTax.medicareRateBasisPoints,
     additionalMedicareRateBasisPoints: ruleset.payrollTax.additionalMedicareRateBasisPoints,
     additionalMedicareThresholdByStatus: ruleset.payrollTax.additionalMedicareThresholdByStatus,
+    ...(ruleset.schemaVersion === TAX_RULESET_SCHEMA_VERSION_V2
+      ? { stateIncomeTaxRulesets: ruleset.stateIncomeTaxRulesets }
+      : {}),
   };
 }

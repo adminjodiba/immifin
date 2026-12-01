@@ -1,7 +1,12 @@
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
 import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
 
-export const TAX_RULESET_SCHEMA_VERSION = 1;
+export const TAX_RULESET_SCHEMA_VERSION = 1 as const;
+export const TAX_RULESET_SCHEMA_VERSION_V2 = 2 as const;
+export const SUPPORTED_TAX_RULESET_SCHEMA_VERSIONS = [
+  TAX_RULESET_SCHEMA_VERSION,
+  TAX_RULESET_SCHEMA_VERSION_V2,
+] as const;
 export const TAX_RULESET_KEY_US_W2_INCOME_PAYROLL = "us-w2-income-payroll";
 
 export type TaxRulesetIdentity = {
@@ -46,13 +51,73 @@ export type SupportedStateWageTaxTreatment = {
   readonly sourceReference: OfficialSourceReference;
 };
 
-export type CanonicalTaxRuleset = TaxRulesetIdentity & {
+export type PublishedStateTaxBracketRow = {
+  readonly lowerCents: MoneyCents;
+  readonly baseTaxCents: MoneyCents;
+  readonly ratePpm: number;
+};
+
+export type AnnualStateIncomeTaxRateModel =
+  | { readonly kind: "none" }
+  | { readonly kind: "flat"; readonly ratePpm: number }
+  | {
+      readonly kind: "marginal";
+      readonly schedulesByStatus: Record<FilingStatus, readonly PublishedStateTaxBracketRow[]>;
+    };
+
+export type AnnualStateIncomeTaxSurtaxRule = {
+  readonly id: string;
+  readonly thresholdByStatusCents: Record<FilingStatus, MoneyCents>;
+  readonly ratePpm: number;
+};
+
+export type AnnualStateIncomeTaxAuthorityStatus =
+  | "NO_STATE_INCOME_TAX"
+  | "BOUNDED_FULL_LIABILITY"
+  | "BOUNDED_TAX_BEFORE_CREDITS";
+
+export type AnnualStateIncomeTaxBase =
+  | "NONE"
+  | "FEDERAL_AGI"
+  | "FEDERAL_TAXABLE_INCOME"
+  | "W2_GROSS_WAGES"
+  | "STATE_MODIFIED_WAGES";
+
+export type AnnualStateIncomeTaxParameterPacket = {
+  readonly stateCode: string;
+  readonly taxYear: number;
+  readonly authorityStatus: AnnualStateIncomeTaxAuthorityStatus;
+  readonly runtimeAuthorization: "NOT_AUTHORIZED" | "AUTHORIZED";
+  readonly reviewerAttested: boolean;
+  readonly evidencePacketSha256: string | null;
+  readonly taxBase: AnnualStateIncomeTaxBase;
+  readonly rateModel: AnnualStateIncomeTaxRateModel;
+  readonly standardDeductionByStatus: Record<FilingStatus, MoneyCents> | null;
+  readonly personalExemptionByStatus: Record<FilingStatus, MoneyCents> | null;
+  readonly dependentExemptionCents: MoneyCents | null;
+  readonly surtaxes: readonly AnnualStateIncomeTaxSurtaxRule[];
+  readonly stateSpecificParameters: Readonly<Record<string, number | string | boolean>>;
+  readonly sourceReference: OfficialSourceReference;
+};
+
+export type CanonicalTaxRulesetV1 = TaxRulesetIdentity & {
   readonly schemaVersion: typeof TAX_RULESET_SCHEMA_VERSION;
   readonly sources: readonly OfficialSourceReference[];
   readonly federalIncomeTax: FederalIncomeTaxParameters;
   readonly payrollTax: PayrollTaxParameters;
   readonly supportedStateWageTaxTreatments: readonly SupportedStateWageTaxTreatment[];
 };
+
+export type CanonicalTaxRulesetV2 = TaxRulesetIdentity & {
+  readonly schemaVersion: typeof TAX_RULESET_SCHEMA_VERSION_V2;
+  readonly sources: readonly OfficialSourceReference[];
+  readonly federalIncomeTax: FederalIncomeTaxParameters;
+  readonly payrollTax: PayrollTaxParameters;
+  readonly supportedStateWageTaxTreatments: readonly SupportedStateWageTaxTreatment[];
+  readonly stateIncomeTaxRulesets: readonly AnnualStateIncomeTaxParameterPacket[];
+};
+
+export type CanonicalTaxRuleset = CanonicalTaxRulesetV1 | CanonicalTaxRulesetV2;
 
 export type TaxRulesetValidationIssue = {
   readonly path: string;
