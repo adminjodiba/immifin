@@ -108,6 +108,8 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
     assert.ok(loadDialogSource.includes("Use Original Tax Rules"));
     assert.ok(loadDialogSource.includes("Recalculate Using Latest Tax Rules"));
     assert.ok(loadDialogSource.includes("Recalculate &amp; Save Using Latest Tax Rules"));
+    assert.ok(loadDialogSource.includes('selectedChoice === "latest_and_save"'));
+    assert.ok(loadDialogSource.includes('"Recalculate & Save"'));
     assert.ok(loadDialogSource.includes("Your original saved scenario will remain unchanged until you explicitly save your changes"));
     assert.ok(loadDialogSource.includes("Load Scenario"));
     assert.ok(loadDialogSource.includes("Cancel"));

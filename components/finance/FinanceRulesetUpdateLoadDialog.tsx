@@ -280,7 +280,11 @@ export function FinanceRulesetUpdateLoadDialog({
             disabled={!canSubmit}
             onClick={handleConfirm}
           >
-            {isSubmitting ? "Updating & Loading…" : "Load Scenario"}
+            {isSubmitting
+              ? "Updating & Loading…"
+              : selectedChoice === "latest_and_save"
+                ? "Recalculate & Save"
+                : "Load Scenario"}
           </button>
         </div>
       </div>
