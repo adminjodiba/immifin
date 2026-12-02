@@ -134,8 +134,11 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
     // Technical ruleset mismatch error must no longer be shown in saved scenarios panel
     assert.equal(savedScenariosSource.includes("validateSavedScenarioForActiveLoad"), false);
     assert.ok(savedScenariosSource.includes("FinanceRulesetUpdateLoadDialog"));
-    // Option 3 updates in place via PUT and loads directly in active mode without opening a second Save dialog
+    // Option 3 updates in place via PUT, verifies server response, and displays confirmed-save message; Option 2 is an explicit branch
     assert.ok(savedScenariosSource.includes('choice === "latest_and_save"'));
+    assert.ok(savedScenariosSource.includes('choice === "latest"'));
+    assert.ok(savedScenariosSource.includes("Scenario successfully updated and saved using"));
+    assert.ok(savedScenariosSource.includes("Unable to confirm saved scenario update."));
     assert.ok(savedScenariosSource.includes('mode: "active"'));
   });
 

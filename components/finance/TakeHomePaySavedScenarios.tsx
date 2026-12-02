@@ -490,22 +490,32 @@ export function TakeHomePaySavedScenarios({
             },
           );
           if (!response.ok) throw new Error(await readError(response));
-          const data = (await response.json()) as { scenario: SavedScenario; limit: number };
+          const data = (await response.json()) as { scenario?: SavedScenario; limit?: number };
+          if (
+            !data?.scenario?.id ||
+            typeof data.scenario.input?.taxYear !== "number" ||
+            typeof data.scenario.calculation?.rulesetVersion !== "string" ||
+            typeof data.limit !== "number"
+          ) {
+            throw new Error("Unable to confirm saved scenario update.");
+          }
+          const persistedScenario = data.scenario;
+          const persistedLimit = data.limit;
           setScenarios((current) =>
-            current.map((item) => (item.id === previousId ? data.scenario : item)),
+            current.map((item) => (item.id === previousId ? persistedScenario : item)),
           );
           setSelectedIds((current) =>
-            current.map((id) => (id === previousId ? data.scenario.id : id)),
+            current.map((id) => (id === previousId ? persistedScenario.id : id)),
           );
-          setLimit(data.limit);
+          setLimit(persistedLimit);
           setName("");
           onLoad({
             mode: "active",
-            scenario: data.scenario,
-            input: data.scenario.input,
+            scenario: persistedScenario,
+            input: persistedScenario.input,
           });
           setMessage(
-            `Updated and loaded ${data.scenario.name} using ${formatTaxRulesetVersionLabel(inspection.latestTaxYear, inspection.latestVersion)}.`,
+            `Scenario successfully updated and saved using ${formatTaxRulesetVersionLabel(persistedScenario.input.taxYear, persistedScenario.calculation.rulesetVersion)}.`,
           );
           setPendingVersionLoad(null);
         } catch (error) {
@@ -523,18 +533,20 @@ export function TakeHomePaySavedScenarios({
         return;
       }
 
-      onLoad({
-        mode: "latest",
-        scenario,
-        input: inspection.latestRecalculation.input,
-        originalTaxYear: inspection.originalTaxYear,
-        originalVersion: inspection.originalVersion,
-      });
-      setName(scenario.name);
-      setMessage(
-        `Loaded ${scenario.name} using latest ${formatTaxRulesetVersionLabel(inspection.latestTaxYear, inspection.latestVersion)}. Original saved scenario was not changed.`,
-      );
-      setPendingVersionLoad(null);
+      if (choice === "latest") {
+        onLoad({
+          mode: "latest",
+          scenario,
+          input: inspection.latestRecalculation.input,
+          originalTaxYear: inspection.originalTaxYear,
+          originalVersion: inspection.originalVersion,
+        });
+        setName(scenario.name);
+        setMessage(
+          `Loaded ${scenario.name} using latest ${formatTaxRulesetVersionLabel(inspection.latestTaxYear, inspection.latestVersion)}. Original saved scenario was not changed.`,
+        );
+        setPendingVersionLoad(null);
+      }
     },
     [onLoad, pendingVersionLoad],
   );
