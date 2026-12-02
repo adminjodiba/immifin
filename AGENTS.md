@@ -1,8 +1,8 @@
 # IMMIFIN - Permanent Development Constitution
 
-Version: 2.1
-Date: 2026-11-29
-Task ID: ENG-STD-002 / Phase 2-3 Single-Repository Consolidation
+Version: 2.2
+Date: 2026-12-02
+Task ID: ENG-STD-002 / Phase 2-3 Single-Repository Consolidation / Autonomous Execution Standard
 Status: Founder Approved
 Applies to: All AI coding agents
 Owner: Technical Architecture / Founder
@@ -507,6 +507,36 @@ requirements only within their expressly approved scope.
 All other architecture, security, commercial, evidence,
 documentation and release requirements remain binding.
 
+## 20. Autonomous Execution Standard
+
+Founder approved (2026-12-02):
+
+- Proceed continuously through analysis, implementation,
+  documentation, testing and localhost validation within
+  approved scope without requesting intermediate approvals.
+- Do not ask for permission for routine file edits,
+  terminal commands, local testing, authorized development
+  server restarts or authorized local Git operations on
+  active feature branches.
+- Resolve routine technical issues independently within
+  approved scope.
+- Provide one consolidated completion report at the end
+  of an authorized task or workstream phase.
+
+Stop only for:
+- Destructive or irreversible operations.
+- Database migrations, tax rules publication/activation or
+  security/permission policy changes.
+- Remote Git push, merge to main or production deployment.
+- Business, commercial or architectural decisions outside
+  approved scope.
+- Genuine blockers requiring Founder intervention.
+
+This standard preserves all existing security, write-freeze,
+workspace/recovery protection, credential isolation,
+evidence, IMMIFIN-GUARD and release-gate safeguards without
+weakening any mandatory approval or hard-deny control.
+
 ## Revision History
 
 v1.0 - 2026-11-28
@@ -525,3 +555,10 @@ versioning (feature/finance-calculator-1-tax-engine-2026).
 Freezes legacy isolated V4 pending PreToolUse guard relocation
 and explicit retirement approval; preserves all security,
 evidence, write-freeze and release safeguards.
+
+v2.2 - 2026-12-02 - Autonomous Execution Standard
+Founder-approved permanent autonomous execution policy
+(Section 20) enabling uninterrupted end-to-end execution
+within approved scope with consolidated completion reporting,
+while preserving all existing security, migration, permission,
+remote-push, production and destructive-operation gates.
