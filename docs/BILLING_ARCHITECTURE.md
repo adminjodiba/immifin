@@ -176,6 +176,12 @@ See [STRIPE_BILLING_POLICY.md](./STRIPE_BILLING_POLICY.md) for examples and rati
 | Higher Annual → Lower Annual | Next Renewal | No Refund |
 | Annual → Monthly | Next Renewal | No Refund |
 
+### Saved-Scenario Quota & Downgrade Retention Disclosure
+
+- Saved Finance scenarios are governed by server-enforced accessible quotas (**Free: `0`**, **Pro: `5`**, **Power: `20`**) sorted by `COALESCE(updated_at, created_at) DESC, id DESC`.
+- Downgrades never delete or archive saved scenarios; all scenarios remain retained in the database and automatically reappear within quota upon upgrade.
+- Downgrade confirmation dialogs (`PlanChangeConfirmationDialog` via `getSavedScenarioDowngradeDisclaimer`) display a disclaimer explaining the reduced quota, most-recently-updated sorting behavior, retention guarantee, and the option to update preferred scenarios before downgrading.
+
 ---
 
 ## Cancellation Policy

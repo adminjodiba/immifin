@@ -3,10 +3,11 @@ import { AuthError, isAuthError } from "@/lib/auth/errors";
 import { authErrorResponse } from "@/lib/auth/http";
 import {
   createSavedScenario,
-  listSavedScenarios,
+  listSavedScenariosForTier,
   resolveActivePublishedTaxRulesetForScenario,
 } from "@/lib/finance/savedScenarioService";
 import {
+  savedScenarioLimit,
   validateScenarioName,
   validateTakeHomePaySavingsScenarioInput,
 } from "@/lib/finance/savedScenarios";
@@ -37,7 +38,12 @@ function errorResponse(error: unknown) {
 export async function GET() {
   try {
     const user = await requireScenarioUser();
-    return NextResponse.json({ scenarios: await listSavedScenarios(user.profileId), limit: user.tier === "power" ? 20 : 5 });
+    const snapshot = await listSavedScenariosForTier(user.profileId, user.tier);
+    return NextResponse.json(snapshot, {
+      headers: {
+        "Cache-Control": "private, no-store, max-age=0, must-revalidate",
+      },
+    });
   } catch (error) {
     return errorResponse(error);
   }
@@ -75,7 +81,17 @@ export async function POST(request: Request) {
       calculation: scenario.calculation,
       taxRulesetId: scenario.taxRulesetId,
     });
-    return NextResponse.json({ scenario: saved, limit: user.tier === "power" ? 20 : 5 }, { status: 201 });
+    const snapshot = await listSavedScenariosForTier(user.profileId, user.tier);
+    return NextResponse.json(
+      {
+        scenario: saved,
+        limit: savedScenarioLimit(user.tier),
+        totalRetainedCount: snapshot.totalRetainedCount,
+        hiddenRetainedCount: snapshot.hiddenRetainedCount,
+        canSaveNew: snapshot.canSaveNew,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     return errorResponse(error);
   }

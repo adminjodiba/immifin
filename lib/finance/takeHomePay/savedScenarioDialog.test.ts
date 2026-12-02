@@ -158,7 +158,7 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
 
     assert.ok(scenarioIdRouteSource.includes("export async function GET("));
     assert.ok(scenarioIdRouteSource.includes('requireCapability("accessFinanceTakeHomePayScenarioPlanning")'));
-    assert.ok(scenarioIdRouteSource.includes("getSavedScenarioById(ownerProfileId, scenarioId)"));
+    assert.ok(scenarioIdRouteSource.includes("getAccessibleSavedScenarioById(user.profileId, scenarioId, user.tier)"));
     assert.ok(scenarioIdRouteSource.includes("resolveSavedScenarioHistoricalRulesetForLoad(scenario)"));
     assert.ok(scenarioIdRouteSource.includes("private, no-store, max-age=0, must-revalidate"));
   });

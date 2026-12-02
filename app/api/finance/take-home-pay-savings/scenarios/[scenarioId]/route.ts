@@ -3,13 +3,15 @@ import { AuthError, isAuthError } from "@/lib/auth/errors";
 import { authErrorResponse } from "@/lib/auth/http";
 import {
   deleteSavedScenario,
-  getSavedScenarioById,
+  getAccessibleSavedScenarioById,
+  listSavedScenariosForTier,
   renameSavedScenario,
   replaceSavedScenario,
   resolveActivePublishedTaxRulesetForScenario,
   resolveSavedScenarioHistoricalRulesetForLoad,
 } from "@/lib/finance/savedScenarioService";
 import {
+  savedScenarioLimit,
   validateReplaceSavedScenarioEnvelope,
   validateScenarioName,
   validateTakeHomePaySavingsScenarioInput,
@@ -33,9 +35,6 @@ async function requireScenarioUser() {
   }
   return { profileId: profileWithRelations.profile.id, tier: entitlement.tier };
 }
-async function profileId() {
-  return (await requireCapability("accessFinanceTakeHomePayScenarioPlanning")).profile.id;
-}
 function errorResponse(error: unknown) {
   if (isAuthError(error)) return authErrorResponse(error);
   return NextResponse.json({ error: "Unable to complete the saved scenario request." }, { status: 500 });
@@ -43,9 +42,9 @@ function errorResponse(error: unknown) {
 
 export async function GET(_request: Request, context: Context) {
   try {
-    const ownerProfileId = await profileId();
+    const user = await requireScenarioUser();
     const { scenarioId } = await context.params;
-    const scenario = await getSavedScenarioById(ownerProfileId, scenarioId);
+    const scenario = await getAccessibleSavedScenarioById(user.profileId, scenarioId, user.tier);
     if (!scenario) {
       throw new AuthError("Saved scenario was not found.", 404);
     }
@@ -99,6 +98,10 @@ export async function PUT(request: Request, context: Context) {
 
     const user = await requireScenarioUser();
     const { scenarioId } = await context.params;
+    const accessible = await getAccessibleSavedScenarioById(user.profileId, scenarioId, user.tier);
+    if (!accessible) {
+      throw new AuthError("Saved scenario was not found.", 404);
+    }
     const replaced = await replaceSavedScenario({
       profileId: user.profileId,
       tier: user.tier,
@@ -108,10 +111,14 @@ export async function PUT(request: Request, context: Context) {
       calculation: recomputed.calculation,
       taxRulesetId: recomputed.taxRulesetId,
     });
+    const snapshot = await listSavedScenariosForTier(user.profileId, user.tier);
 
     return NextResponse.json({
       scenario: replaced,
-      limit: user.tier === "power" ? 20 : 5,
+      limit: savedScenarioLimit(user.tier),
+      totalRetainedCount: snapshot.totalRetainedCount,
+      hiddenRetainedCount: snapshot.hiddenRetainedCount,
+      canSaveNew: snapshot.canSaveNew,
     });
   } catch (error) {
     return errorResponse(error);
@@ -124,16 +131,22 @@ export async function PATCH(request: Request, context: Context) {
     if (typeof body !== "object" || body === null || Array.isArray(body) || Object.keys(body).some((key) => key !== "name")) throw new AuthError("Scenario request is invalid.", 400);
     const name = validateScenarioName((body as Record<string, unknown>).name);
     if (!name.ok) throw new AuthError(name.error, 400);
+    const user = await requireScenarioUser();
     const { scenarioId } = await context.params;
-    const scenario = await renameSavedScenario({ profileId: await profileId(), scenarioId, name: name.name });
+    const accessible = await getAccessibleSavedScenarioById(user.profileId, scenarioId, user.tier);
+    if (!accessible) throw new AuthError("Saved scenario not found.", 404);
+    const scenario = await renameSavedScenario({ profileId: user.profileId, scenarioId, name: name.name });
     return NextResponse.json({ scenario });
   } catch (error) { return errorResponse(error); }
 }
 
 export async function DELETE(_request: Request, context: Context) {
   try {
+    const user = await requireScenarioUser();
     const { scenarioId } = await context.params;
-    await deleteSavedScenario(await profileId(), scenarioId);
+    const accessible = await getAccessibleSavedScenarioById(user.profileId, scenarioId, user.tier);
+    if (!accessible) throw new AuthError("Saved scenario not found.", 404);
+    await deleteSavedScenario(user.profileId, scenarioId);
     return new NextResponse(null, { status: 204 });
   } catch (error) { return errorResponse(error); }
 }

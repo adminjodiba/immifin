@@ -6,6 +6,7 @@ import {
   type BillingSummary,
 } from "@/lib/billing/billing-center";
 import { formatPricePerPeriod } from "@/lib/pricing/pricing-display-catalog";
+import { getSavedScenarioDowngradeDisclaimer } from "@/lib/subscription/dataRetention";
 import type { SubscriptionTier } from "@/lib/subscription/tiers";
 
 /**
@@ -79,6 +80,8 @@ export type ScheduledDowngradeViewModel = {
   existingScheduledEffectiveLabel: string | null;
   replacementExplanationCopy: string | null;
   paidSubscriptionEndsCopy: string | null;
+  /** Saved-scenario quota reduction, sorting, and pre-downgrade update disclaimer. */
+  savedScenarioDowngradeDisclaimer: string | null;
 };
 
 export const SCHEDULED_NO_CHARGE_TODAY_LABEL = "No charge today";
@@ -199,6 +202,7 @@ export function buildScheduledDowngradeViewModel(input: {
           ? `You currently have ${existingPlanLine} scheduled to begin at the end of your current paid period. If you continue, that scheduled change will be replaced with Free.`
           : `You currently have ${existingPlanLine} scheduled to begin ${existingDateLabel}. If you continue, that scheduled change will be replaced with Free.`,
         paidSubscriptionEndsCopy: SCHEDULED_PAID_SUBSCRIPTION_ENDS_COPY,
+        savedScenarioDowngradeDisclaimer: getSavedScenarioDowngradeDisclaimer(tier, "free"),
       };
     }
 
@@ -228,6 +232,7 @@ export function buildScheduledDowngradeViewModel(input: {
       dismissLabel,
       missingEffectiveDate,
       ...emptyReplacementFields(),
+      savedScenarioDowngradeDisclaimer: getSavedScenarioDowngradeDisclaimer(tier, "free"),
     };
   }
 
@@ -258,6 +263,7 @@ export function buildScheduledDowngradeViewModel(input: {
       dismissLabel,
       missingEffectiveDate,
       ...emptyReplacementFields(),
+      savedScenarioDowngradeDisclaimer: getSavedScenarioDowngradeDisclaimer(tier, action.targetTier),
     };
   }
 
@@ -284,5 +290,6 @@ export function buildScheduledDowngradeViewModel(input: {
     dismissLabel,
     missingEffectiveDate,
     ...emptyReplacementFields(),
+    savedScenarioDowngradeDisclaimer: getSavedScenarioDowngradeDisclaimer(tier, action.targetTier),
   };
 }

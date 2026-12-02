@@ -14,6 +14,7 @@ import {
 import {
   SAVED_SCENARIO_NAME_MAX_LENGTH,
   inspectSavedScenarioForLoad,
+  sortSavedScenariosByActivity,
   type SavedScenario,
   type SavedScenarioLoadInspection,
   type TakeHomePaySavingsScenarioInput,
@@ -69,7 +70,13 @@ type Props = {
   onLoad: (selection: LoadedSavedScenarioSelection) => void;
 };
 
-type ApiList = { scenarios: SavedScenario[]; limit: number };
+type ApiList = {
+  scenarios: SavedScenario[];
+  limit: number;
+  totalRetainedCount?: number;
+  hiddenRetainedCount?: number;
+  canSaveNew?: boolean;
+};
 type HistoricalLoadResponse = {
   scenario: SavedScenario;
   historicalRuleset:
@@ -113,6 +120,8 @@ export function TakeHomePaySavedScenarios({
 }: Props) {
   const [scenarios, setScenarios] = useState<SavedScenario[]>([]);
   const [limit, setLimit] = useState(5);
+  const [totalRetainedCount, setTotalRetainedCount] = useState(0);
+  const [hiddenRetainedCount, setHiddenRetainedCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [name, setName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -145,35 +154,48 @@ export function TakeHomePaySavedScenarios({
     };
   }, [loadedScenarioUpdateTarget, scenarios]);
   const canUpdateExistingScenario = Boolean(activeUpdateTarget && input && !isHistoricalView);
+  const canSaveNew = totalRetainedCount < limit;
   const isSaveDisabled =
-    isSaving || !input || isHistoricalView || (!canUpdateExistingScenario && scenarios.length >= limit);
+    isSaving || !input || isHistoricalView || (!canUpdateExistingScenario && !canSaveNew);
   const remainingNameCharacters = SAVED_SCENARIO_NAME_MAX_LENGTH - name.length;
   const selected = useMemo(() => selectedSavedScenarios(scenarios, selectedIds), [scenarios, selectedIds]);
   const canCompare = canCompareSavedScenarios(selectedIds) && selected.length === selectedIds.length;
   const selectionAtLimit = selectedIds.length >= MAX_SAVED_SCENARIOS_TO_COMPARE;
 
-  async function load() {
-    setIsLoading(true);
+  const refreshScenarios = useCallback(async (options?: { showLoading?: boolean }) => {
+    const showLoading = options?.showLoading ?? false;
+    if (showLoading) setIsLoading(true);
     try {
       const response = await fetch("/api/finance/take-home-pay-savings/scenarios", { cache: "no-store" });
       if (!response.ok) throw new Error(await readError(response));
       const data = (await response.json()) as ApiList;
-      setScenarios(data.scenarios);
+      const ordered = sortSavedScenariosByActivity(data.scenarios);
+      const nextTotal =
+        typeof data.totalRetainedCount === "number" ? data.totalRetainedCount : ordered.length;
+      const nextHidden =
+        typeof data.hiddenRetainedCount === "number"
+          ? data.hiddenRetainedCount
+          : Math.max(0, nextTotal - ordered.length);
+      setScenarios(ordered);
       setLimit(data.limit);
-      setSelectedIds((current) => current.filter((id) => data.scenarios.some((scenario) => scenario.id === id)));
+      setTotalRetainedCount(nextTotal);
+      setHiddenRetainedCount(nextHidden);
+      setSelectedIds((current) => current.filter((id) => ordered.some((scenario) => scenario.id === id)));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to load saved scenarios.");
+      if (showLoading) {
+        setMessage(error instanceof Error ? error.message : "Unable to load saved scenarios.");
+      }
     } finally {
-      setIsLoading(false);
+      if (showLoading) setIsLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    void load();
+    void refreshScenarios({ showLoading: true });
     return () => {
       loadAbortRef.current?.abort();
     };
-  }, []);
+  }, [refreshScenarios]);
 
   useEffect(() => {
     if (!comparisonOpen) return;
@@ -232,9 +254,20 @@ export function TakeHomePaySavedScenarios({
         body: JSON.stringify({ name: scenarioName, input }),
       });
       if (!response.ok) throw new Error(await readError(response));
-      const data = (await response.json()) as { scenario: SavedScenario; limit: number };
-      setScenarios((current) => [data.scenario, ...current]);
+      const data = (await response.json()) as {
+        scenario: SavedScenario;
+        limit: number;
+        totalRetainedCount?: number;
+        hiddenRetainedCount?: number;
+      };
+      setScenarios((current) => sortSavedScenariosByActivity([data.scenario, ...current]));
       setLimit(data.limit);
+      setTotalRetainedCount((current) =>
+        typeof data.totalRetainedCount === "number" ? data.totalRetainedCount : current + 1,
+      );
+      if (typeof data.hiddenRetainedCount === "number") {
+        setHiddenRetainedCount(data.hiddenRetainedCount);
+      }
       setName("");
       setMessage(`Saved ${data.scenario.name}.`);
       nameInputRef.current?.focus();
@@ -300,14 +333,27 @@ export function TakeHomePaySavedScenarios({
         },
       );
       if (!response.ok) throw new Error(await readError(response));
-      const data = (await response.json()) as { scenario: SavedScenario; limit: number };
+      const data = (await response.json()) as {
+        scenario: SavedScenario;
+        limit: number;
+        totalRetainedCount?: number;
+        hiddenRetainedCount?: number;
+      };
       setScenarios((current) =>
-        current.map((item) => (item.id === previousId ? data.scenario : item)),
+        sortSavedScenariosByActivity(
+          current.map((item) => (item.id === previousId ? data.scenario : item)),
+        ),
       );
       setSelectedIds((current) =>
         current.map((id) => (id === previousId ? data.scenario.id : id)),
       );
       setLimit(data.limit);
+      if (typeof data.totalRetainedCount === "number") {
+        setTotalRetainedCount(data.totalRetainedCount);
+      }
+      if (typeof data.hiddenRetainedCount === "number") {
+        setHiddenRetainedCount(data.hiddenRetainedCount);
+      }
       setName("");
       setSaveUpdatedDialogOpen(false);
       setSaveUpdatedError(null);
@@ -337,7 +383,11 @@ export function TakeHomePaySavedScenarios({
       );
       if (!response.ok) throw new Error(await readError(response));
       const data = (await response.json()) as { scenario: SavedScenario };
-      setScenarios((current) => current.map((item) => (item.id === scenario.id ? data.scenario : item)));
+      setScenarios((current) =>
+        sortSavedScenariosByActivity(
+          current.map((item) => (item.id === scenario.id ? data.scenario : item)),
+        ),
+      );
       onScenarioRenamed?.(data.scenario);
       setRenamingId(null);
       setMessage(`Renamed to ${data.scenario.name}.`);
@@ -359,9 +409,13 @@ export function TakeHomePaySavedScenarios({
       const removed = scenarioPendingDeletion;
       setScenarios((current) => current.filter((scenario) => scenario.id !== removed.id));
       setSelectedIds((current) => current.filter((id) => id !== removed.id));
+      setTotalRetainedCount((current) => Math.max(0, current - 1));
       onScenarioDeleted?.(removed.id);
       setScenarioPendingDeletion(null);
       setMessage(`Deleted ${removed.name}.`);
+      // Refresh from server so deleting an accessible scenario immediately exposes
+      // the next eligible retained scenario under the active tier quota.
+      await refreshScenarios();
       queueMicrotask(() => deleteTriggerRef.current?.focus());
     } catch (error) {
       setDeleteError(error instanceof Error ? error.message : "Unable to delete scenario.");
@@ -490,7 +544,12 @@ export function TakeHomePaySavedScenarios({
             },
           );
           if (!response.ok) throw new Error(await readError(response));
-          const data = (await response.json()) as { scenario?: SavedScenario; limit?: number };
+          const data = (await response.json()) as {
+            scenario?: SavedScenario;
+            limit?: number;
+            totalRetainedCount?: number;
+            hiddenRetainedCount?: number;
+          };
           if (
             !data?.scenario?.id ||
             typeof data.scenario.input?.taxYear !== "number" ||
@@ -502,12 +561,20 @@ export function TakeHomePaySavedScenarios({
           const persistedScenario = data.scenario;
           const persistedLimit = data.limit;
           setScenarios((current) =>
-            current.map((item) => (item.id === previousId ? persistedScenario : item)),
+            sortSavedScenariosByActivity(
+              current.map((item) => (item.id === previousId ? persistedScenario : item)),
+            ),
           );
           setSelectedIds((current) =>
             current.map((id) => (id === previousId ? persistedScenario.id : id)),
           );
           setLimit(persistedLimit);
+          if (typeof data.totalRetainedCount === "number") {
+            setTotalRetainedCount(data.totalRetainedCount);
+          }
+          if (typeof data.hiddenRetainedCount === "number") {
+            setHiddenRetainedCount(data.hiddenRetainedCount);
+          }
           setName("");
           onLoad({
             mode: "active",
@@ -634,7 +701,9 @@ export function TakeHomePaySavedScenarios({
         <div className="finance-scenarios-header-copy">
           <h2>Your Saved Scenarios</h2>
           <small>
-            {scenarios.length} of {limit} saved
+            {hiddenRetainedCount > 0
+              ? `${scenarios.length} of ${limit} shown · ${totalRetainedCount} retained`
+              : `${scenarios.length} of ${limit} saved`}
           </small>
         </div>
         <button
@@ -682,6 +751,15 @@ export function TakeHomePaySavedScenarios({
             </button>
           ) : null}
         </div>
+      ) : null}
+      {hiddenRetainedCount > 0 ? (
+        <p
+          className={rulesetBannerStyles.historicalSaveNotice}
+          role="status"
+          data-testid="saved-scenarios-quota-retention-notice"
+        >
+          Showing your {scenarios.length} most recently updated scenarios ({totalRetainedCount} retained in your account). Upgrade to Power for up to 20 saved scenarios, or delete an accessible scenario to surface the next one.
+        </p>
       ) : null}
       {message ? (
         <p className="finance-scenarios-message" role="status">
@@ -870,7 +948,7 @@ export function TakeHomePaySavedScenarios({
         previousVersion={activeUpdateTarget?.previousVersion ?? ""}
         updatedTaxYear={activeUpdateTarget?.updatedTaxYear ?? 2026}
         updatedVersion={activeUpdateTarget?.updatedVersion ?? ""}
-        savedCount={scenarios.length}
+        savedCount={totalRetainedCount}
         limit={limit}
         initialNewName={name}
         isSubmitting={isSaving}

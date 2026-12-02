@@ -3,13 +3,17 @@ import "server-only";
 import { AuthError } from "@/lib/auth/errors";
 import {
   TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY,
+  applySavedScenarioQuota,
   savedScenarioLimit,
+  sortSavedScenariosByActivity,
   verifySavedScenarioRulesetMatch,
   type BoundTaxRulesetForScenario,
   type SavedScenario,
+  type SavedScenarioQuotaSnapshot,
   type TakeHomePaySavingsScenarioCalculation,
   type TakeHomePaySavingsScenarioInput,
 } from "@/lib/finance/savedScenarios";
+import type { SubscriptionTier } from "@/lib/subscription/tiers";
 import { calculateTakeHomePay } from "@/lib/finance/takeHomePay/calculate";
 import { getEmbeddedTakeHomePayRulesetByProvenance } from "@/lib/finance/takeHomePay/rulesets";
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
@@ -286,13 +290,17 @@ export async function getSavedScenarioById(
   return row ? toSavedScenario(row) : null;
 }
 
-export async function listSavedScenarios(profileId: string): Promise<SavedScenario[]> {
+const SCENARIO_OUTSIDE_QUOTA_ERROR =
+  "This saved scenario is retained in your account but is outside your current plan quota. Upgrade your plan or delete an accessible scenario to access it.";
+
+export async function listAllRetainedSavedScenarios(profileId: string): Promise<SavedScenario[]> {
   const supabase = getSupabaseAdminClient();
   const primary = await supabase
     .from("calculator_saved_scenarios")
     .select(SCENARIO_SELECT_WITH_REVISIONS)
     .eq("profile_id", profileId)
     .eq("calculator_key", TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY)
+    .order("updated_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
     .order("id", { ascending: false });
   let rows: ScenarioRow[] | null = primary.data as ScenarioRow[] | null;
@@ -303,13 +311,46 @@ export async function listSavedScenarios(profileId: string): Promise<SavedScenar
       .select(SCENARIO_SELECT_LEGACY)
       .eq("profile_id", profileId)
       .eq("calculator_key", TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY)
+      .order("updated_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .order("id", { ascending: false });
     rows = fallback.data as ScenarioRow[] | null;
     error = fallback.error;
   }
   if (error) throw new Error(`Unable to load saved scenarios: ${error.message}`);
-  return (rows ?? []).map(toSavedScenario);
+  return sortSavedScenariosByActivity((rows ?? []).map(toSavedScenario));
+}
+
+export async function listSavedScenarios(profileId: string): Promise<SavedScenario[]> {
+  return listAllRetainedSavedScenarios(profileId);
+}
+
+export async function listSavedScenariosForTier(
+  profileId: string,
+  tier: SubscriptionTier,
+): Promise<SavedScenarioQuotaSnapshot> {
+  const retained = await listAllRetainedSavedScenarios(profileId);
+  return applySavedScenarioQuota(retained, tier);
+}
+
+/**
+ * Resolves a saved scenario only if it belongs to the user AND falls within the
+ * current subscription tier's accessible quota window (`COALESCE(updated_at, created_at) DESC, id DESC`).
+ * Never mutates timestamps. Throws 403 if retained-but-hidden beyond quota; returns null if not found.
+ */
+export async function getAccessibleSavedScenarioById(
+  profileId: string,
+  scenarioId: string,
+  tier: SubscriptionTier,
+): Promise<SavedScenario | null> {
+  const retained = await listAllRetainedSavedScenarios(profileId);
+  const snapshot = applySavedScenarioQuota(retained, tier);
+  const accessible = snapshot.scenarios.find((item) => item.id === scenarioId);
+  if (accessible) return accessible;
+  if (retained.some((item) => item.id === scenarioId)) {
+    throw new AuthError(SCENARIO_OUTSIDE_QUOTA_ERROR, 403);
+  }
+  return null;
 }
 
 export async function replaceSavedScenario(input: {

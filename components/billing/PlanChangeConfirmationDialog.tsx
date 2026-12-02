@@ -330,6 +330,15 @@ function ReplacementScheduledBody({ scheduled }: { scheduled: ScheduledDowngrade
       {!scheduled.missingEffectiveDate ? (
         <p className="text-sm leading-relaxed text-slate-600">{scheduled.autoChangeCopy}</p>
       ) : null}
+
+      {scheduled.savedScenarioDowngradeDisclaimer ? (
+        <p
+          className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-relaxed text-amber-950"
+          data-testid="saved-scenario-downgrade-disclaimer"
+        >
+          {scheduled.savedScenarioDowngradeDisclaimer}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -388,6 +397,15 @@ function ScheduledDowngradeBody({ scheduled }: { scheduled: ScheduledDowngradeVi
 
       {!scheduled.missingEffectiveDate ? (
         <p className="text-sm text-slate-600">{scheduled.autoChangeCopy}</p>
+      ) : null}
+
+      {scheduled.savedScenarioDowngradeDisclaimer ? (
+        <p
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950"
+          data-testid="saved-scenario-downgrade-disclaimer"
+        >
+          {scheduled.savedScenarioDowngradeDisclaimer}
+        </p>
       ) : null}
     </div>
   );

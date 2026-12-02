@@ -180,7 +180,8 @@ describe("Version-Aware Save Updated Scenario — Migration 031, Server Authorit
     assert.match(overlayMatch[1], /z-index:\s*1000/);
 
     // At max limit (e.g. 5/5 Pro), Save remains enabled when updating a loaded scenario
-    assert.ok(savedScenariosSource.includes("(!canUpdateExistingScenario && scenarios.length >= limit)"));
+    assert.ok(savedScenariosSource.includes("const canSaveNew = totalRetainedCount < limit;"));
+    assert.ok(savedScenariosSource.includes("(!canUpdateExistingScenario && !canSaveNew)"));
     assert.ok(savedScenariosSource.includes("FinanceSaveUpdatedScenarioDialog"));
     // Comparison tray preserves selection across physical row UUID replacement
     assert.ok(savedScenariosSource.includes("id === previousId ? data.scenario.id : id"));

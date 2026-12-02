@@ -3,14 +3,79 @@ import { compareTaxRulesetProvenance } from "@/lib/finance/rulesetVersioning";
 import { calculateTakeHomePay } from "@/lib/finance/takeHomePay/calculate";
 import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
 import { FILING_STATUSES, type FilingStatus, type TakeHomePayInput, type TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
+import type { SubscriptionTier } from "@/lib/subscription/tiers";
 
 export const TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY = "take-home-pay-savings";
 export const TAKE_HOME_PAY_SAVINGS_SCENARIO_SCHEMA_VERSION = 1;
 export const SAVED_SCENARIO_NAME_MAX_LENGTH = 40;
-export const SAVED_SCENARIO_LIMIT_BY_TIER = { pro: 5, power: 20 } as const;
+export const SAVED_SCENARIO_LIMIT_BY_TIER: Readonly<Record<SubscriptionTier, number>> = {
+  free: 0,
+  pro: 5,
+  power: 20,
+} as const;
 
-export function savedScenarioLimit(tier: "pro" | "power"): number {
+export function savedScenarioLimit(tier: SubscriptionTier): number {
   return SAVED_SCENARIO_LIMIT_BY_TIER[tier];
+}
+
+export type SavedScenarioQuotaSnapshot = Readonly<{
+  scenarios: readonly SavedScenario[];
+  limit: number;
+  totalRetainedCount: number;
+  hiddenRetainedCount: number;
+  canSaveNew: boolean;
+}>;
+
+/**
+ * Compares two saved scenarios using the authoritative activity ordering:
+ * `COALESCE(updated_at, created_at) DESC, id DESC`.
+ */
+export function compareSavedScenariosByActivity(
+  left: Pick<SavedScenario, "id" | "createdAt" | "updatedAt">,
+  right: Pick<SavedScenario, "id" | "createdAt" | "updatedAt">,
+): number {
+  const leftActivityRaw = left.updatedAt ?? left.createdAt;
+  const rightActivityRaw = right.updatedAt ?? right.createdAt;
+  const leftTime = Date.parse(leftActivityRaw);
+  const rightTime = Date.parse(rightActivityRaw);
+
+  if (Number.isFinite(leftTime) && Number.isFinite(rightTime) && leftTime !== rightTime) {
+    return rightTime - leftTime;
+  }
+  if (leftActivityRaw !== rightActivityRaw) {
+    return leftActivityRaw < rightActivityRaw ? 1 : -1;
+  }
+  if (left.id === right.id) return 0;
+  return left.id < right.id ? 1 : -1;
+}
+
+export function sortSavedScenariosByActivity<
+  T extends Pick<SavedScenario, "id" | "createdAt" | "updatedAt">,
+>(scenarios: readonly T[]): T[] {
+  return [...scenarios].sort(compareSavedScenariosByActivity);
+}
+
+/**
+ * Applies the current subscription tier quota strictly at the server level without
+ * deleting or archiving retained scenarios. Save New is permitted only when total
+ * retained scenarios are strictly below the current tier quota.
+ */
+export function applySavedScenarioQuota(
+  retainedScenarios: readonly SavedScenario[],
+  tier: SubscriptionTier,
+): SavedScenarioQuotaSnapshot {
+  const sorted = sortSavedScenariosByActivity(retainedScenarios);
+  const limit = savedScenarioLimit(tier);
+  const scenarios = limit > 0 ? sorted.slice(0, limit) : [];
+  const totalRetainedCount = sorted.length;
+  const hiddenRetainedCount = Math.max(0, totalRetainedCount - scenarios.length);
+  return {
+    scenarios,
+    limit,
+    totalRetainedCount,
+    hiddenRetainedCount,
+    canSaveNew: totalRetainedCount < limit,
+  };
 }
 
 export type TakeHomePaySavingsScenarioInput = {

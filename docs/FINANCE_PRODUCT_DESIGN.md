@@ -427,6 +427,16 @@ Persistence schema and scenario storage schema are **NOT YET DECIDED**.
 
 Calculator-specific save behavior that is already approved appears in the entitlement matrices in §§16–24 (for example, Free may save and track a savings goal or a net-worth snapshot). Where a calculator matrix is more specific than this section, **the calculator matrix controls**.
 
+### Saved-Scenario Quota, Sorting & Downgrade Retention Policy (Approved 2026-12-02)
+
+- **Accessible quota by plan:** **Free = `0`**, **Pro = `5`**, **Power = `20`** accessible saved scenarios, enforced strictly at the server level.
+- **Deterministic activity ordering:** Accessible scenarios are ordered by `COALESCE(updated_at, created_at) DESC, id DESC`. Updating or renaming a scenario refreshes `updated_at` and moves it to the top; read-only loading never modifies timestamps.
+- **Downgrade retention (no deletion or archiving):** Downgrading reduces only the accessible quota window. All saved scenarios remain retained in the database without deletion or archiving.
+- **Upgrade restoration:** Upgrading automatically exposes retained scenarios up to the new plan's quota.
+- **Accessible deletion:** Deleting an accessible scenario removes only that scenario and automatically surfaces the next eligible retained scenario under the active quota.
+- **Save New gating & concurrency:** Saving a new scenario is allowed only when the **total retained scenario count** is strictly below the current plan quota; concurrent requests are serialized at the database transaction level (`pg_advisory_xact_lock`) so parallel requests cannot bypass the limit.
+- **Downgrade disclaimer:** Plan-downgrade confirmation UIs display a disclaimer explaining the reduced accessible quota, most-recently-updated sorting behavior, retention without deletion, and the customer's option to update preferred scenarios before downgrading.
+
 ---
 
 ## 14. AI / Deterministic Calculation Boundary
