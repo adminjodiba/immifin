@@ -3,7 +3,7 @@
  * shared across IMMIFIN Finance calculators.
  */
 
-export type SavedScenarioLoadChoice = "original" | "latest";
+export type SavedScenarioLoadChoice = "original" | "latest" | "latest_and_save";
 
 export type RulesetVersionComparison =
   | { readonly matches: true; readonly reason: "match" }

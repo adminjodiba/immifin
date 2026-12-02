@@ -103,11 +103,12 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
     assert.equal(adminHighZCount, 3, "All 3 Admin Tax Rules confirmation modals must render above the z-80 header");
   });
 
-  it("renders the version-aware Tax Rules Have Been Updated load dialog centered with radio selection, no default choice, required notice, and accessible controls", () => {
+  it("renders the version-aware Tax Rules Have Been Updated load dialog centered with three radio options, no default choice, required notice, and accessible controls", () => {
     assert.ok(loadDialogSource.includes("Tax Rules Have Been Updated"));
     assert.ok(loadDialogSource.includes("Use Original Tax Rules"));
-    assert.ok(loadDialogSource.includes("Use Latest Tax Rules"));
-    assert.ok(loadDialogSource.includes("Your original saved scenario will remain unchanged until you explicitly save your changes."));
+    assert.ok(loadDialogSource.includes("Recalculate Using Latest Tax Rules"));
+    assert.ok(loadDialogSource.includes("Recalculate &amp; Save Using Latest Tax Rules"));
+    assert.ok(loadDialogSource.includes("Your original saved scenario will remain unchanged until you explicitly save your changes"));
     assert.ok(loadDialogSource.includes("Load Scenario"));
     assert.ok(loadDialogSource.includes("Cancel"));
     assert.ok(loadDialogSource.includes("useState<SavedScenarioLoadChoice | null>(null)"));
@@ -131,6 +132,9 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
     // Technical ruleset mismatch error must no longer be shown in saved scenarios panel
     assert.equal(savedScenariosSource.includes("validateSavedScenarioForActiveLoad"), false);
     assert.ok(savedScenariosSource.includes("FinanceRulesetUpdateLoadDialog"));
+    // Option 3 updates in place via PUT and loads directly in active mode without opening a second Save dialog
+    assert.ok(savedScenariosSource.includes('choice === "latest_and_save"'));
+    assert.ok(savedScenariosSource.includes('mode: "active"'));
   });
 
   it("displays active tax ruleset version near results & Sources & Assumptions, shows historical banner with Switch to Latest, resets to active on Reset All, and enforces read-only ownership-scoped GET route", () => {

@@ -20,6 +20,7 @@ export type FinanceRulesetUpdateLoadDialogProps = {
   historicalUnavailableReason: string | null;
   latestAvailable: boolean;
   latestUnavailableReason: string | null;
+  isSubmitting?: boolean;
   errorMessage?: string | null;
   onCancel: () => void;
   onConfirm: (choice: SavedScenarioLoadChoice) => void;
@@ -38,6 +39,7 @@ export function FinanceRulesetUpdateLoadDialog({
   historicalUnavailableReason,
   latestAvailable,
   latestUnavailableReason,
+  isSubmitting = false,
   errorMessage = null,
   onCancel,
   onConfirm,
@@ -59,7 +61,7 @@ export function FinanceRulesetUpdateLoadDialog({
   useEffect(() => {
     if (selectedChoice === "original" && (isCheckingHistorical || !historicalAvailable)) {
       setSelectedChoice(null);
-    } else if (selectedChoice === "latest" && !latestAvailable) {
+    } else if ((selectedChoice === "latest" || selectedChoice === "latest_and_save") && !latestAvailable) {
       setSelectedChoice(null);
     }
   }, [selectedChoice, isCheckingHistorical, historicalAvailable, latestAvailable]);
@@ -81,8 +83,10 @@ export function FinanceRulesetUpdateLoadDialog({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onCancel();
-        queueMicrotask(() => trigger?.focus());
+        if (!isSubmitting) {
+          onCancel();
+          queueMicrotask(() => trigger?.focus());
+        }
         return;
       }
       if (event.key !== "Tab") return;
@@ -103,22 +107,25 @@ export function FinanceRulesetUpdateLoadDialog({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onCancel, returnFocusToRef]);
+  }, [open, isSubmitting, onCancel, returnFocusToRef]);
 
   if (!open || typeof document === "undefined") {
     return null;
   }
 
-  const originalOptionDisabled = isCheckingHistorical || !historicalAvailable;
-  const latestOptionDisabled = !latestAvailable;
+  const originalOptionDisabled = isSubmitting || isCheckingHistorical || !historicalAvailable;
+  const latestOptionDisabled = isSubmitting || !latestAvailable;
   const canSubmit =
-    (selectedChoice === "original" && !originalOptionDisabled) ||
-    (selectedChoice === "latest" && !latestOptionDisabled);
+    !isSubmitting &&
+    ((selectedChoice === "original" && !originalOptionDisabled) ||
+      ((selectedChoice === "latest" || selectedChoice === "latest_and_save") &&
+        !latestOptionDisabled));
 
   const originalLabel = formatTaxRulesetVersionLabel(originalTaxYear, originalVersion);
   const latestLabel = formatTaxRulesetVersionLabel(latestTaxYear, latestVersion);
 
   function handleCancel() {
+    if (isSubmitting) return;
     const trigger = returnFocusToRef?.current ?? null;
     onCancel();
     queueMicrotask(() => trigger?.focus());
@@ -209,9 +216,34 @@ export function FinanceRulesetUpdateLoadDialog({
               onChange={() => setSelectedChoice("latest")}
             />
             <span className={styles.optionCopy}>
-              <span className={styles.optionTitle}>Use Latest Tax Rules</span>
+              <span className={styles.optionTitle}>Recalculate Using Latest Tax Rules</span>
               <span className={styles.optionDescription}>
-                Load the saved inputs and recalculate using the latest applicable tax ruleset ({latestLabel}).
+                Load the saved inputs and recalculate using the latest applicable tax ruleset ({latestLabel}) without modifying your saved scenario.
+              </span>
+              {!latestAvailable && latestUnavailableReason ? (
+                <span className={styles.optionUnavailable} role="status">
+                  {latestUnavailableReason}
+                </span>
+              ) : null}
+            </span>
+          </label>
+
+          <label
+            className={`${styles.optionCard}${selectedChoice === "latest_and_save" ? ` ${styles.optionCardSelected}` : ""}${latestOptionDisabled ? ` ${styles.optionCardDisabled}` : ""}`}
+          >
+            <input
+              type="radio"
+              className={styles.radio}
+              name={radioGroupName}
+              value="latest_and_save"
+              checked={selectedChoice === "latest_and_save"}
+              disabled={latestOptionDisabled}
+              onChange={() => setSelectedChoice("latest_and_save")}
+            />
+            <span className={styles.optionCopy}>
+              <span className={styles.optionTitle}>Recalculate &amp; Save Using Latest Tax Rules</span>
+              <span className={styles.optionDescription}>
+                Recalculate using {latestLabel}, update this saved scenario in place, and load the updated results immediately. Does not use an additional saved scenario slot.
               </span>
               {!latestAvailable && latestUnavailableReason ? (
                 <span className={styles.optionUnavailable} role="status">
@@ -223,7 +255,7 @@ export function FinanceRulesetUpdateLoadDialog({
         </fieldset>
 
         <p id={descriptionId} className={styles.notice}>
-          Your original saved scenario will remain unchanged until you explicitly save your changes.
+          Your original saved scenario will remain unchanged until you explicitly save your changes, unless you choose Recalculate &amp; Save Using Latest Tax Rules.
         </p>
 
         {errorMessage ? (
@@ -237,6 +269,7 @@ export function FinanceRulesetUpdateLoadDialog({
             ref={cancelButtonRef}
             type="button"
             className="btn-secondary"
+            disabled={isSubmitting}
             onClick={handleCancel}
           >
             Cancel
@@ -247,7 +280,7 @@ export function FinanceRulesetUpdateLoadDialog({
             disabled={!canSubmit}
             onClick={handleConfirm}
           >
-            Load Scenario
+            {isSubmitting ? "Updating & Loading…" : "Load Scenario"}
           </button>
         </div>
       </div>

@@ -81,6 +81,7 @@ type PendingVersionLoad = {
   scenario: SavedScenario;
   inspection: Extract<SavedScenarioLoadInspection, { status: "mismatch" }>;
   isCheckingHistorical: boolean;
+  isSubmitting: boolean;
   historicalRuleset: TakeHomeTaxRuleset | null;
   historicalUnavailableReason: string | null;
   errorMessage: string | null;
@@ -391,6 +392,7 @@ export function TakeHomePaySavedScenarios({
       scenario,
       inspection: inspected,
       isCheckingHistorical: true,
+      isSubmitting: false,
       historicalRuleset: null,
       historicalUnavailableReason: null,
       errorMessage: null,
@@ -412,6 +414,7 @@ export function TakeHomePaySavedScenarios({
           if (data.historicalRuleset.available) {
             return {
               ...current,
+              scenario: data.scenario,
               isCheckingHistorical: false,
               historicalRuleset: data.historicalRuleset.ruleset,
               historicalUnavailableReason: null,
@@ -419,6 +422,7 @@ export function TakeHomePaySavedScenarios({
           }
           return {
             ...current,
+            scenario: data.scenario,
             isCheckingHistorical: false,
             historicalRuleset: null,
             historicalUnavailableReason: data.historicalRuleset.unavailableReason,
@@ -441,14 +445,15 @@ export function TakeHomePaySavedScenarios({
   }
 
   const cancelVersionLoad = useCallback(() => {
+    if (pendingVersionLoad?.isSubmitting) return;
     loadAbortRef.current?.abort();
     loadAbortRef.current = null;
     setPendingVersionLoad(null);
-  }, []);
+  }, [pendingVersionLoad?.isSubmitting]);
 
   const confirmVersionLoad = useCallback(
-    (choice: SavedScenarioLoadChoice) => {
-      if (!pendingVersionLoad) return;
+    async (choice: SavedScenarioLoadChoice) => {
+      if (!pendingVersionLoad || pendingVersionLoad.isSubmitting) return;
       const { scenario, inspection, historicalRuleset } = pendingVersionLoad;
       if (choice === "original") {
         if (!historicalRuleset) return;
@@ -466,6 +471,58 @@ export function TakeHomePaySavedScenarios({
       }
 
       if (!inspection.latestRecalculation.available) return;
+
+      if (choice === "latest_and_save") {
+        setPendingVersionLoad((current) =>
+          current ? { ...current, isSubmitting: true, errorMessage: null } : current,
+        );
+        try {
+          const previousId = scenario.id;
+          const response = await fetch(
+            `/api/finance/take-home-pay-savings/scenarios/${encodeURIComponent(previousId)}`,
+            {
+              method: "PUT",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                input: inspection.latestRecalculation.input,
+                expectedUpdatedAt: scenario.updatedAt ?? scenario.createdAt,
+              }),
+            },
+          );
+          if (!response.ok) throw new Error(await readError(response));
+          const data = (await response.json()) as { scenario: SavedScenario; limit: number };
+          setScenarios((current) =>
+            current.map((item) => (item.id === previousId ? data.scenario : item)),
+          );
+          setSelectedIds((current) =>
+            current.map((id) => (id === previousId ? data.scenario.id : id)),
+          );
+          setLimit(data.limit);
+          setName("");
+          onLoad({
+            mode: "active",
+            scenario: data.scenario,
+            input: data.scenario.input,
+          });
+          setMessage(
+            `Updated and loaded ${data.scenario.name} using ${formatTaxRulesetVersionLabel(inspection.latestTaxYear, inspection.latestVersion)}.`,
+          );
+          setPendingVersionLoad(null);
+        } catch (error) {
+          setPendingVersionLoad((current) =>
+            current
+              ? {
+                  ...current,
+                  isSubmitting: false,
+                  errorMessage:
+                    error instanceof Error ? error.message : "Unable to update saved scenario.",
+                }
+              : current,
+          );
+        }
+        return;
+      }
+
       onLoad({
         mode: "latest",
         scenario,
@@ -788,9 +845,10 @@ export function TakeHomePaySavedScenarios({
             ? pendingVersionLoad.inspection.latestRecalculation.reason
             : null
         }
+        isSubmitting={pendingVersionLoad?.isSubmitting ?? false}
         errorMessage={pendingVersionLoad?.errorMessage ?? null}
         onCancel={cancelVersionLoad}
-        onConfirm={confirmVersionLoad}
+        onConfirm={(choice) => void confirmVersionLoad(choice)}
         returnFocusToRef={loadTriggerRef}
       />
       <FinanceSaveUpdatedScenarioDialog
