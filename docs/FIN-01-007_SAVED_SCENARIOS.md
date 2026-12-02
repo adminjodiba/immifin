@@ -60,3 +60,28 @@ The FIN-01-007B source and migration contracts include focused tests for the Pro
 5. Verify the RPC is denied for `anon`, `authenticated`, and `PUBLIC`, and succeeds only through the trusted service-role server client.
 
 Power AI remains deferred and no AI action, endpoint, or persistence is part of this work.
+
+---
+
+## 2026-12-02 Approved Amendment — Saved-Scenario Quota Simplification, `LAST UPDATE DATE` & Active Save Workflow (**CLOSED — Founder UI & DEV Accepted**)
+
+Supersedes the original 2026-11-01 `created_at`-only list ordering and date display rules above while preserving immutable `created_at`, unique normalized names, deterministic server-side recomputation, and advisory-lock concurrency protection.
+
+### Approved Checkpoints (`feature/finance-calculator-1-tax-engine-2026`)
+- **`b22dc11`:** Recorded Founder-approved permanent Autonomous Execution Standard in `AGENTS.md` v2.2 (Section 20).
+- **`5a51578`:** Server-level plan quotas (**Free: `0`**, **Pro: `5`**, **Power: `20`**), deterministic `COALESCE(updated_at, created_at) DESC, id DESC` sorting, downgrade retention (no deletion or archiving), automatic restoration on upgrade, post-delete exposure of the next eligible retained scenario, total-retained Save New gating (`totalRetainedCount < limit`) backed by PostgreSQL `pg_advisory_xact_lock`, per-scenario accessible quota enforcement (`403` on hidden retained IDs across `GET`/`PUT`/`PATCH`/`DELETE`), and centralized downgrade disclaimers (`lib/subscription/dataRetention.ts`, Billing Center `PlanChangeConfirmationDialog.tsx`, and `DevelopmentSubscriptionPanel.tsx`).
+- **`2cfc396`:** Replaced Saved Scenarios heading `Creation Date` with `Last Update Date` (`LAST UPDATE DATE`) and bound row date display to `getSavedScenarioActivityTimestamp(scenario)` (`COALESCE(updated_at, created_at)`).
+- **`d54a0de`:** Fixed active-scenario lifecycle tracking (`ActiveScenarioBinding`) so newly created, direct-loaded (including Option 3 `Recalculate & Save`), updated (`PUT`), and saved-as-new scenarios remain active and open **Save Updated Scenario** (**Update Existing Scenario** or **Save as New Scenario**) on subsequent **Save** clicks, while **Rename** updates active metadata and **Delete** / **Reset all** clear active binding.
+
+### Validation & Final DEV State (`immifin Dev` / `vnhnagsuhisymougtoxs`, Verified 2026-12-02)
+- **Live DEV Transactional E2E (`Power → Pro → Free → Pro → Power`):** **PASS** (`DEV_QUOTA_E2E_ALL_PASS` self-rolling-back verification of retention, sorting, update-to-top, read-only Load timestamps, delete-exposes-next, and Save New blocking).
+- **Automated Regression Suite:** **55/55 PASS** (quota/contract/version/comparison/dialog suites), **27/27 PASS** (`LAST UPDATE DATE`), **36/36 PASS** (active-scenario Save workflow); scoped ESLint **0 errors**; TypeScript (`tsc --noEmit --incremental false`) **0 errors**.
+- **Founder Browser UI Acceptance (`http://localhost:3000`):** **PASS** — quota management, `LAST UPDATE DATE`, downgrade disclaimer, and Save workflow approved and closed.
+- **Current Verified DEV Account State (`1f5f496e-bf28-41af-baba-3f0c44b514b0`):**
+  - Subscription: **Pro** (`profiles.plan = 'pro'`, `subscriptions = { plan: 'pro', status: 'active' }`).
+  - Retained scenarios: **`5` active** (`0` disposable `[DEV-TEST]` rows):
+    1. **`Baseline 2026`** — **updated during Founder testing** (`id: 88c0ef6c-9cea-4206-99ba-6f865d6567bb`, preserved `logical_scenario_id: ec4a59c3-c2b7-4efc-83a3-aa80056a9699`, `revision_number: 2`, `ruleset_version: 2026.2`, `updated_at: 2026-12-02T19:10:29.861069Z`; original `2026.1` rev `1` archived as `4d024ef4-a396-4dc4-add9-4dc1ad30d673`).
+    2. `Alaska` (`a746ca9c-...`, `2026.1`, rev `1`, unchanged).
+    3. `California` (`4d4f3248-...`, `2026.1`, rev `1`, unchanged).
+    4. `Naveda` (`338b0c23-...`, `2026.1`, rev `1`, unchanged).
+    5. `samar samar samar samar samar samar sama` (`29f66e5b-...`, `2026.1`, rev `1`, unchanged).
