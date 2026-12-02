@@ -64,8 +64,9 @@ type Props = {
   isHistoricalView?: boolean;
   loadedScenarioUpdateTarget?: LoadedScenarioUpdateTarget | null;
   onSwitchToLatestRules?: () => void;
+  onScenarioCreated?: (scenario: SavedScenario) => void;
   onScenarioUpdated?: (scenario: SavedScenario) => void;
-  onScenarioSavedAsNew?: () => void;
+  onScenarioSavedAsNew?: (scenario: SavedScenario) => void;
   onScenarioRenamed?: (scenario: SavedScenario) => void;
   onScenarioDeleted?: (scenarioId: string) => void;
   onLoad: (selection: LoadedSavedScenarioSelection) => void;
@@ -113,6 +114,7 @@ export function TakeHomePaySavedScenarios({
   isHistoricalView = false,
   loadedScenarioUpdateTarget = null,
   onSwitchToLatestRules,
+  onScenarioCreated,
   onScenarioUpdated,
   onScenarioSavedAsNew,
   onScenarioRenamed,
@@ -244,8 +246,8 @@ export function TakeHomePaySavedScenarios({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isDeleting, scenarioPendingDeletion]);
 
-  async function createNewScenario(scenarioName: string): Promise<boolean> {
-    if (!input || isHistoricalView) return false;
+  async function createNewScenario(scenarioName: string): Promise<SavedScenario | null> {
+    if (!input || isHistoricalView) return null;
     setIsSaving(true);
     setMessage(null);
     try {
@@ -270,9 +272,10 @@ export function TakeHomePaySavedScenarios({
         setHiddenRetainedCount(data.hiddenRetainedCount);
       }
       setName("");
+      onScenarioCreated?.(data.scenario);
       setMessage(`Saved ${data.scenario.name}.`);
       nameInputRef.current?.focus();
-      return true;
+      return data.scenario;
     } catch (error) {
       const errMessage = error instanceof Error ? error.message : "Unable to save scenario.";
       if (saveUpdatedDialogOpen) {
@@ -280,7 +283,7 @@ export function TakeHomePaySavedScenarios({
       } else {
         setMessage(errMessage);
       }
-      return false;
+      return null;
     } finally {
       setIsSaving(false);
     }
@@ -312,7 +315,7 @@ export function TakeHomePaySavedScenarios({
       if (saved) {
         setSaveUpdatedDialogOpen(false);
         setSaveUpdatedError(null);
-        onScenarioSavedAsNew?.();
+        onScenarioSavedAsNew?.(saved);
       }
       return;
     }

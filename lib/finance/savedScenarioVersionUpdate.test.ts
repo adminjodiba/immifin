@@ -187,4 +187,18 @@ describe("Version-Aware Save Updated Scenario — Migration 031, Server Authorit
     assert.ok(savedScenariosSource.includes("id === previousId ? data.scenario.id : id"));
     assert.ok(calculatorSource.includes("loadedScenarioUpdateTarget"));
   });
+
+  it("establishes newly created, direct-loaded, updated, and saved-as-new scenarios as active so subsequent Save offers Update Existing or Save as New", () => {
+    assert.ok(savedScenariosSource.includes("onScenarioCreated?.(data.scenario)"));
+    assert.ok(savedScenariosSource.includes("onScenarioSavedAsNew?.(saved)"));
+    assert.ok(savedScenariosSource.includes("onScenarioUpdated?.(data.scenario)"));
+    assert.ok(calculatorSource.includes("onScenarioCreated={setActiveSavedScenario}"));
+    assert.ok(calculatorSource.includes("onScenarioUpdated={setActiveSavedScenario}"));
+    assert.ok(calculatorSource.includes("onScenarioSavedAsNew={setActiveSavedScenario}"));
+    assert.ok(calculatorSource.includes("activeScenario:toActiveScenarioBinding(selection.scenario)"));
+    assert.ok(calculatorSource.includes('loadedRulesetState.kind==="active"&&loadedRulesetState.activeScenario&&latestRuleset'));
+    assert.ok(calculatorSource.includes('current.kind==="active"&&current.activeScenario?.scenarioId===updated.id'));
+    assert.ok(calculatorSource.includes('current.kind==="active"&&current.activeScenario?.scenarioId===deletedId'));
+    assert.ok(calculatorSource.includes('setLoadedRulesetState({kind:"active"})'));
+  });
 });
