@@ -109,6 +109,36 @@ export type AdminTaxRulesUploadComparison = Readonly<{
   }>;
 }>;
 
+export type AdminTaxRulesV2JurisdictionSummary = Readonly<{
+  structurallyValidatedCount: number;
+  reviewerAttestedCount: number;
+  runtimeAuthorizedCount: number;
+}>;
+
+export function summarizeV2Jurisdictions(
+  ruleset: import("./types").CanonicalTaxRuleset | null,
+): AdminTaxRulesV2JurisdictionSummary | null {
+  if (!ruleset || ruleset.schemaVersion !== 2) {
+    return null;
+  }
+  const packets = ruleset.stateIncomeTaxRulesets;
+  let reviewerAttestedCount = 0;
+  let runtimeAuthorizedCount = 0;
+  for (const packet of packets) {
+    if (packet.reviewerAttested) {
+      reviewerAttestedCount += 1;
+    }
+    if (packet.runtimeAuthorization === "AUTHORIZED" && packet.reviewerAttested) {
+      runtimeAuthorizedCount += 1;
+    }
+  }
+  return {
+    structurallyValidatedCount: packets.length,
+    reviewerAttestedCount,
+    runtimeAuthorizedCount,
+  };
+}
+
 export type AdminTaxRulesUploadPreview = Readonly<{
   valid: boolean;
   filename: string;

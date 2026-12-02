@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AdminAnnualTaxRulesOperatingGuide } from "@/components/admin/AdminAnnualTaxRulesOperatingGuide";
 import { ADMIN_DASHBOARD_NAV_LABEL } from "@/lib/admin/admin-dashboard-nav";
-import type {
-  AdminTaxRulesetDetail,
-  AdminTaxRulesetListItem,
-  AdminTaxRulesetVerification,
-  AdminTaxRulesetVerificationSummary,
-  AdminTaxRulesUploadPreview,
+import {
+  summarizeV2Jurisdictions,
+  type AdminTaxRulesetDetail,
+  type AdminTaxRulesetListItem,
+  type AdminTaxRulesetVerification,
+  type AdminTaxRulesetVerificationSummary,
+  type AdminTaxRulesUploadPreview,
 } from "@/lib/finance/taxRules/adminTaxRulesTypes";
 
 type LoadState = "loading" | "ready" | "empty" | "unavailable" | "error";
@@ -412,7 +413,27 @@ export function AdminTaxRulesManagement() {
                 <section><h3 className="text-sm font-semibold text-slate-900">Standard deductions</h3><div className="mt-2 grid gap-2 sm:grid-cols-2">{Object.entries(uploadPreview.ruleset.federalIncomeTax.standardDeductionByStatus).map(([status, cents]) => <div key={status} className="rounded-lg border border-slate-200 p-3 text-sm"><span className="capitalize text-slate-600">{status.replace(/([A-Z])/g, " $1")}</span><strong className="float-right text-slate-900">{formatCents(cents)}</strong></div>)}</div></section>
                 <section><h3 className="text-sm font-semibold text-slate-900">Federal income-tax brackets</h3><div className="mt-2 space-y-3">{Object.entries(uploadPreview.ruleset.federalIncomeTax.bracketsByStatus).map(([status, brackets]) => <div key={status} className="rounded-lg border border-slate-200 p-3"><h4 className="text-sm font-semibold capitalize text-slate-800">{status.replace(/([A-Z])/g, " $1")}</h4><ol className="mt-2 flex flex-wrap gap-2">{brackets.map((bracket, index) => <li key={index} className="rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">{formatBasisPoints(bracket.rateBasisPoints)} through {bracket.upToCents === null ? "top bracket" : formatCents(bracket.upToCents)}</li>)}</ol></div>)}</div></section>
                 <section><h3 className="text-sm font-semibold text-slate-900">Payroll tax parameters</h3><dl className="mt-2 grid gap-3 sm:grid-cols-2"><ReadOnlyValue label="Social Security rate">{formatBasisPoints(uploadPreview.ruleset.payrollTax.socialSecurityRateBasisPoints)}</ReadOnlyValue><ReadOnlyValue label="Social Security wage base">{formatCents(uploadPreview.ruleset.payrollTax.socialSecurityWageBaseCents)}</ReadOnlyValue><ReadOnlyValue label="Medicare rate">{formatBasisPoints(uploadPreview.ruleset.payrollTax.medicareRateBasisPoints)}</ReadOnlyValue><ReadOnlyValue label="Additional Medicare rate">{formatBasisPoints(uploadPreview.ruleset.payrollTax.additionalMedicareRateBasisPoints)}</ReadOnlyValue></dl></section>
-                <section><h3 className="text-sm font-semibold text-slate-900">Supported state coverage</h3><p className="mt-2 text-sm text-slate-700">{uploadPreview.ruleset.supportedStateWageTaxTreatments.length} jurisdictions: {uploadPreview.ruleset.supportedStateWageTaxTreatments.map((item) => item.stateCode).join(", ") || "None"}</p></section>
+                <section><h3 className="text-sm font-semibold text-slate-900">{uploadPreview.ruleset.schemaVersion === 2 ? "Supported state coverage (V1 legacy wage-tax treatments)" : "Supported state coverage"}</h3><p className="mt-2 text-sm text-slate-700">{uploadPreview.ruleset.supportedStateWageTaxTreatments.length} jurisdictions: {uploadPreview.ruleset.supportedStateWageTaxTreatments.map((item) => item.stateCode).join(", ") || "None"}</p></section>
+                {(() => {
+                  const v2Summary = summarizeV2Jurisdictions(uploadPreview.ruleset);
+                  if (!v2Summary) return null;
+                  return (
+                    <section className="rounded-xl border border-slate-200 bg-slate-50 p-4" data-testid="v2-jurisdiction-summary">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-slate-900">V2 nationwide jurisdiction summary</h3>
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">Schema v2 · Separate from V1 treatments</span>
+                      </div>
+                      <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                        <ReadOnlyValue label="Structurally validated jurisdictions"><strong>{v2Summary.structurallyValidatedCount}</strong></ReadOnlyValue>
+                        <ReadOnlyValue label="Reviewer-attested jurisdictions"><strong>{v2Summary.reviewerAttestedCount} of {v2Summary.structurallyValidatedCount}</strong></ReadOnlyValue>
+                        <ReadOnlyValue label="Runtime-authorized jurisdictions"><strong>{v2Summary.runtimeAuthorizedCount} of {v2Summary.structurallyValidatedCount}</strong></ReadOnlyValue>
+                      </dl>
+                      <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                        Structural validation confirms V2 packet JSON schema integrity only and is separate from the V1 legacy state treatments above. It does not establish official-source verification, external reviewer attestation, or runtime calculator authorization.
+                      </p>
+                    </section>
+                  );
+                })()}
                 <section><h3 className="text-sm font-semibold text-slate-900">Year-over-year comparison</h3>{uploadPreview.comparison?.available && uploadPreview.comparison.priorRuleset ? <div className="mt-2 rounded-xl border border-slate-200 p-3 text-sm text-slate-700"><p>Compared with published {uploadPreview.comparison.priorRuleset.taxYear} version {uploadPreview.comparison.priorRuleset.version}.</p><p className="mt-2">Standard deduction changes: {uploadPreview.comparison.standardDeductionChanges.length}; bracket changes: {uploadPreview.comparison.bracketChanges.length}; payroll parameter changes: {uploadPreview.comparison.payrollParameterChanges.length}.</p><p className="mt-1">State coverage: +{uploadPreview.comparison.stateCoverage.added.join(", ") || "none"}; −{uploadPreview.comparison.stateCoverage.removed.join(", ") || "none"}.</p></div> : <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{uploadPreview.comparison?.message ?? "Comparison is unavailable."}</p>}</section>
                 <section className="rounded-xl border border-slate-200 bg-slate-50 p-4"><h3 className="text-sm font-semibold text-slate-900">Immutable candidate import</h3><p className="mt-2 text-sm text-slate-700">Import stores this exact validated packet as an immutable <code>imported</code> candidate. It does not record official-source verification, publish the ruleset, archive another ruleset, or make anything active for calculators.</p><button type="button" className="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={!selectedUpload || importState === "importing"} onClick={() => setImportConfirmationOpen(true)}>Import Candidate</button>{importState === "error" ? <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{importMessage}</p> : null}{importState === "success" ? <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{importMessage}</p> : null}</section>
               </div>
