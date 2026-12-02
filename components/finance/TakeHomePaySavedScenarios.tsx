@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import deleteDialogStyles from "./TakeHomePaySavedScenarioDeleteDialog.module.css";
 import rulesetBannerStyles from "./TakeHomePayRulesetBanner.module.css";
 import { FinanceRulesetUpdateLoadDialog } from "@/components/finance/FinanceRulesetUpdateLoadDialog";
+import { FinanceSaveUpdatedScenarioDialog } from "@/components/finance/FinanceSaveUpdatedScenarioDialog";
 import { TakeHomePayScenarioComparison } from "@/components/finance/TakeHomePayScenarioComparison";
 import {
   formatTaxRulesetVersionLabel,
@@ -45,11 +46,26 @@ export type LoadedSavedScenarioSelection =
       originalVersion: string;
     }>;
 
+export type LoadedScenarioUpdateTarget = Readonly<{
+  scenarioId: string;
+  scenarioName: string;
+  updatedAt: string;
+  previousTaxYear: number;
+  previousVersion: string;
+  updatedTaxYear: number;
+  updatedVersion: string;
+}>;
+
 type Props = {
   input: TakeHomePaySavingsScenarioInput | null;
   activeRuleset?: TakeHomeTaxRuleset | null;
   isHistoricalView?: boolean;
+  loadedScenarioUpdateTarget?: LoadedScenarioUpdateTarget | null;
   onSwitchToLatestRules?: () => void;
+  onScenarioUpdated?: (scenario: SavedScenario) => void;
+  onScenarioSavedAsNew?: () => void;
+  onScenarioRenamed?: (scenario: SavedScenario) => void;
+  onScenarioDeleted?: (scenarioId: string) => void;
   onLoad: (selection: LoadedSavedScenarioSelection) => void;
 };
 
@@ -86,7 +102,12 @@ export function TakeHomePaySavedScenarios({
   input,
   activeRuleset = null,
   isHistoricalView = false,
+  loadedScenarioUpdateTarget = null,
   onSwitchToLatestRules,
+  onScenarioUpdated,
+  onScenarioSavedAsNew,
+  onScenarioRenamed,
+  onScenarioDeleted,
   onLoad,
 }: Props) {
   const [scenarios, setScenarios] = useState<SavedScenario[]>([]);
@@ -103,13 +124,28 @@ export function TakeHomePaySavedScenarios({
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pendingVersionLoad, setPendingVersionLoad] = useState<PendingVersionLoad | null>(null);
+  const [saveUpdatedDialogOpen, setSaveUpdatedDialogOpen] = useState(false);
+  const [saveUpdatedError, setSaveUpdatedError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const saveButtonRef = useRef<HTMLButtonElement>(null);
   const deleteDialogRef = useRef<HTMLDivElement>(null);
   const cancelDeleteButtonRef = useRef<HTMLButtonElement>(null);
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
   const loadTriggerRef = useRef<HTMLButtonElement>(null);
   const loadAbortRef = useRef<AbortController | null>(null);
-  const isSaveDisabled = isSaving || !input || scenarios.length >= limit || isHistoricalView;
+  const activeUpdateTarget = useMemo(() => {
+    if (!loadedScenarioUpdateTarget) return null;
+    const live = scenarios.find((item) => item.id === loadedScenarioUpdateTarget.scenarioId);
+    if (!live) return null;
+    return {
+      ...loadedScenarioUpdateTarget,
+      scenarioName: live.name,
+      updatedAt: live.updatedAt ?? loadedScenarioUpdateTarget.updatedAt,
+    };
+  }, [loadedScenarioUpdateTarget, scenarios]);
+  const canUpdateExistingScenario = Boolean(activeUpdateTarget && input && !isHistoricalView);
+  const isSaveDisabled =
+    isSaving || !input || isHistoricalView || (!canUpdateExistingScenario && scenarios.length >= limit);
   const remainingNameCharacters = SAVED_SCENARIO_NAME_MAX_LENGTH - name.length;
   const selected = useMemo(() => selectedSavedScenarios(scenarios, selectedIds), [scenarios, selectedIds]);
   const canCompare = canCompareSavedScenarios(selectedIds) && selected.length === selectedIds.length;
@@ -184,15 +220,15 @@ export function TakeHomePaySavedScenarios({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isDeleting, scenarioPendingDeletion]);
 
-  async function save() {
-    if (!input || isHistoricalView) return;
+  async function createNewScenario(scenarioName: string): Promise<boolean> {
+    if (!input || isHistoricalView) return false;
     setIsSaving(true);
     setMessage(null);
     try {
       const response = await fetch("/api/finance/take-home-pay-savings/scenarios", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, input }),
+        body: JSON.stringify({ name: scenarioName, input }),
       });
       if (!response.ok) throw new Error(await readError(response));
       const data = (await response.json()) as { scenario: SavedScenario; limit: number };
@@ -201,8 +237,88 @@ export function TakeHomePaySavedScenarios({
       setName("");
       setMessage(`Saved ${data.scenario.name}.`);
       nameInputRef.current?.focus();
+      return true;
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to save scenario.");
+      const errMessage = error instanceof Error ? error.message : "Unable to save scenario.";
+      if (saveUpdatedDialogOpen) {
+        setSaveUpdatedError(errMessage);
+      } else {
+        setMessage(errMessage);
+      }
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function save() {
+    if (!input || isHistoricalView) return;
+    if (activeUpdateTarget) {
+      setSaveUpdatedError(null);
+      setSaveUpdatedDialogOpen(true);
+      return;
+    }
+    await createNewScenario(name);
+  }
+
+  const cancelSaveUpdatedDialog = useCallback(() => {
+    if (isSaving) return;
+    setSaveUpdatedDialogOpen(false);
+    setSaveUpdatedError(null);
+  }, [isSaving]);
+
+  async function confirmSaveUpdated(
+    decision: { choice: "update_existing" } | { choice: "save_as_new"; name: string },
+  ) {
+    if (!input || !activeUpdateTarget) return;
+    if (decision.choice === "save_as_new") {
+      setSaveUpdatedError(null);
+      const saved = await createNewScenario(decision.name);
+      if (saved) {
+        setSaveUpdatedDialogOpen(false);
+        setSaveUpdatedError(null);
+        onScenarioSavedAsNew?.();
+      }
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveUpdatedError(null);
+    setMessage(null);
+    try {
+      const previousId = activeUpdateTarget.scenarioId;
+      const response = await fetch(
+        `/api/finance/take-home-pay-savings/scenarios/${encodeURIComponent(previousId)}`,
+        {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            input,
+            expectedUpdatedAt: activeUpdateTarget.updatedAt,
+          }),
+        },
+      );
+      if (!response.ok) throw new Error(await readError(response));
+      const data = (await response.json()) as { scenario: SavedScenario; limit: number };
+      setScenarios((current) =>
+        current.map((item) => (item.id === previousId ? data.scenario : item)),
+      );
+      setSelectedIds((current) =>
+        current.map((id) => (id === previousId ? data.scenario.id : id)),
+      );
+      setLimit(data.limit);
+      setName("");
+      setSaveUpdatedDialogOpen(false);
+      setSaveUpdatedError(null);
+      onScenarioUpdated?.(data.scenario);
+      setMessage(
+        `Updated ${data.scenario.name} using ${formatTaxRulesetVersionLabel(activeUpdateTarget.updatedTaxYear, activeUpdateTarget.updatedVersion)}.`,
+      );
+      queueMicrotask(() => saveButtonRef.current?.focus());
+    } catch (error) {
+      setSaveUpdatedError(
+        error instanceof Error ? error.message : "Unable to update saved scenario.",
+      );
     } finally {
       setIsSaving(false);
     }
@@ -221,6 +337,7 @@ export function TakeHomePaySavedScenarios({
       if (!response.ok) throw new Error(await readError(response));
       const data = (await response.json()) as { scenario: SavedScenario };
       setScenarios((current) => current.map((item) => (item.id === scenario.id ? data.scenario : item)));
+      onScenarioRenamed?.(data.scenario);
       setRenamingId(null);
       setMessage(`Renamed to ${data.scenario.name}.`);
     } catch (error) {
@@ -241,6 +358,7 @@ export function TakeHomePaySavedScenarios({
       const removed = scenarioPendingDeletion;
       setScenarios((current) => current.filter((scenario) => scenario.id !== removed.id));
       setSelectedIds((current) => current.filter((id) => id !== removed.id));
+      onScenarioDeleted?.(removed.id);
       setScenarioPendingDeletion(null);
       setMessage(`Deleted ${removed.name}.`);
       queueMicrotask(() => deleteTriggerRef.current?.focus());
@@ -355,6 +473,7 @@ export function TakeHomePaySavedScenarios({
         originalTaxYear: inspection.originalTaxYear,
         originalVersion: inspection.originalVersion,
       });
+      setName(scenario.name);
       setMessage(
         `Loaded ${scenario.name} using latest ${formatTaxRulesetVersionLabel(inspection.latestTaxYear, inspection.latestVersion)}. Original saved scenario was not changed.`,
       );
@@ -450,6 +569,7 @@ export function TakeHomePaySavedScenarios({
           </small>
         </div>
         <button
+          ref={saveButtonRef}
           type="submit"
           form="saved-scenario-form"
           className="finance-calc-reset btn-secondary finance-scenarios-save-action"
@@ -672,6 +792,22 @@ export function TakeHomePaySavedScenarios({
         onCancel={cancelVersionLoad}
         onConfirm={confirmVersionLoad}
         returnFocusToRef={loadTriggerRef}
+      />
+      <FinanceSaveUpdatedScenarioDialog
+        open={Boolean(saveUpdatedDialogOpen && activeUpdateTarget)}
+        existingScenarioName={activeUpdateTarget?.scenarioName ?? ""}
+        previousTaxYear={activeUpdateTarget?.previousTaxYear ?? 2026}
+        previousVersion={activeUpdateTarget?.previousVersion ?? ""}
+        updatedTaxYear={activeUpdateTarget?.updatedTaxYear ?? 2026}
+        updatedVersion={activeUpdateTarget?.updatedVersion ?? ""}
+        savedCount={scenarios.length}
+        limit={limit}
+        initialNewName={name}
+        isSubmitting={isSaving}
+        errorMessage={saveUpdatedError}
+        onCancel={cancelSaveUpdatedDialog}
+        onConfirm={(decision) => void confirmSaveUpdated(decision)}
+        returnFocusToRef={saveButtonRef}
       />
       <TakeHomePayScenarioComparison
         scenarios={selected}

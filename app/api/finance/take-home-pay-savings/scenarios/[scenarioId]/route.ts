@@ -5,14 +5,34 @@ import {
   deleteSavedScenario,
   getSavedScenarioById,
   renameSavedScenario,
+  replaceSavedScenario,
+  resolveActivePublishedTaxRulesetForScenario,
   resolveSavedScenarioHistoricalRulesetForLoad,
 } from "@/lib/finance/savedScenarioService";
-import { validateScenarioName } from "@/lib/finance/savedScenarios";
+import {
+  validateReplaceSavedScenarioEnvelope,
+  validateScenarioName,
+  validateTakeHomePaySavingsScenarioInput,
+} from "@/lib/finance/savedScenarios";
 import { requireCapability } from "@/lib/subscription/requireCapability";
+import { resolveSubscriptionEntitlement } from "@/lib/subscription/resolveSubscriptionEntitlement";
 
 export const runtime = "nodejs";
+const MAX_BODY_BYTES = 20_000;
 type Context = { params: Promise<Record<string, string>> };
 
+async function requireScenarioUser() {
+  const profileWithRelations = await requireCapability("accessFinanceTakeHomePayScenarioPlanning");
+  const entitlement = resolveSubscriptionEntitlement({
+    profile: profileWithRelations.profile,
+    subscription: profileWithRelations.subscription,
+    clerkUserId: profileWithRelations.profile.clerk_user_id,
+  });
+  if (entitlement.tier !== "pro" && entitlement.tier !== "power") {
+    throw new AuthError("Saved scenarios require Pro.", 403);
+  }
+  return { profileId: profileWithRelations.profile.id, tier: entitlement.tier };
+}
 async function profileId() {
   return (await requireCapability("accessFinanceTakeHomePayScenarioPlanning")).profile.id;
 }
@@ -38,6 +58,61 @@ export async function GET(_request: Request, context: Context) {
         },
       },
     );
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function PUT(request: Request, context: Context) {
+  try {
+    const contentLength = Number(request.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+      throw new AuthError("Scenario update request is too large.", 400);
+    }
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      throw new AuthError("Scenario update request is too large.", 400);
+    }
+    let body: unknown;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      throw new AuthError("Scenario update request is invalid.", 400);
+    }
+
+    const envelope = validateReplaceSavedScenarioEnvelope(body);
+    if (!envelope.ok) {
+      throw new AuthError(envelope.error, 400);
+    }
+
+    // Recompute calculation and ruleset provenance strictly server-side; never trust
+    // client-supplied calculations or ruleset identifiers.
+    const requestedTaxYear = (envelope.input as Record<string, unknown>).taxYear;
+    const boundRuleset =
+      typeof requestedTaxYear === "number" && Number.isSafeInteger(requestedTaxYear)
+        ? await resolveActivePublishedTaxRulesetForScenario(requestedTaxYear)
+        : null;
+    const recomputed = validateTakeHomePaySavingsScenarioInput(envelope.input, boundRuleset);
+    if (!recomputed.ok) {
+      throw new AuthError(recomputed.error, 400);
+    }
+
+    const user = await requireScenarioUser();
+    const { scenarioId } = await context.params;
+    const replaced = await replaceSavedScenario({
+      profileId: user.profileId,
+      tier: user.tier,
+      expectedScenarioId: scenarioId,
+      expectedUpdatedAt: envelope.expectedUpdatedAt,
+      scenarioInput: recomputed.input,
+      calculation: recomputed.calculation,
+      taxRulesetId: recomputed.taxRulesetId,
+    });
+
+    return NextResponse.json({
+      scenario: replaced,
+      limit: user.tier === "power" ? 20 : 5,
+    });
   } catch (error) {
     return errorResponse(error);
   }

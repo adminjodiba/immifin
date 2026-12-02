@@ -65,6 +65,10 @@ describe("isMutatingSupabaseRpc", () => {
     assert.equal(isMutatingSupabaseRpc("import_finance_tax_ruleset"), true);
     assert.equal(isMutatingSupabaseRpc("record_finance_tax_ruleset_source_verification"), true);
     assert.equal(isMutatingSupabaseRpc("publish_finance_tax_ruleset"), true);
+    assert.equal(isMutatingSupabaseRpc("create_calculator_saved_scenario"), true);
+    assert.equal(isMutatingSupabaseRpc("replace_calculator_saved_scenario"), true);
+    assert.equal(isMutatingSupabaseRpc("purge_calculator_saved_scenario_revisions_for_profile"), true);
+    assert.equal(isMutatingSupabaseRpc("record_finance_legal_acceptance"), true);
     assert.equal(isMutatingSupabaseRpc("sanitize_stripe_webhook_error_message"), false);
   });
 });

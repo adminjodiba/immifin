@@ -24,18 +24,33 @@ import { getSupabaseAdminClient } from "@/lib/supabase/server";
 
 type ScenarioRow = {
   id: string;
+  logical_scenario_id?: string | null;
+  revision_number?: number | null;
   name: string;
   input: unknown;
   calculation: unknown;
   created_at: string;
+  updated_at?: string | null;
   tax_ruleset_id?: string | null;
 };
+
+const SCENARIO_SELECT_WITH_REVISIONS =
+  "id,logical_scenario_id,revision_number,name,input,calculation,created_at,updated_at,tax_ruleset_id";
+const SCENARIO_SELECT_LEGACY =
+  "id,name,input,calculation,created_at,updated_at,tax_ruleset_id";
 
 function toSavedScenario(row: ScenarioRow): SavedScenario {
   return {
     id: row.id,
+    logicalScenarioId:
+      typeof row.logical_scenario_id === "string" ? row.logical_scenario_id : row.id,
+    revisionNumber:
+      typeof row.revision_number === "number" && Number.isSafeInteger(row.revision_number)
+        ? row.revision_number
+        : 1,
     name: row.name,
     createdAt: row.created_at,
+    updatedAt: typeof row.updated_at === "string" ? row.updated_at : row.created_at,
     taxRulesetId: typeof row.tax_ruleset_id === "string" ? row.tax_ruleset_id : null,
     input: row.input as TakeHomePaySavingsScenarioInput,
     calculation: row.calculation as TakeHomePaySavingsScenarioCalculation,
@@ -243,30 +258,118 @@ export async function getSavedScenarioById(
   profileId: string,
   scenarioId: string,
 ): Promise<SavedScenario | null> {
-  const { data, error } = await getSupabaseAdminClient()
+  const supabase = getSupabaseAdminClient();
+  const primary = await supabase
     .from("calculator_saved_scenarios")
-    .select("id,name,input,calculation,created_at,tax_ruleset_id")
+    .select(SCENARIO_SELECT_WITH_REVISIONS)
     .eq("id", scenarioId)
     .eq("profile_id", profileId)
     .eq("calculator_key", TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY)
     .maybeSingle();
+  let row: ScenarioRow | null = primary.data as ScenarioRow | null;
+  let error = primary.error;
+  if (error && isMissingSchemaOrRpcError(error)) {
+    const fallback = await supabase
+      .from("calculator_saved_scenarios")
+      .select(SCENARIO_SELECT_LEGACY)
+      .eq("id", scenarioId)
+      .eq("profile_id", profileId)
+      .eq("calculator_key", TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY)
+      .maybeSingle();
+    row = fallback.data as ScenarioRow | null;
+    error = fallback.error;
+  }
   if (error) {
     if (error.code === "22P02") return null;
     throw new Error(`Unable to load saved scenario: ${error.message}`);
   }
-  return data ? toSavedScenario(data as ScenarioRow) : null;
+  return row ? toSavedScenario(row) : null;
 }
 
 export async function listSavedScenarios(profileId: string): Promise<SavedScenario[]> {
-  const { data, error } = await getSupabaseAdminClient()
+  const supabase = getSupabaseAdminClient();
+  const primary = await supabase
     .from("calculator_saved_scenarios")
-    .select("id,name,input,calculation,created_at,tax_ruleset_id")
+    .select(SCENARIO_SELECT_WITH_REVISIONS)
     .eq("profile_id", profileId)
     .eq("calculator_key", TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false });
+  let rows: ScenarioRow[] | null = primary.data as ScenarioRow[] | null;
+  let error = primary.error;
+  if (error && isMissingSchemaOrRpcError(error)) {
+    const fallback = await supabase
+      .from("calculator_saved_scenarios")
+      .select(SCENARIO_SELECT_LEGACY)
+      .eq("profile_id", profileId)
+      .eq("calculator_key", TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+    rows = fallback.data as ScenarioRow[] | null;
+    error = fallback.error;
+  }
   if (error) throw new Error(`Unable to load saved scenarios: ${error.message}`);
-  return (data as ScenarioRow[]).map(toSavedScenario);
+  return (rows ?? []).map(toSavedScenario);
+}
+
+export async function replaceSavedScenario(input: {
+  profileId: string;
+  tier: "pro" | "power";
+  expectedScenarioId: string;
+  expectedUpdatedAt: string;
+  scenarioInput: TakeHomePaySavingsScenarioInput;
+  calculation: TakeHomePaySavingsScenarioCalculation;
+  taxRulesetId: string | null;
+}): Promise<SavedScenario> {
+  const { data, error } = await getSupabaseAdminClient()
+    .rpc("replace_calculator_saved_scenario", {
+      p_profile_id: input.profileId,
+      p_calculator_key: TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY,
+      p_expected_scenario_id: input.expectedScenarioId,
+      p_expected_updated_at: input.expectedUpdatedAt,
+      p_input: input.scenarioInput,
+      p_calculation: input.calculation,
+      p_allowed_limit: savedScenarioLimit(input.tier),
+      p_tax_ruleset_id: input.taxRulesetId,
+    })
+    .single();
+  if (error) {
+    if (error.code === "22P02") {
+      throw new AuthError("Saved scenario was not found.", 404);
+    }
+    if (error.code === "P0001" && error.message === "SAVED_SCENARIO_NOT_FOUND") {
+      throw new AuthError("Saved scenario was not found.", 404);
+    }
+    if (error.code === "P0001" && error.message === "SAVED_SCENARIO_CONCURRENT_MODIFICATION") {
+      throw new AuthError(
+        "This saved scenario was updated elsewhere. Reload your saved scenarios before saving changes.",
+        409,
+      );
+    }
+    if (error.code === "P0001" && error.message === "SAVED_SCENARIO_LIMIT_REACHED") {
+      throw new AuthError(
+        `Your ${input.tier === "pro" ? "Pro" : "Power"} plan has reached its saved scenario limit.`,
+        409,
+      );
+    }
+    if (error.code === "22000" && error.message === "CALCULATOR_SAVED_SCENARIO_RULESET_NOT_FOUND") {
+      throw new AuthError("The referenced tax ruleset could not be found.", 409);
+    }
+    if (error.code === "22000" && error.message === "CALCULATOR_SAVED_SCENARIO_RULESET_NOT_PUBLISHED") {
+      throw new AuthError("Only published immutable tax rulesets can be bound to updated scenarios.", 409);
+    }
+    if (error.code === "22000" && error.message === "CALCULATOR_SAVED_SCENARIO_RULESET_MISMATCH") {
+      throw new AuthError("Updated scenario tax ruleset metadata does not match the bound tax ruleset.", 409);
+    }
+    if (isMissingSchemaOrRpcError(error)) {
+      throw new AuthError(
+        "Unable to update saved scenario because revision persistence migration 031 is not yet applied.",
+        503,
+      );
+    }
+    throw new Error(`Unable to update saved scenario: ${error.message}`);
+  }
+  return toSavedScenario(data as ScenarioRow);
 }
 
 export async function createSavedScenario(input: {
@@ -319,20 +422,35 @@ export async function createSavedScenario(input: {
 }
 
 export async function renameSavedScenario(input: { profileId: string; scenarioId: string; name: string }): Promise<SavedScenario> {
-  const { data, error } = await getSupabaseAdminClient()
+  const supabase = getSupabaseAdminClient();
+  const primary = await supabase
     .from("calculator_saved_scenarios")
     .update({ name: input.name })
     .eq("id", input.scenarioId)
     .eq("profile_id", input.profileId)
     .eq("calculator_key", TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY)
-    .select("id,name,input,calculation,created_at,tax_ruleset_id")
+    .select(SCENARIO_SELECT_WITH_REVISIONS)
     .maybeSingle();
+  let row: ScenarioRow | null = primary.data as ScenarioRow | null;
+  let error = primary.error;
+  if (error && isMissingSchemaOrRpcError(error)) {
+    const fallback = await supabase
+      .from("calculator_saved_scenarios")
+      .update({ name: input.name })
+      .eq("id", input.scenarioId)
+      .eq("profile_id", input.profileId)
+      .eq("calculator_key", TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY)
+      .select(SCENARIO_SELECT_LEGACY)
+      .maybeSingle();
+    row = fallback.data as ScenarioRow | null;
+    error = fallback.error;
+  }
   if (error) {
     if (error.code === "23505") throw new AuthError("A saved scenario already uses that name.", 409);
     throw new Error(`Unable to rename scenario: ${error.message}`);
   }
-  if (!data) throw new AuthError("Saved scenario not found.", 404);
-  return toSavedScenario(data as ScenarioRow);
+  if (!row) throw new AuthError("Saved scenario not found.", 404);
+  return toSavedScenario(row);
 }
 
 export async function deleteSavedScenario(profileId: string, scenarioId: string): Promise<void> {

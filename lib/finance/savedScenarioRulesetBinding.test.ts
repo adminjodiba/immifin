@@ -63,7 +63,8 @@ describe("FIN-01-ARCH-001 — Fail-Closed Saved Scenario Immutable Tax Ruleset V
   });
 
   it("wires savedScenarioService, API routes, and Saved Scenarios UI fail-closed", () => {
-    assert.match(serviceSource, /\.select\("id,name,input,calculation,created_at,tax_ruleset_id"\)/);
+    assert.match(serviceSource, /id,logical_scenario_id,revision_number,name,input,calculation,created_at,updated_at,tax_ruleset_id/);
+    assert.match(serviceSource, /id,name,input,calculation,created_at,updated_at,tax_ruleset_id/);
     assert.match(serviceSource, /p_tax_ruleset_id: input\.taxRulesetId/);
     assert.match(serviceSource, /resolveActivePublishedTaxRulesetForScenario/);
     assert.match(serviceSource, /resolveSavedScenarioBoundRuleset/);

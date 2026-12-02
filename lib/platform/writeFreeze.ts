@@ -17,6 +17,8 @@ export const MUTATING_SUPABASE_RPCS = [
   "record_finance_tax_ruleset_source_verification",
   "publish_finance_tax_ruleset",
   "create_calculator_saved_scenario",
+  "replace_calculator_saved_scenario",
+  "purge_calculator_saved_scenario_revisions_for_profile",
   "record_finance_legal_acceptance",
 ] as const;
 

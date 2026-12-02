@@ -52,8 +52,11 @@ export type TakeHomePaySavingsScenarioCalculation = {
 
 export type SavedScenario = {
   id: string;
+  logicalScenarioId?: string;
+  revisionNumber?: number;
   name: string;
   createdAt: string;
+  updatedAt?: string;
   taxRulesetId: string | null;
   input: TakeHomePaySavingsScenarioInput;
   calculation: TakeHomePaySavingsScenarioCalculation;
@@ -109,6 +112,33 @@ export function validateScenarioName(value: unknown): { ok: true; name: string }
   }
 
   return { ok: true, name };
+}
+
+/**
+ * Validates the request envelope for updating an existing saved scenario.
+ * Accepts ONLY `{ input, expectedUpdatedAt }` so clients can never supply
+ * trusted calculation outputs, ruleset IDs, or override ownership/name.
+ */
+export function validateReplaceSavedScenarioEnvelope(
+  body: unknown,
+): { ok: true; input: unknown; expectedUpdatedAt: string } | { ok: false; error: string } {
+  if (!isRecord(body)) {
+    return { ok: false, error: "Scenario update request is invalid." };
+  }
+  if (Object.keys(body).some((key) => key !== "input" && key !== "expectedUpdatedAt")) {
+    return { ok: false, error: "Scenario update request contains unsupported fields." };
+  }
+  if (typeof body.expectedUpdatedAt !== "string") {
+    return { ok: false, error: "Scenario update timestamp is required." };
+  }
+  const expectedUpdatedAt = body.expectedUpdatedAt.trim();
+  if (!expectedUpdatedAt || Number.isNaN(Date.parse(expectedUpdatedAt))) {
+    return { ok: false, error: "Scenario update timestamp is invalid." };
+  }
+  if (!isRecord(body.input)) {
+    return { ok: false, error: "Scenario inputs are invalid." };
+  }
+  return { ok: true, input: body.input, expectedUpdatedAt };
 }
 
 export function parseTakeHomePaySavingsScenarioInputStructure(

@@ -40,7 +40,7 @@ describe("Take-Home Pay comparison capability and responsive contracts", () => {
 
   it("keeps the saved-scenario comparison workflow inside the existing Pro branch", async () => {
     const source = await readFile(calculatorPath, "utf8");
-    assert.match(source, /<TakeHomePaySavedScenarios\s+input=\{scenarioInput\}[^>]*onLoad=\{loadScenario\}\s*\/>/);
+    assert.match(source, /<TakeHomePaySavedScenarios\s+input=\{scenarioInput\}[\s\S]*?onLoad=\{loadScenario\}\s*\/>/);
     assert.equal(source.includes("TakeHomePayScenarioComparison input={scenarioInput}"), false);
     assert.equal(source.includes("{visitor?<TakeHomePaySavedScenarios"), false);
   });
