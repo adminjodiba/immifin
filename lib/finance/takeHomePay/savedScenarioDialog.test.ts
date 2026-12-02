@@ -139,8 +139,13 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
     assert.ok(savedScenariosSource.includes('mode: "active"'));
   });
 
-  it("displays active tax ruleset version near results & Sources & Assumptions, shows historical banner with Switch to Latest, resets to active on Reset All, and enforces read-only ownership-scoped GET route", () => {
+  it("displays active tax ruleset version as muted subtitle below Estimated Take Home & in Sources & Assumptions, renders high-contrast white Power badge with white lightning icon, shows historical banner with Switch to Latest, resets to active on Reset All, and enforces read-only ownership-scoped GET route", () => {
     assert.ok(calculatorSource.includes('data-testid="active-tax-ruleset-label"'));
+    assert.ok(calculatorSource.includes("rulesetBannerStyles.takeHomeHeading"));
+    assert.ok(calculatorSource.includes("rulesetBannerStyles.rulesetSubtitle"));
+    assert.ok(calculatorSource.includes("rulesetBannerStyles.powerLightningIcon"));
+    assert.equal(calculatorSource.includes("rulesetBannerStyles.rulesetPill"), false);
+    assert.match(globalsCss, /\.finance-fidelity-tier-badge\.power\{background:linear-gradient\(115deg,#5b36c9,#39138e\);color:#fff\}/);
     assert.ok(calculatorSource.includes('data-testid="historical-ruleset-banner"'));
     assert.ok(calculatorSource.includes("Switch to Latest Tax Rules"));
     assert.ok(calculatorSource.includes("{activeRulesetLabel} · Sources &amp; assumptions"));

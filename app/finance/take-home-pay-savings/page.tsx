@@ -16,8 +16,8 @@ export default function FinanceTakeHomePaySavingsPage() {
     .finance-fidelity-results-label{display:flex;flex-wrap:wrap;align-items:center;gap:.42rem}
     .finance-fidelity-results-label>span:first-child{border-radius:99px;background:#e5f9ed;padding:.34rem .65rem;color:#087946;font-size:.66rem;font-weight:800}
     .finance-fidelity-results-label>span:first-child.power{background:#eee5ff;color:#6329cb}
-    .finance-fidelity-tier-badge{display:inline-flex;align-items:center;min-height:1.72rem;border-radius:.38rem;padding:.28rem .55rem;background:linear-gradient(115deg,#7050ed,#5721d8);color:#fff;font-size:.67rem;font-weight:850;line-height:1}
-    .finance-fidelity-tier-badge.power{background:linear-gradient(115deg,#5b36c9,#39138e)}
+    .finance-fidelity-tier-badge{display:inline-flex;align-items:center;gap:.28rem;min-height:1.72rem;border-radius:.38rem;padding:.28rem .55rem;background:linear-gradient(115deg,#7050ed,#5721d8);color:#fff;font-size:.67rem;font-weight:850;line-height:1}
+    .finance-fidelity-tier-badge.power{background:linear-gradient(115deg,#5b36c9,#39138e);color:#fff}
     .finance-fidelity-take-home-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.9rem}.finance-fidelity--pro .finance-fidelity-take-home-row,.finance-fidelity--power .finance-fidelity-take-home-row{order:2}.finance-fidelity-take-home-row>h2{margin:0}.finance-fidelity-period-tabs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:0 0 10.5rem;width:10.5rem;gap:0;overflow:hidden;margin:0;border:1px solid #c7d6e8;border-radius:.55rem;background:#f4f7fc;padding:.2rem}
     .finance-fidelity-period-tabs>span{position:absolute;z-index:0;top:.2rem;bottom:.2rem;left:.2rem;width:calc(50% - .2rem);border-radius:.38rem;background:var(--immifin-button-default-cyan);box-shadow:0 5px 10px -7px color-mix(in srgb,var(--immifin-button-default-cyan) 85%,transparent);transition:transform .22s ease}
     .finance-fidelity-period-tabs>span.is-monthly{transform:translateX(100%)}

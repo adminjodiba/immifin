@@ -1,31 +1,33 @@
-.rulesetPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border: 1px solid #d5e4f7;
-  border-radius: 999px;
-  background: #f4f8ff;
-  padding: 0.2rem 0.65rem;
-  color: #193963;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.3;
-  white-space: nowrap;
+.takeHomeHeading {
+  display: grid;
+  gap: 0.14rem;
+  min-width: 0;
 }
 
-.rulesetPillHistorical {
-  border-color: #f3d093;
-  background: #fffbeb;
+.takeHomeHeading h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.25;
+}
+
+.rulesetSubtitle {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rulesetSubtitleHistorical {
   color: #92400e;
 }
 
-.rulesetBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 0.55rem;
+.powerLightningIcon {
+  width: 0.72rem;
+  height: 0.72rem;
+  flex-shrink: 0;
+  fill: currentColor;
+  color: #ffffff;
 }
 
 .historicalBanner {
