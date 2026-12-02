@@ -145,6 +145,7 @@ describe("Calculator #1 Saved Scenario Delete & Rename dialog positioning", () =
     assert.ok(calculatorSource.includes("rulesetBannerStyles.rulesetSubtitle"));
     assert.ok(calculatorSource.includes("rulesetBannerStyles.powerLightningIcon"));
     assert.equal(calculatorSource.includes("rulesetBannerStyles.rulesetPill"), false);
+    assert.equal(calculatorSource.includes("rulesetBannerStyles.recalculatedBanner"), false);
     assert.match(globalsCss, /\.finance-fidelity-tier-badge\.power\{background:linear-gradient\(115deg,#5b36c9,#39138e\);color:#fff\}/);
     assert.ok(calculatorSource.includes('data-testid="historical-ruleset-banner"'));
     assert.ok(calculatorSource.includes("Switch to Latest Tax Rules"));
