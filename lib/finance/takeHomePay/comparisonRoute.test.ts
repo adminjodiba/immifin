@@ -91,7 +91,8 @@ describe("Take-Home Pay comparison capability and responsive contracts", () => {
     assert.ok(scenarios.includes("onClick={() => toggleSelection(scenario.id)}"));
     assert.equal(scenarios.includes('className="finance-scenario-table-header"'), false);
     assert.ok(scenarios.includes('className="finance-scenario-list-header"'));
-    assert.ok(scenarios.includes("Creation Date"));
+    assert.ok(scenarios.includes("Last Update Date"));
+    assert.ok(scenarios.includes("formatDate(getSavedScenarioActivityTimestamp(scenario))"));
     assert.ok(scenarios.includes('className="finance-scenario-row"'));
     assert.ok(scenarios.includes('className="finance-scenario-details"'));
     assert.ok(scenarios.includes('className="finance-scenario-date"'));

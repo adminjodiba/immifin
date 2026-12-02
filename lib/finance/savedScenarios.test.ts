@@ -6,6 +6,7 @@ import { buildScheduledDowngradeViewModel } from "@/lib/billing/downgrade-confir
 import { getSavedScenarioDowngradeDisclaimer } from "@/lib/subscription/dataRetention";
 import {
   applySavedScenarioQuota,
+  getSavedScenarioActivityTimestamp,
   normalizeScenarioName,
   SAVED_SCENARIO_NAME_MAX_LENGTH,
   savedScenarioLimit,
@@ -88,6 +89,8 @@ describe("saved Finance scenarios", () => {
     ];
 
     const sorted = sortSavedScenariosByActivity(items);
+    assert.equal(getSavedScenarioActivityTimestamp(items[0]), "2026-11-05T00:00:00Z");
+    assert.equal(getSavedScenarioActivityTimestamp(items[1]), "2026-11-05T00:00:00Z");
     assert.deepEqual(
       sorted.map((s) => s.id),
       [

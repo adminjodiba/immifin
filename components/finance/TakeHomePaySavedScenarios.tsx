@@ -13,6 +13,7 @@ import {
 } from "@/lib/finance/rulesetVersioning";
 import {
   SAVED_SCENARIO_NAME_MAX_LENGTH,
+  getSavedScenarioActivityTimestamp,
   inspectSavedScenarioForLoad,
   sortSavedScenariosByActivity,
   type SavedScenario,
@@ -779,7 +780,7 @@ export function TakeHomePaySavedScenarios({
             <div className="finance-scenario-list-header" aria-hidden="true">
               <span />
               <span>Scenario Name</span>
-              <span>Creation Date</span>
+              <span>Last Update Date</span>
             </div>
             {scenarios.map((scenario) => (
               <article key={scenario.id} className="finance-scenario-row">
@@ -827,7 +828,7 @@ export function TakeHomePaySavedScenarios({
                     <div className="finance-scenario-details">
                       <b title={scenario.name}>{scenario.name}</b>
                     </div>
-                    <small className="finance-scenario-date">{formatDate(scenario.createdAt)}</small>
+                    <small className="finance-scenario-date">{formatDate(getSavedScenarioActivityTimestamp(scenario))}</small>
                     <div className="finance-scenario-actions">
                       <button
                         type="button"

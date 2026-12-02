@@ -27,6 +27,16 @@ export type SavedScenarioQuotaSnapshot = Readonly<{
 }>;
 
 /**
+ * Returns the authoritative activity timestamp matching SQL `COALESCE(updated_at, created_at)`
+ * so list ordering and UI display always stay in lockstep.
+ */
+export function getSavedScenarioActivityTimestamp(
+  scenario: Pick<SavedScenario, "createdAt" | "updatedAt">,
+): string {
+  return scenario.updatedAt ?? scenario.createdAt;
+}
+
+/**
  * Compares two saved scenarios using the authoritative activity ordering:
  * `COALESCE(updated_at, created_at) DESC, id DESC`.
  */
@@ -34,8 +44,8 @@ export function compareSavedScenariosByActivity(
   left: Pick<SavedScenario, "id" | "createdAt" | "updatedAt">,
   right: Pick<SavedScenario, "id" | "createdAt" | "updatedAt">,
 ): number {
-  const leftActivityRaw = left.updatedAt ?? left.createdAt;
-  const rightActivityRaw = right.updatedAt ?? right.createdAt;
+  const leftActivityRaw = getSavedScenarioActivityTimestamp(left);
+  const rightActivityRaw = getSavedScenarioActivityTimestamp(right);
   const leftTime = Date.parse(leftActivityRaw);
   const rightTime = Date.parse(rightActivityRaw);
 
