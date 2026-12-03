@@ -85,3 +85,24 @@
 - **Remaining `NOT_RESEARCHED` (`1 / 51`):** `WI` (preserved without fabrication; raw-byte download requires non-sandboxed network/DNS access to `revenue.wi.gov`).
 - **`FIN-01-ARCH-001` 51/51 Parameter Externalization Alignment:** All 51 jurisdictions are now externalized in `lib/finance/taxEngine2026/provisionalStateParameterPackets2026.ts` (matching `estimateStandardW2StateIncomeTax2026` to the exact cent across 297+ parity checks), carrying exact registry `evidencePacketSha256` values (`WI: null`), `reviewerAttested: false`, and `runtimeAuthorization: "NOT_AUTHORIZED"`.
 - **Additional Live Web Corroboration Pass (2026-11-30):** Verified via `search_web` that final 2026 annual resident booklets for Tier B states (`AL` Form 40, `HI` Form N-11, `MD` Form 502, `NM` PIT-1, `NY` IT-201, `OK` Form 511, `VA` Form 760, `WV` IT-140) remain pending final filing-season publication or direct non-sandboxed PDF download; corroborated `ND` 2026 thresholds (`$49,575/$250,400` Single, `$82,800/$304,850` MFJ) on `nd.gov`. Zero files or hashes were fabricated.
+
+## Live Capture Re-Verification & Access Blocker Log (2026-12-02)
+
+A dedicated `FIN-01-TAX-014` Wisconsin evidence closure pass (with secondary direct Missouri primary-source attempt) was executed on `2026-12-02` via live browser navigation and targeted unit verification:
+
+1. **Wisconsin (`WI`) — Remains `NOT_RESEARCHED` (`50 / 51` `RESEARCHED` in `registry.json`, `evidencePacketSha256: null`):**
+   - **Direct capture blocker (host DNS resolution failure):** All tested Wisconsin official government origins failed live browser resolution with `net::ERR_NAME_NOT_RESOLVED`:
+     - `https://www.revenue.wi.gov/Pages/Form/2026-Individual.aspx`
+     - `https://www.revenue.wi.gov/Pages/Individuals/home.aspx`
+     - `https://revenue.wi.gov/Pages/Form/2026-Individual.aspx`
+     - `https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05`
+     - `https://docs.legis.wisconsin.gov/statutes/statutes/71/i/06`
+   - **Alternate federal payroll check:** `help.nfc.usda.gov` has no 2026 Wisconsin bulletin.
+   - **Provisional parameter verification & benchmarks (`PASS`):** Independent `search_web` corroboration against `wi.gov` 2026 Form 1-ES / WT-4A / Form 1 references and exact-cent arithmetic checks confirmed all provisional 2026 Wisconsin parameters (`3.50%/4.40%/5.30%/7.65%` Single/HOH, MFJ, and MFS schedules & base taxes; sliding-scale standard deductions `$13,960/$18,030/$25,840/$12,280`, phaseout starts `$20,119/$29,039/$13,779`, phaseout rates `12.000%/22.515%/19.778%`, HOH fallback `$58,827`, zero-out caps `$136,453/$159,690/$75,869`; `$700` personal/dependent exemptions; dependent-filer `$0` self-exemption & `$1,350`/earned+`$450` cap). Targeted test run (`evidenceRegistry.test.ts`, `standardW2StateRules2026.test.ts`, `annualStateTaxEvaluator.test.ts`) passed **`47 / 47`**.
+   - **Governance rule preserved:** Because no raw official Wisconsin `.gov` bytes could be downloaded and SHA-256 hashed without fabrication, `WI` was intentionally **not** marked `RESEARCHED`.
+   - **Unblock path:** Capture official 2026 Wisconsin Form 1 Instructions / Form 1-ES / Form WT-4A (and optionally Wis. Stat. §§ 71.05 / 71.06) PDFs from a network/DNS resolver that resolves `wi.gov` / `wisconsin.gov` (or place downloaded official PDFs in `source-captures/FIN-01-TAX-014/`) for immediate byte hashing, text verification, and `51 / 51` registry closure.
+2. **Missouri (`MO`) — Secondary Direct Capture Re-Attempt (Still Blocked):**
+   - `https://dor.mo.gov/forms/` → Blocked by **HTTP `403` Imperva WAF `Error 16`** (`This request was blocked by our security service`, `2026-12-03 00:11:53 UTC`, Incident ID `270000850264344197-469888401660581200`). Stopped immediately without attempting bypass.
+   - `https://revisor.mo.gov/main/OneSection.aspx?section=143.171` → Failed with **`net::ERR_CONNECTION_CLOSED`**. Stopped immediately without attempting bypass.
+   - `MO` remains `RESEARCHED` (`RESEARCHED_PENDING_REVIEW`) via its existing byte-hashed legislative/USDA NFC captures (`mo-2026-hb2247-143-011.pdf`, `mo-2026-hb2575-143-131.pdf`, `mo-nfc-2026-1773783048.html`), with direct `dor.mo.gov` 2026 MO-1040 and `revisor.mo.gov` § 143.171 capture still required prior to external reviewer attestation.
+3. **South Carolina (`SC`) & Authorization Boundaries:** Untouched (`SC` dependent-household blocker preserved; `0 / 51` reviewer-attested; `0 / 51` runtime-authorized).
