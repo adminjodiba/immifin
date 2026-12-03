@@ -27,12 +27,14 @@ import {
   toggleSavedScenarioComparisonSelection,
 } from "@/lib/finance/takeHomePay/savedScenarioComparison";
 import type { TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
+import type { StateSpecificInputKey } from "@/lib/finance/taxInputs";
 
 export type LoadedSavedScenarioSelection =
   | Readonly<{
       mode: "active";
       scenario: SavedScenario;
       input: TakeHomePaySavingsScenarioInput;
+      reconfirmationRequiredKeys?: readonly StateSpecificInputKey[];
     }>
   | Readonly<{
       mode: "historical";
@@ -46,6 +48,7 @@ export type LoadedSavedScenarioSelection =
       input: TakeHomePaySavingsScenarioInput;
       originalTaxYear: number;
       originalVersion: string;
+      reconfirmationRequiredKeys?: readonly StateSpecificInputKey[];
     }>;
 
 export type LoadedScenarioUpdateTarget = Readonly<{
@@ -584,6 +587,12 @@ export function TakeHomePaySavedScenarios({
             mode: "active",
             scenario: persistedScenario,
             input: persistedScenario.input,
+            ...(inspection.latestRecalculation.reconfirmationRequiredKeys
+              ? {
+                  reconfirmationRequiredKeys:
+                    inspection.latestRecalculation.reconfirmationRequiredKeys,
+                }
+              : {}),
           });
           setMessage(
             `Scenario successfully updated and saved using ${formatTaxRulesetVersionLabel(persistedScenario.input.taxYear, persistedScenario.calculation.rulesetVersion)}.`,
@@ -611,6 +620,12 @@ export function TakeHomePaySavedScenarios({
           input: inspection.latestRecalculation.input,
           originalTaxYear: inspection.originalTaxYear,
           originalVersion: inspection.originalVersion,
+          ...(inspection.latestRecalculation.reconfirmationRequiredKeys
+            ? {
+                reconfirmationRequiredKeys:
+                  inspection.latestRecalculation.reconfirmationRequiredKeys,
+              }
+            : {}),
         });
         setName(scenario.name);
         setMessage(

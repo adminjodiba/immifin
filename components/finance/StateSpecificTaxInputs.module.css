@@ -1,0 +1,156 @@
+.group {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.72rem;
+}
+
+.field {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #08183d;
+}
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.3rem;
+}
+
+.stateBadge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #edf4ff;
+  border: 1px solid #c6dbf8;
+  padding: 0.08rem 0.42rem;
+  color: #1559b7;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.reconfirmBadge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  padding: 0.08rem 0.42rem;
+  color: #9a3412;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.inputWrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid #c4d4eb;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.inputWrap:focus-within {
+  border-color: #129d9a;
+}
+
+.inputWrapInvalid {
+  border-color: #d92d20;
+}
+
+.prefix {
+  padding-left: 0.75rem;
+  color: #08183d;
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 2.45rem;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0.5rem 0.65rem;
+  color: #0a193a;
+  font: inherit;
+}
+
+.select {
+  border: 1px solid #c4d4eb;
+}
+
+.selectInvalid {
+  border-color: #d92d20;
+}
+
+.input:focus,
+.select:focus {
+  outline: 2px solid #146fea;
+}
+
+.input:disabled,
+.select:disabled {
+  background: #f4f7fb;
+  color: #8492a5;
+  cursor: not-allowed;
+}
+
+.hint {
+  display: block;
+  margin-top: 0.25rem;
+  color: #647898;
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.38;
+}
+
+.error {
+  display: block;
+  margin-top: 0.25rem;
+  color: #b42318;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.earnerCard {
+  border: 1px solid #dce7f5;
+  border-radius: 8px;
+  background: #f8fbff;
+  padding: 0.7rem 0.8rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.earnerHeading {
+  margin: 0;
+  color: #29446e;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.notice {
+  border: 1px solid #fdba74;
+  border-radius: 8px;
+  background: #fff7ed;
+  padding: 0.62rem 0.75rem;
+  color: #9a3412;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.42;
+}
+
+.entitlementNotice {
+  border: 1px solid #c6dbf8;
+  border-radius: 8px;
+  background: #f1f6fd;
+  padding: 0.62rem 0.75rem;
+  color: #29446e;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.42;
+}

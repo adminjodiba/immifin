@@ -1,7 +1,7 @@
 # FIN-01-TAX-014A — Conditional State-Specific Tax Input Framework
 
-**Date:** 2026-12-02  
-**Status:** Founder Approved — Phase 1 (`e749b67`) & Phase 2 (`FIN-01-TAX-014B`) Implemented; Phase 3 UI Pending  
+**Date:** 2026-12-03  
+**Status:** Founder Approved — Phases 1 (`e749b67`), 2 (`d0b1978`), & 3 (`FIN-01-TAX-014C`) Implemented; Ready for Founder Localhost UI Acceptance  
 **Scope:** Reusable conditional state-specific tax input framework for Calculator #1 (Take-Home Pay & Savings), multi-state/scenario comparisons, and future Finance calculators (Calculators #2–#9).  
 **Governance Boundary:** Pure architecture & declarative input metadata. Does **not** attest evidence, authorize runtime state income tax, publish rulesets, modify database schemas, or alter Free/Pro/Power commercial entitlements.
 
@@ -98,5 +98,8 @@ Layer 3A — Evaluator & Persistence     Layer 3B — Reusable Conditional UI (P
   - Implemented strict server-side bundle validation (`parseStateSpecificInputBundleStructure`, `validateStateSpecificInputsForTier`, `pruneNonApplicableStateSpecificInputs`), wired into `calculate.ts`, `trustedRuntimeTaxEngine.ts`, `savedScenarios.ts`, `savedScenarioService.ts`, `comparison.ts`, and `/api/finance/take-home-pay-savings/{scenarios,scenarios/[scenarioId],comparison}` routes.
   - Wired cross-year rollover reconfirmation (`stripTimeSensitiveInputsOnTaxYearChange`) into `inspectSavedScenarioForLoad` (returning `reconfirmationRequiredKeys` while keeping `originalInput` and historical ruleset bindings immutable; preserving within-year inputs).
   - Preserved all existing scenario quotas (`0 / 5 / 20`), active-scenario bindings, downgrade retention, and production-authorized calculation behavior (`CA` SDI/PFL only; `0 / 51` state income taxes authorized).
-- **Phase 3 (Reusable Conditional UI — READY TO IMPLEMENT):**
-  - Implement `components/finance/StateSpecificTaxInputs.tsx` (DS 2.0, Product Option 1 layout: inline dependent counts vs Advanced Tax Details tri-state/earner overrides, explicit blank vs `0` controls) and mount conditionally inside Calculator #1 Step 2 (and future Calculators #2–#3), wiring `stateSpecificInputs` into `scenarioInput`, `loadScenario`, `reset`, and cross-year `reconfirmationRequiredKeys` prompts.
+- **Phase 3 (`FIN-01-TAX-014C`, 2026-12-03) — COMPLETE (Pending Founder UI Acceptance):**
+  - Implemented `lib/finance/taxInputs/draft.ts` (`stateSpecificInputBundleToDraft`, `draftToStateSpecificInputBundle`, `hasPopulatedStateSpecificDraft`) preserving explicit blank/UNKNOWN (`undefined`) vs `"0"` / `"NO"` / `"YES"` semantics, field-keyed bound/mutual-exclusion errors, and automatic Advanced Tax Details expansion detection (`hasMissingAdvancedRequired`).
+  - Built reusable DS 2.0 component `components/finance/StateSpecificTaxInputs.tsx` (+ `StateSpecificTaxInputs.module.css`) driven strictly by `resolveApplicableStateInputs(...)` (zero hardcoded state conditions or tax numbers) supporting household & per-earner fields, tri-state booleans, state badges, inline validation errors, reconfirmation badges, and entitlement disclosures.
+  - Integrated into Calculator #1 (`TakeHomePaySavingsCalculator.tsx` & `TakeHomePaySavedScenarios.tsx`) without redesigning existing sections: SC/IN dependent counts inline, broader dependent-filer & PA per-earner overrides in Advanced Tax Details with auto-expand when required facts are missing, full Save/Load/Update/Reset/Comparison/Tax-Year-Rollover wiring, and strict `includeUnauthorizedPackets: false` during normal usage so unauthorized jurisdiction fields stay hidden.
+  - Added isolated DEV-only Founder acceptance harness at `/dev/state-tax-inputs-preview` (`app/dev/state-tax-inputs-preview/page.tsx` + `components/finance/DevStateTaxInputsPreviewClient.tsx`), guarded by `process.env.NODE_ENV !== "development"` → `notFound()` (404 in production), covering `TX`, `SC`, `IN`, `PA`, `NY`, multi-state applicability, tier gating, and 2026→2027 rollover reconfirmation without computing or exposing unauthorized tax results.

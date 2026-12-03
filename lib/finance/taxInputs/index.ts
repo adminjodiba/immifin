@@ -60,3 +60,14 @@ export {
   type ResolvedApplicableStateInputs,
   type ResolvedStateSpecificInputField,
 } from "./resolveApplicableInputs";
+
+export {
+  draftToStateSpecificInputBundle,
+  EMPTY_STATE_SPECIFIC_INPUT_DRAFT,
+  hasPopulatedStateSpecificDraft,
+  stateSpecificInputBundleToDraft,
+  stateSpecificInputFieldErrorKey,
+  type DraftToBundleContext,
+  type DraftToBundleResult,
+  type StateSpecificInputDraft,
+} from "./draft";

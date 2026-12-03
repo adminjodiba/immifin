@@ -1,0 +1,274 @@
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  color: #08183d;
+}
+
+.devBanner {
+  border: 1px solid #fdba74;
+  border-radius: 10px;
+  background: #fff7ed;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  color: #9a3412;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.devBanner strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.84rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.header p {
+  margin: 0.25rem 0 0;
+  color: #587096;
+  font-size: 0.84rem;
+}
+
+.backLink {
+  color: #0868e9;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.presetButton {
+  border: 1px solid #c4d4eb;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.42rem 0.8rem;
+  color: #08183d;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.presetButton:hover,
+.presetButton:focus-visible {
+  border-color: #096cf2;
+  color: #096cf2;
+}
+
+.presetButtonActive {
+  border-color: #096cf2;
+  background: #096cf2;
+  color: #fff;
+}
+
+.presetButtonActive:hover,
+.presetButtonActive:focus-visible {
+  color: #fff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  border: 1px solid #dce7f5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 30px -28px #0c234d;
+  padding: 1.1rem;
+}
+
+.card h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.chip {
+  border: 1px solid #c4d4eb;
+  border-radius: 6px;
+  background: #f8fbff;
+  padding: 0.3rem 0.6rem;
+  color: #29446e;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chipActive {
+  border-color: #1559b7;
+  background: #edf4ff;
+  color: #1559b7;
+}
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.controlField {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.controlField span {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.controlField input,
+.controlField select {
+  width: 100%;
+  min-height: 2.3rem;
+  border: 1px solid #c4d4eb;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0.42rem 0.6rem;
+  color: #0a193a;
+  font: inherit;
+}
+
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.actionButton {
+  border: 1px solid #bdcfe8;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0.45rem 0.75rem;
+  color: #0b1b3a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actionButton:hover {
+  border-color: #096cf2;
+  color: #096cf2;
+}
+
+.sectionDivider {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e7eef7;
+}
+
+.emptyState {
+  margin-top: 0.5rem;
+  border: 1px solid #dce7f5;
+  border-radius: 8px;
+  background: #f8fbff;
+  padding: 0.7rem 0.8rem;
+  color: #526a91;
+  font-size: 0.76rem;
+  line-height: 1.42;
+}
+
+.scBlockerNotice {
+  margin-top: 0.75rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  padding: 0.65rem 0.8rem;
+  color: #991b1b;
+  font-size: 0.74rem;
+  line-height: 1.42;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 0.22rem 0.6rem;
+  color: #991b1b;
+  font-size: 0.68rem;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.metaList {
+  margin: 0 0 0.85rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+}
+
+.metaList div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid #eef3fa;
+  padding-bottom: 0.35rem;
+}
+
+.metaList dt {
+  color: #587096;
+  font-weight: 600;
+}
+
+.metaList dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}
+
+.jsonPre {
+  margin: 0.35rem 0 0;
+  border: 1px solid #dce7f5;
+  border-radius: 8px;
+  background: #0b1730;
+  color: #e6eefc;
+  padding: 0.75rem;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  overflow-x: auto;
+}
