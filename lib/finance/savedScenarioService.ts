@@ -185,6 +185,7 @@ function toCalculationInput(input: TakeHomePaySavingsScenarioInput) {
     fullYearResidentConfirmed: input.fullYearResidentConfirmed,
     earner1EmploymentClassification: input.earner1EmploymentClassification,
     earner2EmploymentClassification: input.earner2EmploymentClassification,
+    stateSpecificInputs: input.stateSpecificInputs,
   };
 }
 

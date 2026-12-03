@@ -3,6 +3,14 @@ import { compareTaxRulesetProvenance } from "@/lib/finance/rulesetVersioning";
 import { calculateTakeHomePay } from "@/lib/finance/takeHomePay/calculate";
 import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
 import { FILING_STATUSES, type FilingStatus, type TakeHomePayInput, type TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
+import {
+  parseStateSpecificInputBundleStructure,
+  pruneNonApplicableStateSpecificInputs,
+  stripTimeSensitiveInputsOnTaxYearChange,
+  validateStateSpecificInputsForTier,
+  type StateSpecificInputBundle,
+  type StateSpecificInputKey,
+} from "@/lib/finance/taxInputs";
 import type { SubscriptionTier } from "@/lib/subscription/tiers";
 
 export const TAKE_HOME_PAY_SAVINGS_CALCULATOR_KEY = "take-home-pay-savings";
@@ -114,6 +122,7 @@ export type TakeHomePaySavingsScenarioInput = {
   fullYearResidentConfirmed?: boolean;
   earner1EmploymentClassification?: "PRIVATE_SECTOR_W2" | "FEDERAL_GOVERNMENT_W2" | "STATE_OR_LOCAL_GOVERNMENT_W2" | "OTHER_OR_UNKNOWN";
   earner2EmploymentClassification?: "PRIVATE_SECTOR_W2" | "FEDERAL_GOVERNMENT_W2" | "STATE_OR_LOCAL_GOVERNMENT_W2" | "OTHER_OR_UNKNOWN";
+  stateSpecificInputs?: StateSpecificInputBundle;
 };
 
 export type TakeHomePaySavingsScenarioCalculation = {
@@ -232,7 +241,7 @@ export function parseTakeHomePaySavingsScenarioInputStructure(
     "monthlyHousingCents",
     "monthlyLivingExpensesCents",
     "expenseBreakdownCents",
-    "qualifyingChildrenUnder17", "otherQualifyingDependents", "dependentCreditEligibility", "residenceZipCode", "residenceCounty", "residenceCity", "workStateCode", "fullYearResidentConfirmed", "earner1EmploymentClassification", "earner2EmploymentClassification",
+    "qualifyingChildrenUnder17", "otherQualifyingDependents", "dependentCreditEligibility", "residenceZipCode", "residenceCounty", "residenceCity", "workStateCode", "fullYearResidentConfirmed", "earner1EmploymentClassification", "earner2EmploymentClassification", "stateSpecificInputs",
   ]);
   if (Object.keys(value).some((key) => !allowedKeys.has(key))) {
     return { ok: false, error: "Scenario inputs are invalid." };
@@ -268,6 +277,26 @@ export function parseTakeHomePaySavingsScenarioInputStructure(
     return { ok: false, error: "Scenario expense inputs are inconsistent." };
   }
 
+  const qualifyingChildrenUnder17 = isNonNegativeSafeInteger(value.qualifyingChildrenUnder17)
+    ? value.qualifyingChildrenUnder17
+    : undefined;
+  const otherQualifyingDependents = isNonNegativeSafeInteger(value.otherQualifyingDependents)
+    ? value.otherQualifyingDependents
+    : undefined;
+  const earnerWagesCents =
+    earner2AnnualW2IncomeCents === null
+      ? [earner1AnnualW2IncomeCents]
+      : [earner1AnnualW2IncomeCents, earner2AnnualW2IncomeCents];
+  const parsedStateInputs = parseStateSpecificInputBundleStructure(value.stateSpecificInputs, {
+    earnerCount: earnerWagesCents.length,
+    qualifyingDependentCount: (qualifyingChildrenUnder17 ?? 0) + (otherQualifyingDependents ?? 0),
+    qualifyingChildCount: qualifyingChildrenUnder17 ?? 0,
+    earnerWagesCents,
+  });
+  if (!parsedStateInputs.ok) {
+    return { ok: false, error: parsedStateInputs.error };
+  }
+
   const input: TakeHomePaySavingsScenarioInput = {
     taxYear,
     filingStatus: value.filingStatus,
@@ -277,8 +306,8 @@ export function parseTakeHomePaySavingsScenarioInputStructure(
     monthlyHousingCents,
     monthlyLivingExpensesCents,
     expenseBreakdownCents,
-    ...(isNonNegativeSafeInteger(value.qualifyingChildrenUnder17) ? { qualifyingChildrenUnder17: value.qualifyingChildrenUnder17 } : {}),
-    ...(isNonNegativeSafeInteger(value.otherQualifyingDependents) ? { otherQualifyingDependents: value.otherQualifyingDependents } : {}),
+    ...(qualifyingChildrenUnder17 !== undefined ? { qualifyingChildrenUnder17 } : {}),
+    ...(otherQualifyingDependents !== undefined ? { otherQualifyingDependents } : {}),
     ...(value.dependentCreditEligibility === "CONFIRMED_ELIGIBLE" || value.dependentCreditEligibility === "CONFIRMED_NONE" || value.dependentCreditEligibility === "UNKNOWN" ? { dependentCreditEligibility: value.dependentCreditEligibility } : {}),
     ...(typeof value.residenceZipCode === "string" ? { residenceZipCode: value.residenceZipCode.trim() } : {}),
     ...(typeof value.residenceCounty === "string" ? { residenceCounty: value.residenceCounty.trim() } : {}),
@@ -287,6 +316,7 @@ export function parseTakeHomePaySavingsScenarioInputStructure(
     ...(typeof value.fullYearResidentConfirmed === "boolean" ? { fullYearResidentConfirmed: value.fullYearResidentConfirmed } : {}),
     ...(typeof value.earner1EmploymentClassification === "string" ? { earner1EmploymentClassification: value.earner1EmploymentClassification as TakeHomePaySavingsScenarioInput["earner1EmploymentClassification"] } : {}),
     ...(typeof value.earner2EmploymentClassification === "string" ? { earner2EmploymentClassification: value.earner2EmploymentClassification as TakeHomePaySavingsScenarioInput["earner2EmploymentClassification"] } : {}),
+    ...(parsedStateInputs.bundle ? { stateSpecificInputs: parsedStateInputs.bundle } : {}),
   };
 
   return { ok: true, input };
@@ -295,10 +325,41 @@ export function parseTakeHomePaySavingsScenarioInputStructure(
 export function validateTakeHomePaySavingsScenarioInput(
   value: unknown,
   boundRuleset?: BoundTaxRulesetForScenario | null,
+  options?: Readonly<{ tier?: SubscriptionTier }>,
 ): { ok: true; input: TakeHomePaySavingsScenarioInput; calculation: TakeHomePaySavingsScenarioCalculation; taxRulesetId: string | null } | { ok: false; error: string } {
   const parsed = parseTakeHomePaySavingsScenarioInputStructure(value);
   if (!parsed.ok) return parsed;
-  const { input } = parsed;
+  let { input } = parsed;
+
+  if (options?.tier !== undefined && input.stateSpecificInputs !== undefined) {
+    const tierCheck = validateStateSpecificInputsForTier(input.stateSpecificInputs, options.tier);
+    if (!tierCheck.ok) return { ok: false, error: tierCheck.error };
+  }
+
+  if (
+    input.stateSpecificInputs?.confirmedForTaxYear !== undefined &&
+    input.stateSpecificInputs.confirmedForTaxYear !== input.taxYear
+  ) {
+    return {
+      ok: false,
+      error: `Time-sensitive state-specific tax inputs were confirmed for tax year ${input.stateSpecificInputs.confirmedForTaxYear} and must be reconfirmed for tax year ${input.taxYear}.`,
+    };
+  }
+
+  if (input.stateSpecificInputs !== undefined) {
+    const pruned = pruneNonApplicableStateSpecificInputs(
+      input.stateSpecificInputs,
+      input.stateCode,
+      input.taxYear,
+      boundRuleset?.ruleset.stateIncomeTaxRulesets,
+    );
+    const normalizedBundle = pruned
+      ? { ...pruned, confirmedForTaxYear: input.taxYear }
+      : undefined;
+    const { stateSpecificInputs: _prev, ...restInput } = input;
+    void _prev;
+    input = normalizedBundle ? { ...restInput, stateSpecificInputs: normalizedBundle } : restInput;
+  }
 
   const result = calculateTakeHomePay(
     {
@@ -317,6 +378,7 @@ export function validateTakeHomePaySavingsScenarioInput(
       fullYearResidentConfirmed: input.fullYearResidentConfirmed,
       earner1EmploymentClassification: input.earner1EmploymentClassification,
       earner2EmploymentClassification: input.earner2EmploymentClassification,
+      stateSpecificInputs: input.stateSpecificInputs,
     } satisfies TakeHomePayInput,
     boundRuleset ? { rulesetOverride: boundRuleset.ruleset } : undefined,
   );
@@ -415,7 +477,11 @@ export type SavedScenarioLoadInspection =
       latestTaxYear: number;
       latestVersion: string;
       latestRecalculation:
-        | Readonly<{ available: true; input: TakeHomePaySavingsScenarioInput }>
+        | Readonly<{
+            available: true;
+            input: TakeHomePaySavingsScenarioInput;
+            reconfirmationRequiredKeys?: readonly StateSpecificInputKey[];
+          }>
         | Readonly<{ available: false; reason: string }>;
     }>
   | Readonly<{ status: "invalid"; error: string }>;
@@ -488,9 +554,28 @@ export function inspectSavedScenarioForLoad(
     };
   }
 
+  const isTaxYearChanged = savedTaxYear !== activeRuleset.year;
+  let reconfirmationRequiredKeys: readonly StateSpecificInputKey[] = [];
+  let latestStateSpecificInputs = parsed.input.stateSpecificInputs;
+  if (isTaxYearChanged && parsed.input.stateSpecificInputs) {
+    const rolled = stripTimeSensitiveInputsOnTaxYearChange(
+      activeRuleset.stateIncomeTaxRulesets ?? [],
+      activeRuleset.year,
+      parsed.input.stateSpecificInputs,
+    );
+    reconfirmationRequiredKeys = rolled.clearedKeys;
+    const hasRemainingValues =
+      Boolean(rolled.bundle.household && Object.keys(rolled.bundle.household).length > 0) ||
+      Boolean(rolled.bundle.earners?.some((earner) => Object.keys(earner ?? {}).length > 0));
+    latestStateSpecificInputs = hasRemainingValues ? rolled.bundle : undefined;
+  }
+
+  const { stateSpecificInputs: _originalStateInputs, ...restParsedInput } = parsed.input;
+  void _originalStateInputs;
   const latestInput: TakeHomePaySavingsScenarioInput = {
-    ...parsed.input,
+    ...restParsedInput,
     taxYear: activeRuleset.year,
+    ...(latestStateSpecificInputs ? { stateSpecificInputs: latestStateSpecificInputs } : {}),
   };
   const latestCheck = calculateTakeHomePay(
     {
@@ -516,7 +601,11 @@ export function inspectSavedScenarioForLoad(
     latestVersion: activeRuleset.provenance.version,
     latestRecalculation:
       latestCheck.status === "ok"
-        ? { available: true, input: latestInput }
+        ? {
+            available: true,
+            input: latestInput,
+            ...(reconfirmationRequiredKeys.length > 0 ? { reconfirmationRequiredKeys } : {}),
+          }
         : {
             available: false,
             reason:

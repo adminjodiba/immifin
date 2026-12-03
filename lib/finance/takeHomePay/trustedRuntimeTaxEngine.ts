@@ -78,6 +78,7 @@ export function evaluateTrustedRuntimeTaxComponents(
         earnerWagesCents: context?.earnerWagesCents,
         federalStandardDeductionCents: context?.ruleset?.standardDeductionByStatus[input.filingStatus],
         ordinaryFederalIncomeTaxCents: context?.ordinaryFederalIncomeTaxCents,
+        stateSpecificInputs: input.stateSpecificInputs,
       });
       const source = {
         authority: v2Packet.sourceReference.authority,
@@ -145,7 +146,8 @@ export function evaluateTrustedRuntimeTaxComponents(
           (input.qualifyingChildrenUnder17 ?? 0) + (input.otherQualifyingDependents ?? 0),
         qualifyingChildCount: input.qualifyingChildrenUnder17 ?? 0,
         noUnsupportedPreTaxAdjustmentsConfirmed: true,
-        taxpayerCanBeClaimedAsDependent: false,
+        taxpayerCanBeClaimedAsDependent:
+          input.stateSpecificInputs?.household?.taxpayerCanBeClaimedAsDependent === true,
       });
       stateIncomeTax =
         !profile.finalEstimatedAnnualLiabilityCalculable ||

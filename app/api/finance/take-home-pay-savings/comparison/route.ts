@@ -6,6 +6,7 @@ import { authErrorResponse } from "@/lib/auth/http";
 import { validateTakeHomePaySavingsScenarioInput } from "@/lib/finance/savedScenarios";
 import { calculateSavedScenarioComparison, calculateTakeHomePayComparison } from "@/lib/finance/takeHomePay/comparison";
 import { requireCapability } from "@/lib/subscription/requireCapability";
+import { resolveSubscriptionEntitlement } from "@/lib/subscription/resolveSubscriptionEntitlement";
 
 export const runtime = "nodejs";
 const MAX_BODY_BYTES = 40_000;
@@ -43,8 +44,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ comparison: calculateSavedScenarioComparison(validScenarios, rulesetsByScenarioId) });
     }
     if (Object.keys(record).some((key) => key !== "left" && key !== "right")) throw new AuthError("Comparison request is invalid.", 400);
-    const left = validateTakeHomePaySavingsScenarioInput(record.left);
-    const right = validateTakeHomePaySavingsScenarioInput(record.right);
+    const entitlement = resolveSubscriptionEntitlement({
+      profile: profileWithRelations.profile,
+      subscription: profileWithRelations.subscription,
+      clerkUserId: profileWithRelations.profile.clerk_user_id,
+    });
+    const left = validateTakeHomePaySavingsScenarioInput(record.left, null, { tier: entitlement.tier });
+    const right = validateTakeHomePaySavingsScenarioInput(record.right, null, { tier: entitlement.tier });
     if (!left.ok) throw new AuthError(left.error, 400);
     if (!right.ok) throw new AuthError(right.error, 400);
     return NextResponse.json({ comparison: calculateTakeHomePayComparison(left.input, right.input) });

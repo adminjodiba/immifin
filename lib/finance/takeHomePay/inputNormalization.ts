@@ -1,4 +1,13 @@
 import { dollarsToCents, type MoneyCents } from "@/lib/finance/calculationFoundation";
+export {
+  parseExplicitNonNegativeIntegerInput,
+  parseExplicitNonNegativeMoneyCentsInput,
+  parseExplicitTriStateBooleanInput,
+  parseStateSpecificInputBundleStructure,
+  type ExplicitParsedInput,
+  type ParsedStateSpecificInputBundleResult,
+  type TriStateBooleanInput,
+} from "@/lib/finance/taxInputs/validation";
 
 const ZERO = 0 as MoneyCents;
 

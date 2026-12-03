@@ -1,13 +1,17 @@
 import { dollarsToCents, type MoneyCents } from "@/lib/finance/calculationFoundation";
 import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
 import type { AnnualStateIncomeTaxParameterPacket } from "@/lib/finance/taxRules/types";
-import type {
-  EarnerStateSpecificInputKey,
-  HouseholdStateSpecificInputKey,
-  StateSpecificInputBundle,
-  StateSpecificInputCondition,
-  StateSpecificInputDeclaration,
-  StateSpecificInputKey,
+import type { SubscriptionTier } from "@/lib/subscription/tiers";
+import { STATE_SPECIFIC_INPUT_CATALOG } from "./catalog";
+import {
+  EARNER_STATE_SPECIFIC_INPUT_KEYS,
+  HOUSEHOLD_STATE_SPECIFIC_INPUT_KEYS,
+  type EarnerStateSpecificInputKey,
+  type HouseholdStateSpecificInputKey,
+  type StateSpecificInputBundle,
+  type StateSpecificInputCondition,
+  type StateSpecificInputDeclaration,
+  type StateSpecificInputKey,
 } from "./types";
 
 export type ExplicitParsedInput<T> =
@@ -376,6 +380,9 @@ export function getTimeSensitiveInputsRequiringReconfirmation(
  * Produces a clean rollover bundle when changing tax years (e.g., saved scenario
  * recalculation under a newer tax year): strips all time-sensitive facts marked
  * `reconfirmOnTaxYearChange: true` so prior-year answers are never silently reused.
+ * When V2 packets are absent (e.g., V1 ruleset), falls back to the canonical
+ * catalog's `reconfirmOnTaxYearChangeDefault` so time-sensitive facts are still
+ * safely cleared on cross-year rollovers.
  */
 export function stripTimeSensitiveInputsOnTaxYearChange(
   packets: readonly Pick<AnnualStateIncomeTaxParameterPacket, "taxYear" | "requiredInputs">[],
@@ -391,7 +398,10 @@ export function stripTimeSensitiveInputsOnTaxYearChange(
   if (bundle.confirmedForTaxYear === targetTaxYear) {
     return { bundle, clearedKeys: [] };
   }
-  const clearedKeys = getTimeSensitiveInputsRequiringReconfirmation(packets, targetTaxYear, bundle);
+  const hasTargetPackets = packets.some((packet) => packet.taxYear === targetTaxYear);
+  const clearedKeys = hasTargetPackets
+    ? getTimeSensitiveInputsRequiringReconfirmation(packets, targetTaxYear, bundle)
+    : collectCatalogDefaultTimeSensitiveKeys(bundle);
   const clearedSet = new Set<StateSpecificInputKey>(clearedKeys);
 
   const nextHousehold: Partial<Record<HouseholdStateSpecificInputKey, number | boolean>> = {};
@@ -418,5 +428,280 @@ export function stripTimeSensitiveInputsOnTaxYearChange(
       confirmedForTaxYear: targetTaxYear,
     },
     clearedKeys,
+  };
+}
+
+function collectCatalogDefaultTimeSensitiveKeys(
+  bundle: StateSpecificInputBundle,
+): readonly StateSpecificInputKey[] {
+  const flagged = new Set<StateSpecificInputKey>();
+  for (const key of Object.keys(bundle.household ?? {}) as HouseholdStateSpecificInputKey[]) {
+    if (
+      bundle.household?.[key] !== undefined &&
+      STATE_SPECIFIC_INPUT_CATALOG[key]?.reconfirmOnTaxYearChangeDefault
+    ) {
+      flagged.add(key);
+    }
+  }
+  for (const earner of bundle.earners ?? []) {
+    for (const key of Object.keys(earner ?? {}) as EarnerStateSpecificInputKey[]) {
+      if (
+        earner?.[key] !== undefined &&
+        STATE_SPECIFIC_INPUT_CATALOG[key]?.reconfirmOnTaxYearChangeDefault
+      ) {
+        flagged.add(key);
+      }
+    }
+  }
+  return Array.from(flagged);
+}
+
+const TIER_RANK: Readonly<Record<SubscriptionTier, number>> = {
+  free: 0,
+  pro: 1,
+  power: 2,
+};
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export type ParsedStateSpecificInputBundleResult =
+  | { readonly ok: true; readonly bundle: StateSpecificInputBundle | undefined }
+  | { readonly ok: false; readonly error: string };
+
+/**
+ * Strictly validates and normalizes an untrusted JSON `stateSpecificInputs`
+ * payload (e.g., from saved-scenario or comparison API requests).
+ * Rejects unknown keys, invalid value types, negative/non-integer values,
+ * extra earner slots, out-of-bounds counts, and mutually exclusive per-earner
+ * PA compensation inputs. Never coerces missing values to `0` or `false`.
+ */
+export function parseStateSpecificInputBundleStructure(
+  value: unknown,
+  options: Readonly<{
+    earnerCount: number;
+    qualifyingDependentCount?: number;
+    qualifyingChildCount?: number;
+    earnerWagesCents?: readonly number[];
+  }>,
+): ParsedStateSpecificInputBundleResult {
+  if (value === undefined) return { ok: true, bundle: undefined };
+  if (!isPlainRecord(value)) {
+    return { ok: false, error: "State-specific tax inputs are invalid." };
+  }
+
+  const allowedTopKeys = new Set(["household", "earners", "confirmedForTaxYear"]);
+  if (Object.keys(value).some((key) => !allowedTopKeys.has(key))) {
+    return { ok: false, error: "State-specific tax inputs contain unsupported fields." };
+  }
+
+  let confirmedForTaxYear: number | undefined;
+  if (value.confirmedForTaxYear !== undefined) {
+    if (
+      typeof value.confirmedForTaxYear !== "number" ||
+      !Number.isSafeInteger(value.confirmedForTaxYear) ||
+      value.confirmedForTaxYear < 2000 ||
+      value.confirmedForTaxYear > 9999
+    ) {
+      return { ok: false, error: "State-specific tax input confirmation year is invalid." };
+    }
+    confirmedForTaxYear = value.confirmedForTaxYear;
+  }
+
+  let household: Partial<Record<HouseholdStateSpecificInputKey, number | boolean>> | undefined;
+  if (value.household !== undefined) {
+    if (!isPlainRecord(value.household)) {
+      return { ok: false, error: "Household state-specific tax inputs are invalid." };
+    }
+    const allowedHousehold = new Set<string>(HOUSEHOLD_STATE_SPECIFIC_INPUT_KEYS);
+    const parsedHousehold: Partial<Record<HouseholdStateSpecificInputKey, number | boolean>> = {};
+    for (const [rawKey, rawVal] of Object.entries(value.household)) {
+      if (!allowedHousehold.has(rawKey)) {
+        return { ok: false, error: `Unsupported household state-specific input "${rawKey}".` };
+      }
+      if (rawVal === undefined) continue;
+      const key = rawKey as HouseholdStateSpecificInputKey;
+      const catalog = STATE_SPECIFIC_INPUT_CATALOG[key];
+      if (!validatePrimitiveType(rawVal, catalog.valueType)) {
+        return { ok: false, error: `Invalid value for state-specific input "${key}".` };
+      }
+      parsedHousehold[key] = rawVal as number | boolean;
+    }
+
+    if (
+      typeof parsedHousehold.dependentUnderSixCount === "number" &&
+      options.qualifyingDependentCount !== undefined &&
+      parsedHousehold.dependentUnderSixCount > options.qualifyingDependentCount
+    ) {
+      return {
+        ok: false,
+        error: "Dependents under age 6 cannot exceed total qualifying dependents.",
+      };
+    }
+
+    if (
+      typeof parsedHousehold.firstTimeAdditionalDependentChildCount === "number" &&
+      options.qualifyingChildCount !== undefined &&
+      parsedHousehold.firstTimeAdditionalDependentChildCount > options.qualifyingChildCount
+    ) {
+      return {
+        ok: false,
+        error: "First-time additional dependent children cannot exceed qualifying children.",
+      };
+    }
+
+    if (Object.keys(parsedHousehold).length > 0) {
+      household = parsedHousehold;
+    }
+  }
+
+  let earners: Partial<Record<EarnerStateSpecificInputKey, number | boolean>>[] | undefined;
+  if (value.earners !== undefined) {
+    if (!Array.isArray(value.earners) || value.earners.length > Math.max(1, options.earnerCount)) {
+      return { ok: false, error: "Per-earner state-specific tax inputs are invalid." };
+    }
+    const allowedEarner = new Set<string>(EARNER_STATE_SPECIFIC_INPUT_KEYS);
+    const parsedEarners: Partial<Record<EarnerStateSpecificInputKey, number | boolean>>[] = [];
+    for (let idx = 0; idx < value.earners.length; idx += 1) {
+      const entry = value.earners[idx];
+      if (!isPlainRecord(entry)) {
+        return { ok: false, error: "Per-earner state-specific tax inputs are invalid." };
+      }
+      const parsedEntry: Partial<Record<EarnerStateSpecificInputKey, number | boolean>> = {};
+      for (const [rawKey, rawVal] of Object.entries(entry)) {
+        if (!allowedEarner.has(rawKey)) {
+          return { ok: false, error: `Unsupported per-earner state-specific input "${rawKey}".` };
+        }
+        if (rawVal === undefined) continue;
+        const key = rawKey as EarnerStateSpecificInputKey;
+        const catalog = STATE_SPECIFIC_INPUT_CATALOG[key];
+        if (!validatePrimitiveType(rawVal, catalog.valueType)) {
+          return { ok: false, error: `Invalid value for per-earner input "${key}".` };
+        }
+        parsedEntry[key] = rawVal as number | boolean;
+      }
+
+      if (
+        parsedEntry.paW2Box16CompensationCents !== undefined &&
+        parsedEntry.paSupportedPreTaxHealthDeductionsCents !== undefined
+      ) {
+        return {
+          ok: false,
+          error:
+            "Pennsylvania W-2 Box 16 compensation and pre-tax health deductions cannot both be provided for the same earner.",
+        };
+      }
+
+      if (
+        typeof parsedEntry.paSupportedPreTaxHealthDeductionsCents === "number" &&
+        options.earnerWagesCents?.[idx] !== undefined &&
+        parsedEntry.paSupportedPreTaxHealthDeductionsCents > options.earnerWagesCents[idx]
+      ) {
+        return {
+          ok: false,
+          error:
+            "Pennsylvania pre-tax health deductions cannot exceed that earner's annual W-2 wages.",
+        };
+      }
+
+      parsedEarners.push(parsedEntry);
+    }
+
+    if (parsedEarners.some((entry) => Object.keys(entry).length > 0)) {
+      earners = parsedEarners;
+    }
+  }
+
+  if (!household && !earners) {
+    return { ok: true, bundle: undefined };
+  }
+
+  return {
+    ok: true,
+    bundle: {
+      ...(household ? { household } : {}),
+      ...(earners ? { earners } : {}),
+      ...(confirmedForTaxYear !== undefined ? { confirmedForTaxYear } : {}),
+    },
+  };
+}
+
+/**
+ * Enforces server-side subscription entitlement boundaries on supplied
+ * `stateSpecificInputs` so a lower-tier request cannot inject gated inputs.
+ */
+export function validateStateSpecificInputsForTier(
+  bundle: StateSpecificInputBundle | undefined,
+  tier: SubscriptionTier,
+): { readonly ok: true } | { readonly ok: false; readonly error: string } {
+  if (!bundle) return { ok: true };
+  for (const key of Object.keys(bundle.household ?? {}) as HouseholdStateSpecificInputKey[]) {
+    if (bundle.household?.[key] === undefined) continue;
+    const required = STATE_SPECIFIC_INPUT_CATALOG[key].requiredEntitlement;
+    if (TIER_RANK[tier] < TIER_RANK[required]) {
+      return { ok: false, error: `State-specific tax input "${key}" requires ${required}.` };
+    }
+  }
+  for (const earner of bundle.earners ?? []) {
+    for (const key of Object.keys(earner ?? {}) as EarnerStateSpecificInputKey[]) {
+      if (earner?.[key] === undefined) continue;
+      const required = STATE_SPECIFIC_INPUT_CATALOG[key].requiredEntitlement;
+      if (TIER_RANK[tier] < TIER_RANK[required]) {
+        return { ok: false, error: `State-specific tax input "${key}" requires ${required}.` };
+      }
+    }
+  }
+  return { ok: true };
+}
+
+/**
+ * When V2 packets for `taxYear` are available, prunes any keys in `bundle`
+ * that are not declared for `stateCode`, preventing stale cross-state keys
+ * from being saved when a user switches states. Preserves the bundle untouched
+ * when no V2 packet exists for `stateCode` + `taxYear`.
+ */
+export function pruneNonApplicableStateSpecificInputs(
+  bundle: StateSpecificInputBundle | undefined,
+  stateCode: string,
+  taxYear: number,
+  packets?: readonly Pick<AnnualStateIncomeTaxParameterPacket, "stateCode" | "taxYear" | "requiredInputs">[],
+): StateSpecificInputBundle | undefined {
+  if (!bundle) return undefined;
+  if (!packets?.length) return bundle;
+  const normalized = stateCode.trim().toUpperCase();
+  const packet = packets.find(
+    (candidate) => candidate.stateCode === normalized && candidate.taxYear === taxYear,
+  );
+  if (!packet) return bundle;
+
+  const allowedKeys = new Set<StateSpecificInputKey>(
+    (packet.requiredInputs ?? []).map((decl) => decl.key),
+  );
+  const nextHousehold: Partial<Record<HouseholdStateSpecificInputKey, number | boolean>> = {};
+  for (const [rawKey, rawVal] of Object.entries(bundle.household ?? {})) {
+    const key = rawKey as HouseholdStateSpecificInputKey;
+    if (rawVal !== undefined && allowedKeys.has(key)) nextHousehold[key] = rawVal;
+  }
+
+  const nextEarners = bundle.earners?.map((earner) => {
+    const kept: Partial<Record<EarnerStateSpecificInputKey, number | boolean>> = {};
+    for (const [rawKey, rawVal] of Object.entries(earner ?? {})) {
+      const key = rawKey as EarnerStateSpecificInputKey;
+      if (rawVal !== undefined && allowedKeys.has(key)) kept[key] = rawVal;
+    }
+    return kept;
+  });
+
+  const hasHousehold = Object.keys(nextHousehold).length > 0;
+  const hasEarners = Boolean(nextEarners?.some((e) => Object.keys(e).length > 0));
+  if (!hasHousehold && !hasEarners) return undefined;
+
+  return {
+    ...(hasHousehold ? { household: nextHousehold } : {}),
+    ...(hasEarners ? { earners: nextEarners } : {}),
+    ...(bundle.confirmedForTaxYear !== undefined
+      ? { confirmedForTaxYear: bundle.confirmedForTaxYear }
+      : {}),
   };
 }

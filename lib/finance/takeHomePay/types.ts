@@ -1,4 +1,5 @@
 import type { CalculationRulesetProvenance, MoneyCents } from "@/lib/finance/calculationFoundation";
+import type { StateSpecificInputBundle } from "@/lib/finance/taxInputs/types";
 import type { AnnualStateIncomeTaxParameterPacket } from "@/lib/finance/taxRules/types";
 
 export const FILING_STATUSES = [
@@ -62,6 +63,7 @@ export type TakeHomePayInput = {
   readonly fullYearResidentConfirmed?: boolean;
   readonly earner1EmploymentClassification?: W2EmploymentClassification;
   readonly earner2EmploymentClassification?: W2EmploymentClassification;
+  readonly stateSpecificInputs?: StateSpecificInputBundle;
 };
 
 export type TakeHomePayBreakdown = {

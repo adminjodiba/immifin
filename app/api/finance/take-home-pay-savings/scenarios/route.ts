@@ -11,6 +11,7 @@ import {
   validateScenarioName,
   validateTakeHomePaySavingsScenarioInput,
 } from "@/lib/finance/savedScenarios";
+import { validateStateSpecificInputsForTier } from "@/lib/finance/taxInputs";
 import { requireCapability } from "@/lib/subscription/requireCapability";
 import { resolveSubscriptionEntitlement } from "@/lib/subscription/resolveSubscriptionEntitlement";
 
@@ -73,6 +74,8 @@ export async function POST(request: Request) {
     const scenario = validateTakeHomePaySavingsScenarioInput(record.input, boundRuleset);
     if (!scenario.ok) throw new AuthError(scenario.error, 400);
     const user = await requireScenarioUser();
+    const tierCheck = validateStateSpecificInputsForTier(scenario.input.stateSpecificInputs, user.tier);
+    if (!tierCheck.ok) throw new AuthError(tierCheck.error, 403);
     const saved = await createSavedScenario({
       profileId: user.profileId,
       tier: user.tier,

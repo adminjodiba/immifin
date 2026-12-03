@@ -9,6 +9,7 @@ import {
   type MoneyCents,
 } from "@/lib/finance/calculationFoundation";
 import { getWageTaxJurisdictionAvailability } from "./jurisdictions";
+import { parseStateSpecificInputBundleStructure } from "./inputNormalization";
 import { getTakeHomePayRuleset } from "./rulesets";
 import type { ProgressiveBracket, TakeHomePayBreakdown, TakeHomePayInput, TakeHomeTaxRuleset } from "./types";
 import { aggregateTaxCoverage } from "@/lib/finance/taxEngine2026/coverage";
@@ -127,19 +128,59 @@ function buildTaxEngineInput(input: TakeHomePayInput, householdIncome: MoneyCent
   const residenceStateCode = asStateCode(input.stateCode);
   if (!residenceStateCode) return null;
   const workStateCode = input.workStateCode ? asStateCode(input.workStateCode) ?? undefined : undefined;
+  const earnerFactsFor = (index: number): Record<string, number | boolean | string> | undefined => {
+    const entry = input.stateSpecificInputs?.earners?.[index];
+    if (!entry) return undefined;
+    const mapped: Record<string, number | boolean | string> = {};
+    if (typeof entry.paW2Box16CompensationCents === "number") {
+      mapped["PA-2026-w2Box16CompensationCents"] = entry.paW2Box16CompensationCents;
+    }
+    if (typeof entry.paSupportedPreTaxHealthDeductionsCents === "number") {
+      mapped["PA-2026-supportedPreTaxHealthAndBenefitDeductionsCents"] =
+        entry.paSupportedPreTaxHealthDeductionsCents;
+    }
+    return Object.keys(mapped).length > 0 ? mapped : undefined;
+  };
+  const earner1Facts = earnerFactsFor(0);
+  const earner2Facts = earnerFactsFor(1);
   const earners = [
-    { id: "earner-1", annualW2WagesCents: input.earner1AnnualW2IncomeCents, workStateCode, employment: { classification: input.earner1EmploymentClassification ?? "OTHER_OR_UNKNOWN" } },
-    ...(input.earner2AnnualW2IncomeCents === undefined ? [] : [{ id: "earner-2", annualW2WagesCents: earner2, workStateCode, employment: { classification: input.earner2EmploymentClassification ?? "OTHER_OR_UNKNOWN" } }]),
+    {
+      id: "earner-1",
+      annualW2WagesCents: input.earner1AnnualW2IncomeCents,
+      workStateCode,
+      ...(earner1Facts ? { stateSpecificFacts: earner1Facts } : {}),
+      employment: { classification: input.earner1EmploymentClassification ?? "OTHER_OR_UNKNOWN" },
+    },
+    ...(input.earner2AnnualW2IncomeCents === undefined
+      ? []
+      : [
+          {
+            id: "earner-2",
+            annualW2WagesCents: earner2,
+            workStateCode,
+            ...(earner2Facts ? { stateSpecificFacts: earner2Facts } : {}),
+            employment: { classification: input.earner2EmploymentClassification ?? "OTHER_OR_UNKNOWN" },
+          },
+        ]),
   ];
+  const householdFacts: Record<string, number | boolean | string> = {
+    ...(input.fullYearResidentConfirmed ? { [`${residenceStateCode}-2026-residency`]: "FULL_YEAR_RESIDENT" } : {}),
+  };
+  const firstTimeChild = input.stateSpecificInputs?.household?.firstTimeAdditionalDependentChildCount;
+  if (typeof firstTimeChild === "number") {
+    householdFacts["IN-2026-firstTimeAdditionalDependentChildCount"] = firstTimeChild;
+  }
+  const underSix = input.stateSpecificInputs?.household?.dependentUnderSixCount;
+  if (typeof underSix === "number") {
+    householdFacts["SC-2026-dependentUnderSixCount"] = underSix;
+  }
   return {
     taxYear: 2026,
     filingStatus: input.filingStatus,
     earners,
     geography: { residenceStateCode, workStateCode, zipCode: input.residenceZipCode || undefined, county: input.residenceCounty || undefined, city: input.residenceCity || undefined },
     federalIncome: { adjustedGrossIncomeCents: householdIncome, taxableIncomeCents: taxableIncome },
-    householdStateSpecificFacts: {
-      ...(input.fullYearResidentConfirmed ? { [`${residenceStateCode}-2026-residency`]: "FULL_YEAR_RESIDENT" } : {}),
-    },
+    householdStateSpecificFacts: householdFacts,
   };
 }
 
@@ -178,6 +219,23 @@ export function calculateTakeHomePayWithTrustedAuthorizationProvider(
     nonNegative(input.earner2AnnualW2IncomeCents, "earner2AnnualW2IncomeCents");
     nonNegative(input.monthlyHousingCents, "monthlyHousingCents");
     nonNegative(input.monthlyLivingExpensesCents, "monthlyLivingExpensesCents");
+    if (input.stateSpecificInputs !== undefined) {
+      const earnerWages =
+        input.earner2AnnualW2IncomeCents === undefined
+          ? [input.earner1AnnualW2IncomeCents]
+          : [input.earner1AnnualW2IncomeCents, input.earner2AnnualW2IncomeCents];
+      const totalDeps =
+        (input.qualifyingChildrenUnder17 ?? 0) + (input.otherQualifyingDependents ?? 0);
+      const parsedBundle = parseStateSpecificInputBundleStructure(input.stateSpecificInputs, {
+        earnerCount: earnerWages.length,
+        qualifyingDependentCount: totalDeps,
+        qualifyingChildCount: input.qualifyingChildrenUnder17 ?? 0,
+        earnerWagesCents: earnerWages,
+      });
+      if (!parsedBundle.ok) {
+        return unsupportedCalculation("stateSpecificInputs", parsedBundle.error, metadata);
+      }
+    }
     const earner2 = input.earner2AnnualW2IncomeCents ?? ZERO;
     const householdIncome = valueOrThrow(addCents(input.earner1AnnualW2IncomeCents, earner2));
     const taxableIncome = Math.max(0, householdIncome - ruleset.standardDeductionByStatus[input.filingStatus]) as MoneyCents;
