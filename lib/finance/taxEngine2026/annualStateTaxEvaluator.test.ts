@@ -480,4 +480,363 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
     assert.equal(mismatch.calculable, false);
     assert.deepEqual(mismatch.missingFactKeys, ["taxYear"]);
   });
+
+  it("FIN-01-TAX-015A: reconciles Arizona 2026 nonrefundable dependent credit across all statutory boundaries with exact-cent evaluator parity", () => {
+    const azPacket = getPacket("AZ");
+    assert.equal(azPacket.runtimeAuthorization, "NOT_AUTHORIZED");
+    assert.equal(azPacket.reviewerAttested, false);
+
+    type AzScenario = Readonly<{
+      label: string;
+      status: FilingStatus;
+      agiCents: MoneyCents;
+      under17: number;
+      otherDeps: number;
+      expectedTaxableCents: MoneyCents;
+      expectedTaxBeforeCreditsCents: MoneyCents;
+      expectedCreditCents: MoneyCents;
+      expectedFinalTaxCents: MoneyCents;
+    }>;
+
+    const scenarios: readonly AzScenario[] = [
+      // 1. Zero dependents (below threshold) -> $0 credit
+      {
+        label: "Single $100k, 0 dependents",
+        status: "single",
+        agiCents: dollars(100_000),
+        under17: 0,
+        otherDeps: 0,
+        expectedTaxableCents: dollars(83_900),
+        expectedTaxBeforeCreditsCents: dollars(2_097.5),
+        expectedCreditCents: cents(0),
+        expectedFinalTaxCents: dollars(2_097.5),
+      },
+      // 2. Under-17 dependents only ($125 each under H.B. 4168)
+      {
+        label: "Single $100k, 2 under-17 dependents",
+        status: "single",
+        agiCents: dollars(100_000),
+        under17: 2,
+        otherDeps: 0,
+        expectedTaxableCents: dollars(83_900),
+        expectedTaxBeforeCreditsCents: dollars(2_097.5),
+        expectedCreditCents: dollars(250),
+        expectedFinalTaxCents: dollars(1_847.5),
+      },
+      // 3. Age 17+ dependents only ($25 each)
+      {
+        label: "Single $100k, 2 age-17+ dependents",
+        status: "single",
+        agiCents: dollars(100_000),
+        under17: 0,
+        otherDeps: 2,
+        expectedTaxableCents: dollars(83_900),
+        expectedTaxBeforeCreditsCents: dollars(2_097.5),
+        expectedCreditCents: dollars(50),
+        expectedFinalTaxCents: dollars(2_047.5),
+      },
+      // 4. Mixed household (MFJ $150k, 2 under-17 + 1 age-17+)
+      {
+        label: "MFJ $150k, 2 under-17 + 1 age-17+",
+        status: "marriedFilingJointly",
+        agiCents: dollars(150_000),
+        under17: 2,
+        otherDeps: 1,
+        expectedTaxableCents: dollars(117_800),
+        expectedTaxBeforeCreditsCents: dollars(2_945),
+        expectedCreditCents: dollars(275),
+        expectedFinalTaxCents: dollars(2_670),
+      },
+      // 5. Exact threshold boundary ($200,000.00 Single / MFS / HOH -> 0% reduction -> 100% credit)
+      {
+        label: "Single exact $200,000.00 threshold, 1 under-17 + 1 age-17+",
+        status: "single",
+        agiCents: dollars(200_000),
+        under17: 1,
+        otherDeps: 1,
+        expectedTaxableCents: dollars(183_900),
+        expectedTaxBeforeCreditsCents: dollars(4_597.5),
+        expectedCreditCents: dollars(150),
+        expectedFinalTaxCents: dollars(4_447.5),
+      },
+      {
+        label: "HOH exact $200,000.00 threshold, 1 under-17 + 1 age-17+",
+        status: "headOfHousehold",
+        agiCents: dollars(200_000),
+        under17: 1,
+        otherDeps: 1,
+        expectedTaxableCents: dollars(175_850),
+        expectedTaxBeforeCreditsCents: dollars(4_396.25),
+        expectedCreditCents: dollars(150),
+        expectedFinalTaxCents: dollars(4_246.25),
+      },
+      {
+        label: "MFS exact $200,000.00 threshold, 1 under-17",
+        status: "marriedFilingSeparately",
+        agiCents: dollars(200_000),
+        under17: 1,
+        otherDeps: 0,
+        expectedTaxableCents: dollars(183_900),
+        expectedTaxBeforeCreditsCents: dollars(4_597.5),
+        expectedCreditCents: dollars(125),
+        expectedFinalTaxCents: dollars(4_472.5),
+      },
+      // 6. First cent over threshold ($200,000.01 -> fraction of $1,000 -> 1 step = 5% reduction -> 95% credit)
+      {
+        label: "Single $200,000.01 (first cent over threshold), 1 under-17 + 1 age-17+",
+        status: "single",
+        agiCents: cents(20_000_001),
+        under17: 1,
+        otherDeps: 1,
+        expectedTaxableCents: cents(18_390_001),
+        expectedTaxBeforeCreditsCents: cents(459_750),
+        expectedCreditCents: dollars(142.5), // $118.75 + $23.75
+        expectedFinalTaxCents: cents(459_750 - 14_250),
+      },
+      // 7. Exact $201,000.00 -> still 1 step (95% credit)
+      {
+        label: "Single $201,000.00 (end of step 1), 1 under-17 + 1 age-17+",
+        status: "single",
+        agiCents: dollars(201_000),
+        under17: 1,
+        otherDeps: 1,
+        expectedTaxableCents: dollars(184_900),
+        expectedTaxBeforeCreditsCents: dollars(4_622.5),
+        expectedCreditCents: dollars(142.5),
+        expectedFinalTaxCents: dollars(4_480),
+      },
+      // 8. Mid-phaseout ($210,000 Single -> 10 steps = 50% credit)
+      {
+        label: "Single $210,000.00 (50% phaseout), 1 under-17 + 1 age-17+",
+        status: "single",
+        agiCents: dollars(210_000),
+        under17: 1,
+        otherDeps: 1,
+        expectedTaxableCents: dollars(193_900),
+        expectedTaxBeforeCreditsCents: dollars(4_847.5),
+        expectedCreditCents: dollars(75), // $62.50 + $12.50
+        expectedFinalTaxCents: dollars(4_772.5),
+      },
+      // 9. Last positive step ($219,000.00 Single -> 19 steps = 5% credit)
+      {
+        label: "Single $219,000.00 (step 19, 5% credit), 1 under-17 + 1 age-17+",
+        status: "single",
+        agiCents: dollars(219_000),
+        under17: 1,
+        otherDeps: 1,
+        expectedTaxableCents: dollars(202_900),
+        expectedTaxBeforeCreditsCents: dollars(5_072.5),
+        expectedCreditCents: dollars(7.5), // $6.25 + $1.25
+        expectedFinalTaxCents: dollars(5_065),
+      },
+      // 10. Exact full phaseout ($219,000.01 Single -> 20 steps = 100% reduction -> $0)
+      {
+        label: "Single $219,000.01 (step 20, fully phased out), 1 under-17 + 1 age-17+",
+        status: "single",
+        agiCents: cents(21_900_001),
+        under17: 1,
+        otherDeps: 1,
+        expectedTaxableCents: cents(20_290_001),
+        expectedTaxBeforeCreditsCents: cents(507_250),
+        expectedCreditCents: cents(0),
+        expectedFinalTaxCents: cents(507_250),
+      },
+      // 11. MFJ thresholds: exact $400,000 (100%), $400,000.01 (95%), $419,000 (5%), $419,000.01 (0%)
+      {
+        label: "MFJ exact $400,000.00 threshold, 2 under-17 + 1 age-17+",
+        status: "marriedFilingJointly",
+        agiCents: dollars(400_000),
+        under17: 2,
+        otherDeps: 1,
+        expectedTaxableCents: dollars(367_800),
+        expectedTaxBeforeCreditsCents: dollars(9_195),
+        expectedCreditCents: dollars(275),
+        expectedFinalTaxCents: dollars(8_920),
+      },
+      {
+        label: "MFJ $400,000.01 (step 1, 95% credit), 2 under-17 + 1 age-17+",
+        status: "marriedFilingJointly",
+        agiCents: cents(40_000_001),
+        under17: 2,
+        otherDeps: 1,
+        expectedTaxableCents: cents(36_780_001),
+        expectedTaxBeforeCreditsCents: cents(919_500),
+        expectedCreditCents: dollars(261.25), // 2 * $118.75 + $23.75
+        expectedFinalTaxCents: cents(919_500 - 26_125),
+      },
+      {
+        label: "MFJ $419,000.00 (step 19, 5% credit), 2 under-17 + 1 age-17+",
+        status: "marriedFilingJointly",
+        agiCents: dollars(419_000),
+        under17: 2,
+        otherDeps: 1,
+        expectedTaxableCents: dollars(386_800),
+        expectedTaxBeforeCreditsCents: dollars(9_670),
+        expectedCreditCents: dollars(13.75), // 2 * $6.25 + $1.25
+        expectedFinalTaxCents: dollars(9_656.25),
+      },
+      {
+        label: "MFJ $419,000.01 (step 20, fully phased out), 2 under-17 + 1 age-17+",
+        status: "marriedFilingJointly",
+        agiCents: cents(41_900_001),
+        under17: 2,
+        otherDeps: 1,
+        expectedTaxableCents: cents(38_680_001),
+        expectedTaxBeforeCreditsCents: cents(967_000),
+        expectedCreditCents: cents(0),
+        expectedFinalTaxCents: cents(967_000),
+      },
+      // 12. Nonrefundability floor (low-tax household: $17,000 Single -> $900 taxable -> $22.50 gross tax, $250 raw credit -> capped at $22.50, $0 final tax)
+      {
+        label: "Single $17,000 low-tax nonrefundable cap, 2 under-17",
+        status: "single",
+        agiCents: dollars(17_000),
+        under17: 2,
+        otherDeps: 0,
+        expectedTaxableCents: dollars(900),
+        expectedTaxBeforeCreditsCents: dollars(22.5),
+        expectedCreditCents: dollars(22.5),
+        expectedFinalTaxCents: cents(0),
+      },
+      // 13. Zero taxable income ($15,000 Single -> $0 tax, $0 applied credit, never negative)
+      {
+        label: "Single $15,000 zero-tax nonrefundable cap, 1 under-17",
+        status: "single",
+        agiCents: dollars(15_000),
+        under17: 1,
+        otherDeps: 0,
+        expectedTaxableCents: cents(0),
+        expectedTaxBeforeCreditsCents: cents(0),
+        expectedCreditCents: cents(0),
+        expectedFinalTaxCents: cents(0),
+      },
+    ];
+
+    for (const sc of scenarios) {
+      const totalDeps = sc.under17 + sc.otherDeps;
+      const evaluated = evaluateAnnualStateIncomeTaxFromPacket(azPacket, {
+        taxYear: 2026,
+        filingStatus: sc.status,
+        federalAgiCents: sc.agiCents,
+        federalTaxableIncomeCents: sc.expectedTaxableCents,
+        w2GrossWagesCents: sc.agiCents,
+        qualifyingDependentCount: totalDeps,
+        qualifyingChildCount: sc.under17,
+        fullYearResidentConfirmed: true,
+      });
+
+      assert.equal(evaluated.calculable, true, `${sc.label}: V2 evaluator must be calculable`);
+      assert.equal(evaluated.taxableIncomeCents, sc.expectedTaxableCents, `${sc.label}: taxable`);
+      assert.equal(evaluated.taxBeforeCreditsCents, sc.expectedTaxBeforeCreditsCents, `${sc.label}: taxBeforeCredits`);
+      assert.equal(evaluated.nonrefundableCreditsCents, sc.expectedCreditCents, `${sc.label}: nonrefundableCredits`);
+      assert.equal(evaluated.estimatedTaxAfterCreditsCents, sc.expectedFinalTaxCents, `${sc.label}: estimatedTaxAfterCredits`);
+
+      const legacy = estimateStandardW2StateIncomeTax2026(
+        "AZ",
+        {
+          taxYear: 2026,
+          filingStatus: sc.status,
+          geography: { residenceStateCode: "AZ" },
+          earners: [{ id: "one", annualW2WagesCents: sc.agiCents }],
+          householdStateSpecificFacts: {
+            "AZ-2026-residency": "FULL_YEAR_RESIDENT",
+            ...(totalDeps > 0 ? { "AZ-2026-dependentUnderSeventeenCount": sc.under17 } : {}),
+          },
+        },
+        {
+          qualifyingDependentCount: totalDeps,
+          qualifyingChildCount: sc.under17,
+          noUnsupportedPreTaxAdjustmentsConfirmed: true,
+          taxpayerCanBeClaimedAsDependent: false,
+        },
+      );
+
+      assert.equal(legacy.finalEstimatedAnnualLiabilityCalculable, true, `${sc.label}: legacy must be calculable`);
+      assert.equal(evaluated.taxableIncomeCents, legacy.taxableIncomeCents, `${sc.label}: parity taxable`);
+      assert.equal(evaluated.taxBeforeCreditsCents, legacy.taxBeforeCreditsCents, `${sc.label}: parity taxBeforeCredits`);
+      assert.equal(evaluated.nonrefundableCreditsCents, legacy.creditsCents, `${sc.label}: parity credits`);
+      assert.equal(evaluated.estimatedTaxAfterCreditsCents, legacy.annualEstimatedStateIncomeTaxCents, `${sc.label}: parity final tax`);
+    }
+
+    // Strict missing-vs-zero fail-closed guards:
+    // A. Dependents > 0 with omitted qualifyingChildCount at or below $219,000 must fail closed (never silently coerce to 0 or all-under-17)
+    for (const agiCents of [dollars(100_000), dollars(219_000)] as const) {
+      const missingCount = evaluateAnnualStateIncomeTaxFromPacket(azPacket, {
+        taxYear: 2026,
+        filingStatus: "single",
+        federalAgiCents: agiCents,
+        federalTaxableIncomeCents: cents(agiCents - dollars(16_100)),
+        w2GrossWagesCents: agiCents,
+        qualifyingDependentCount: 2,
+        fullYearResidentConfirmed: true,
+      });
+      assert.equal(missingCount.calculable, false);
+      assert.deepEqual(missingCount.missingFactKeys, ["AZ-2026-dependentUnderSeventeenCount"]);
+    }
+
+    // B. Dependents > 0 with omitted qualifyingChildCount ABOVE $219,000 ($219,000.01) or ABOVE $419,000 MFJ resolves cleanly to $0 credit
+    const aboveSingleCeiling = evaluateAnnualStateIncomeTaxFromPacket(azPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: cents(21_900_001),
+      federalTaxableIncomeCents: cents(20_290_001),
+      w2GrossWagesCents: cents(21_900_001),
+      qualifyingDependentCount: 2,
+      fullYearResidentConfirmed: true,
+    });
+    assert.equal(aboveSingleCeiling.calculable, true);
+    assert.equal(aboveSingleCeiling.nonrefundableCreditsCents, cents(0));
+    assert.equal(aboveSingleCeiling.estimatedTaxAfterCreditsCents, cents(507_250));
+
+    // C. Zero dependents with omitted qualifyingChildCount below threshold resolves cleanly to $0 credit
+    const zeroDepsOmittedChild = evaluateAnnualStateIncomeTaxFromPacket(azPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(100_000),
+      federalTaxableIncomeCents: dollars(83_900),
+      w2GrossWagesCents: dollars(100_000),
+      qualifyingDependentCount: 0,
+      fullYearResidentConfirmed: true,
+    });
+    assert.equal(zeroDepsOmittedChild.calculable, true);
+    assert.equal(zeroDepsOmittedChild.nonrefundableCreditsCents, cents(0));
+
+    // D. Out-of-bounds under-17 count (> qualifyingDependentCount) fails closed
+    const outOfBounds = evaluateAnnualStateIncomeTaxFromPacket(azPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(100_000),
+      federalTaxableIncomeCents: dollars(83_900),
+      w2GrossWagesCents: dollars(100_000),
+      qualifyingDependentCount: 1,
+      qualifyingChildCount: 2,
+      fullYearResidentConfirmed: true,
+    });
+    assert.equal(outOfBounds.calculable, false);
+    assert.deepEqual(outOfBounds.missingFactKeys, ["AZ-2026-dependentUnderSeventeenCount"]);
+
+    // E. Year-agnostic parameter verification: synthetic 2027 AZ packet with $150 under-17 / $50 other evaluates purely from packet data
+    const syntheticAz2027: AnnualStateIncomeTaxParameterPacket = {
+      ...azPacket,
+      taxYear: 2027,
+      stateSpecificParameters: {
+        ...azPacket.stateSpecificParameters,
+        dependentCreditUnder17MaxCents: dollars(150),
+        dependentCreditOtherMaxCents: dollars(50),
+      },
+    };
+    const az2027Eval = evaluateAnnualStateIncomeTaxFromPacket(syntheticAz2027, {
+      taxYear: 2027,
+      filingStatus: "single",
+      federalAgiCents: dollars(100_000),
+      federalTaxableIncomeCents: dollars(83_900),
+      w2GrossWagesCents: dollars(100_000),
+      qualifyingDependentCount: 2,
+      qualifyingChildCount: 1,
+      fullYearResidentConfirmed: true,
+    });
+    assert.equal(az2027Eval.calculable, true);
+    assert.equal(az2027Eval.nonrefundableCreditsCents, dollars(200));
+    assert.equal(az2027Eval.estimatedTaxAfterCreditsCents, dollars(1_897.5));
+  });
 });

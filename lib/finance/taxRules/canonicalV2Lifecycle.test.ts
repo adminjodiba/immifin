@@ -220,15 +220,17 @@ describe("FIN-01-ARCH-001 — Complete CanonicalTaxRuleset V2 Lifecycle & Runtim
     const il2027Packet = synthetic2027.stateIncomeTaxRulesets.find((p) => p.stateCode === "IL")!;
     const tx2027Packet = synthetic2027.stateIncomeTaxRulesets.find((p) => p.stateCode === "TX")!;
     const sc2027Packet = synthetic2027.stateIncomeTaxRulesets.find((p) => p.stateCode === "SC")!;
+    const az2027Packet = synthetic2027.stateIncomeTaxRulesets.find((p) => p.stateCode === "AZ")!;
     assert.ok(il2027Packet.evidencePacketSha256);
     assert.ok(tx2027Packet.evidencePacketSha256);
     assert.ok(sc2027Packet.evidencePacketSha256);
+    assert.ok(az2027Packet.evidencePacketSha256);
 
-    // Promote only IL, TX, SC in this isolated test fixture (never in production data)
+    // Promote only IL, TX, SC, AZ in this isolated test fixture (never in production data)
     const authorized2027V2: CanonicalTaxRulesetV2 = {
       ...synthetic2027,
       stateIncomeTaxRulesets: synthetic2027.stateIncomeTaxRulesets.map((packet) =>
-        packet.stateCode === "IL" || packet.stateCode === "TX" || packet.stateCode === "SC"
+        packet.stateCode === "IL" || packet.stateCode === "TX" || packet.stateCode === "SC" || packet.stateCode === "AZ"
           ? { ...packet, runtimeAuthorization: "AUTHORIZED" as const, reviewerAttested: true }
           : packet,
       ),
@@ -271,6 +273,19 @@ describe("FIN-01-ARCH-001 — Complete CanonicalTaxRuleset V2 Lifecycle & Runtim
           jurisdiction: "SC",
           component: "stateIndividualIncomeTax",
           evidencePacket: { sha256: sc2027Packet.evidencePacketSha256 },
+          acceptanceRecord: null,
+          reviewerAttestation: {
+            required: true,
+            attested: true,
+            reviewerId: "test-reviewer-2027",
+            reviewedAt: "2026-12-01T12:00:00.000Z",
+          },
+          productionUseAuthorized: true,
+        },
+        {
+          jurisdiction: "AZ",
+          component: "stateIndividualIncomeTax",
+          evidencePacket: { sha256: az2027Packet.evidencePacketSha256 },
           acceptanceRecord: null,
           reviewerAttestation: {
             required: true,
@@ -334,6 +349,27 @@ describe("FIN-01-ARCH-001 — Complete CanonicalTaxRuleset V2 Lifecycle & Runtim
     if (sc2027WithDep.status !== "ok") return;
     assert.equal(sc2027WithDep.value.stateIncomeTaxCents, null);
     assert.equal(sc2027WithDep.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
+
+    // AZ 2027 (synthetic double-authorized test fixture only): applies nonrefundable dependent credit from existing Calculator #1 age-bucket inputs
+    const az2027Mixed = calculateTakeHomePayWithTrustedAuthorizationProvider(
+      {
+        taxYear: 2027,
+        filingStatus: "marriedFilingJointly",
+        stateCode: "AZ",
+        fullYearResidentConfirmed: true,
+        earner1AnnualW2IncomeCents: cents(150_000_00),
+        qualifyingChildrenUnder17: 2,
+        otherQualifyingDependents: 1,
+        dependentCreditEligibility: "CONFIRMED_ELIGIBLE",
+      },
+      fixtureProvider,
+      runtime2027,
+    );
+    assert.equal(az2027Mixed.status, "ok");
+    if (az2027Mixed.status !== "ok") return;
+    // ($150,000 - $32,200) * 2.5% = $2,945.00 - (2 * $125 + 1 * $25 = $275.00) = $2,670.00
+    assert.equal(az2027Mixed.value.stateIncomeTaxCents, 2_670_00);
+    assert.equal(az2027Mixed.value.taxComponentAvailability.stateIncomeTax.availability, "VERIFIED");
 
     // CA 2027 does NOT silently reuse 2026 CA SDI/PFL 1.3% rate
     const ca2027 = calculateTakeHomePayWithTrustedAuthorizationProvider(

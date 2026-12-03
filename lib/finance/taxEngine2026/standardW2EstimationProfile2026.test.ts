@@ -24,6 +24,10 @@ describe("Standard W-2 Estimation Profile V2.0", () => {
     assert.equal(highIncome.taxableIncomeCents, 23_390_000);
     assert.equal(highIncome.taxBeforeCreditsCents, 584_750);
     assert.equal(highIncome.annualEstimatedStateIncomeTaxCents, 584_750);
+    const zeroDepBelowThreshold = estimateStandardW2StateIncomeTax2026("AZ", input("AZ", 10_000_000), profile);
+    assert.equal(zeroDepBelowThreshold.finalEstimatedAnnualLiabilityCalculable, true);
+    assert.equal(zeroDepBelowThreshold.creditsCents, 0);
+    assert.equal(zeroDepBelowThreshold.annualEstimatedStateIncomeTaxCents, 209_750);
     const dependentCredit = estimateStandardW2StateIncomeTax2026("AZ", {
       ...input("AZ", 19_900_000),
       householdStateSpecificFacts: { "AZ-2026-residency": "FULL_YEAR_RESIDENT", "AZ-2026-dependentUnderSeventeenCount": 1 },
@@ -33,6 +37,18 @@ describe("Standard W-2 Estimation Profile V2.0", () => {
     assert.equal(dependentCredit.annualEstimatedStateIncomeTaxCents, 444_750);
     const countRequired = estimateStandardW2StateIncomeTax2026("AZ", input("AZ", 10_000_000), { ...profile, qualifyingDependentCount: 1 });
     assert.deepEqual(countRequired.missingFactKeys, ["AZ-2026-dependentUnderSeventeenCount"]);
+    const atLastPositiveBoundary = estimateStandardW2StateIncomeTax2026("AZ", input("AZ", 21_900_000), { ...profile, qualifyingDependentCount: 1 });
+    assert.deepEqual(atLastPositiveBoundary.missingFactKeys, ["AZ-2026-dependentUnderSeventeenCount"]);
+    const justAboveFullPhaseout = estimateStandardW2StateIncomeTax2026("AZ", input("AZ", 21_900_001), { ...profile, qualifyingDependentCount: 1 });
+    assert.equal(justAboveFullPhaseout.finalEstimatedAnnualLiabilityCalculable, true);
+    assert.equal(justAboveFullPhaseout.creditsCents, 0);
+    const nonrefundableCapped = estimateStandardW2StateIncomeTax2026("AZ", {
+      ...input("AZ", 1_700_000),
+      householdStateSpecificFacts: { "AZ-2026-residency": "FULL_YEAR_RESIDENT", "AZ-2026-dependentUnderSeventeenCount": 2 },
+    }, { ...profile, qualifyingDependentCount: 2, qualifyingChildCount: 2 });
+    assert.equal(nonrefundableCapped.taxBeforeCreditsCents, 2_250);
+    assert.equal(nonrefundableCapped.creditsCents, 2_250);
+    assert.equal(nonrefundableCapped.annualEstimatedStateIncomeTaxCents, 0);
   });
   it("calculates California's 2026 ordinary W-2 statewide tax base, published marginal schedules, and high-income surcharge without combining SDI", () => {
     // Independently derived from FTB 2026 Schedule X/Y/Z base-tax rows and rates,

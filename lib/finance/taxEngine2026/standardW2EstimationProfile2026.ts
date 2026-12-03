@@ -172,11 +172,20 @@ export function estimateStandardW2StateIncomeTax2026(stateCode: StateOrDistrictC
       const standard = deductionByStatus(status, { single: 1_610_000, marriedFilingJointly: 3_220_000, marriedFilingSeparately: 1_610_000, headOfHousehold: 2_415_000 });
       const taxable = floor(federal.agi - standard);
       const gross = taxAt(taxable, 250);
+      // A.R.S. § 43-1073.01(B)-(C) (as amended by Laws 2026, Ch. 140 / H.B. 4168 §§ 18, 35(B)):
+      // 5% reduction per $1,000 or fraction thereof over $200k (Single/MFS/HOH) or $400k (MFJ).
+      // At excess = $19,000 (19 steps), 5% remains; at any excess > $19,000 (20+ steps, i.e. FAGI > $219k / $419k), credit is $0.
       const dependentCreditThreshold = status === "marriedFilingJointly" ? 40_000_000 : 20_000_000;
-      const dependentCreditFullyPhasedOutThreshold = dependentCreditThreshold + 2_000_000;
-      if (underSeventeenDependentCount === null && federal.agi < dependentCreditFullyPhasedOutThreshold) return beforeCreditEstimate("AZ", federal, taxable, gross, "Arizona's 2026 dependent credit distinguishes qualifying dependents under age 17 from other dependents. Until that credit is conclusively fully phased out, that count is required before the profile can resolve the supported ordinary dependent credit.", ["AZ-2026-dependentUnderSeventeenCount"]);
-      const credits = underSeventeenDependentCount === null ? ZERO : arizonaDependentCredit(federal.agi, status, underSeventeenDependentCount, profile.qualifyingDependentCount - underSeventeenDependentCount);
-      return result("AZ", federal, taxable, gross, credits);
+      const dependentCreditLastPositiveFagi = dependentCreditThreshold + 1_900_000;
+      if (profile.qualifyingDependentCount === 0 || federal.agi > dependentCreditLastPositiveFagi) {
+        return result("AZ", federal, taxable, gross, ZERO);
+      }
+      if (underSeventeenDependentCount === null) {
+        return beforeCreditEstimate("AZ", federal, taxable, gross, "Arizona's 2026 dependent credit distinguishes qualifying dependents under age 17 from other dependents. Until that credit is conclusively fully phased out, that count is required before the profile can resolve the supported ordinary dependent credit.", ["AZ-2026-dependentUnderSeventeenCount"]);
+      }
+      const rawCredits = arizonaDependentCredit(federal.agi, status, underSeventeenDependentCount, profile.qualifyingDependentCount - underSeventeenDependentCount);
+      const appliedCredits = cents(Math.min(gross, rawCredits));
+      return result("AZ", federal, taxable, gross, appliedCredits);
     }
     case "CA": {
       const standard = deductionByStatus(status, { single: 590_000, marriedFilingJointly: 1_180_000, marriedFilingSeparately: 590_000, headOfHousehold: 1_180_000 });

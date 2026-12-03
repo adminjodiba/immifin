@@ -89,7 +89,7 @@ export function evaluateTrustedRuntimeTaxComponents(
         accessedDate: null,
         version: String(v2Packet.taxYear),
       };
-      if (!evaluated.calculable || evaluated.taxBeforeCreditsCents === null) {
+      if (!evaluated.calculable || evaluated.estimatedTaxAfterCreditsCents === null) {
         stateIncomeTax = {
           id: "stateIncomeTax",
           availability: "UNAVAILABLE",
@@ -126,7 +126,7 @@ export function evaluateTrustedRuntimeTaxComponents(
         stateIncomeTax = {
           id: "stateIncomeTax",
           availability: "VERIFIED",
-          annualCents: evaluated.taxBeforeCreditsCents,
+          annualCents: evaluated.estimatedTaxAfterCreditsCents,
           requiredForCompleteTotals: true,
           missingReason: null,
           source,

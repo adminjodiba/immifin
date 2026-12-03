@@ -444,15 +444,18 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
     if (!badPa.ok) assert.ok(badPa.errors.some((e) => /STATE_MODIFIED_WAGES/.test(e.message)));
   });
 
-  it("explicitly tracks the Arizona dependent-credit integration discrepancy", () => {
+  it("records AZ-DEP-CREDIT-DISCREPANCY-2026 as RESOLVED under FIN-01-TAX-015A while preserving PA Schedule SP as OPEN", () => {
     const azDiscrepancies = getStateInputDiscrepanciesForState("AZ", 2026);
     assert.equal(azDiscrepancies.length, 1);
     assert.equal(azDiscrepancies[0].id, "AZ-DEP-CREDIT-DISCREPANCY-2026");
-    assert.equal(azDiscrepancies[0].blocksRuntimeAuthorization, true);
-    assert.ok(
-      STATE_INPUT_INTEGRATION_DISCREPANCIES.some(
-        (item) => item.stateCode === "PA" && item.id === "PA-SCHEDULE-SP-CREDIT-DISCREPANCY-2026",
-      ),
+    assert.equal(azDiscrepancies[0].status, "RESOLVED");
+    assert.equal(azDiscrepancies[0].blocksRuntimeAuthorization, false);
+    assert.equal(azDiscrepancies[0].resolvedInTaskId, "FIN-01-TAX-015A");
+    const paDiscrepancy = STATE_INPUT_INTEGRATION_DISCREPANCIES.find(
+      (item) => item.stateCode === "PA" && item.id === "PA-SCHEDULE-SP-CREDIT-DISCREPANCY-2026",
     );
+    assert.ok(paDiscrepancy);
+    assert.equal(paDiscrepancy.status, "OPEN");
+    assert.equal(paDiscrepancy.blocksRuntimeAuthorization, true);
   });
 });

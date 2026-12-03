@@ -63,6 +63,8 @@ export type EvaluatedAnnualStateIncomeTax = Readonly<{
   baseTaxCents: MoneyCents | null;
   surtaxCents: MoneyCents | null;
   taxBeforeCreditsCents: MoneyCents | null;
+  nonrefundableCreditsCents: MoneyCents | null;
+  estimatedTaxAfterCreditsCents: MoneyCents | null;
   missingFactKeys: readonly string[];
   unsupportedReason: string | null;
 }>;
@@ -152,6 +154,8 @@ function failClosed(
     baseTaxCents: null,
     surtaxCents: null,
     taxBeforeCreditsCents: null,
+    nonrefundableCreditsCents: null,
+    estimatedTaxAfterCreditsCents: null,
     missingFactKeys,
     unsupportedReason: reason,
   };
@@ -701,6 +705,8 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
       baseTaxCents: ZERO,
       surtaxCents: ZERO,
       taxBeforeCreditsCents: ZERO,
+      nonrefundableCreditsCents: ZERO,
+      estimatedTaxAfterCreditsCents: ZERO,
       missingFactKeys: [],
       unsupportedReason: null,
     };
@@ -818,6 +824,8 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
       baseTaxCents: ZERO,
       surtaxCents: ZERO,
       taxBeforeCreditsCents: ZERO,
+      nonrefundableCreditsCents: ZERO,
+      estimatedTaxAfterCreditsCents: ZERO,
       missingFactKeys: [],
       unsupportedReason: null,
     };
@@ -836,6 +844,8 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
         baseTaxCents: ZERO,
         surtaxCents: ZERO,
         taxBeforeCreditsCents: ZERO,
+        nonrefundableCreditsCents: ZERO,
+        estimatedTaxAfterCreditsCents: ZERO,
         missingFactKeys: [],
         unsupportedReason: null,
       };
@@ -857,6 +867,8 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
         baseTaxCents: ZERO,
         surtaxCents: ZERO,
         taxBeforeCreditsCents: ZERO,
+        nonrefundableCreditsCents: ZERO,
+        estimatedTaxAfterCreditsCents: ZERO,
         missingFactKeys: [],
         unsupportedReason: null,
       };
@@ -1004,6 +1016,89 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
 
   const taxBeforeCreditsCents = valueOrThrow(addCents(baseTaxCents, surtaxCents));
 
+  // 10. Nonrefundable age-tiered dependent tax credit (e.g., AZ A.R.S. § 43-1073.01)
+  let nonrefundableCreditsCents = ZERO;
+  const depCreditUnder17Max = optionalNumberParam(params, "dependentCreditUnder17MaxCents");
+  const depCreditOtherMax = optionalNumberParam(params, "dependentCreditOtherMaxCents");
+  if (depCreditUnder17Max !== null && depCreditOtherMax !== null) {
+    const explicitUnder17Count = input.qualifyingChildCount;
+    if (
+      explicitUnder17Count !== undefined &&
+      (!Number.isSafeInteger(explicitUnder17Count) ||
+        explicitUnder17Count < 0 ||
+        explicitUnder17Count > input.qualifyingDependentCount)
+    ) {
+      return failClosed(
+        packet,
+        `${packet.stateCode} (${packet.taxYear}) dependents-under-17 count must be a non-negative whole number no greater than qualifying dependent count.`,
+        [`${packet.stateCode}-${packet.taxYear}-dependentUnderSeventeenCount`],
+      );
+    }
+
+    const phaseoutThreshold =
+      optionalNumberParam(params, statusParamKey("dependentCreditPhaseoutStart", status)) ??
+      optionalNumberParam(
+        params,
+        status === "marriedFilingJointly"
+          ? "dependentCreditPhaseoutStartMfjCents"
+          : "dependentCreditPhaseoutStartSingleCents",
+      );
+    const phaseoutStepCents = optionalNumberParam(params, "dependentCreditPhaseoutStepCents");
+    const phaseoutStepPct = optionalNumberParam(params, "dependentCreditPhaseoutStepPct");
+
+    if (
+      phaseoutThreshold !== null &&
+      (phaseoutStepCents === null || phaseoutStepCents <= 0 || phaseoutStepPct === null || phaseoutStepPct <= 0)
+    ) {
+      return failClosed(
+        packet,
+        `${packet.stateCode} (${packet.taxYear}) dependent tax credit phaseout parameters are incomplete.`,
+        [`${packet.stateCode}-${packet.taxYear}-dependentCreditPhaseoutParameters`],
+      );
+    }
+
+    let retainPct = 100;
+    if (
+      phaseoutThreshold !== null &&
+      phaseoutStepCents !== null &&
+      phaseoutStepPct !== null &&
+      input.federalAgiCents > phaseoutThreshold
+    ) {
+      const phaseoutSteps = Math.ceil((input.federalAgiCents - phaseoutThreshold) / phaseoutStepCents);
+      retainPct = Math.max(0, 100 - phaseoutSteps * phaseoutStepPct);
+    }
+
+    if (input.qualifyingDependentCount > 0 && retainPct > 0) {
+      if (explicitUnder17Count === undefined) {
+        return failClosed(
+          packet,
+          `${packet.stateCode} (${packet.taxYear}) dependent tax credit distinguishes qualifying dependents under age 17 from dependents age 17 and older. Provide an explicit under-17 dependent count (0 if none) below the phaseout ceiling.`,
+          [`${packet.stateCode}-${packet.taxYear}-dependentUnderSeventeenCount`],
+        );
+      }
+      const otherDependentCount = input.qualifyingDependentCount - explicitUnder17Count;
+      const perUnder17 = scaleByPpm(
+        cents(depCreditUnder17Max),
+        retainPct * 10_000,
+        "annual-state-dep-credit-under17",
+      );
+      const perOther = scaleByPpm(
+        cents(depCreditOtherMax),
+        retainPct * 10_000,
+        "annual-state-dep-credit-other",
+      );
+      const rawDependentCreditCents = valueOrThrow(
+        addCents(
+          cents(perUnder17 * explicitUnder17Count),
+          cents(perOther * otherDependentCount),
+        ),
+      );
+      nonrefundableCreditsCents = cents(Math.min(taxBeforeCreditsCents, rawDependentCreditCents));
+    }
+  }
+
+  const estimatedTaxAfterCreditsCents = floorCents(taxBeforeCreditsCents - nonrefundableCreditsCents);
+
   return {
     stateCode: packet.stateCode,
     taxYear: packet.taxYear,
@@ -1012,6 +1107,8 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
     baseTaxCents,
     surtaxCents,
     taxBeforeCreditsCents,
+    nonrefundableCreditsCents,
+    estimatedTaxAfterCreditsCents,
     missingFactKeys: [],
     unsupportedReason: null,
   };
