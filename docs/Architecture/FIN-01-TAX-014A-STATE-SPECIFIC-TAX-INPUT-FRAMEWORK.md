@@ -1,7 +1,7 @@
 # FIN-01-TAX-014A — Conditional State-Specific Tax Input Framework
 
 **Date:** 2026-12-03  
-**Status:** Founder Approved — Phases 1 (`e749b67`), 2 (`d0b1978`), & 3 (`FIN-01-TAX-014C`) Implemented; Ready for Founder Localhost UI Acceptance  
+**Status:** **CLOSED — Founder Accepted (2026-12-03)** (`FIN-01-TAX-014A` `e749b67`, `FIN-01-TAX-014B` `d0b1978`, `FIN-01-TAX-014C` `dfe5757` / `c536bcf`, `FIN-01-TAX-014D` closure)  
 **Scope:** Reusable conditional state-specific tax input framework for Calculator #1 (Take-Home Pay & Savings), multi-state/scenario comparisons, and future Finance calculators (Calculators #2–#9).  
 **Governance Boundary:** Pure architecture & declarative input metadata. Does **not** attest evidence, authorize runtime state income tax, publish rulesets, modify database schemas, or alter Free/Pro/Power commercial entitlements.
 
@@ -90,16 +90,47 @@ Layer 3A — Evaluator & Persistence     Layer 3B — Reusable Conditional UI (P
 
 ---
 
-## 5. Implementation Status & Phase 3 Handoff Scope
+## 5. Implementation Status & Formal Closure (`FIN-01-TAX-014A / B / C / D`)
 
-- **Phase 1 (`FIN-01-TAX-014A`, `e749b67`) — COMPLETE:** Shared `lib/finance/taxInputs/` framework, V2 `requiredInputs` schema & mandatory-declaration validation, 15 verified 2026 packet declarations, evaluator missing-vs-zero / tax-year reconfirmation / per-earner PA / data-driven SC under-6 integration, and explicit `AZ-DEP-CREDIT-DISCREPANCY-2026` tracking.
-- **Phase 2 (`FIN-01-TAX-014B`, 2026-12-02) — COMPLETE:**
+- **Phase 1 (`FIN-01-TAX-014A`, `e749b67`) — CLOSED:** Shared `lib/finance/taxInputs/` framework, V2 `requiredInputs` schema & mandatory-declaration validation, 15 verified 2026 packet declarations, evaluator missing-vs-zero / tax-year reconfirmation / per-earner PA / data-driven SC under-6 integration, and explicit `AZ-DEP-CREDIT-DISCREPANCY-2026` & `PA-SCHEDULE-SP-CREDIT-DISCREPANCY-2026` tracking.
+- **Phase 2 (`FIN-01-TAX-014B`, `d0b1978`) — CLOSED:**
   - Added optional `stateSpecificInputs` (`StateSpecificInputBundle`) to `TakeHomePayInput` and `TakeHomePaySavingsScenarioInput` (existing JSONB storage, zero DB migrations, `schemaVersion = 1` backward-compatible).
   - Implemented strict server-side bundle validation (`parseStateSpecificInputBundleStructure`, `validateStateSpecificInputsForTier`, `pruneNonApplicableStateSpecificInputs`), wired into `calculate.ts`, `trustedRuntimeTaxEngine.ts`, `savedScenarios.ts`, `savedScenarioService.ts`, `comparison.ts`, and `/api/finance/take-home-pay-savings/{scenarios,scenarios/[scenarioId],comparison}` routes.
   - Wired cross-year rollover reconfirmation (`stripTimeSensitiveInputsOnTaxYearChange`) into `inspectSavedScenarioForLoad` (returning `reconfirmationRequiredKeys` while keeping `originalInput` and historical ruleset bindings immutable; preserving within-year inputs).
   - Preserved all existing scenario quotas (`0 / 5 / 20`), active-scenario bindings, downgrade retention, and production-authorized calculation behavior (`CA` SDI/PFL only; `0 / 51` state income taxes authorized).
-- **Phase 3 (`FIN-01-TAX-014C`, 2026-12-03) — COMPLETE (Pending Founder UI Acceptance):**
+- **Phase 3 (`FIN-01-TAX-014C`, `dfe5757` + `c536bcf`) — CLOSED (Founder Localhost Accepted 2026-12-03):**
   - Implemented `lib/finance/taxInputs/draft.ts` (`stateSpecificInputBundleToDraft`, `draftToStateSpecificInputBundle`, `hasPopulatedStateSpecificDraft`) preserving explicit blank/UNKNOWN (`undefined`) vs `"0"` / `"NO"` / `"YES"` semantics, field-keyed bound/mutual-exclusion errors, and automatic Advanced Tax Details expansion detection (`hasMissingAdvancedRequired`).
   - Built reusable DS 2.0 component `components/finance/StateSpecificTaxInputs.tsx` (+ `StateSpecificTaxInputs.module.css`) driven strictly by `resolveApplicableStateInputs(...)` (zero hardcoded state conditions or tax numbers) supporting household & per-earner fields, tri-state booleans, state badges, inline validation errors, reconfirmation badges, and entitlement disclosures.
   - Integrated into Calculator #1 (`TakeHomePaySavingsCalculator.tsx` & `TakeHomePaySavedScenarios.tsx`) without redesigning existing sections: SC/IN dependent counts inline, broader dependent-filer & PA per-earner overrides in Advanced Tax Details with auto-expand when required facts are missing, full Save/Load/Update/Reset/Comparison/Tax-Year-Rollover wiring, and strict `includeUnauthorizedPackets: false` during normal usage so unauthorized jurisdiction fields stay hidden.
   - Added isolated DEV-only Founder acceptance harness at `/dev/state-tax-inputs-preview` (`app/dev/state-tax-inputs-preview/page.tsx` + `components/finance/DevStateTaxInputsPreviewClient.tsx`), guarded by `process.env.NODE_ENV !== "development"` → `notFound()` (404 in production), covering `TX`, `SC`, `IN`, `PA`, `NY`, multi-state applicability, tier gating, and 2026→2027 rollover reconfirmation without computing or exposing unauthorized tax results.
+
+---
+
+## 6. Founder Localhost Acceptance Record (`FIN-01-TAX-014D`, 2026-12-03)
+
+### 6.1 Visually Verified Results (Founder Localhost Acceptance — 8 Milestones PASS)
+
+| # | Milestone / Surface | Observed Founder Result |
+| --- | --- | --- |
+| 1 | **`TX` (No State Income Tax)** — `/dev/state-tax-inputs-preview` | **PASS** — Zero inline and zero Advanced Tax Details state-specific fields rendered; clean empty states displayed. |
+| 2 | **`SC` (2 Dependents — Inline Under-6)** — `/dev/state-tax-inputs-preview` | **PASS** — **Qualifying dependents under age 6** rendered inline under Household dependents; blank remained omitted (`null` bundle, missing required key), explicit `0` recorded `{ dependentUnderSixCount: 0 }`, out-of-range (`3 > 2`) showed inline bound error, and the **South Carolina Statutory Publication Blocker Preserved** notice remained visible. |
+| 3 | **`IN` (2 Children — Inline First-Time)** — `/dev/state-tax-inputs-preview` | **PASS** — **Qualifying children claimed for the first time this tax year** rendered inline; blank vs explicit `0` vs valid positive vs out-of-range (`3 > 2`) bound validation verified. |
+| 4 | **`PA` (Dual Earner — Per-Earner Overrides)** — `/dev/state-tax-inputs-preview` | **PASS** — Separate Earner 1 and Earner 2 cards rendered under Advanced Tax Details; mutual exclusion between W-2 Box 16 and pre-tax health deductions and earner wage-bound validation verified. |
+| 5 | **`NY` (Single vs MFJ / HOH — Auto-Expand Advanced)** — `/dev/state-tax-inputs-preview` | **PASS** — Advanced Tax Details automatically expanded on `Single` while tri-state dependent-filer input was `Unknown` (`null` bundle, never coerced to `false`); selecting `No`/`Yes` populated `false`/`true` and cleared auto-expand; switching to `Married filing jointly` or `Head of household` removed the field. |
+| 6 | **Multi-State Deduplication (`SC + IN + PA + NY + WI + TX`)** — `/dev/state-tax-inputs-preview` | **PASS** — `SC` and `IN` rendered inline with state badges; `NY · WI` deduplicated onto a single tri-state field in Advanced Tax Details; `PA` rendered dual-earner cards; `TX` added zero fields; runtime tax calculation remained visibly blocked (`NOT_AUTHORIZED`). |
+| 7 | **Free-Tier Entitlement Gating & 2026 → 2027 Tax-Year Rollover** — `/dev/state-tax-inputs-preview` | **PASS** — Free tier concealed Pro state-specific inputs behind the incomplete-calculation disclosure (`Entitlement-gated required inputs: Yes (Incomplete)`); simulating `2026 → 2027` rollover stripped time-sensitive inputs, displayed the reconfirmation banner and per-field **Reconfirm for new tax year** badges, and cleared badges once re-entered. |
+| 8 | **Live Calculator #1 Baseline Regression (`TX`, Pro)** — `/finance/take-home-pay-savings` | **PASS** — Unauthorized jurisdiction fields remained completely hidden (`includeUnauthorizedPackets: false`). Verified Texas baseline under active ruleset **`2026.2`**: Gross W-2 income **`$100,000`**, Federal income tax **`$13,170`**, Federal payroll taxes **`$7,650`**, Known-tax take-home pay **`$79,180`**, with zero additional state-specific fields visible. |
+
+### 6.2 Visually Verified vs Automated Test Coverage Distinction
+- **Visually Verified by Founder on `localhost:3000`:** All 8 acceptance milestones above (UI placement, DS 2.0 styling, inline vs Advanced auto-expansion, explicit blank/zero/Yes/No inspector payloads, multi-state deduplication, Free-tier gating disclosure, 2026→2027 rollover reconfirmation UX, and live Calculator #1 Texas `2026.2` baseline numbers & unauthorized-field hiding).
+- **Verified by Automated Tests Only (Not Visually Exercised in Browser):**
+  - End-to-end evaluator math with double-authorized synthetic V2 fixtures (`IN`, `NY`, `PA`, synthetic published `SC` under-6 exemption, `IL`, `TX`), server-side API route tier/bounds/mutual-exclusion/stale-year rejection (`POST`/`PUT` scenarios & comparison), cross-year `inspectSavedScenarioForLoad` immutability, V2 ruleset validator mandatory-declaration rejection, and `NODE_ENV !== "development"` → `notFound()` production 404 guard (`110 / 110` tests PASS across `16` suites in `phase3UiContracts.test.ts`, `phase2RuntimeAndScenarios.test.ts`, `taxInputs.test.ts`, and Finance regressions; ESLint `0` errors; `tsc --noEmit` `0` errors).
+
+### 6.3 Outstanding Verification Item & Preserved Blockers
+- **Outstanding UI Verification Item (Tracked Separately):** Live Calculator #1 displayed combined **State & Local Taxes** as **`Unavailable`** on the Texas baseline (`0 / 51` state income taxes runtime-authorized today, and TX local/payroll coverage remains unattested in live runtime). Verify combined **State & Local Taxes** card labeling/breakdown clarity (distinguishing `Not applicable` / `$0` state tax vs `Unavailable` local/payroll tax once any state becomes runtime-authorized) before nationwide state-tax runtime activation.
+- **Preserved Statutory Evidence, Reconciliation & Authorization Blockers (Unchanged):**
+  1. **Wisconsin (`WI`) official byte-hashed evidence capture (`50 / 51` `RESEARCHED`, `1 / 51` `NOT_RESEARCHED`):** Blocked on host DNS (`net::ERR_NAME_NOT_RESOLVED` on `revenue.wi.gov` / `docs.legis.wisconsin.gov`); automated retries halted; `evidencePacketSha256` remains `null`.
+  2. **South Carolina (`SC`) statutory publication blocker (`S.C. Code § 12-6-1140(13)`):** Dependent-household calculation remains fail-closed pending SCDOR's Dec 15 published 2026 C-CPI-U dependent exemption (`SC-2026-publishedDependentExemption`).
+  3. **Missouri (`MO`) & Tier B direct-portal pre-attestation gaps:** `dor.mo.gov` (HTTP 403 Imperva WAF Error 16) / `revisor.mo.gov` (`net::ERR_CONNECTION_CLOSED`) and final 2026 annual resident instruction PDFs for Tier B states remain required prior to external reviewer attestation.
+  4. **Calculation Reconciliation Discrepancies (`blocksRuntimeAuthorization: true`):** `AZ-DEP-CREDIT-DISCREPANCY-2026` (AZ post-tax dependent credit) and `PA-SCHEDULE-SP-CREDIT-DISCREPANCY-2026` (PA Schedule SP tax forgiveness credit) between `annualStateTaxEvaluator.ts` and `standardW2EstimationProfile2026.ts`.
+  5. **External Tax Reviewer Attestation & Runtime Authorization (`0 / 51`):** All 51 state packets remain `reviewerAttested: false` and `runtimeAuthorization: "NOT_AUTHORIZED"`; no publication, runtime activation, production migrations, remote push, or production deployment performed.
