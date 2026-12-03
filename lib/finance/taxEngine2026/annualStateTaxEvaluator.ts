@@ -21,6 +21,11 @@
 import { addCents, scaleCents, type MoneyCents } from "@/lib/finance/calculationFoundation";
 import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
 import {
+  validateStateSpecificInputBundle,
+  type HouseholdStateSpecificInputKey,
+  type StateSpecificInputBundle,
+} from "@/lib/finance/taxInputs";
+import {
   TAX_RULESET_SCHEMA_VERSION_V2,
   type AnnualStateIncomeTaxParameterPacket,
   type CanonicalTaxRulesetV1,
@@ -46,6 +51,8 @@ export type EvaluateAnnualStateIncomeTaxInput = Readonly<{
   ordinaryFederalIncomeTaxCents?: MoneyCents;
   firstTimeAdditionalDependentChildCount?: number;
   stateModifiedWagesCents?: MoneyCents;
+  /** Explicit household & per-earner state-specific inputs (omitted keys never coerce to 0 or false). */
+  stateSpecificInputs?: StateSpecificInputBundle;
 }>;
 
 export type EvaluatedAnnualStateIncomeTax = Readonly<{
@@ -310,6 +317,7 @@ function evaluateExemptions(
   qualifyingDependentCount: number,
   qualifyingChildCount: number,
   firstTimeAdditionalDependentChildCount: number,
+  dependentUnderSixCount: number,
   taxpayerCanBeClaimedAsDependent: boolean,
 ): Readonly<{ personalExemption: MoneyCents; dependentExemption: MoneyCents }> {
   const params = packet.stateSpecificParameters;
@@ -442,6 +450,14 @@ function evaluateExemptions(
     );
   }
 
+  // Additional exemption for qualifying dependents under age 6 (e.g., SC § 12-6-1160 once published)
+  const underSixAddEx = optionalNumberParam(params, "dependentUnderSixAdditionalExemptionCents");
+  if (underSixAddEx !== null && dependentUnderSixCount > 0) {
+    dependentExemption = valueOrThrow(
+      addCents(dependentExemption, cents(underSixAddEx * dependentUnderSixCount)),
+    );
+  }
+
   return { personalExemption, dependentExemption };
 }
 
@@ -525,6 +541,60 @@ export function createCanonicalTaxRulesetV2(
   };
 }
 
+function mergeExplicitStateSpecificInputs(
+  input: EvaluateAnnualStateIncomeTaxInput,
+): StateSpecificInputBundle {
+  const household: Partial<Record<HouseholdStateSpecificInputKey, number | boolean>> = {
+    ...(input.stateSpecificInputs?.household ?? {}),
+  };
+  if (
+    household.taxpayerCanBeClaimedAsDependent === undefined &&
+    input.taxpayerCanBeClaimedAsDependent !== undefined
+  ) {
+    household.taxpayerCanBeClaimedAsDependent = input.taxpayerCanBeClaimedAsDependent;
+  }
+  if (
+    household.firstTimeAdditionalDependentChildCount === undefined &&
+    input.firstTimeAdditionalDependentChildCount !== undefined
+  ) {
+    household.firstTimeAdditionalDependentChildCount = input.firstTimeAdditionalDependentChildCount;
+  }
+  return {
+    ...(Object.keys(household).length > 0 ? { household } : {}),
+    ...(input.stateSpecificInputs?.earners ? { earners: input.stateSpecificInputs.earners } : {}),
+    ...(input.stateSpecificInputs?.confirmedForTaxYear !== undefined
+      ? { confirmedForTaxYear: input.stateSpecificInputs.confirmedForTaxYear }
+      : {}),
+  };
+}
+
+function resolveStateModifiedWagesCents(
+  earnerWages: readonly MoneyCents[],
+  grossWagesTotal: MoneyCents,
+  bundle: StateSpecificInputBundle,
+  legacyOverrideCents?: MoneyCents,
+): MoneyCents {
+  const hasEarnerFacts = Boolean(
+    bundle.earners?.some(
+      (earner) =>
+        earner?.paW2Box16CompensationCents !== undefined ||
+        earner?.paSupportedPreTaxHealthDeductionsCents !== undefined,
+    ),
+  );
+  if (hasEarnerFacts) {
+    const perEarner = earnerWages.map((wage, idx) => {
+      const earnerFacts = bundle.earners?.[idx];
+      const box16 = earnerFacts?.paW2Box16CompensationCents;
+      if (typeof box16 === "number") return cents(box16);
+      const preTaxDed = earnerFacts?.paSupportedPreTaxHealthDeductionsCents;
+      if (typeof preTaxDed === "number") return floorCents(wage - preTaxDed);
+      return wage;
+    });
+    return sumCents(perEarner);
+  }
+  return legacyOverrideCents ?? grossWagesTotal;
+}
+
 export function evaluateAnnualStateIncomeTaxFromPacket(
   packet: AnnualStateIncomeTaxParameterPacket,
   input: EvaluateAnnualStateIncomeTaxInput,
@@ -562,8 +632,52 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
     );
   }
 
-  const firstTimeChildCount = input.firstTimeAdditionalDependentChildCount ?? 0;
+  const earnerWages = input.earnerWagesCents?.length ? input.earnerWagesCents : [input.w2GrossWagesCents];
+  const mergedBundle = mergeExplicitStateSpecificInputs(input);
   const params = packet.stateSpecificParameters;
+  const bundleValidation = validateStateSpecificInputBundle(
+    packet,
+    {
+      filingStatus: input.filingStatus,
+      qualifyingDependentCount: input.qualifyingDependentCount,
+      qualifyingChildCount,
+      earnerWagesCents: earnerWages,
+    },
+    mergedBundle,
+  );
+
+  // Statutory fail-closed guard when dependents are present (e.g., SC §§12-6-1140(13), 12-6-1160)
+  if (optionalBoolParam(params, "failClosedWhenDependentsPresent") && input.qualifyingDependentCount > 0) {
+    const rawKeys = optionalStringParam(params, "failClosedDependentMissingFactKeys") ?? "";
+    const configuredKeys = rawKeys
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean);
+    const hasUnderSixIssue = bundleValidation.issues.some((issue) => issue.key === "dependentUnderSixCount");
+    const underSixKey = `${packet.stateCode}-${packet.taxYear}-dependentUnderSixCount`;
+    const missingFactKeys = Array.from(
+      new Set([
+        ...configuredKeys.filter((key) => key !== underSixKey || hasUnderSixIssue),
+        ...bundleValidation.missingFactKeys,
+      ]),
+    );
+    const reason =
+      optionalStringParam(params, "failClosedDependentReason") ??
+      `Dependent-household calculation for ${packet.stateCode} (${packet.taxYear}) requires unpublished or uncollected statutory facts.`;
+    return failClosed(packet, reason, missingFactKeys);
+  }
+
+  // Enforce declared requiredInputs strictly: missing required facts never coerce to 0 or false.
+  if (!bundleValidation.ok) {
+    return failClosed(
+      packet,
+      bundleValidation.issues.map((issue) => issue.message).join(" "),
+      bundleValidation.missingFactKeys,
+    );
+  }
+
+  const rawFirstTimeChild = mergedBundle.household?.firstTimeAdditionalDependentChildCount;
+  const firstTimeChildCount = typeof rawFirstTimeChild === "number" ? rawFirstTimeChild : 0;
   if (
     optionalBoolParam(params, "validateFirstTimeChildCount") &&
     (!Number.isSafeInteger(firstTimeChildCount) || firstTimeChildCount < 0 || firstTimeChildCount > qualifyingChildCount)
@@ -575,18 +689,8 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
     );
   }
 
-  // Statutory fail-closed guard when dependents are present (e.g., SC §§12-6-1140(13), 12-6-1160)
-  if (optionalBoolParam(params, "failClosedWhenDependentsPresent") && input.qualifyingDependentCount > 0) {
-    const rawKeys = optionalStringParam(params, "failClosedDependentMissingFactKeys") ?? "";
-    const missingFactKeys = rawKeys
-      .split(",")
-      .map((k) => k.trim())
-      .filter(Boolean);
-    const reason =
-      optionalStringParam(params, "failClosedDependentReason") ??
-      `Dependent-household calculation for ${packet.stateCode} (${packet.taxYear}) requires unpublished or uncollected statutory facts.`;
-    return failClosed(packet, reason, missingFactKeys);
-  }
+  const rawUnderSix = mergedBundle.household?.dependentUnderSixCount;
+  const dependentUnderSixCount = typeof rawUnderSix === "number" ? rawUnderSix : 0;
 
   if (packet.rateModel.kind === "none" || packet.taxBase === "NONE") {
     return {
@@ -603,8 +707,8 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
   }
 
   const status = input.filingStatus;
-  const taxpayerCanBeClaimedAsDependent = input.taxpayerCanBeClaimedAsDependent ?? false;
-  const earnerWages = input.earnerWagesCents?.length ? input.earnerWagesCents : [input.w2GrossWagesCents];
+  const rawDependentFiler = mergedBundle.household?.taxpayerCanBeClaimedAsDependent;
+  const taxpayerCanBeClaimedAsDependent = rawDependentFiler === true;
   const grossWagesTotal = sumCents(earnerWages);
 
   const startingBase =
@@ -613,7 +717,12 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
       : packet.taxBase === "FEDERAL_TAXABLE_INCOME"
         ? input.federalTaxableIncomeCents
         : packet.taxBase === "STATE_MODIFIED_WAGES"
-          ? (input.stateModifiedWagesCents ?? grossWagesTotal)
+          ? resolveStateModifiedWagesCents(
+              earnerWages,
+              grossWagesTotal,
+              mergedBundle,
+              input.stateModifiedWagesCents,
+            )
           : grossWagesTotal;
 
   // 1. Standard deduction
@@ -625,7 +734,7 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
     taxpayerCanBeClaimedAsDependent,
   );
 
-  // 2. Personal, spouse, HOH, dependent, and child exemptions
+  // 2. Personal, spouse, HOH, dependent, child, and under-age-6 exemptions
   const { personalExemption, dependentExemption } = evaluateExemptions(
     packet,
     status,
@@ -633,6 +742,7 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
     input.qualifyingDependentCount,
     qualifyingChildCount,
     firstTimeChildCount,
+    dependentUnderSixCount,
     taxpayerCanBeClaimedAsDependent,
   );
 

@@ -1,5 +1,8 @@
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
 import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
+import type { StateSpecificInputDeclaration } from "@/lib/finance/taxInputs/types";
+
+export type { StateSpecificInputDeclaration };
 
 export const TAX_RULESET_SCHEMA_VERSION = 1 as const;
 export const TAX_RULESET_SCHEMA_VERSION_V2 = 2 as const;
@@ -97,6 +100,7 @@ export type AnnualStateIncomeTaxParameterPacket = {
   readonly dependentExemptionCents: MoneyCents | null;
   readonly surtaxes: readonly AnnualStateIncomeTaxSurtaxRule[];
   readonly stateSpecificParameters: Readonly<Record<string, number | string | boolean>>;
+  readonly requiredInputs?: readonly StateSpecificInputDeclaration[];
   readonly sourceReference: OfficialSourceReference;
 };
 

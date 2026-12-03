@@ -16,6 +16,7 @@ import type {
   AnnualStateIncomeTaxParameterPacket,
   OfficialSourceReference,
   PublishedStateTaxBracketRow,
+  StateSpecificInputDeclaration,
 } from "@/lib/finance/taxRules/types";
 
 const cents = (value: number): MoneyCents => value as MoneyCents;
@@ -88,6 +89,78 @@ const BATCH2_SHA256 = "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23c
 const BATCH3_SHA256 = "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292";
 const BATCH4_SHA256 = "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af";
 const BATCH5_SHA256 = "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d";
+
+// Declarative state-specific input requirements (FIN-01-TAX-014A; zero tax numbers)
+const DEPENDENT_FILER_NON_HOH_INPUTS: readonly StateSpecificInputDeclaration[] = [
+  {
+    key: "taxpayerCanBeClaimedAsDependent",
+    scope: "household",
+    valueType: "boolean",
+    requiredWhen: {
+      kind: "whenFilingStatusIn",
+      statuses: ["single", "marriedFilingSeparately", "marriedFilingJointly"],
+    },
+    requirementMode: "REQUIRED_FOR_CALCULATION",
+    reconfirmOnTaxYearChange: true,
+  },
+];
+
+const DEPENDENT_FILER_SINGLE_ONLY_INPUTS: readonly StateSpecificInputDeclaration[] = [
+  {
+    key: "taxpayerCanBeClaimedAsDependent",
+    scope: "household",
+    valueType: "boolean",
+    requiredWhen: { kind: "whenFilingStatusIn", statuses: ["single"] },
+    requirementMode: "REQUIRED_FOR_CALCULATION",
+    reconfirmOnTaxYearChange: true,
+  },
+];
+
+const IN_FIRST_TIME_CHILD_INPUTS: readonly StateSpecificInputDeclaration[] = [
+  {
+    key: "firstTimeAdditionalDependentChildCount",
+    scope: "household",
+    valueType: "nonNegativeInteger",
+    requiredWhen: { kind: "whenQualifyingChildrenPositive" },
+    requirementMode: "REQUIRED_FOR_CALCULATION",
+    maxBoundRef: "qualifyingChildCount",
+    reconfirmOnTaxYearChange: true,
+  },
+];
+
+const PA_MODIFIED_WAGES_INPUTS: readonly StateSpecificInputDeclaration[] = [
+  {
+    key: "paW2Box16CompensationCents",
+    scope: "earner",
+    valueType: "moneyCents",
+    requiredWhen: { kind: "always" },
+    requirementMode: "OPTIONAL_OVERRIDE",
+    mutuallyExclusiveWith: ["paSupportedPreTaxHealthDeductionsCents"],
+    reconfirmOnTaxYearChange: true,
+  },
+  {
+    key: "paSupportedPreTaxHealthDeductionsCents",
+    scope: "earner",
+    valueType: "moneyCents",
+    requiredWhen: { kind: "always" },
+    requirementMode: "OPTIONAL_OVERRIDE",
+    maxBoundRef: "earnerW2WagesCents",
+    mutuallyExclusiveWith: ["paW2Box16CompensationCents"],
+    reconfirmOnTaxYearChange: true,
+  },
+];
+
+const SC_DEPENDENT_UNDER_SIX_INPUTS: readonly StateSpecificInputDeclaration[] = [
+  {
+    key: "dependentUnderSixCount",
+    scope: "household",
+    valueType: "nonNegativeInteger",
+    requiredWhen: { kind: "whenDependentsPositive" },
+    requirementMode: "REQUIRED_FOR_CALCULATION",
+    maxBoundRef: "qualifyingDependentCount",
+    reconfirmOnTaxYearChange: true,
+  },
+];
 
 // Reusable schedule constants for 2026 data packets
 const AL_SINGLE_BRACKETS = bracketRows([
@@ -668,7 +741,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       citation: "A.R.S. §§ 43-1011, 43-1041 (2.50% flat rate; $16,100/$24,150/$32,200 std ded).",
       url: null,
       publishedDate: null,
-      notes: "Dependent tax credit ($125 under-17 / $25 other) applied after taxBeforeCredits; provisional v2 packet.",
+      notes: "Dependent tax credit ($125 under-17 / $25 other) applied after taxBeforeCredits; tracked integration discrepancy AZ-DEP-CREDIT-DISCREPANCY-2026 (annualStateTaxEvaluator computes taxBeforeCreditsCents only); provisional v2 packet.",
     },
   },
   {
@@ -968,6 +1041,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       dependentFilerZeroSelfExemption: true,
       selfExemptionCents: dollars(1_144),
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Hawaii Department of Taxation",
       title: "2026 Form N-11 Act 46 Standard Deductions & 12-Bracket Schedules",
@@ -1079,6 +1153,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       additionalChildExemptionCents: dollars(1_500),
       firstTimeAdditionalChildExemptionCents: dollars(1_500),
     },
+    requiredInputs: IN_FIRST_TIME_CHILD_INPUTS,
     sourceReference: {
       authority: "Indiana Department of Revenue",
       title: "2026 Indiana Individual Income Tax Rate & Exemptions",
@@ -1263,6 +1338,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       tieredExemptionBandsMfj: "<=15000000:320000;<=17500000:160000;<=20000000:80000;*:0",
       tieredExemptionBandsHoh: "<=15000000:320000;<=17500000:160000;<=20000000:80000;*:0",
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Comptroller of Maryland / Maryland General Assembly",
       title: "Md. Tax-Gen. §§ 10-105, 10-217 & Ch. 604 (HB 352)",
@@ -1352,6 +1428,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       personalExPhaseoutStartHohCents: dollars(375_050),
       personalExPhaseoutSpanHohCents: dollars(125_000),
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Maine Revenue Services",
       title: "2026 Individual Income Tax Rate Schedules & Phaseout Worksheets",
@@ -1464,6 +1541,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       depExPhaseoutMaxExcessMfsCents: dollars(61_250),
       depExPhaseoutStepPct: 2,
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Minnesota Department of Revenue",
       title: "2026 Minnesota Indexed Income Tax Parameters & Form M1 Instructions",
@@ -1795,6 +1873,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       perPersonExPhaseoutStartMfsCents: dollars(15_000),
       perPersonExPhaseoutRateMfsPpm: 200_000,
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "New Mexico Taxation and Revenue Department",
       title: "2026 Form PIT-1 & HB 252 Rate Schedules",
@@ -1839,6 +1918,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       benefitRecaptureTiersHoh: "107650:4;269300:5;1616450:6;5000000:7;25000000:8",
       benefitRecaptureTiersMfj: "107650:3;161550:4;323200:5;2155350:6;5000000:7;25000000:8",
     },
+    requiredInputs: DEPENDENT_FILER_SINGLE_ONLY_INPUTS,
     sourceReference: {
       authority: "New York State Department of Taxation and Finance",
       title: "2026 NY Tax Law §§ 601, 601(d), 614 & TR-376",
@@ -1869,6 +1949,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       tieredExemptionBands: "<=4000000:240000;<=8000000:215000;<75000000:190000;*:0",
       zeroTaxUpToTaxableCents: dollars(26_050),
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Ohio Department of Taxation",
       title: "2026 Ohio HB 96 Individual Income Tax Schedule & MAGI-Tiered Exemptions",
@@ -1913,6 +1994,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       dependentFilerZeroSelfExemption: true,
       selfExemptionCents: dollars(1_000),
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Oklahoma Tax Commission",
       title: "2026 Form 511 HB 2764 Tax Schedules",
@@ -1983,6 +2065,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       scheduleSpPerChildDollars: 9_500,
       scheduleSpStepDollars: 250,
     },
+    requiredInputs: PA_MODIFIED_WAGES_INPUTS,
     sourceReference: {
       authority: "Pennsylvania Department of Revenue",
       title: "2026 PA-40 Flat 3.07% Personal Income Tax Rate & Schedule SP",
@@ -2025,6 +2108,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       combinedDedExPhaseoutStepCents: dollars(7_450),
       combinedDedExPhaseoutStepPct: 20,
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Rhode Island Division of Taxation / USDA NFC Bulletin",
       title: "ADV 2025-22, 280-RICR-20-55-17 & NFC-26-1772030778",
@@ -2069,6 +2153,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       stdDedPhaseoutStartHohCents: dollars(60_000),
       stdDedPhaseoutSpanHohCents: dollars(82_500),
     },
+    requiredInputs: SC_DEPENDENT_UNDER_SIX_INPUTS,
     sourceReference: {
       authority: "South Carolina General Assembly / Department of Revenue",
       title: "Act 110 / H. 4216 (Signed March 30, 2026)",
@@ -2197,6 +2282,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       minTaxFloorAgiThresholdCents: dollars(150_000),
       minTaxFloorRatePpm: 30_000,
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Vermont Department of Taxes",
       title: "2026 Vermont Income Tax Rate Schedules & Form IN-111",
@@ -2256,6 +2342,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       stdDedSlideEndMfsCents: dollars(75_869),
       stdDedSlideRateMfsPpm: 197_780,
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "Wisconsin Department of Revenue",
       title: "2026 Wisconsin Form 1 Sliding-Scale Standard Deduction & Tax Schedules (Pending Byte-Hashed Capture)",
@@ -2294,6 +2381,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     stateSpecificParameters: {
       dependentFilerFixedExemptionCents: dollars(500),
     },
+    requiredInputs: DEPENDENT_FILER_NON_HOH_INPUTS,
     sourceReference: {
       authority: "West Virginia Tax Division / USDA NFC Bulletin",
       title: "2026 West Virginia SB 392 5%-Reduced Income Tax Schedules",

@@ -169,6 +169,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
           w2GrossWagesCents: dollars(sc.wagesDollars),
           qualifyingDependentCount: sc.dependents,
           qualifyingChildCount: sc.children,
+          taxpayerCanBeClaimedAsDependent: false,
           fullYearResidentConfirmed: true,
           federalStandardDeductionCents: federalRuleset2026.standardDeductionByStatus[sc.status],
           ordinaryFederalIncomeTaxCents: fedTax,
@@ -459,6 +460,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       federalTaxableIncomeCents: dollars(1_500),
       w2GrossWagesCents: dollars(18_000),
       qualifyingDependentCount: 0,
+      taxpayerCanBeClaimedAsDependent: false,
       fullYearResidentConfirmed: true,
     });
     assert.equal(evalWi2027.calculable, true);

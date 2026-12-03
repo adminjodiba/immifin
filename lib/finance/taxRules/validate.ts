@@ -1,6 +1,23 @@
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
 import { FILING_STATUSES, type FilingStatus } from "@/lib/finance/takeHomePay/types";
 import {
+  STATE_SPECIFIC_INPUT_CATALOG,
+} from "@/lib/finance/taxInputs/catalog";
+import {
+  STATE_SPECIFIC_INPUT_KEYS,
+  STATE_SPECIFIC_INPUT_MAX_BOUND_REFS,
+  STATE_SPECIFIC_INPUT_REQUIREMENT_MODES,
+  STATE_SPECIFIC_INPUT_SCOPES,
+  STATE_SPECIFIC_INPUT_VALUE_TYPES,
+  type StateSpecificInputCondition,
+  type StateSpecificInputDeclaration,
+  type StateSpecificInputKey,
+  type StateSpecificInputMaxBoundRef,
+  type StateSpecificInputRequirementMode,
+  type StateSpecificInputScope,
+  type StateSpecificInputValueType,
+} from "@/lib/finance/taxInputs/types";
+import {
   TAX_RULESET_KEY_US_W2_INCOME_PAYROLL,
   TAX_RULESET_SCHEMA_VERSION,
   TAX_RULESET_SCHEMA_VERSION_V2,
@@ -43,9 +60,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function onlyExpectedKeys(value: Record<string, unknown>, expected: readonly string[], path: string, errors: TaxRulesetValidationIssue[]): void {
+function onlyExpectedKeys(
+  value: Record<string, unknown>,
+  expected: readonly string[],
+  path: string,
+  errors: TaxRulesetValidationIssue[],
+  optional: readonly string[] = [],
+): void {
   for (const key of Object.keys(value)) {
-    if (!expected.includes(key)) errors.push({ path: `${path}.${key}`, message: "Unsupported field." });
+    if (!expected.includes(key) && !optional.includes(key)) {
+      errors.push({ path: `${path}.${key}`, message: "Unsupported field." });
+    }
   }
   for (const key of expected) {
     if (!(key in value)) errors.push({ path: `${path}.${key}`, message: "Required field is missing." });
@@ -293,6 +318,348 @@ function parseStateSpecificParameters(value: unknown, path: string, errors: TaxR
   return parsed;
 }
 
+const DEPENDENT_FILER_PARAMETER_KEYS = [
+  "dependentFilerSingleStdDedCents",
+  "dependentFilerStdDedMinCents",
+  "dependentFilerStdDedEarnedAddCents",
+  "dependentFilerZeroSelfExemption",
+  "dependentFilerZeroDependentExemption",
+  "dependentFilerFixedExemptionCents",
+] as const;
+
+function parseRequiredInputCondition(
+  value: unknown,
+  path: string,
+  errors: TaxRulesetValidationIssue[],
+): StateSpecificInputCondition | null {
+  if (!isRecord(value)) {
+    errors.push({ path, message: "requiredWhen must be an object." });
+    return null;
+  }
+  if (value.kind === "always") {
+    onlyExpectedKeys(value, ["kind"], path, errors);
+    return { kind: "always" };
+  }
+  if (value.kind === "whenDependentsPositive") {
+    onlyExpectedKeys(value, ["kind"], path, errors);
+    return { kind: "whenDependentsPositive" };
+  }
+  if (value.kind === "whenQualifyingChildrenPositive") {
+    onlyExpectedKeys(value, ["kind"], path, errors);
+    return { kind: "whenQualifyingChildrenPositive" };
+  }
+  if (value.kind === "whenFilingStatusIn") {
+    onlyExpectedKeys(value, ["kind", "statuses"], path, errors);
+    if (!Array.isArray(value.statuses) || value.statuses.length === 0) {
+      errors.push({ path: `${path}.statuses`, message: "Must be a non-empty array of filing statuses." });
+      return null;
+    }
+    const seen = new Set<FilingStatus>();
+    const statuses: FilingStatus[] = [];
+    value.statuses.forEach((status, idx) => {
+      if (typeof status !== "string" || !(FILING_STATUSES as readonly string[]).includes(status)) {
+        errors.push({ path: `${path}.statuses[${idx}]`, message: "Invalid filing status." });
+        return;
+      }
+      const typed = status as FilingStatus;
+      if (seen.has(typed)) {
+        errors.push({ path: `${path}.statuses[${idx}]`, message: "Duplicate filing status." });
+        return;
+      }
+      seen.add(typed);
+      statuses.push(typed);
+    });
+    return statuses.length > 0 ? { kind: "whenFilingStatusIn", statuses } : null;
+  }
+  errors.push({ path: `${path}.kind`, message: "Unsupported requiredWhen condition kind." });
+  return null;
+}
+
+function parseRequiredInputs(
+  value: unknown,
+  path: string,
+  errors: TaxRulesetValidationIssue[],
+): StateSpecificInputDeclaration[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    errors.push({ path, message: "requiredInputs must be an array when provided." });
+    return undefined;
+  }
+  const seenKeys = new Set<string>();
+  const declarations: StateSpecificInputDeclaration[] = [];
+  value.forEach((entry, index) => {
+    const entryPath = `${path}[${index}]`;
+    if (!isRecord(entry)) {
+      errors.push({ path: entryPath, message: "Must be an object." });
+      return;
+    }
+    onlyExpectedKeys(
+      entry,
+      ["key", "scope", "valueType", "requiredWhen", "requirementMode", "reconfirmOnTaxYearChange"],
+      entryPath,
+      errors,
+      ["maxBoundRef", "mutuallyExclusiveWith"],
+    );
+
+    const key =
+      typeof entry.key === "string" && (STATE_SPECIFIC_INPUT_KEYS as readonly string[]).includes(entry.key)
+        ? (entry.key as StateSpecificInputKey)
+        : null;
+    if (!key) {
+      errors.push({ path: `${entryPath}.key`, message: "Unsupported state-specific input key." });
+    }
+
+    const scope =
+      typeof entry.scope === "string" && (STATE_SPECIFIC_INPUT_SCOPES as readonly string[]).includes(entry.scope)
+        ? (entry.scope as StateSpecificInputScope)
+        : null;
+    if (!scope) {
+      errors.push({ path: `${entryPath}.scope`, message: "scope must be 'household' or 'earner'." });
+    }
+
+    const valueType =
+      typeof entry.valueType === "string" &&
+      (STATE_SPECIFIC_INPUT_VALUE_TYPES as readonly string[]).includes(entry.valueType)
+        ? (entry.valueType as StateSpecificInputValueType)
+        : null;
+    if (!valueType) {
+      errors.push({
+        path: `${entryPath}.valueType`,
+        message: "valueType must be 'nonNegativeInteger', 'moneyCents', or 'boolean'.",
+      });
+    }
+
+    const requirementMode =
+      typeof entry.requirementMode === "string" &&
+      (STATE_SPECIFIC_INPUT_REQUIREMENT_MODES as readonly string[]).includes(entry.requirementMode)
+        ? (entry.requirementMode as StateSpecificInputRequirementMode)
+        : null;
+    if (!requirementMode) {
+      errors.push({
+        path: `${entryPath}.requirementMode`,
+        message: "requirementMode must be 'REQUIRED_FOR_CALCULATION' or 'OPTIONAL_OVERRIDE'.",
+      });
+    }
+
+    if (typeof entry.reconfirmOnTaxYearChange !== "boolean") {
+      errors.push({
+        path: `${entryPath}.reconfirmOnTaxYearChange`,
+        message: "reconfirmOnTaxYearChange must be a boolean.",
+      });
+    }
+
+    const requiredWhen = parseRequiredInputCondition(entry.requiredWhen, `${entryPath}.requiredWhen`, errors);
+
+    let maxBoundRef: StateSpecificInputMaxBoundRef | undefined;
+    if (entry.maxBoundRef !== undefined) {
+      if (
+        typeof entry.maxBoundRef === "string" &&
+        (STATE_SPECIFIC_INPUT_MAX_BOUND_REFS as readonly string[]).includes(entry.maxBoundRef)
+      ) {
+        maxBoundRef = entry.maxBoundRef as StateSpecificInputMaxBoundRef;
+        if (valueType === "boolean") {
+          errors.push({ path: `${entryPath}.maxBoundRef`, message: "Boolean inputs cannot declare maxBoundRef." });
+        }
+        if (maxBoundRef === "earnerW2WagesCents" && scope !== "earner") {
+          errors.push({
+            path: `${entryPath}.maxBoundRef`,
+            message: "earnerW2WagesCents bound is only valid for earner-scoped inputs.",
+          });
+        }
+        if (
+          (maxBoundRef === "qualifyingDependentCount" || maxBoundRef === "qualifyingChildCount") &&
+          scope !== "household"
+        ) {
+          errors.push({
+            path: `${entryPath}.maxBoundRef`,
+            message: `${maxBoundRef} bound is only valid for household-scoped inputs.`,
+          });
+        }
+      } else {
+        errors.push({ path: `${entryPath}.maxBoundRef`, message: "Unsupported maxBoundRef." });
+      }
+    }
+
+    let mutuallyExclusiveWith: StateSpecificInputKey[] | undefined;
+    if (entry.mutuallyExclusiveWith !== undefined) {
+      if (!Array.isArray(entry.mutuallyExclusiveWith)) {
+        errors.push({ path: `${entryPath}.mutuallyExclusiveWith`, message: "Must be an array of input keys." });
+      } else {
+        const parsedExclusive: StateSpecificInputKey[] = [];
+        entry.mutuallyExclusiveWith.forEach((other, idx) => {
+          if (typeof other !== "string" || !(STATE_SPECIFIC_INPUT_KEYS as readonly string[]).includes(other)) {
+            errors.push({
+              path: `${entryPath}.mutuallyExclusiveWith[${idx}]`,
+              message: "Unsupported state-specific input key.",
+            });
+            return;
+          }
+          if (other === key) {
+            errors.push({
+              path: `${entryPath}.mutuallyExclusiveWith[${idx}]`,
+              message: "Input cannot be mutually exclusive with itself.",
+            });
+            return;
+          }
+          parsedExclusive.push(other as StateSpecificInputKey);
+        });
+        mutuallyExclusiveWith = parsedExclusive;
+      }
+    }
+
+    if (key) {
+      const catalog = STATE_SPECIFIC_INPUT_CATALOG[key];
+      if (scope && scope !== catalog.scope) {
+        errors.push({
+          path: `${entryPath}.scope`,
+          message: `Input '${key}' must use canonical scope '${catalog.scope}'.`,
+        });
+      }
+      if (valueType && valueType !== catalog.valueType) {
+        errors.push({
+          path: `${entryPath}.valueType`,
+          message: `Input '${key}' must use canonical valueType '${catalog.valueType}'.`,
+        });
+      }
+      const dedupeKey = `${scope ?? catalog.scope}:${key}`;
+      if (seenKeys.has(dedupeKey)) {
+        errors.push({ path: `${entryPath}.key`, message: `Duplicate requiredInputs declaration for '${key}'.` });
+      } else {
+        seenKeys.add(dedupeKey);
+      }
+    }
+
+    if (
+      key &&
+      scope &&
+      valueType &&
+      requiredWhen &&
+      requirementMode &&
+      typeof entry.reconfirmOnTaxYearChange === "boolean"
+    ) {
+      declarations.push({
+        key,
+        scope,
+        valueType,
+        requiredWhen,
+        requirementMode,
+        ...(maxBoundRef ? { maxBoundRef } : {}),
+        ...(mutuallyExclusiveWith ? { mutuallyExclusiveWith } : {}),
+        reconfirmOnTaxYearChange: entry.reconfirmOnTaxYearChange,
+      });
+    }
+  });
+
+  // Verify symmetric mutual exclusion within the same packet
+  for (const decl of declarations) {
+    for (const exclusiveKey of decl.mutuallyExclusiveWith ?? []) {
+      const counterpart = declarations.find(
+        (candidate) => candidate.key === exclusiveKey && candidate.scope === decl.scope,
+      );
+      if (!counterpart || !(counterpart.mutuallyExclusiveWith ?? []).includes(decl.key)) {
+        errors.push({
+          path,
+          message: `Mutual exclusion between '${decl.key}' and '${exclusiveKey}' must be declared symmetrically in requiredInputs.`,
+        });
+      }
+    }
+  }
+
+  return declarations;
+}
+
+/**
+ * Enforces that any packet configuring a dependent-sensitive or modified-wage
+ * calculation method explicitly declares its mandatory `requiredInputs`.
+ */
+function validateMandatoryRequiredInputsForPacket(
+  stateCode: string,
+  taxBase: AnnualStateIncomeTaxBase,
+  params: Readonly<Record<string, number | string | boolean>>,
+  requiredInputs: readonly StateSpecificInputDeclaration[] | undefined,
+  path: string,
+  errors: TaxRulesetValidationIssue[],
+): void {
+  const decls = requiredInputs ?? [];
+  const findDecl = (key: StateSpecificInputKey) => decls.find((d) => d.key === key);
+
+  const failClosedKeys =
+    typeof params.failClosedDependentMissingFactKeys === "string"
+      ? params.failClosedDependentMissingFactKeys
+      : "";
+  const requiresUnderSix =
+    params.dependentUnderSixAdditionalExemptionCents !== undefined ||
+    (params.failClosedWhenDependentsPresent === true && failClosedKeys.includes("dependentUnderSixCount"));
+  if (requiresUnderSix) {
+    const decl = findDecl("dependentUnderSixCount");
+    if (
+      !decl ||
+      decl.requirementMode !== "REQUIRED_FOR_CALCULATION" ||
+      decl.requiredWhen.kind !== "whenDependentsPositive" ||
+      decl.maxBoundRef !== "qualifyingDependentCount" ||
+      decl.reconfirmOnTaxYearChange !== true
+    ) {
+      errors.push({
+        path: `${path}.requiredInputs`,
+        message: `${stateCode} under-age-6 dependent calculation method requires a mandatory 'dependentUnderSixCount' declaration (REQUIRED_FOR_CALCULATION, whenDependentsPositive, maxBoundRef=qualifyingDependentCount, reconfirmOnTaxYearChange=true).`,
+      });
+    }
+  }
+
+  const requiresFirstTimeChild =
+    params.firstTimeAdditionalChildExemptionCents !== undefined ||
+    params.validateFirstTimeChildCount === true;
+  if (requiresFirstTimeChild) {
+    const decl = findDecl("firstTimeAdditionalDependentChildCount");
+    if (
+      !decl ||
+      decl.requirementMode !== "REQUIRED_FOR_CALCULATION" ||
+      decl.requiredWhen.kind !== "whenQualifyingChildrenPositive" ||
+      decl.maxBoundRef !== "qualifyingChildCount" ||
+      decl.reconfirmOnTaxYearChange !== true
+    ) {
+      errors.push({
+        path: `${path}.requiredInputs`,
+        message: `${stateCode} first-time additional dependent-child calculation method requires a mandatory 'firstTimeAdditionalDependentChildCount' declaration (REQUIRED_FOR_CALCULATION, whenQualifyingChildrenPositive, maxBoundRef=qualifyingChildCount, reconfirmOnTaxYearChange=true).`,
+      });
+    }
+  }
+
+  const hasDependentFilerParam = DEPENDENT_FILER_PARAMETER_KEYS.some((key) => params[key] !== undefined);
+  if (hasDependentFilerParam) {
+    const decl = findDecl("taxpayerCanBeClaimedAsDependent");
+    if (
+      !decl ||
+      decl.requirementMode !== "REQUIRED_FOR_CALCULATION" ||
+      decl.reconfirmOnTaxYearChange !== true
+    ) {
+      errors.push({
+        path: `${path}.requiredInputs`,
+        message: `${stateCode} dependent-filer calculation method requires a mandatory 'taxpayerCanBeClaimedAsDependent' declaration (REQUIRED_FOR_CALCULATION, reconfirmOnTaxYearChange=true).`,
+      });
+    }
+  }
+
+  if (taxBase === "STATE_MODIFIED_WAGES") {
+    const box16 = findDecl("paW2Box16CompensationCents");
+    const preTax = findDecl("paSupportedPreTaxHealthDeductionsCents");
+    if (
+      !box16 ||
+      !preTax ||
+      box16.scope !== "earner" ||
+      preTax.scope !== "earner" ||
+      box16.reconfirmOnTaxYearChange !== true ||
+      preTax.reconfirmOnTaxYearChange !== true ||
+      preTax.maxBoundRef !== "earnerW2WagesCents"
+    ) {
+      errors.push({
+        path: `${path}.requiredInputs`,
+        message: `${stateCode} STATE_MODIFIED_WAGES calculation method requires per-earner 'paW2Box16CompensationCents' and 'paSupportedPreTaxHealthDeductionsCents' declarations (reconfirmOnTaxYearChange=true, earnerW2WagesCents bound).`,
+      });
+    }
+  }
+}
+
 function parseStateIncomeTaxRulesets(
   value: unknown,
   parentTaxYear: number | null,
@@ -330,6 +697,7 @@ function parseStateIncomeTaxRulesets(
       ],
       entryPath,
       errors,
+      ["requiredInputs"],
     );
     const stateCode = stringValue(entry.stateCode, `${entryPath}.stateCode`, errors, false, STATE_CODE);
     if (stateCode && seenStates.has(stateCode)) errors.push({ path: `${entryPath}.stateCode`, message: "Duplicate stateCode in stateIncomeTaxRulesets." });
@@ -380,7 +748,23 @@ function parseStateIncomeTaxRulesets(
         : moneyCents(entry.dependentExemptionCents, `${entryPath}.dependentExemptionCents`, errors);
     const surtaxes = parseSurtaxes(entry.surtaxes, `${entryPath}.surtaxes`, errors);
     const stateSpecificParameters = parseStateSpecificParameters(entry.stateSpecificParameters, `${entryPath}.stateSpecificParameters`, errors);
+    const requiredInputs = parseRequiredInputs(entry.requiredInputs, `${entryPath}.requiredInputs`, errors);
     const sourceReference = parseSource(entry.sourceReference, `${entryPath}.sourceReference`, errors);
+
+    if (
+      stateCode &&
+      typeof taxBase === "string" &&
+      TAX_BASES.includes(taxBase as AnnualStateIncomeTaxBase)
+    ) {
+      validateMandatoryRequiredInputsForPacket(
+        stateCode,
+        taxBase as AnnualStateIncomeTaxBase,
+        stateSpecificParameters,
+        requiredInputs,
+        entryPath,
+        errors,
+      );
+    }
 
     if (
       stateCode &&
@@ -411,6 +795,7 @@ function parseStateIncomeTaxRulesets(
           dependentExemptionCents,
           surtaxes,
           stateSpecificParameters,
+          ...(requiredInputs !== undefined ? { requiredInputs } : {}),
           sourceReference,
         },
       ];
