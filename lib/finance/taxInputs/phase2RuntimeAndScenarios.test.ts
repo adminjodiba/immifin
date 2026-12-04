@@ -365,6 +365,63 @@ describe("FIN-01-TAX-014B — State-Specific Tax Input Framework (Phase 2)", () 
     // ($94,000 + $57,000) * 3.07% = $151,000 * 0.0307 = $4,635.70
     assert.equal(paDual.value.stateIncomeTaxCents, cents(463_570));
 
+    // 4b. PA Schedule SP runtime bridge: omitted dependent-filer status within threshold fails closed (never coerces to false),
+    // and explicit taxpayerCanBeClaimedAsDependent: false applies Schedule SP forgiveness credit
+    const paLowMissingDepFiler = calculateTakeHomePayWithTrustedAuthorizationProvider(
+      {
+        taxYear: 2026,
+        filingStatus: "single",
+        stateCode: "PA",
+        earner1AnnualW2IncomeCents: dollars(8_000),
+        fullYearResidentConfirmed: true,
+      },
+      provider,
+      ruleset,
+    );
+    assert.equal(paLowMissingDepFiler.status, "ok");
+    if (paLowMissingDepFiler.status !== "ok") return;
+    assert.equal(paLowMissingDepFiler.value.stateIncomeTaxCents, null);
+    assert.equal(paLowMissingDepFiler.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
+    assert.equal(paLowMissingDepFiler.value.completeTotalsAvailable, false);
+
+    const paLowConfirmedDepFilerFalse = calculateTakeHomePayWithTrustedAuthorizationProvider(
+      {
+        taxYear: 2026,
+        filingStatus: "single",
+        stateCode: "PA",
+        earner1AnnualW2IncomeCents: dollars(8_000),
+        fullYearResidentConfirmed: true,
+        stateSpecificInputs: {
+          household: { taxpayerCanBeClaimedAsDependent: false },
+          confirmedForTaxYear: 2026,
+        },
+      },
+      provider,
+      ruleset,
+    );
+    assert.equal(paLowConfirmedDepFilerFalse.status, "ok");
+    if (paLowConfirmedDepFilerFalse.status !== "ok") return;
+    // $8,000 * 3.07% = $245.60; 40% Schedule SP forgiveness -> $98.24 credit -> $147.36 net PA PIT
+    assert.equal(paLowConfirmedDepFilerFalse.value.stateIncomeTaxCents, cents(14_736));
+    assert.equal(paLowConfirmedDepFilerFalse.value.taxComponentAvailability.stateIncomeTax.availability, "VERIFIED");
+
+    // 4c. Live/default PA runtime without authorization stays UNAVAILABLE (fail-closed authorization preserved)
+    const paDefaultRuntime = calculateTakeHomePay({
+      taxYear: 2026,
+      filingStatus: "single",
+      stateCode: "PA",
+      earner1AnnualW2IncomeCents: dollars(8_000),
+      fullYearResidentConfirmed: true,
+      stateSpecificInputs: {
+        household: { taxpayerCanBeClaimedAsDependent: false },
+        confirmedForTaxYear: 2026,
+      },
+    });
+    assert.equal(paDefaultRuntime.status, "ok");
+    if (paDefaultRuntime.status !== "ok") return;
+    assert.equal(paDefaultRuntime.value.stateIncomeTaxCents, null);
+    assert.equal(paDefaultRuntime.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
+
     // 5. SC 2026 statutory publication blocker STILL fails closed even with explicit dependentUnderSixCount
     const scBlocked = calculateTakeHomePayWithTrustedAuthorizationProvider(
       {

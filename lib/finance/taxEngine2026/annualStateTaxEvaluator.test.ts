@@ -175,7 +175,14 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
           ordinaryFederalIncomeTaxCents: fedTax,
         });
 
-        assert.equal(evaluated.calculable, true, `${state} (${sc.status} $${sc.wagesDollars}) must be calculable`);
+        if (state === "PA" && sc.status === "marriedFilingSeparately") {
+          assert.equal(evaluated.calculable, false, "PA MFS must fail closed for Schedule SP spouse eligibility income");
+          assert.equal(legacy.finalEstimatedAnnualLiabilityCalculable, false, "Legacy PA MFS must fail closed");
+          assert.deepEqual(evaluated.missingFactKeys, ["PA-2026-spouseEligibilityIncome"]);
+          assert.equal(evaluated.estimatedTaxAfterCreditsCents, null);
+        } else {
+          assert.equal(evaluated.calculable, true, `${state} (${sc.status} $${sc.wagesDollars}) must be calculable`);
+        }
         assert.equal(
           evaluated.taxableIncomeCents,
           legacy.taxableIncomeCents,
@@ -838,5 +845,390 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
     assert.equal(az2027Eval.calculable, true);
     assert.equal(az2027Eval.nonrefundableCreditsCents, dollars(200));
     assert.equal(az2027Eval.estimatedTaxAfterCreditsCents, dollars(1_897.5));
+  });
+
+  it("FIN-01-TAX-015B.2 — reconciles Pennsylvania 2026 Schedule SP tax forgiveness across Table 1/Table 2 boundaries, >9 children, Line 10 divergence, MFS/dependent-filer/ambiguous-dependent guards, malformed parameters, and exact-cent parity", () => {
+    const paPacket = getPacket("PA");
+    assert.equal(paPacket.runtimeAuthorization, "NOT_AUTHORIZED");
+    assert.equal(paPacket.reviewerAttested, false);
+    assert.equal(paPacket.stateSpecificParameters.scheduleSpBaseSingleDollars, 6_500);
+    assert.equal(paPacket.stateSpecificParameters.scheduleSpBaseMfjDollars, 13_000);
+    assert.equal(paPacket.stateSpecificParameters.scheduleSpPerChildDollars, 9_500);
+    assert.equal(paPacket.stateSpecificParameters.scheduleSpStepDollars, 250);
+    assert.equal(paPacket.stateSpecificParameters.scheduleSpStepPct, 10);
+    assert.equal(paPacket.stateSpecificParameters.scheduleSpMaxPhaseoutDollars, 2_250);
+
+    type PaParityCase = Readonly<{
+      label: string;
+      status: FilingStatus;
+      wagesCents: MoneyCents;
+      dependents: number;
+      children: number;
+      dependentFiler?: boolean;
+      expectedTaxBeforeCents: MoneyCents;
+      expectedCreditCents: MoneyCents;
+      expectedFinalCents: MoneyCents;
+    }>;
+
+    const parityCases: readonly PaParityCase[] = [
+      // Table 1 (Single, 0 children): whole-dollar rounding & exact percentage boundaries
+      { label: "Single 0ch $6,500.00 (100%)", status: "single", wagesCents: cents(650_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(19_955), expectedCreditCents: cents(19_955), expectedFinalCents: cents(0) },
+      { label: "Single 0ch $6,500.49 rounds to $6,500 (100%)", status: "single", wagesCents: cents(650_049), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(19_957), expectedCreditCents: cents(19_957), expectedFinalCents: cents(0) },
+      { label: "Single 0ch $6,500.50 rounds to $6,501 (90%)", status: "single", wagesCents: cents(650_050), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(19_957), expectedCreditCents: cents(17_961), expectedFinalCents: cents(1_996) },
+      { label: "Single 0ch $6,750.00 (90%)", status: "single", wagesCents: cents(675_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(20_723), expectedCreditCents: cents(18_651), expectedFinalCents: cents(2_072) },
+      { label: "Single 0ch $6,750.01 rounds to $6,750 (90%)", status: "single", wagesCents: cents(675_001), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(20_723), expectedCreditCents: cents(18_651), expectedFinalCents: cents(2_072) },
+      { label: "Single 0ch $6,750.50 rounds to $6,751 (80%)", status: "single", wagesCents: cents(675_050), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(20_724), expectedCreditCents: cents(16_579), expectedFinalCents: cents(4_145) },
+      { label: "Single 0ch $7,500.00 (60%)", status: "single", wagesCents: cents(750_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(23_025), expectedCreditCents: cents(13_815), expectedFinalCents: cents(9_210) },
+      { label: "Single 0ch $8,000.00 (40%)", status: "single", wagesCents: cents(800_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(24_560), expectedCreditCents: cents(9_824), expectedFinalCents: cents(14_736) },
+      { label: "Single 0ch $8,750.00 (10%)", status: "single", wagesCents: cents(875_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(26_863), expectedCreditCents: cents(2_686), expectedFinalCents: cents(24_177) },
+      { label: "Single 0ch $8,750.49 rounds to $8,750 (10%)", status: "single", wagesCents: cents(875_049), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(26_864), expectedCreditCents: cents(2_686), expectedFinalCents: cents(24_178) },
+      { label: "Single 0ch $8,750.50 rounds to $8,751 (0%)", status: "single", wagesCents: cents(875_050), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(26_864), expectedCreditCents: cents(0), expectedFinalCents: cents(26_864) },
+      // Table 1 with children (REV-631 Example 1, 9 children, and >9 children linear per 72 P.S. § 7304(d)(1))
+      { label: "HOH 2ch $23,000 REV-631 Ex 1 (100%, HOH omits depFiler)", status: "headOfHousehold", wagesCents: dollars(23_000), dependents: 2, children: 2, expectedTaxBeforeCents: cents(70_610), expectedCreditCents: cents(70_610), expectedFinalCents: cents(0) },
+      { label: "Single 2ch $27,750 (10%)", status: "single", wagesCents: dollars(27_750), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(85_193), expectedCreditCents: cents(8_519), expectedFinalCents: cents(76_674) },
+      { label: "Single 2ch $27,751 (0%)", status: "single", wagesCents: dollars(27_751), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(85_196), expectedCreditCents: cents(0), expectedFinalCents: cents(85_196) },
+      { label: "Single 9ch $92,000 (100%)", status: "single", wagesCents: dollars(92_000), dependents: 9, children: 9, dependentFiler: false, expectedTaxBeforeCents: cents(282_440), expectedCreditCents: cents(282_440), expectedFinalCents: cents(0) },
+      { label: "Single 9ch $94,250 (10%)", status: "single", wagesCents: dollars(94_250), dependents: 9, children: 9, dependentFiler: false, expectedTaxBeforeCents: cents(289_348), expectedCreditCents: cents(28_935), expectedFinalCents: cents(260_413) },
+      { label: "Single 10ch >9 statutory linear $101,500 (100%)", status: "single", wagesCents: dollars(101_500), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(311_605), expectedCreditCents: cents(311_605), expectedFinalCents: cents(0) },
+      { label: "Single 10ch >9 statutory linear $103,750 (10%)", status: "single", wagesCents: dollars(103_750), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(318_513), expectedCreditCents: cents(31_851), expectedFinalCents: cents(286_662) },
+      { label: "Single 10ch >9 statutory linear $103,751 (0%)", status: "single", wagesCents: dollars(103_751), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(318_516), expectedCreditCents: cents(0), expectedFinalCents: cents(318_516) },
+      // Table 2 (MFJ): 0, 2, 9, and 10 children
+      { label: "MFJ 0ch $13,000 (100%)", status: "marriedFilingJointly", wagesCents: dollars(13_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(39_910), expectedCreditCents: cents(39_910), expectedFinalCents: cents(0) },
+      { label: "MFJ 0ch $15,250 (10%)", status: "marriedFilingJointly", wagesCents: dollars(15_250), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(46_818), expectedCreditCents: cents(4_682), expectedFinalCents: cents(42_136) },
+      { label: "MFJ 2ch $32,000 (100%)", status: "marriedFilingJointly", wagesCents: dollars(32_000), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(98_240), expectedCreditCents: cents(98_240), expectedFinalCents: cents(0) },
+      { label: "MFJ 2ch $34,250 (10%)", status: "marriedFilingJointly", wagesCents: dollars(34_250), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(105_148), expectedCreditCents: cents(10_515), expectedFinalCents: cents(94_633) },
+      { label: "MFJ 2ch $34,251 (0%)", status: "marriedFilingJointly", wagesCents: dollars(34_251), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(105_151), expectedCreditCents: cents(0), expectedFinalCents: cents(105_151) },
+      { label: "MFJ 9ch $98,500 (100%)", status: "marriedFilingJointly", wagesCents: dollars(98_500), dependents: 9, children: 9, dependentFiler: false, expectedTaxBeforeCents: cents(302_395), expectedCreditCents: cents(302_395), expectedFinalCents: cents(0) },
+      { label: "MFJ 10ch >9 statutory linear $108,000 (100%)", status: "marriedFilingJointly", wagesCents: dollars(108_000), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(331_560), expectedCreditCents: cents(331_560), expectedFinalCents: cents(0) },
+      { label: "MFJ 10ch >9 statutory linear $110,250 (10%)", status: "marriedFilingJointly", wagesCents: dollars(110_250), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(338_468), expectedCreditCents: cents(33_847), expectedFinalCents: cents(304_621) },
+      // Above ceiling: dependent-filer status omitted or true still resolves cleanly to 0% forgiveness
+      { label: "Single 0ch $100,000 depFiler undefined above ceiling (0%)", status: "single", wagesCents: dollars(100_000), dependents: 0, children: 0, expectedTaxBeforeCents: cents(307_000), expectedCreditCents: cents(0), expectedFinalCents: cents(307_000) },
+      { label: "Single 0ch $100,000 depFiler true above ceiling (0%)", status: "single", wagesCents: dollars(100_000), dependents: 0, children: 0, dependentFiler: true, expectedTaxBeforeCents: cents(307_000), expectedCreditCents: cents(0), expectedFinalCents: cents(307_000) },
+    ];
+
+    for (const sc of parityCases) {
+      const evaluated = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+        taxYear: 2026,
+        filingStatus: sc.status,
+        federalAgiCents: sc.wagesCents,
+        federalTaxableIncomeCents: cents(Math.max(0, sc.wagesCents - dollars(16_100))),
+        w2GrossWagesCents: sc.wagesCents,
+        qualifyingDependentCount: sc.dependents,
+        qualifyingChildCount: sc.children,
+        ...(sc.dependentFiler !== undefined ? { taxpayerCanBeClaimedAsDependent: sc.dependentFiler } : {}),
+        fullYearResidentConfirmed: true,
+      });
+      const legacy = estimateStandardW2StateIncomeTax2026(
+        "PA",
+        {
+          taxYear: 2026,
+          filingStatus: sc.status,
+          geography: { residenceStateCode: "PA" },
+          earners: [{ id: "one", annualW2WagesCents: sc.wagesCents }],
+          householdStateSpecificFacts: { "PA-2026-residency": "FULL_YEAR_RESIDENT" },
+        },
+        {
+          qualifyingDependentCount: sc.dependents,
+          qualifyingChildCount: sc.children,
+          noUnsupportedPreTaxAdjustmentsConfirmed: true,
+          ...(sc.dependentFiler !== undefined ? { taxpayerCanBeClaimedAsDependent: sc.dependentFiler } : {}),
+        },
+      );
+
+      assert.equal(evaluated.calculable, true, `${sc.label}: evaluator must be calculable`);
+      assert.equal(legacy.finalEstimatedAnnualLiabilityCalculable, true, `${sc.label}: legacy must be calculable`);
+      assert.equal(evaluated.taxBeforeCreditsCents, sc.expectedTaxBeforeCents, `${sc.label}: taxBeforeCredits`);
+      assert.equal(evaluated.nonrefundableCreditsCents, sc.expectedCreditCents, `${sc.label}: credit`);
+      assert.equal(evaluated.estimatedTaxAfterCreditsCents, sc.expectedFinalCents, `${sc.label}: final tax`);
+      assert.equal(evaluated.taxableIncomeCents, legacy.taxableIncomeCents, `${sc.label}: parity taxable`);
+      assert.equal(evaluated.taxBeforeCreditsCents, legacy.taxBeforeCreditsCents, `${sc.label}: parity taxBeforeCredits`);
+      assert.equal(evaluated.nonrefundableCreditsCents, legacy.creditsCents, `${sc.label}: parity credits`);
+      assert.equal(evaluated.estimatedTaxAfterCreditsCents, legacy.annualEstimatedStateIncomeTaxCents, `${sc.label}: parity final`);
+    }
+
+    // 1. Strict MFS fail-closed (both below and above ceiling) with taxBeforeCreditsCents preserved
+    for (const mfsWages of [dollars(10_000), dollars(180_000)] as const) {
+      const evalMfs = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+        taxYear: 2026,
+        filingStatus: "marriedFilingSeparately",
+        federalAgiCents: mfsWages,
+        federalTaxableIncomeCents: cents(Math.max(0, mfsWages - dollars(16_100))),
+        w2GrossWagesCents: mfsWages,
+        qualifyingDependentCount: 0,
+        qualifyingChildCount: 0,
+        taxpayerCanBeClaimedAsDependent: false,
+        fullYearResidentConfirmed: true,
+      });
+      const legacyMfs = estimateStandardW2StateIncomeTax2026(
+        "PA",
+        {
+          taxYear: 2026,
+          filingStatus: "marriedFilingSeparately",
+          geography: { residenceStateCode: "PA" },
+          earners: [{ id: "one", annualW2WagesCents: mfsWages }],
+          householdStateSpecificFacts: { "PA-2026-residency": "FULL_YEAR_RESIDENT" },
+        },
+        { qualifyingDependentCount: 0, qualifyingChildCount: 0, noUnsupportedPreTaxAdjustmentsConfirmed: true, taxpayerCanBeClaimedAsDependent: false },
+      );
+      assert.equal(evalMfs.calculable, false);
+      assert.equal(legacyMfs.finalEstimatedAnnualLiabilityCalculable, false);
+      assert.equal(evalMfs.taxBeforeCreditsCents, legacyMfs.taxBeforeCreditsCents);
+      assert.equal(evalMfs.estimatedTaxAfterCreditsCents, null);
+      assert.deepEqual(evalMfs.missingFactKeys, ["PA-2026-spouseEligibilityIncome"]);
+      assert.deepEqual(legacyMfs.missingFactKeys, ["PA-2026-spouseEligibilityIncome"]);
+    }
+
+    // 2. Dependent-filer unknown (undefined) and true within Schedule SP range must fail closed (never coerce undefined -> false)
+    for (const depCase of [
+      { status: "single" as const, wages: dollars(8_000), depFiler: undefined, expectedKey: "PA-2026-taxpayerCanBeClaimedAsDependent" },
+      { status: "marriedFilingJointly" as const, wages: dollars(14_000), depFiler: undefined, expectedKey: "PA-2026-taxpayerCanBeClaimedAsDependent" },
+      { status: "single" as const, wages: dollars(8_000), depFiler: true, expectedKey: "PA-2026-claimingHouseholdTaxForgivenessEligibility" },
+    ]) {
+      const evalDep = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+        taxYear: 2026,
+        filingStatus: depCase.status,
+        federalAgiCents: depCase.wages,
+        federalTaxableIncomeCents: cents(0),
+        w2GrossWagesCents: depCase.wages,
+        qualifyingDependentCount: 0,
+        qualifyingChildCount: 0,
+        ...(depCase.depFiler !== undefined ? { taxpayerCanBeClaimedAsDependent: depCase.depFiler } : {}),
+        fullYearResidentConfirmed: true,
+      });
+      const legacyDep = estimateStandardW2StateIncomeTax2026(
+        "PA",
+        {
+          taxYear: 2026,
+          filingStatus: depCase.status,
+          geography: { residenceStateCode: "PA" },
+          earners: [{ id: "one", annualW2WagesCents: depCase.wages }],
+          householdStateSpecificFacts: { "PA-2026-residency": "FULL_YEAR_RESIDENT" },
+        },
+        {
+          qualifyingDependentCount: 0,
+          qualifyingChildCount: 0,
+          noUnsupportedPreTaxAdjustmentsConfirmed: true,
+          ...(depCase.depFiler !== undefined ? { taxpayerCanBeClaimedAsDependent: depCase.depFiler } : {}),
+        },
+      );
+      assert.equal(evalDep.calculable, false);
+      assert.equal(legacyDep.finalEstimatedAnnualLiabilityCalculable, false);
+      assert.equal(evalDep.taxBeforeCreditsCents, legacyDep.taxBeforeCreditsCents);
+      assert.deepEqual(evalDep.missingFactKeys, [depCase.expectedKey]);
+      assert.deepEqual(legacyDep.missingFactKeys, [depCase.expectedKey]);
+    }
+
+    // 3. Schedule SP Line 10 eligibility-income basis divergence:
+    // PA compensation reduced below gross W-2 wages within Schedule SP range must fail closed (both pre-tax health & Box 16 < gross)
+    const paHealthInRangeEval = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(10_000),
+      federalTaxableIncomeCents: cents(0),
+      w2GrossWagesCents: dollars(10_000),
+      earnerWagesCents: [dollars(10_000)],
+      qualifyingDependentCount: 0,
+      qualifyingChildCount: 0,
+      fullYearResidentConfirmed: true,
+      stateSpecificInputs: {
+        household: { taxpayerCanBeClaimedAsDependent: false },
+        earners: [{ paSupportedPreTaxHealthDeductionsCents: dollars(2_000) }],
+        confirmedForTaxYear: 2026,
+      },
+    });
+    const paHealthInRangeLegacy = estimateStandardW2StateIncomeTax2026(
+      "PA",
+      {
+        taxYear: 2026,
+        filingStatus: "single",
+        geography: { residenceStateCode: "PA" },
+        earners: [{ id: "one", annualW2WagesCents: dollars(10_000), stateSpecificFacts: { "PA-2026-supportedPreTaxHealthAndBenefitDeductionsCents": dollars(2_000) } }],
+        householdStateSpecificFacts: { "PA-2026-residency": "FULL_YEAR_RESIDENT" },
+      },
+      { qualifyingDependentCount: 0, qualifyingChildCount: 0, noUnsupportedPreTaxAdjustmentsConfirmed: true, taxpayerCanBeClaimedAsDependent: false },
+    );
+    assert.equal(paHealthInRangeEval.calculable, false);
+    assert.equal(paHealthInRangeLegacy.finalEstimatedAnnualLiabilityCalculable, false);
+    assert.equal(paHealthInRangeEval.taxBeforeCreditsCents, cents(24_560));
+    assert.equal(paHealthInRangeLegacy.taxBeforeCreditsCents, cents(24_560));
+    assert.deepEqual(paHealthInRangeEval.missingFactKeys, ["PA-2026-scheduleSpEligibilityIncome"]);
+    assert.deepEqual(paHealthInRangeLegacy.missingFactKeys, ["PA-2026-scheduleSpEligibilityIncome"]);
+
+    const paBox16ReducedEval = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(10_000),
+      federalTaxableIncomeCents: cents(0),
+      w2GrossWagesCents: dollars(10_000),
+      earnerWagesCents: [dollars(10_000)],
+      qualifyingDependentCount: 0,
+      qualifyingChildCount: 0,
+      fullYearResidentConfirmed: true,
+      stateSpecificInputs: {
+        household: { taxpayerCanBeClaimedAsDependent: false },
+        earners: [{ paW2Box16CompensationCents: dollars(8_000) }],
+        confirmedForTaxYear: 2026,
+      },
+    });
+    assert.equal(paBox16ReducedEval.calculable, false);
+    assert.deepEqual(paBox16ReducedEval.missingFactKeys, ["PA-2026-scheduleSpEligibilityIncome"]);
+
+    // Explicit $0 pre-tax deduction does NOT reduce wages below gross -> resolves cleanly (40% forgiveness)
+    const paZeroHealthEval = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(8_000),
+      federalTaxableIncomeCents: cents(0),
+      w2GrossWagesCents: dollars(8_000),
+      earnerWagesCents: [dollars(8_000)],
+      qualifyingDependentCount: 0,
+      qualifyingChildCount: 0,
+      fullYearResidentConfirmed: true,
+      stateSpecificInputs: {
+        household: { taxpayerCanBeClaimedAsDependent: false },
+        earners: [{ paSupportedPreTaxHealthDeductionsCents: cents(0) }],
+        confirmedForTaxYear: 2026,
+      },
+    });
+    assert.equal(paZeroHealthEval.calculable, true);
+    assert.equal(paZeroHealthEval.estimatedTaxAfterCreditsCents, cents(14_736));
+
+    // Pre-tax deduction above ceiling ($100k - $5k = $95k > $8,750) resolves cleanly to 0% forgiveness
+    const paHealthAboveCeiling = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(100_000),
+      federalTaxableIncomeCents: dollars(83_900),
+      w2GrossWagesCents: dollars(100_000),
+      earnerWagesCents: [dollars(100_000)],
+      qualifyingDependentCount: 0,
+      qualifyingChildCount: 0,
+      fullYearResidentConfirmed: true,
+      stateSpecificInputs: {
+        earners: [{ paSupportedPreTaxHealthDeductionsCents: dollars(5_000) }],
+        confirmedForTaxYear: 2026,
+      },
+    });
+    assert.equal(paHealthAboveCeiling.calculable, true);
+    assert.equal(paHealthAboveCeiling.estimatedTaxAfterCreditsCents, cents(291_650));
+
+    // 4. Ambiguous otherQualifyingDependents (qualifyingDependentCount > qualifyingChildCount)
+    // Within expanded ceiling ($16,000 <= $6,500 + 1*$9,500 + $2,250) -> fail closed in both engines
+    const paAmbiguousDepEval = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(16_000),
+      federalTaxableIncomeCents: cents(0),
+      w2GrossWagesCents: dollars(16_000),
+      qualifyingDependentCount: 1,
+      qualifyingChildCount: 0,
+      taxpayerCanBeClaimedAsDependent: false,
+      fullYearResidentConfirmed: true,
+    });
+    const paAmbiguousDepLegacy = estimateStandardW2StateIncomeTax2026(
+      "PA",
+      {
+        taxYear: 2026,
+        filingStatus: "single",
+        geography: { residenceStateCode: "PA" },
+        earners: [{ id: "one", annualW2WagesCents: dollars(16_000) }],
+        householdStateSpecificFacts: { "PA-2026-residency": "FULL_YEAR_RESIDENT" },
+      },
+      { qualifyingDependentCount: 1, qualifyingChildCount: 0, noUnsupportedPreTaxAdjustmentsConfirmed: true, taxpayerCanBeClaimedAsDependent: false },
+    );
+    assert.equal(paAmbiguousDepEval.calculable, false);
+    assert.equal(paAmbiguousDepLegacy.finalEstimatedAnnualLiabilityCalculable, false);
+    assert.deepEqual(paAmbiguousDepEval.missingFactKeys, ["PA-2026-scheduleSpEligibleDependentChildrenCount"]);
+    assert.deepEqual(paAmbiguousDepLegacy.missingFactKeys, ["PA-2026-scheduleSpEligibleDependentChildrenCount"]);
+
+    // Above expanded ceiling ($50,000 > $18,250) -> resolves cleanly to 0% forgiveness
+    const paOtherDepAboveCeiling = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(50_000),
+      federalTaxableIncomeCents: dollars(33_900),
+      w2GrossWagesCents: dollars(50_000),
+      qualifyingDependentCount: 1,
+      qualifyingChildCount: 0,
+      taxpayerCanBeClaimedAsDependent: false,
+      fullYearResidentConfirmed: true,
+    });
+    assert.equal(paOtherDepAboveCeiling.calculable, true);
+    assert.equal(paOtherDepAboveCeiling.nonrefundableCreditsCents, cents(0));
+    assert.equal(paOtherDepAboveCeiling.estimatedTaxAfterCreditsCents, cents(153_500));
+
+    // Out-of-bounds qualifyingChildCount > qualifyingDependentCount fails closed
+    const paChildExceedsDep = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
+      taxYear: 2026,
+      filingStatus: "single",
+      federalAgiCents: dollars(20_000),
+      federalTaxableIncomeCents: dollars(3_900),
+      w2GrossWagesCents: dollars(20_000),
+      qualifyingDependentCount: 1,
+      qualifyingChildCount: 2,
+      taxpayerCanBeClaimedAsDependent: false,
+      fullYearResidentConfirmed: true,
+    });
+    assert.equal(paChildExceedsDep.calculable, false);
+    assert.deepEqual(paChildExceedsDep.missingFactKeys, ["PA-2026-qualifyingChildCount"]);
+
+    // 5. Malformed Schedule SP parameter handling fails closed
+    const malformedParamVariants: readonly Readonly<Record<string, number | string | boolean>>[] = [
+      { ...paPacket.stateSpecificParameters, scheduleSpStepDollars: 0 },
+      { ...paPacket.stateSpecificParameters, scheduleSpStepPct: 120 },
+      { ...paPacket.stateSpecificParameters, scheduleSpMaxPhaseoutDollars: 2_300 }, // not divisible by 250
+      { ...paPacket.stateSpecificParameters, scheduleSpMaxPhaseoutDollars: 2_500 }, // 10*10% = 100% not < 100%
+      { ...paPacket.stateSpecificParameters, scheduleSpMaxDependentChildren: -1 },
+      { scheduleSpBaseSingleDollars: 6_500 }, // incomplete set
+    ];
+    for (const badParams of malformedParamVariants) {
+      const badEval = evaluateAnnualStateIncomeTaxFromPacket(
+        { ...paPacket, stateSpecificParameters: badParams },
+        {
+          taxYear: 2026,
+          filingStatus: "single",
+          federalAgiCents: dollars(8_000),
+          federalTaxableIncomeCents: cents(0),
+          w2GrossWagesCents: dollars(8_000),
+          qualifyingDependentCount: 0,
+          qualifyingChildCount: 0,
+          taxpayerCanBeClaimedAsDependent: false,
+          fullYearResidentConfirmed: true,
+        },
+      );
+      assert.equal(badEval.calculable, false);
+      assert.deepEqual(badEval.missingFactKeys, ["PA-2026-scheduleSpParameters"]);
+    }
+
+    // 6. Year-agnostic synthetic 2027 PA packet evaluates purely from packet data (including optional scheduleSpMaxDependentChildren)
+    const syntheticPa2027: AnnualStateIncomeTaxParameterPacket = {
+      ...paPacket,
+      taxYear: 2027,
+      stateSpecificParameters: {
+        scheduleSpBaseSingleDollars: 7_000,
+        scheduleSpBaseMfjDollars: 14_000,
+        scheduleSpPerChildDollars: 10_000,
+        scheduleSpStepDollars: 200,
+        scheduleSpStepPct: 10,
+        scheduleSpMaxPhaseoutDollars: 1_800,
+        scheduleSpMaxDependentChildren: 9,
+      },
+    };
+    // 10 children capped at 9 -> 100% threshold = $7,000 + 9*$10,000 = $97,000; $97,400 -> 2 steps -> 80% forgiveness
+    const pa2027Eval = evaluateAnnualStateIncomeTaxFromPacket(syntheticPa2027, {
+      taxYear: 2027,
+      filingStatus: "single",
+      federalAgiCents: dollars(97_400),
+      federalTaxableIncomeCents: dollars(81_300),
+      w2GrossWagesCents: dollars(97_400),
+      qualifyingDependentCount: 10,
+      qualifyingChildCount: 10,
+      taxpayerCanBeClaimedAsDependent: false,
+      fullYearResidentConfirmed: true,
+    });
+    assert.equal(pa2027Eval.calculable, true);
+    assert.equal(pa2027Eval.taxBeforeCreditsCents, cents(299_018));
+    assert.equal(pa2027Eval.nonrefundableCreditsCents, cents(239_214));
+    assert.equal(pa2027Eval.estimatedTaxAfterCreditsCents, cents(59_804));
   });
 });

@@ -658,6 +658,78 @@ function validateMandatoryRequiredInputsForPacket(
       });
     }
   }
+
+  const scheduleSpKeys = [
+    "scheduleSpBaseSingleDollars",
+    "scheduleSpBaseMfjDollars",
+    "scheduleSpPerChildDollars",
+    "scheduleSpStepDollars",
+    "scheduleSpStepPct",
+    "scheduleSpMaxPhaseoutDollars",
+  ] as const;
+  const hasAnyScheduleSpParam =
+    scheduleSpKeys.some((key) => params[key] !== undefined) ||
+    params.scheduleSpMaxDependentChildren !== undefined;
+  if (hasAnyScheduleSpParam) {
+    const spBaseSingle = params.scheduleSpBaseSingleDollars;
+    const spBaseMfj = params.scheduleSpBaseMfjDollars;
+    const spPerChild = params.scheduleSpPerChildDollars;
+    const spStepDollars = params.scheduleSpStepDollars;
+    const spStepPct = params.scheduleSpStepPct;
+    const spMaxPhaseout = params.scheduleSpMaxPhaseoutDollars;
+    const spMaxChildren = params.scheduleSpMaxDependentChildren;
+    const validScheduleSp =
+      typeof spBaseSingle === "number" &&
+      Number.isSafeInteger(spBaseSingle) &&
+      spBaseSingle >= 0 &&
+      typeof spBaseMfj === "number" &&
+      Number.isSafeInteger(spBaseMfj) &&
+      spBaseMfj >= 0 &&
+      typeof spPerChild === "number" &&
+      Number.isSafeInteger(spPerChild) &&
+      spPerChild >= 0 &&
+      typeof spStepDollars === "number" &&
+      Number.isSafeInteger(spStepDollars) &&
+      spStepDollars > 0 &&
+      typeof spStepPct === "number" &&
+      Number.isSafeInteger(spStepPct) &&
+      spStepPct > 0 &&
+      spStepPct <= 100 &&
+      typeof spMaxPhaseout === "number" &&
+      Number.isSafeInteger(spMaxPhaseout) &&
+      spMaxPhaseout >= 0 &&
+      spMaxPhaseout % spStepDollars === 0 &&
+      (spMaxPhaseout / spStepDollars) * spStepPct < 100 &&
+      (spMaxChildren === undefined ||
+        (typeof spMaxChildren === "number" &&
+          Number.isSafeInteger(spMaxChildren) &&
+          spMaxChildren >= 0));
+    if (!validScheduleSp) {
+      errors.push({
+        path: `${path}.stateSpecificParameters`,
+        message: `${stateCode} Schedule SP tax forgiveness requires all six valid integer parameters (scheduleSpBaseSingleDollars, scheduleSpBaseMfjDollars, scheduleSpPerChildDollars, scheduleSpStepDollars > 0, 0 < scheduleSpStepPct <= 100, and scheduleSpMaxPhaseoutDollars as an exact step multiple with total step reduction < 100%).`,
+      });
+    }
+    const depFilerDecl = findDecl("taxpayerCanBeClaimedAsDependent");
+    const coversSingleAndMfj =
+      depFilerDecl !== undefined &&
+      (depFilerDecl.requiredWhen.kind === "always" ||
+        (depFilerDecl.requiredWhen.kind === "whenFilingStatusIn" &&
+          depFilerDecl.requiredWhen.statuses.includes("single") &&
+          depFilerDecl.requiredWhen.statuses.includes("marriedFilingJointly")));
+    if (
+      !depFilerDecl ||
+      depFilerDecl.scope !== "household" ||
+      depFilerDecl.valueType !== "boolean" ||
+      depFilerDecl.reconfirmOnTaxYearChange !== true ||
+      !coversSingleAndMfj
+    ) {
+      errors.push({
+        path: `${path}.requiredInputs`,
+        message: `${stateCode} Schedule SP tax forgiveness requires a 'taxpayerCanBeClaimedAsDependent' declaration covering single and marriedFilingJointly (reconfirmOnTaxYearChange=true) so conditional dependent-filer prompts remain actionable.`,
+      });
+    }
+  }
 }
 
 function parseStateIncomeTaxRulesets(

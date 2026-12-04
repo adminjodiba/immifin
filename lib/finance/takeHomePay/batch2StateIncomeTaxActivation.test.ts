@@ -38,6 +38,10 @@ const pennsylvaniaInput = {
   earner1AnnualW2IncomeCents: cents(675_000),
   monthlyHousingCents: cents(0),
   monthlyLivingExpensesCents: cents(0),
+  stateSpecificInputs: {
+    household: { taxpayerCanBeClaimedAsDependent: false },
+    confirmedForTaxYear: 2026,
+  },
 };
 
 describe("Batch 2 state individual income-tax activation boundary", () => {
@@ -66,6 +70,15 @@ describe("Batch 2 state individual income-tax activation boundary", () => {
     if (result.status !== "ok") return;
     assert.equal(result.value.stateIncomeTaxCents, null);
     assert.equal(result.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
+
+    // Omitting dependent-filer status inside the Schedule SP threshold range must also fail closed (never coerce unknown -> false)
+    const { stateSpecificInputs: _omitted, ...withoutDepFiler } = pennsylvaniaInput;
+    void _omitted;
+    const unknownDepResult = calculateTakeHomePayWithTrustedAuthorizationProvider(withoutDepFiler, batch2FixtureProvider);
+    assert.equal(unknownDepResult.status, "ok");
+    if (unknownDepResult.status !== "ok") return;
+    assert.equal(unknownDepResult.value.stateIncomeTaxCents, null);
+    assert.equal(unknownDepResult.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
   });
 
   it("uses Illinois's bounded exemption-aware final liability only behind an isolated trusted fixture", () => {

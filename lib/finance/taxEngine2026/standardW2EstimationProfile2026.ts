@@ -19,7 +19,8 @@ export type StandardW2ProfileInput = Readonly<{
   qualifyingChildCount: number;
   /** If canonical federal results are absent, every W-2 earner must either provide this already federal-taxable wage base or confirm no pre-tax exclusions. */
   noUnsupportedPreTaxAdjustmentsConfirmed: boolean;
-  taxpayerCanBeClaimedAsDependent: boolean;
+  /** Tri-state dependent-filer status (`undefined` = unknown; never silently assumed to be `false`). */
+  taxpayerCanBeClaimedAsDependent?: boolean;
 }>;
 
 export type StandardW2EstimatedStateIncomeTax2026 = Readonly<{
@@ -94,8 +95,9 @@ function arizonaDependentCredit(agi: MoneyCents, status: FilingStatus, underSeve
   return cents(underSeventeenCredit + otherDependentCredit);
 }
 
-function pennsylvaniaTaxableCompensation(input: TaxEngine2026Input): Readonly<{ compensationCents: MoneyCents | null; missingFactKeys: readonly string[]; reason: string | null }> {
+function pennsylvaniaTaxableCompensation(input: TaxEngine2026Input): Readonly<{ compensationCents: MoneyCents | null; reducedBelowGrossWages: boolean; missingFactKeys: readonly string[]; reason: string | null }> {
   const missingFactKeys: string[] = [];
+  let reducedBelowGrossWages = false;
   const compensation = input.earners.map((earner) => {
     const box16 = earner.stateSpecificFacts?.["PA-2026-w2Box16CompensationCents"];
     const supportedHealthAndBenefitDeductions = earner.stateSpecificFacts?.["PA-2026-supportedPreTaxHealthAndBenefitDeductionsCents"];
@@ -108,6 +110,7 @@ function pennsylvaniaTaxableCompensation(input: TaxEngine2026Input): Readonly<{ 
         missingFactKeys.push(`PA-2026-w2Box16CompensationCents-or-PA-2026-supportedPreTaxHealthAndBenefitDeductionsCents:${earner.id}`);
         return ZERO;
       }
+      if ((box16 as number) < earner.annualW2WagesCents) reducedBelowGrossWages = true;
       return box16 as MoneyCents;
     }
     if (supportedHealthAndBenefitDeductions === undefined) return earner.annualW2WagesCents;
@@ -115,10 +118,12 @@ function pennsylvaniaTaxableCompensation(input: TaxEngine2026Input): Readonly<{ 
       missingFactKeys.push(`PA-2026-supportedPreTaxHealthAndBenefitDeductionsCents:${earner.id}`);
       return ZERO;
     }
+    if ((supportedHealthAndBenefitDeductions as number) > 0) reducedBelowGrossWages = true;
     return valueOrThrow(subtractCents(earner.annualW2WagesCents, supportedHealthAndBenefitDeductions as MoneyCents));
   });
   return {
     compensationCents: missingFactKeys.length ? null : sum(compensation),
+    reducedBelowGrossWages,
     missingFactKeys,
     reason: missingFactKeys.length
       ? "Pennsylvania compensation cannot safely use both actual W-2 Box 16 and a separately derived supported health/benefit deduction for the same earner, and supplied Pennsylvania compensation facts must be valid non-negative amounts."
@@ -126,14 +131,49 @@ function pennsylvaniaTaxableCompensation(input: TaxEngine2026Input): Readonly<{ 
   };
 }
 
-function pennsylvaniaTaxForgivenessPercent(status: FilingStatus, eligibilityIncomeCents: MoneyCents, qualifyingChildCount: number, taxpayerCanBeClaimedAsDependent: boolean): Readonly<{ percent: number | null; reason: string | null; missingFactKeys: readonly string[] }> {
+function pennsylvaniaTaxForgivenessPercent(
+  status: FilingStatus,
+  eligibilityIncomeCents: MoneyCents,
+  qualifyingDependentCount: number,
+  qualifyingChildCount: number,
+  taxpayerCanBeClaimedAsDependent: boolean | undefined,
+  reducedBelowGrossWages: boolean,
+): Readonly<{ percent: number | null; reason: string | null; missingFactKeys: readonly string[] }> {
   if (status === "marriedFilingSeparately") return { percent: null, reason: "Pennsylvania Schedule SP treats married filers as married even when they file separate returns and requires spouse eligibility income; that spouse-income scenario is outside this profile.", missingFactKeys: ["PA-2026-spouseEligibilityIncome"] };
-  if (taxpayerCanBeClaimedAsDependent) return { percent: null, reason: "Pennsylvania Schedule SP eligibility for a taxpayer who may be claimed as another taxpayer's dependent depends on the claiming household's tax-forgiveness eligibility.", missingFactKeys: ["PA-2026-claimingHouseholdTaxForgivenessEligibility"] };
   // Schedule SP's annual eligibility-income table is expressed in whole dollars. PA annual forms round money amounts to whole dollars before table lookup.
   const eligibilityIncomeDollars = Math.round(eligibilityIncomeCents / 100);
-  const baseDollars = (status === "marriedFilingJointly" ? 13_000 : 6_500) + qualifyingChildCount * 9_500;
-  if (eligibilityIncomeDollars > baseDollars + 2_250) return { percent: 0, reason: null, missingFactKeys: [] };
-  const phaseoutSteps = Math.max(0, Math.ceil((eligibilityIncomeDollars - baseDollars) / 250));
+  const filingStatusBaseDollars = status === "marriedFilingJointly" ? 13_000 : 6_500;
+  const maxPossibleCeilingDollars = filingStatusBaseDollars + qualifyingDependentCount * 9_500 + 2_250;
+  if (qualifyingDependentCount > qualifyingChildCount && eligibilityIncomeDollars <= maxPossibleCeilingDollars) {
+    return {
+      percent: null,
+      reason: "Pennsylvania Schedule SP counts only qualifying dependent children (minor or adult children claimed as federal dependents), not non-child dependents. Because other qualifying dependents are present within the potential Schedule SP income ceiling, Schedule SP-eligible dependent children cannot be determined safely.",
+      missingFactKeys: ["PA-2026-scheduleSpEligibleDependentChildrenCount"],
+    };
+  }
+  // Explicitly calculate the child-adjusted 100% forgiveness threshold before applying phaseout steps.
+  const childAdjusted100PctThresholdDollars = filingStatusBaseDollars + qualifyingChildCount * 9_500;
+  const maxEligibilityDollars = childAdjusted100PctThresholdDollars + 2_250;
+  if (eligibilityIncomeDollars > maxEligibilityDollars) return { percent: 0, reason: null, missingFactKeys: [] };
+  if (reducedBelowGrossWages) {
+    return {
+      percent: null,
+      reason: "Pennsylvania Schedule SP eligibility income (Line 11) differs from PA taxable compensation when pre-tax employer benefit deductions or Box 16 exclusions reduce PA wages below gross W-2 wages (Schedule SP Line 10 adds back certain nontaxable withholding-plan payments). Because PA taxable compensation is within the Schedule SP threshold range, eligibility income cannot be assumed to equal reduced PA taxable compensation.",
+      missingFactKeys: ["PA-2026-scheduleSpEligibilityIncome"],
+    };
+  }
+  if (taxpayerCanBeClaimedAsDependent === true) return { percent: null, reason: "Pennsylvania Schedule SP eligibility for a taxpayer who may be claimed as another taxpayer's dependent depends on the claiming household's tax-forgiveness eligibility.", missingFactKeys: ["PA-2026-claimingHouseholdTaxForgivenessEligibility"] };
+  if (status !== "headOfHousehold" && taxpayerCanBeClaimedAsDependent === undefined) {
+    return {
+      percent: null,
+      reason: "Pennsylvania Schedule SP requires confirming whether you can be claimed as a dependent on another taxpayer's federal return when income is within the Schedule SP threshold range. Confirm dependent-filer status in Advanced tax details.",
+      missingFactKeys: ["PA-2026-taxpayerCanBeClaimedAsDependent"],
+    };
+  }
+  const phaseoutSteps =
+    eligibilityIncomeDollars <= childAdjusted100PctThresholdDollars
+      ? 0
+      : Math.ceil((eligibilityIncomeDollars - childAdjusted100PctThresholdDollars) / 250);
   return { percent: Math.max(0, 100 - phaseoutSteps * 10), reason: null, missingFactKeys: [] };
 }
 
@@ -338,12 +378,22 @@ export function estimateStandardW2StateIncomeTax2026(stateCode: StateOrDistrictC
       return beforeCreditEstimate("MI", federal, taxable, gross, "Michigan common-credit eligibility and amounts outside the federal-EITC path remain unresolved. The bounded Standard W-2 Profile shows statewide tax before credits and does not silently set potentially applicable credits to zero; city income tax remains independent.", ["MI-2026-otherCreditEligibilityAndAmount"]);
     }
     case "PA": {
+      if (profile.qualifyingChildCount > profile.qualifyingDependentCount) {
+        return unavailable("PA", "Pennsylvania qualifying child count cannot exceed qualifying dependent count.", ["PA-2026-qualifyingChildCount"]);
+      }
       const compensation = pennsylvaniaTaxableCompensation(input);
       if (compensation.compensationCents === null) return unavailable("PA", compensation.reason!, compensation.missingFactKeys);
       const gross = taxAt(compensation.compensationCents, 307);
-      const forgiveness = pennsylvaniaTaxForgivenessPercent(status, compensation.compensationCents, profile.qualifyingChildCount, profile.taxpayerCanBeClaimedAsDependent);
+      const forgiveness = pennsylvaniaTaxForgivenessPercent(
+        status,
+        compensation.compensationCents,
+        profile.qualifyingDependentCount,
+        profile.qualifyingChildCount,
+        profile.taxpayerCanBeClaimedAsDependent,
+        compensation.reducedBelowGrossWages,
+      );
       if (forgiveness.percent === null) return beforeCreditEstimate("PA", federal, compensation.compensationCents, gross, forgiveness.reason!, forgiveness.missingFactKeys);
-      const credits = valueOrThrow(scaleCents(gross, (forgiveness.percent / 100).toFixed(2), "pa-schedule-sp-tax-forgiveness"));
+      const credits = cents(Math.min(gross, valueOrThrow(scaleCents(gross, (forgiveness.percent / 100).toFixed(2), "pa-schedule-sp-tax-forgiveness"))));
       return result("PA", federal, compensation.compensationCents, gross, credits);
     }
     default: {

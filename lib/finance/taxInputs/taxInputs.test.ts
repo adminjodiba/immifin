@@ -103,7 +103,25 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
     const depFilerField = multiState.advancedTaxDetailsFields.find(
       (f) => f.key === "taxpayerCanBeClaimedAsDependent",
     )!;
-    assert.deepEqual(depFilerField.applicableStateCodes, ["NY", "WI"]);
+    assert.deepEqual(depFilerField.applicableStateCodes, ["PA", "NY", "WI"]);
+    assert.equal(depFilerField.requirementMode, "REQUIRED_FOR_CALCULATION");
+
+    // PA alone surfaces taxpayerCanBeClaimedAsDependent as OPTIONAL_OVERRIDE in Advanced Tax Details (single & MFJ)
+    const paOnlySingle = resolveApplicableStateInputs({
+      packets: PROVISIONAL_2026_STATE_PARAMETER_PACKETS,
+      stateCodes: ["PA"],
+      taxYear: 2026,
+      filingStatus: "single",
+      earnerCount: 1,
+      userEntitlementTier: "pro",
+      includeUnauthorizedPackets: true,
+    });
+    const paDepField = paOnlySingle.advancedTaxDetailsFields.find(
+      (f) => f.key === "taxpayerCanBeClaimedAsDependent",
+    );
+    assert.ok(paDepField, "PA single must surface taxpayerCanBeClaimedAsDependent in Advanced Tax Details");
+    assert.equal(paDepField.requirementMode, "OPTIONAL_OVERRIDE");
+    assert.equal(paOnlySingle.hasEntitlementGatedRequiredInputs, false);
     const paBox16 = multiState.advancedTaxDetailsFields.find((f) => f.key === "paW2Box16CompensationCents")!;
     assert.equal(paBox16.earnerSlotCount, 2);
     assert.equal(multiState.hasEntitlementGatedRequiredInputs, false);
@@ -436,26 +454,54 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
       assert.ok(badWi.errors.some((e) => /taxpayerCanBeClaimedAsDependent/.test(e.message)));
     }
 
-    // Stripping PA STATE_MODIFIED_WAGES declarations must fail validation
+    // Stripping PA STATE_MODIFIED_WAGES & Schedule SP declarations must fail validation
     const badPa = validateCanonicalTaxRuleset(
       makeWithMutation("PA", ({ requiredInputs: _removed, ...rest }) => rest),
     );
     assert.equal(badPa.ok, false);
-    if (!badPa.ok) assert.ok(badPa.errors.some((e) => /STATE_MODIFIED_WAGES/.test(e.message)));
+    if (!badPa.ok) {
+      assert.ok(badPa.errors.some((e) => /STATE_MODIFIED_WAGES/.test(e.message)));
+      assert.ok(badPa.errors.some((e) => /Schedule SP.*taxpayerCanBeClaimedAsDependent/.test(e.message)));
+    }
+
+    // Malformed PA Schedule SP parameters must fail V2 schema validation
+    const badPaParams = validateCanonicalTaxRuleset(
+      makeWithMutation("PA", (packet) => ({
+        ...packet,
+        stateSpecificParameters: { ...packet.stateSpecificParameters, scheduleSpStepDollars: 0 },
+      })),
+    );
+    assert.equal(badPaParams.ok, false);
+    if (!badPaParams.ok) {
+      assert.ok(badPaParams.errors.some((e) => /Schedule SP tax forgiveness requires all six valid integer parameters/.test(e.message)));
+    }
   });
 
-  it("records AZ-DEP-CREDIT-DISCREPANCY-2026 as RESOLVED under FIN-01-TAX-015A while preserving PA Schedule SP as OPEN", () => {
+  it("records AZ and PA Schedule SP discrepancies as RESOLVED while tracking PA Working Pennsylvanians Tax Credit as OPEN", () => {
     const azDiscrepancies = getStateInputDiscrepanciesForState("AZ", 2026);
     assert.equal(azDiscrepancies.length, 1);
     assert.equal(azDiscrepancies[0].id, "AZ-DEP-CREDIT-DISCREPANCY-2026");
     assert.equal(azDiscrepancies[0].status, "RESOLVED");
     assert.equal(azDiscrepancies[0].blocksRuntimeAuthorization, false);
     assert.equal(azDiscrepancies[0].resolvedInTaskId, "FIN-01-TAX-015A");
-    const paDiscrepancy = STATE_INPUT_INTEGRATION_DISCREPANCIES.find(
+
+    const paDiscrepancies = getStateInputDiscrepanciesForState("PA", 2026);
+    assert.equal(paDiscrepancies.length, 2);
+
+    const paScheduleSp = STATE_INPUT_INTEGRATION_DISCREPANCIES.find(
       (item) => item.stateCode === "PA" && item.id === "PA-SCHEDULE-SP-CREDIT-DISCREPANCY-2026",
     );
-    assert.ok(paDiscrepancy);
-    assert.equal(paDiscrepancy.status, "OPEN");
-    assert.equal(paDiscrepancy.blocksRuntimeAuthorization, true);
+    assert.ok(paScheduleSp);
+    assert.equal(paScheduleSp.status, "RESOLVED");
+    assert.equal(paScheduleSp.blocksRuntimeAuthorization, false);
+    assert.equal(paScheduleSp.resolvedInTaskId, "FIN-01-TAX-015B.2");
+
+    const paWptc = STATE_INPUT_INTEGRATION_DISCREPANCIES.find(
+      (item) => item.stateCode === "PA" && item.id === "PA-WPTC-EITC-COMPLETENESS-DISCREPANCY-2026",
+    );
+    assert.ok(paWptc);
+    assert.equal(paWptc.status, "OPEN");
+    assert.equal(paWptc.severity, "HIGH");
+    assert.equal(paWptc.blocksRuntimeAuthorization, true);
   });
 });

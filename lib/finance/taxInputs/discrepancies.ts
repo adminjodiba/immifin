@@ -45,16 +45,36 @@ export const STATE_INPUT_INTEGRATION_DISCREPANCIES: readonly StateInputIntegrati
     stateCode: "PA",
     taxYear: 2026,
     severity: "HIGH",
-    status: "OPEN",
+    status: "RESOLVED",
     summary:
-      "Pennsylvania Schedule SP Tax Forgiveness credit thresholds are stored in PA's V2 packet and evaluated in standardW2EstimationProfile2026.ts (with MFS and dependent-filer exclusions), while annualStateTaxEvaluator.ts evaluates only taxBeforeCreditsCents.",
+      "Pennsylvania Schedule SP Tax Forgiveness credit (72 P.S. § 7304, REV-631: $6,500 unmarried / $13,000 married base + $9,500 per qualifying dependent child, 10% reduction per $250 step up to +$2,250, linear scaling beyond 9 children) is now evaluated consistently in both annualStateTaxEvaluator.ts and standardW2EstimationProfile2026.ts within the bounded no-other-eligibility-income W-2 scope.",
     packetAuthorityStatus: "BOUNDED_FULL_LIABILITY",
     evaluatorCurrentBehavior:
-      "Computes 3.07% of PA taxable compensation (supporting per-earner Box 16 / pre-tax health deductions) as taxBeforeCreditsCents without applying Schedule SP forgiveness credits.",
+      "Computes 3.07% taxBeforeCreditsCents on PA taxable compensation and evaluates data-driven Schedule SP tax forgiveness using externalized annual parameters (scheduleSpBaseSingleDollars, scheduleSpBaseMfjDollars, scheduleSpPerChildDollars, scheduleSpStepDollars, scheduleSpStepPct, scheduleSpMaxPhaseoutDollars). Fails closed (preserving taxBeforeCreditsCents) on marriedFilingSeparately, dependent-filer status === true or unknown (non-HOH) within the threshold range, PA compensation reduced below gross W-2 wages within the threshold range (Schedule SP Line 10 divergence), ambiguous otherQualifyingDependents within the expanded ceiling, and malformed parameters.",
     legacyProfileBehavior:
-      "Applies Schedule SP tax forgiveness credit and fails closed for marriedFilingSeparately or taxpayerCanBeClaimedAsDependent === true.",
+      "Applies matching Schedule SP tax forgiveness logic with identical whole-dollar rounding, explicit child-adjusted 100% threshold, nonrefundable credit cap, strict MFS fail-closed, unknown/true dependent-filer fail-closed within threshold range, Line 10 wage-reduction fail-closed, and ambiguous other-dependent fail-closed guards.",
     requiredRemediation:
-      "Before authorizing PA full liability in V2 runtime, reconcile Schedule SP credit evaluation and dependent-filer/MFS guards between annualStateTaxEvaluator.ts and standardW2EstimationProfile2026.ts.",
+      "Resolved in FIN-01-TAX-015B.2 for the bounded Schedule SP implementation scope. Dated 2026 PA-40 Schedule SP / 72 P.S. § 7304 confirmation, PA Working Pennsylvanians Tax Credit completeness (PA-WPTC-EITC-COMPLETENESS-DISCREPANCY-2026), local EIT/LST, PA employee UC payroll, external tax reviewer attestation, and runtime authorization remain separate mandatory pre-activation gates.",
+    blocksRuntimeAuthorization: false,
+    resolvedInTaskId: "FIN-01-TAX-015B.2",
+    resolutionSummary:
+      "Verified against retained PA DOR REV-631 (PO+) 11-21, pa-tax-forgiveness.html (Parts A–D & Tables 1–2), pa-gross-compensation.html, and pa-rev-581-official.pdf. Reused existing taxpayerCanBeClaimedAsDependent catalog key as OPTIONAL_OVERRIDE on PA with conditional evaluator enforcement (zero silent coercion of unknown to false), preserved strict MFS fail-closed and Schedule SP Line 10 eligibility-income divergence guards, verified >9 dependent child linear scaling per 72 P.S. § 7304(d)(1), and confirmed exact-cent cross-engine parity.",
+  },
+  {
+    id: "PA-WPTC-EITC-COMPLETENESS-DISCREPANCY-2026",
+    stateCode: "PA",
+    taxYear: 2026,
+    severity: "HIGH",
+    status: "OPEN",
+    summary:
+      "Pennsylvania enacted the new state-level Working Pennsylvanians Tax Credit (state EITC, documented in retained PA Department of Revenue releases inside pa-tax-forgiveness.html), which is not modeled or gated in PA's provisional 2026 parameter packet, annualStateTaxEvaluator.ts, or standardW2EstimationProfile2026.ts and directly affects PA's BOUNDED_FULL_LIABILITY completeness claim for EITC-eligible W-2 households.",
+    packetAuthorityStatus: "BOUNDED_FULL_LIABILITY",
+    evaluatorCurrentBehavior:
+      "Evaluates 3.07% PA PIT less bounded Schedule SP tax forgiveness without modeling the Working Pennsylvanians Tax Credit or failing closed in the federal-EITC income range.",
+    legacyProfileBehavior:
+      "Evaluates 3.07% PA PIT less bounded Schedule SP tax forgiveness without modeling or gating the Working Pennsylvanians Tax Credit.",
+    requiredRemediation:
+      "Capture dated official 2026 Pennsylvania Working Pennsylvanians Tax Credit statutory and DOR guidance, determine whether PA should model WPTC, add a federal-EITC-range fail-closed guard (matching MI), or reclassify authorityStatus to BOUNDED_TAX_BEFORE_CREDITS, and obtain independent external tax reviewer attestation prior to PA runtime authorization.",
     blocksRuntimeAuthorization: true,
   },
 ] as const;

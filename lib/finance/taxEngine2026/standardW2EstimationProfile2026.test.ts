@@ -245,6 +245,23 @@ describe("Standard W-2 Estimation Profile V2.0", () => {
     assert.equal(retirement.taxableIncomeCents, 10_000_000);
     assert.equal(retirement.annualEstimatedStateIncomeTaxCents, 307000);
     assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 5_000_000, "marriedFilingSeparately"), profile).finalEstimatedAnnualLiabilityCalculable, false);
+    // Unknown dependent-filer status within Schedule SP range fails closed (never silently coerced to false)
+    const unknownDepFiler = estimateStandardW2StateIncomeTax2026("PA", input("PA", 800_000), {
+      qualifyingDependentCount: 0,
+      qualifyingChildCount: 0,
+      noUnsupportedPreTaxAdjustmentsConfirmed: true,
+    });
+    assert.equal(unknownDepFiler.finalEstimatedAnnualLiabilityCalculable, false);
+    assert.deepEqual(unknownDepFiler.missingFactKeys, ["PA-2026-taxpayerCanBeClaimedAsDependent"]);
+    // >9 dependent children scales linearly (+$9,500/child per 72 P.S. § 7304(d)(1))
+    assert.equal(
+      estimateStandardW2StateIncomeTax2026("PA", input("PA", 10_150_000), {
+        ...profile,
+        qualifyingDependentCount: 10,
+        qualifyingChildCount: 10,
+      }).annualEstimatedStateIncomeTaxCents,
+      0,
+    );
   });
   it("supports Pennsylvania health/benefit deductions and actual Box 16 overrides without duplicate reductions", () => {
     const health = estimateStandardW2StateIncomeTax2026("PA", { ...input("PA", 10_000_000), earners: [{ id: "one", annualW2WagesCents: cents(10_000_000), stateSpecificFacts: { "PA-2026-supportedPreTaxHealthAndBenefitDeductionsCents": cents(500_000) } }] }, profile);

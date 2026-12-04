@@ -161,6 +161,30 @@ function failClosed(
   };
 }
 
+function beforeCreditFailClosed(
+  packet: AnnualStateIncomeTaxParameterPacket,
+  taxableIncomeCents: MoneyCents,
+  baseTaxCents: MoneyCents,
+  surtaxCents: MoneyCents,
+  taxBeforeCreditsCents: MoneyCents,
+  reason: string,
+  missingFactKeys: readonly string[],
+): EvaluatedAnnualStateIncomeTax {
+  return {
+    stateCode: packet.stateCode,
+    taxYear: packet.taxYear,
+    calculable: false,
+    taxableIncomeCents,
+    baseTaxCents,
+    surtaxCents,
+    taxBeforeCreditsCents,
+    nonrefundableCreditsCents: null,
+    estimatedTaxAfterCreditsCents: null,
+    missingFactKeys,
+    unsupportedReason: reason,
+  };
+}
+
 function evaluateMarginalSchedule(
   taxable: MoneyCents,
   rows: readonly PublishedStateTaxBracketRow[],
@@ -577,7 +601,7 @@ function resolveStateModifiedWagesCents(
   grossWagesTotal: MoneyCents,
   bundle: StateSpecificInputBundle,
   legacyOverrideCents?: MoneyCents,
-): MoneyCents {
+): Readonly<{ wagesCents: MoneyCents; reducedBelowGrossWages: boolean }> {
   const hasEarnerFacts = Boolean(
     bundle.earners?.some(
       (earner) =>
@@ -586,17 +610,30 @@ function resolveStateModifiedWagesCents(
     ),
   );
   if (hasEarnerFacts) {
+    let reducedBelowGrossWages = false;
     const perEarner = earnerWages.map((wage, idx) => {
       const earnerFacts = bundle.earners?.[idx];
       const box16 = earnerFacts?.paW2Box16CompensationCents;
-      if (typeof box16 === "number") return cents(box16);
+      if (typeof box16 === "number") {
+        if (box16 < wage) reducedBelowGrossWages = true;
+        return cents(box16);
+      }
       const preTaxDed = earnerFacts?.paSupportedPreTaxHealthDeductionsCents;
-      if (typeof preTaxDed === "number") return floorCents(wage - preTaxDed);
+      if (typeof preTaxDed === "number") {
+        if (preTaxDed > 0) reducedBelowGrossWages = true;
+        return floorCents(wage - preTaxDed);
+      }
       return wage;
     });
-    return sumCents(perEarner);
+    return { wagesCents: sumCents(perEarner), reducedBelowGrossWages };
   }
-  return legacyOverrideCents ?? grossWagesTotal;
+  if (legacyOverrideCents !== undefined) {
+    return {
+      wagesCents: legacyOverrideCents,
+      reducedBelowGrossWages: legacyOverrideCents < grossWagesTotal,
+    };
+  }
+  return { wagesCents: grossWagesTotal, reducedBelowGrossWages: false };
 }
 
 export function evaluateAnnualStateIncomeTaxFromPacket(
@@ -717,18 +754,23 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
   const taxpayerCanBeClaimedAsDependent = rawDependentFiler === true;
   const grossWagesTotal = sumCents(earnerWages);
 
+  const stateModifiedWagesResolution =
+    packet.taxBase === "STATE_MODIFIED_WAGES"
+      ? resolveStateModifiedWagesCents(
+          earnerWages,
+          grossWagesTotal,
+          mergedBundle,
+          input.stateModifiedWagesCents,
+        )
+      : null;
+
   const startingBase =
     packet.taxBase === "FEDERAL_AGI"
       ? input.federalAgiCents
       : packet.taxBase === "FEDERAL_TAXABLE_INCOME"
         ? input.federalTaxableIncomeCents
-        : packet.taxBase === "STATE_MODIFIED_WAGES"
-          ? resolveStateModifiedWagesCents(
-              earnerWages,
-              grossWagesTotal,
-              mergedBundle,
-              input.stateModifiedWagesCents,
-            )
+        : stateModifiedWagesResolution
+          ? stateModifiedWagesResolution.wagesCents
           : grossWagesTotal;
 
   // 1. Standard deduction
@@ -1094,6 +1136,194 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
         ),
       );
       nonrefundableCreditsCents = cents(Math.min(taxBeforeCreditsCents, rawDependentCreditCents));
+    }
+  }
+
+  // 11. Data-driven percentage tax forgiveness credit (e.g., PA Schedule SP, 72 P.S. § 7304)
+  const scheduleSpParamKeys = [
+    "scheduleSpBaseSingleDollars",
+    "scheduleSpBaseMfjDollars",
+    "scheduleSpPerChildDollars",
+    "scheduleSpStepDollars",
+    "scheduleSpStepPct",
+    "scheduleSpMaxPhaseoutDollars",
+  ] as const;
+  const hasAnyScheduleSpParam =
+    scheduleSpParamKeys.some((key) => params[key] !== undefined) ||
+    params.scheduleSpMaxDependentChildren !== undefined;
+  if (hasAnyScheduleSpParam) {
+    const spBaseSingleDollars = optionalNumberParam(params, "scheduleSpBaseSingleDollars");
+    const spBaseMfjDollars = optionalNumberParam(params, "scheduleSpBaseMfjDollars");
+    const spPerChildDollars = optionalNumberParam(params, "scheduleSpPerChildDollars");
+    const spStepDollars = optionalNumberParam(params, "scheduleSpStepDollars");
+    const spStepPct = optionalNumberParam(params, "scheduleSpStepPct");
+    const spMaxPhaseoutDollars = optionalNumberParam(params, "scheduleSpMaxPhaseoutDollars");
+    const spMaxDependentChildrenRaw = params.scheduleSpMaxDependentChildren;
+    const spMaxDependentChildren =
+      spMaxDependentChildrenRaw === undefined
+        ? null
+        : typeof spMaxDependentChildrenRaw === "number" &&
+            Number.isSafeInteger(spMaxDependentChildrenRaw) &&
+            spMaxDependentChildrenRaw >= 0
+          ? spMaxDependentChildrenRaw
+          : -1;
+
+    const validScheduleSpParams =
+      spBaseSingleDollars !== null &&
+      Number.isSafeInteger(spBaseSingleDollars) &&
+      spBaseSingleDollars >= 0 &&
+      spBaseMfjDollars !== null &&
+      Number.isSafeInteger(spBaseMfjDollars) &&
+      spBaseMfjDollars >= 0 &&
+      spPerChildDollars !== null &&
+      Number.isSafeInteger(spPerChildDollars) &&
+      spPerChildDollars >= 0 &&
+      spStepDollars !== null &&
+      Number.isSafeInteger(spStepDollars) &&
+      spStepDollars > 0 &&
+      spStepPct !== null &&
+      Number.isSafeInteger(spStepPct) &&
+      spStepPct > 0 &&
+      spStepPct <= 100 &&
+      spMaxPhaseoutDollars !== null &&
+      Number.isSafeInteger(spMaxPhaseoutDollars) &&
+      spMaxPhaseoutDollars >= 0 &&
+      spMaxPhaseoutDollars % spStepDollars === 0 &&
+      (spMaxPhaseoutDollars / spStepDollars) * spStepPct < 100 &&
+      (spMaxDependentChildren === null || spMaxDependentChildren >= 0);
+
+    if (!validScheduleSpParams) {
+      return failClosed(
+        packet,
+        `${packet.stateCode} (${packet.taxYear}) tax forgiveness credit parameters are incomplete or malformed.`,
+        [`${packet.stateCode}-${packet.taxYear}-scheduleSpParameters`],
+      );
+    }
+
+    if (status === "marriedFilingSeparately") {
+      return beforeCreditFailClosed(
+        packet,
+        taxableIncomeCents,
+        baseTaxCents,
+        surtaxCents,
+        taxBeforeCreditsCents,
+        "Pennsylvania Schedule SP treats married filers as married even when they file separate returns and requires spouse eligibility income; that spouse-income scenario is outside this profile.",
+        [`${packet.stateCode}-${packet.taxYear}-spouseEligibilityIncome`],
+      );
+    }
+
+    if (qualifyingChildCount > input.qualifyingDependentCount) {
+      return failClosed(
+        packet,
+        `${packet.stateCode} (${packet.taxYear}) qualifying child count cannot exceed qualifying dependent count.`,
+        [`${packet.stateCode}-${packet.taxYear}-qualifyingChildCount`],
+      );
+    }
+
+    // Annual PA Schedule SP tables use whole-dollar eligibility income rounded to the nearest dollar.
+    const eligibilityIncomeWholeDollars = Math.round(taxableIncomeCents / 100);
+    const filingStatusBaseDollars =
+      status === "marriedFilingJointly" ? spBaseMfjDollars : spBaseSingleDollars;
+
+    // Schedule SP counts only qualifying dependent children (minor or adult children claimed as federal
+    // dependents), excluding non-child dependents (e.g., parents, aunts/uncles). Fail closed whenever
+    // uncategorized or other qualifying dependents exist within the maximum possible Schedule SP ceiling.
+    const maxPossibleDependentChildCount =
+      spMaxDependentChildren !== null
+        ? Math.min(input.qualifyingDependentCount, spMaxDependentChildren)
+        : input.qualifyingDependentCount;
+    const maxPossibleCeilingDollars =
+      filingStatusBaseDollars +
+      maxPossibleDependentChildCount * spPerChildDollars +
+      spMaxPhaseoutDollars;
+    const hasAmbiguousOtherDependents =
+      input.qualifyingDependentCount > 0 &&
+      (input.qualifyingChildCount === undefined ||
+        input.qualifyingDependentCount > input.qualifyingChildCount);
+    if (hasAmbiguousOtherDependents && eligibilityIncomeWholeDollars <= maxPossibleCeilingDollars) {
+      return beforeCreditFailClosed(
+        packet,
+        taxableIncomeCents,
+        baseTaxCents,
+        surtaxCents,
+        taxBeforeCreditsCents,
+        "Pennsylvania Schedule SP counts only qualifying dependent children (minor or adult children claimed as federal dependents), not non-child dependents. Because other qualifying dependents are present within the potential Schedule SP income ceiling, Schedule SP-eligible dependent children cannot be determined safely.",
+        [`${packet.stateCode}-${packet.taxYear}-scheduleSpEligibleDependentChildrenCount`],
+      );
+    }
+
+    // Explicitly calculate the child-adjusted 100% forgiveness threshold before applying phaseout steps.
+    // Under 72 P.S. § 7304(d)(1), each dependent child adds spPerChildDollars linearly (including >9 children)
+    // unless a packet explicitly declares scheduleSpMaxDependentChildren.
+    const effectiveDependentChildCount =
+      spMaxDependentChildren !== null
+        ? Math.min(qualifyingChildCount, spMaxDependentChildren)
+        : qualifyingChildCount;
+    const childAdjusted100PctThresholdDollars =
+      filingStatusBaseDollars + effectiveDependentChildCount * spPerChildDollars;
+    const maxEligibilityDollars = childAdjusted100PctThresholdDollars + spMaxPhaseoutDollars;
+
+    if (eligibilityIncomeWholeDollars <= maxEligibilityDollars) {
+      // Schedule SP Line 10 requires adding back certain nontaxable employee withholding-plan payments
+      // (hospitalization, sickness, disability, death, supplemental unemployment/strike benefits).
+      // When PA taxable compensation was reduced below gross W-2 wages, eligibility income cannot be
+      // assumed to equal reduced PA taxable compensation inside the Schedule SP threshold range.
+      if (stateModifiedWagesResolution?.reducedBelowGrossWages) {
+        return beforeCreditFailClosed(
+          packet,
+          taxableIncomeCents,
+          baseTaxCents,
+          surtaxCents,
+          taxBeforeCreditsCents,
+          "Pennsylvania Schedule SP eligibility income (Line 11) differs from PA taxable compensation when pre-tax employer benefit deductions or Box 16 exclusions reduce PA wages below gross W-2 wages (Schedule SP Line 10 adds back certain nontaxable withholding-plan payments). Because PA taxable compensation is within the Schedule SP threshold range, eligibility income cannot be assumed to equal reduced PA taxable compensation.",
+          [`${packet.stateCode}-${packet.taxYear}-scheduleSpEligibilityIncome`],
+        );
+      }
+
+      if (rawDependentFiler === true) {
+        return beforeCreditFailClosed(
+          packet,
+          taxableIncomeCents,
+          baseTaxCents,
+          surtaxCents,
+          taxBeforeCreditsCents,
+          "Pennsylvania Schedule SP eligibility for a taxpayer who may be claimed as another taxpayer's dependent depends on the claiming household's tax-forgiveness eligibility.",
+          [`${packet.stateCode}-${packet.taxYear}-claimingHouseholdTaxForgivenessEligibility`],
+        );
+      }
+
+      if (status !== "headOfHousehold" && rawDependentFiler === undefined) {
+        return beforeCreditFailClosed(
+          packet,
+          taxableIncomeCents,
+          baseTaxCents,
+          surtaxCents,
+          taxBeforeCreditsCents,
+          "Pennsylvania Schedule SP requires confirming whether you can be claimed as a dependent on another taxpayer's federal return when income is within the Schedule SP threshold range. Confirm dependent-filer status in Advanced tax details.",
+          [`${packet.stateCode}-${packet.taxYear}-taxpayerCanBeClaimedAsDependent`],
+        );
+      }
+
+      const phaseoutSteps =
+        eligibilityIncomeWholeDollars <= childAdjusted100PctThresholdDollars
+          ? 0
+          : Math.ceil(
+              (eligibilityIncomeWholeDollars - childAdjusted100PctThresholdDollars) / spStepDollars,
+            );
+      const forgivenessPct = Math.max(0, 100 - phaseoutSteps * spStepPct);
+      if (forgivenessPct > 0) {
+        const rawForgivenessCents = scaleByPpm(
+          taxBeforeCreditsCents,
+          forgivenessPct * 10_000,
+          "annual-state-schedule-sp-tax-forgiveness",
+        );
+        nonrefundableCreditsCents = cents(
+          Math.min(
+            taxBeforeCreditsCents,
+            valueOrThrow(addCents(nonrefundableCreditsCents, rawForgivenessCents)),
+          ),
+        );
+      }
     }
   }
 

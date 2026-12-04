@@ -148,6 +148,17 @@ const PA_MODIFIED_WAGES_INPUTS: readonly StateSpecificInputDeclaration[] = [
     mutuallyExclusiveWith: ["paW2Box16CompensationCents"],
     reconfirmOnTaxYearChange: true,
   },
+  {
+    key: "taxpayerCanBeClaimedAsDependent",
+    scope: "household",
+    valueType: "boolean",
+    requiredWhen: {
+      kind: "whenFilingStatusIn",
+      statuses: ["single", "marriedFilingJointly"],
+    },
+    requirementMode: "OPTIONAL_OVERRIDE",
+    reconfirmOnTaxYearChange: true,
+  },
 ];
 
 const SC_DEPENDENT_UNDER_SIX_INPUTS: readonly StateSpecificInputDeclaration[] = [
@@ -2067,15 +2078,17 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       scheduleSpBaseMfjDollars: 13_000,
       scheduleSpPerChildDollars: 9_500,
       scheduleSpStepDollars: 250,
+      scheduleSpStepPct: 10,
+      scheduleSpMaxPhaseoutDollars: 2_250,
     },
     requiredInputs: PA_MODIFIED_WAGES_INPUTS,
     sourceReference: {
       authority: "Pennsylvania Department of Revenue",
       title: "2026 PA-40 Flat 3.07% Personal Income Tax Rate & Schedule SP",
-      citation: "72 P.S. §§ 7302, 7304 (3.07% flat rate on PA taxable compensation).",
+      citation: "72 P.S. §§ 7302, 7304 (3.07% flat rate on PA taxable compensation; Schedule SP Tax Forgiveness: $6,500/$13,000 base + $9,500/child, 10% reduction per $250 up to +$2,250).",
       url: null,
       publishedDate: null,
-      notes: "Schedule SP Tax Forgiveness credit applied after taxBeforeCredits; local EIT/LST separate; provisional v2 packet.",
+      notes: "Schedule SP Tax Forgiveness applied after taxBeforeCredits within bounded no-other-eligibility-income W-2 scope (MFS, dependent-filer, Line 10 wage-reduction, and ambiguous other-dependent cases fail closed); Working Pennsylvanians Tax Credit (state EITC), dated 2026 form confirmation, local EIT/LST, and PA employee payroll remain separate blockers; provisional v2 packet.",
     },
   },
   {

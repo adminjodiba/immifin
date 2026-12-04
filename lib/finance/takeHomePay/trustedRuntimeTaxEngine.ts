@@ -141,13 +141,15 @@ export function evaluateTrustedRuntimeTaxComponents(
   } else if (engineInput) {
     const flatRule = resolvePendingFlatRateStateIncomeTax2026(stateCode, stateAuthorization);
     if (flatRule) {
+      const rawDependentFiler =
+        input.stateSpecificInputs?.household?.taxpayerCanBeClaimedAsDependent;
       const profile = estimateStandardW2StateIncomeTax2026(stateCode, engineInput, {
         qualifyingDependentCount:
           (input.qualifyingChildrenUnder17 ?? 0) + (input.otherQualifyingDependents ?? 0),
         qualifyingChildCount: input.qualifyingChildrenUnder17 ?? 0,
         noUnsupportedPreTaxAdjustmentsConfirmed: true,
         taxpayerCanBeClaimedAsDependent:
-          input.stateSpecificInputs?.household?.taxpayerCanBeClaimedAsDependent === true,
+          typeof rawDependentFiler === "boolean" ? rawDependentFiler : undefined,
       });
       stateIncomeTax =
         !profile.finalEstimatedAnnualLiabilityCalculable ||
