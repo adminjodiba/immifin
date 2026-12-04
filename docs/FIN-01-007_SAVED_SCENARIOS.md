@@ -85,3 +85,35 @@ Supersedes the original 2026-11-01 `created_at`-only list ordering and date disp
     3. `California` (`4d4f3248-...`, `2026.1`, rev `1`, unchanged).
     4. `Naveda` (`338b0c23-...`, `2026.1`, rev `1`, unchanged).
     5. `samar samar samar samar samar samar sama` (`29f66e5b-...`, `2026.1`, rev `1`, unchanged).
+
+---
+
+## 2026-12-03 Approved Amendment — `FIN-01-UX-001` Active Saved Scenario Indicator (**CLOSED — Founder UI & Functional Accepted**)
+
+Adds a compact, persistent Active Saved Scenario Indicator to Finance Calculator #1 (`components/finance/TakeHomePaySavingsCalculator.tsx`, `lib/finance/takeHomePay/activeScenarioIndicator.ts`, `components/finance/TakeHomePayRulesetBanner.module.css`) so Pro and Power users always see which saved scenario is loaded and whether their working state matches the persisted snapshot.
+
+### Approved UI Behavior
+- Positioned directly below the **Reset all** button inside the left-hand input panel (`.finance-fidelity-inputs`), styled with IMMIFIN Design System 2.0 tokens.
+- Displays a folder icon, the label `"Currently loaded scenario"`, the active scenario name in bold (`overflow-wrap: anywhere` for responsive wrapping), and a compact status pill:
+  - Green **`All changes saved`** when both current canonical persisted inputs and currently evaluated immutable tax ruleset identity match the saved scenario snapshot.
+  - Amber **`Unsaved changes`** when either persisted scenario inputs or the evaluated tax ruleset identity differ from the saved snapshot.
+- Hidden whenever no active scenario is bound (initial calculator state, after **Reset all**, or after deleting the active scenario).
+
+### Single-Source-of-Truth State & Immutable Tax Ruleset Identity Contract
+- Reuses the existing `loadedRulesetState` (`activeScenario`, `historical`, and `recalculated` states carrying `savedInput` and `savedRuleset`), `scenarioInput`, and `activeRuleset` — no duplicate scenario or dirty-flag state is introduced.
+- Immutable tax ruleset identity (`RulesetProvenanceSummary`: `taxYear`, `rulesetId`, `rulesetVersion`) is compared via the shared `compareTaxRulesetProvenance` helper (`lib/finance/rulesetVersioning.ts`):
+  - **Load active scenario (matching ruleset):** displays scenario name and **`All changes saved`**.
+  - **Load historical scenario with original tax rules (`mode: "historical"`):** compares `savedRuleset` against the evaluated historical `activeRuleset` (never blindly against `latestRuleset`), displaying **`All changes saved`** when inputs match — a scenario is never marked dirty merely because a newer ruleset exists.
+  - **Load / recalculate using latest tax rules (`mode: "latest"` or **Switch to Latest Tax Rules**):** preserves the original persisted `savedInput` and `savedRuleset` until explicitly saved; any difference in `taxYear`, `rulesetId`, or `rulesetVersion` (such as `Alaska` `2026.1` recalculated under `2026.2` with identical inputs) displays **`Unsaved changes`**.
+  - **Modify & restore inputs:** modifying any persisted input (or entering an invalid/incomplete state where `scenarioInput === null`) displays **`Unsaved changes`**; restoring the original input values returns to **`All changes saved`** (when evaluated ruleset also matches).
+  - **Update Existing / Save as New:** successful persistence refreshes both `savedInput` and `savedRuleset` baselines (and updates the displayed name on Save as New), returning to **`All changes saved`**.
+  - **Failed save:** leaves `loadedRulesetState` untouched and preserves **`Unsaved changes`**.
+  - **Rename active scenario:** updates the displayed name while preserving both `savedInput` and `savedRuleset` (retaining clean or dirty status).
+  - **Delete active scenario / Reset all:** clears active binding and hides the indicator.
+  - **Non-persisted UI view state:** toggling Yearly/Monthly display period or expanding/collapsing input sections or Advanced tax details never triggers **`Unsaved changes`**.
+
+### Validation & Acceptance (2026-12-03)
+- **Founder Localhost Acceptance (`http://localhost:3000/finance/take-home-pay-savings`):** **10 / 10 PASS** (all original visual/functional checks plus historical vs. latest-ruleset recalculation verification on `Alaska`).
+- **Automated Regression Tests:** **55 / 55 PASS** across 7 scenario/UI test suites (including **15 / 15 PASS** in `lib/finance/takeHomePay/activeScenarioIndicator.test.ts`).
+- **Static Checks:** TypeScript (`npx tsc --noEmit`) **0 errors**; scoped `next lint` **0 errors**.
+- **DEV Data Preservation:** Zero database schema changes, migrations, or scenario mutations; all 5 existing DEV saved scenarios (including `Alaska` bound to historical `2026.1`) preserved untouched.

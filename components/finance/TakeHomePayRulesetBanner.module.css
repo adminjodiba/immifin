@@ -100,3 +100,89 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.activeScenarioIndicator {
+  margin-top: 0.65rem;
+  display: grid;
+  gap: 0.35rem;
+  border: 1px solid #d5e3f4;
+  border-radius: 0.55rem;
+  background: #f8fbff;
+  padding: 0.55rem 0.68rem;
+  color: #08183d;
+}
+
+.activeScenarioHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.activeScenarioIcon {
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-top: 0.1rem;
+  flex: 0 0 auto;
+  color: #315b91;
+}
+
+.activeScenarioCopy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.activeScenarioLabel {
+  color: #587096;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.activeScenarioName {
+  color: #08183d;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.activeScenarioStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  justify-self: start;
+  border-radius: 999px;
+  padding: 0.18rem 0.52rem;
+  font-size: 0.68rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.activeScenarioStatusDot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.activeScenarioStatusSaved {
+  border: 1px solid #b7ebc9;
+  background: #ecfdf3;
+  color: #087443;
+}
+
+.activeScenarioStatusSaved .activeScenarioStatusDot {
+  background: #12b76a;
+}
+
+.activeScenarioStatusUnsaved {
+  border: 1px solid #f3d093;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.activeScenarioStatusUnsaved .activeScenarioStatusDot {
+  background: #d97706;
+}
