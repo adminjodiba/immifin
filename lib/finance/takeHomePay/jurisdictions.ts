@@ -49,3 +49,9 @@ const JURISDICTION_LABELS: Readonly<Record<(typeof US_STATE_AND_DC_CODES)[number
 
 /** All 50 states plus DC are selectable independently from coverage completeness. */
 export const SUPPORTED_WAGE_TAX_JURISDICTIONS = US_STATE_AND_DC_CODES.map((code) => ({ code, label: JURISDICTION_LABELS[code] })) as readonly Readonly<{ code: (typeof US_STATE_AND_DC_CODES)[number]; label: string }>[];
+
+/** Resolves a US state or DC code to its canonical display name using the jurisdiction catalog. */
+export function getJurisdictionLabel(code: string): string {
+  const normalized = code.trim().toUpperCase();
+  return (JURISDICTION_LABELS as Readonly<Record<string, string>>)[normalized] ?? (normalized || code);
+}
