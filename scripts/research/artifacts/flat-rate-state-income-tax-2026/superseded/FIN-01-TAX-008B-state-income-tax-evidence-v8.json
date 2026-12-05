@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+  "taxYear": 2026,
+  "purpose": "Retained official-source research for pending-review annual state individual wage-income-tax definitions, Standard W-2 Estimation Profile V1.0 boundaries, and taxable-income derivation. This artifact is not reviewer attestation, production authorization, canonical publication, or runtime calculator integration.",
+  "jurisdictions": [
+    {
+      "stateCode": "AZ",
+      "status": "IMPLEMENTED_PENDING_REVIEW",
+      "annualStructure": "2.5% flat tax; return starts with federal AGI.",
+      "blocker": "Retained source establishes federal-AGI dependency but this batch does not implement Arizona additions, subtractions, exemptions, credits, or resident/nonresident allocation.",
+      "sources": [
+        {
+          "url": "https://azdor.gov/individuals",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/az-2026-140es.pdf",
+          "sha256": "aabbb77a51587288015d6a8a0e3d0171a94758b738deed0b5c28d5d24b0753b6"
+        }
+      ]
+    },
+    {
+      "stateCode": "CO",
+      "status": "RESEARCHED_UNAVAILABLE",
+      "annualStructure": "4.4% flat tax using Colorado taxable income / modified federal taxable income.",
+      "blocker": "Material Colorado additions, subtractions, credits, TABOR and residency allocation are outside the explicit-base supported scope.",
+      "sources": [
+        {
+          "url": "https://tax.colorado.gov/individual-income-tax-guide",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/co-individual-income-tax-guide.html",
+          "sha256": "82df2881b1cdb913c8887c2915fa7f96fde456f6a6b255251a2bd63bb12699dd"
+        }
+      ]
+    },
+    {
+      "stateCode": "GA",
+      "status": "IMPLEMENTED_PENDING_REVIEW",
+      "annualStructure": "4.99% flat tax; 2026 standard deduction $15,000 single/HOH/MFS and $30,000 MFJ; $5,000 dependent deduction.",
+      "blocker": "Standard W-2 Profile V1.0 automatically applies the $15,000/$30,000 standard deduction, $5,000 qualifying-dependent deduction, and 4.99% rate without state-tax-return inputs for full-year resident ordinary W-2 households at federal AGI of $20,000 or more. Below $20,000, Georgia low-income-credit calculation parameters are not retained. Itemization, special exclusions, and residency allocation remain unsupported.",
+      "sources": [
+        {
+          "url": "https://dor.georgia.gov/taxes/important-tax-updates",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ga-important-tax-updates.html",
+          "sha256": "77c5f0ccf3f29f28412b1fc091cc6299726e02b603e9c46126d5fca97c4298e7"
+        },
+        {
+          "url": "https://www.ers.ga.gov/post/retirees-georgia-income-tax-rate-changes",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ga-ers-hb-463-2026.html",
+          "sha256": "b96b6068ab7ec06aae049ed6e1c674184f0cc3153bd63f4102ad6ee8484168e6"
+        },
+        {
+          "url": "https://help.nfc.usda.gov/bulletins/2026/1784643404.htm",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ga-nfc-2026-withholding.html",
+          "sha256": "f2db13a9d10f3fe84d358e9e5a089b964284017f43a0fac726701bd237331226"
+        }
+      ]
+    },
+    {
+      "stateCode": "ID",
+      "status": "RESEARCHED_UNAVAILABLE",
+      "annualStructure": "Idaho's latest retained guidance identifies a flat individual-tax framework.",
+      "blocker": "The retained source does not establish a complete 2026 annual return calculation including taxable-income definition, deductions, credits, and residency treatment.",
+      "sources": [
+        {
+          "url": "https://tax.idaho.gov/taxes/income-tax/individual-income/individual-income-tax-rate-schedule/",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/id-general-information-2025.pdf",
+          "sha256": "952263e92f7c096b10aba50555cc7c166c78efc3b6ce6e5029d4837404553005"
+        }
+      ]
+    },
+    {
+      "stateCode": "IL",
+      "status": "RESEARCHED_UNAVAILABLE",
+      "annualStructure": "4.95% flat individual income tax; 2026 personal exemption $2,925, phased out above $250,000 non-MFJ / $500,000 MFJ federal AGI.",
+      "blocker": "Standard W-2 Profile V1.0 calculates the ordinary Illinois full-year-resident W-2 scenario under its established no-exception assumptions: no Schedule M additions/subtractions and no Illinois credits outside the profile. It applies the 4.95% rate and the $2,925 taxpayer, spouse, and qualifying-dependent exemption allowance at or below the retained $250,000 non-MFJ / $500,000 MFJ federal-AGI thresholds. Ordinary households are not required to separately reconfirm each excluded adjustment or credit. Illinois EITC/Expanded EITC, property-tax credit, actual Schedule M modifications, nonresident/part-year allocation, local tax, and other credit scenarios remain unavailable.",
+      "sources": [
+        {
+          "url": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/il-2026-il1040-instructions.pdf",
+          "sha256": "4513631d4cbc0c149c18875e7c1630b5c7fa5124e2f5c13735d8c3eedf6894a6"
+        },
+        {
+          "url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/draft-forms/documents/iit-draft-forms/2026-iit-vendor-forms-and-instructions/2026-sch-il-e-eitc-instr-vendor.pdf",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/il-2026-eitc-instructions.pdf",
+          "sha256": "c7e10c55da8a82b871a495b94e2ad4750cec573dc751a189aa8e0c58ef293591"
+        },
+        {
+          "url": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/il-2026-personal-exemption.html",
+          "sha256": "a4cb136da1447520afda612fabdde3061ed9eec4b37070f1b7bdc6ee670d9dd0"
+        }
+      ]
+    },
+    {
+      "stateCode": "IN",
+      "status": "RESEARCHED_UNAVAILABLE",
+      "annualStructure": "Indiana state individual income tax is a flat-rate federal-AGI-based calculation with county income-tax interaction.",
+      "blocker": "Official source could not be retained after two non-repeating failures; Indiana county tax and state adjustments require explicit county/residency facts.",
+      "sources": []
+    },
+    {
+      "stateCode": "IA",
+      "status": "IMPLEMENTED_PENDING_REVIEW",
+      "annualStructure": "3.8% flat tax on all taxable individual income.",
+      "blocker": "The profile can use canonical federal taxable income but final Iowa liability remains unavailable: retained evidence does not establish all ordinary credit eligibility inputs, including age/blind and federal-credit-dependent paths, and those taxes are not silently zeroed.",
+      "sources": [
+        {
+          "url": "https://revenue.iowa.gov/press-release/2025-10-21/idr-announces-2026-individual-income-tax-and-interest-rates",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ia-2026-rate.html",
+          "sha256": "9da8201f4c7225b37b2f1cb9fe5934140790ba34a9133977e35d0520897e96d1"
+        }
+      ]
+    },
+    {
+      "stateCode": "KY",
+      "status": "RESEARCHED_UNAVAILABLE",
+      "annualStructure": "Kentucky remains a flat-rate income-tax jurisdiction; local occupational/license taxes and reciprocity are material.",
+      "blocker": "Retained official 2026 withholding/estimated-tax material establishes the 3.5% rate, $3,360 standard deduction, and Family Size Tax Credit tables. The credit is household-size- and modified-gross-income-specific; no universal $42,760 cutoff is inferred. Final Standard W-2 liability remains unavailable pending a retained, reviewed annual taxable-income bridge and complete ordinary-credit eligibility treatment. Local occupational taxes remain separate.",
+      "sources": [
+        {
+          "url": "https://revenue.ky.gov/News/Pages/Kentucky-DOR-Announces-2026-Standard-Deduction.aspx",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ky-2026-standard-deduction.html",
+          "sha256": "b1ab4afd3ebdb59dea2e8d03908939ccab0a0e79708f00c3db60eeb78c6b9f76"
+        },
+        {
+          "url": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ky-2026-withholding-formula.pdf",
+          "sha256": "3b15072154cecaa8e65d00783d17171a93f099146f95250ae7b0b2ba0f71bf92"
+        },
+        {
+          "url": "https://revenue.ky.gov/Forms/740-ES%20Instructions%20%282025%29.pdf",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ky-2026-estimated-tax-instructions.pdf",
+          "sha256": "c487e17c3dfee562b2d4e8501175d8057c81d4b8ab7a54d2c7bc885e352cd4ad"
+        }
+      ]
+    },
+    {
+      "stateCode": "LA",
+      "status": "IMPLEMENTED_PENDING_REVIEW",
+      "annualStructure": "3% flat tax on Louisiana taxable income for tax years 2025 and after.",
+      "blocker": "Rate model is retained at 3%, but a complete 2026 ordinary-resident taxable-income bridge and confirmed indexed deduction parameters are not retained; final Standard W-2 liability remains unavailable.",
+      "sources": [
+        {
+          "url": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/la-individual-income-tax.html",
+          "sha256": "f92cc77b01b70ecbcda906009da3ecbbdc3ea0a55a1a4cbf3fa55b480b69201e"
+        }
+      ]
+    },
+    {
+      "stateCode": "MI",
+      "status": "RESEARCHED_UNAVAILABLE",
+      "annualStructure": "Michigan 2026 individual rate is determined annually; personal exemptions and city income taxes are material.",
+      "blocker": "Official rate announcement could not be retained after two non-repeating 403 responses; rate and city-tax interactions remain unavailable.",
+      "sources": []
+    },
+    {
+      "stateCode": "MS",
+      "status": "IMPLEMENTED_PENDING_REVIEW",
+      "annualStructure": "0% on first $10,000 taxable income; 4% excess for tax year 2026. Standard deduction: $2,300 single, $4,600 MFJ; exemptions include $6,000 single/$12,000 MFJ plus $1,500 qualifying dependent.",
+      "blocker": "Standard W-2 Profile V1.0 automatically applies retained standard deduction, personal exemption, dependent exemption, and the separate $10,000 zero-rate band for single/MFS/HOH ordinary W-2 residents. MFJ remains unavailable because Mississippi permits taxpayer-selected allocation of joint deductions between spouses. The retained 2026 withholding form states 4.0%; the retained general FAQ states 4.4% and is treated as stale/conflicting rather than used for the 2026 calculation.",
+      "sources": [
+        {
+          "url": "https://www.dor.ms.gov/general-information",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ms-general-information.html",
+          "sha256": "01cdbdb4b7b17a7b94c25b00939baf9ac33ab71fa4659e242c6c035298eae6c7"
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/89700251revised1.13.2026.pdf",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ms-2026-withholding-form-89-700.pdf",
+          "sha256": "5eabfe62a2d271ab21f72f741c95d1e0b49021b4ef286a644f4270b512a4d585"
+        },
+        {
+          "url": "https://www.dor.ms.gov/individual/individual-income-tax-frequently-asked-questions",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ms-individual-income-tax-faq.html",
+          "sha256": "e10a7035a6d516b64c1150ec42a6072341938c9627f176d4c33737ed844b8c27"
+        }
+      ]
+    },
+    {
+      "stateCode": "NC",
+      "status": "IMPLEMENTED_PENDING_REVIEW",
+      "annualStructure": "3.99% flat individual income tax for taxable years after 2025.",
+      "blocker": "Standard W-2 Profile V1.0 automatically applies the standard deduction, statutory child deduction by filing status/federal AGI/qualifying-child count, and 3.99% rate for ordinary full-year-resident W-2 households. Itemization, exceptional additions/subtractions, credits outside the profile, and residency allocation remain unsupported.",
+      "sources": [
+        {
+          "url": "https://www.ncdor.gov/taxes-forms/individual-income-tax/tax-rate-schedules",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/nc-tax-rate-schedules.html",
+          "sha256": "9f3c92bcf5a002dcd48edb386900b8e99335ee705d399ffba45373207e7d34d2"
+        }
+      ]
+    },
+    {
+      "stateCode": "OH",
+      "status": "RESEARCHED_UNAVAILABLE",
+      "annualStructure": "2026: 0% through $26,050; $332 plus 2.75% of excess over $26,050.",
+      "blocker": "Official annual schedule could not be retained after two non-repeating 404 responses; municipal income tax and school-district income tax require geographic residence/work-location resolution.",
+      "sources": []
+    },
+    {
+      "stateCode": "PA",
+      "status": "IMPLEMENTED_PENDING_REVIEW",
+      "annualStructure": "3.07% Pennsylvania personal income tax on Pennsylvania taxable compensation. The Standard W-2 Profile derives ordinary salary compensation from annual gross W-2 wages, preserves traditional retirement deferrals, subtracts only explicit supported pre-tax health/benefit deductions, and accepts actual W-2 Box 16 as an optional authoritative override. Schedule SP uses annually rounded whole-dollar eligibility income under its supported no-other-income scenarios.",
+      "blocker": "Standard W-2 Profile V1.0 now calculates ordinary full-year-resident Pennsylvania state liability without an existing W-2: gross annual W-2 compensation is the default taxable-compensation base; explicit supported pre-tax health/benefit deductions reduce only that derived base; traditional retirement deferrals are not deducted. An explicitly supplied PA Box 16 amount overrides derivation, but may not be combined with a derived health/benefit deduction for the same earner, preventing duplicate reductions. Schedule SP applies the retained annual whole-dollar eligibility-income table for single, HOH, and MFJ scenarios with no other eligibility income. Married filing separately, a taxpayer potentially claimed by another taxpayer, other eligibility income, invalid material compensation facts, and local EIT/LST remain unavailable.",
+      "sources": [
+        {
+          "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/tax-forgiveness",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-tax-forgiveness.html",
+          "sha256": "89d35504414a91347570c782096849ff4c2114000c1ceeb1422b21296a3c8e5e"
+        },
+        {
+          "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/rev-631.pdf",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-rev-631-tax-forgiveness.pdf",
+          "sha256": "9e1a30a0e46a1486d3610792712a8ce0be8694cd935015925110717458b72c39"
+        },
+        {
+          "url": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-gross-compensation.html",
+          "sha256": "20c2bd8e8acbea7f7769047cf31aede0df0831c4c9d2c768be44e805a68942df"
+        },
+        {
+          "url": "https://www.revenue.pa.gov/FormsandPublications/FormsforIndividuals/PIT/Documents/rev-581.pdf",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-rev-581-official.pdf",
+          "sha256": "d4ec277d1c68c6192316c001845a16f1d69e9c0cab88a0a306b2cab3117978ac"
+        }
+      ]
+    },
+    {
+      "stateCode": "UT",
+      "status": "RESEARCHED_UNAVAILABLE",
+      "annualStructure": "Utah has a flat individual income-tax framework with taxpayer/dependent credit and phaseout mechanics.",
+      "blocker": "Retained annual report is not the current individual return/instructions needed to establish 2026 rate, credit, phaseout, and taxable-income calculation parameters.",
+      "sources": [
+        {
+          "url": "https://files.tax.utah.gov/tax/commission/reports/fy25report.pdf",
+          "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ut-fy25-annual-report.pdf",
+          "sha256": "e49106a4bac8fd67603e260a54598e7c9fd8a6ec33caa5b55d09d7c621b7e15b"
+        }
+      ]
+    }
+  ]
+}

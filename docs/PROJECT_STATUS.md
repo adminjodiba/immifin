@@ -1,6 +1,6 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-07-20  
+**Last updated:** 2026-12-05  
 **Version:** v0.4.2 + Notification Platform v1.0 on production; Sprint 7 commercial + UX polish in repo  
 **Latest production commit:** `6f1df7e` — Notification Platform v1.0  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
@@ -13,6 +13,23 @@
 
 ---
 
+## Finance Calculator #1 — Tax Evidence Status (FIN-01-TAX-017B)
+
+**Branch:** `feature/finance-calculator-1-tax-engine-2026` (local only; not pushed or deployed). Calculator #1 UI is frozen except for release-blocking defects.
+
+| Item | Status |
+|------|--------|
+| Registry `RESEARCHED` | 50 / 51 (`WI` blocked by DNS) |
+| Evidence complete — ready for independent review | 19 / 51 (Wave 1: 9 no-income-tax; Wave 2: `AR, CA, CT, DE, KS, ME, MN, MT, NE, NJ`) |
+| Evidence incomplete | 32 / 51 |
+| Registry / V2 packet lineage discrepancies | **0 / 51** (was 8 / 51; reconciled in 017B) |
+| Pending-review state-income-tax decision entries | 18 (Wave 2 prepared, all `attested: false`) |
+| Reviewer attestations / runtime-authorized state income tax | 0 / 51 / 0 / 51 |
+| Runtime `stateIncomeTaxDecisions[]` lookup | Specified, **not implemented** (see 017B report §8) |
+
+Details: [FIN-01-TAX-017B report](./FIN-01-TAX-017B-EVIDENCE-REGISTRY-AND-PACKET-LINEAGE-RECONCILIATION.md) and [017A audit](./FIN-01-TAX-017A-NATIONWIDE-TAX-EVIDENCE-READINESS-AUDIT.md) (Addendum A). Next recommended task: `FIN-01-TAX-017C` (non-blocked statutory/form captures).
+
+---
 ## Overall status
 
 **Production Stable** — Sprint 7 kicked off (**Stripe**)

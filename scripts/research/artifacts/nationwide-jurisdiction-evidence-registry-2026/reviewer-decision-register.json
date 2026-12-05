@@ -1,409 +1,563 @@
 {
-    "schemaVersion":  1,
-    "registerId":  "FIN-01-TAX-007F-reviewer-decision-register-v8",
-    "taxYear":  2026,
-    "programDecisions":  [
-                             {
-                                 "jurisdiction":  "AK",
-                                 "programId":  "AK-employee-unemployment-insurance-2026",
-                                 "recommendation":  "PENDING_REVIEW_ONLY",
-                                 "evidenceArtifact":  {
-                                                          "id":  "FIN-01-TAX-006A-payroll-program-evidence-v1",
-                                                          "path":  "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
-                                                          "sha256":  "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
-                                                      },
-                                 "reviewerDecisionId":  "FIN-01-TAX-006A-AK-UI-pending-review",
-                                 "reviewerAttestation":  {
-                                                             "required":  true,
-                                                             "attested":  false
-                                                         },
-                                 "productionUseAuthorized":  false
-                             },
-                             {
-                                 "jurisdiction":  "WA",
-                                 "programId":  "WA-paid-leave-2026",
-                                 "recommendation":  "PENDING_REVIEW_ONLY",
-                                 "evidenceArtifact":  {
-                                                          "id":  "FIN-01-TAX-006A-payroll-program-evidence-v1",
-                                                          "path":  "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
-                                                          "sha256":  "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
-                                                      },
-                                 "reviewerDecisionId":  "FIN-01-TAX-006A-WA-PFML-pending-review",
-                                 "reviewerAttestation":  {
-                                                             "required":  true,
-                                                             "attested":  false
-                                                         },
-                                 "productionUseAuthorized":  false
-                             },
-                             {
-                                 "jurisdiction":  "WA",
-                                 "programId":  "WA-cares-2026",
-                                 "recommendation":  "PENDING_REVIEW_ONLY",
-                                 "evidenceArtifact":  {
-                                                          "id":  "FIN-01-TAX-006A-payroll-program-evidence-v1",
-                                                          "path":  "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
-                                                          "sha256":  "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
-                                                      },
-                                 "reviewerDecisionId":  "FIN-01-TAX-006A-WA-CARES-pending-review",
-                                 "reviewerAttestation":  {
-                                                             "required":  true,
-                                                             "attested":  false
-                                                         },
-                                 "productionUseAuthorized":  false
-                             }
-                         ],
-    "decisions":  [
-                      {
-                          "jurisdiction":  "AK",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005C-AK-2026-v2",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/AK-2026-v2.json",
-                                                 "sha256":  "25bda5d0b977c1b672e697cfefe18872816f4ba5a2e48d154c50216402abb13e"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "FL",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005A-FL-2026-v1",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/FL.json",
-                                                 "sha256":  "2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "FL",
-                          "component":  "employerPaidExclusions",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005A-FL-2026-v1",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/FL.json",
-                                                 "sha256":  "2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "NV",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005A-NV-2026-v1",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/NV.json",
-                                                 "sha256":  "2a2acc1a485a5e367254b0a676391becdce5b01c92fb359068e4d68524c5ef3a"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "NH",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005B-NH-2026-v2",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/NH.json",
-                                                 "sha256":  "0d0e2e08ee3362771019cc46695b48670aff0345d8ee1ecf3fe8306ff5e0d4e7"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "SD",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005A-SD-2026-v1",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/SD.json",
-                                                 "sha256":  "18784bd153bba85d4f54ccfb4c4b8d2e66d0631ffda42947aa3214090401d566"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "TN",
-                          "component":  "employerPaidExclusions",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005A-TN-2026-v1",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/TN.json",
-                                                 "sha256":  "6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "TX",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
-                                                 "path":  "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
-                                                 "sha256":  "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  {
-                                                   "id":  "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
-                                                   "path":  "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
-                                                   "sha256":  "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
-                                               }
-                      },
-                      {
-                          "jurisdiction":  "WA",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005A-WA-2026-v1",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WA.json",
-                                                 "sha256":  "064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "WA",
-                          "component":  "localIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005A-WA-2026-v1",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WA.json",
-                                                 "sha256":  "064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "TX",
-                          "component":  "localIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
-                                                 "path":  "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
-                                                 "sha256":  "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
-                                             },
-                          "acceptanceRecord":  {
-                                                   "id":  "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
-                                                   "path":  "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
-                                                   "sha256":  "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
-                                               },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false
-                      },
-                      {
-                          "jurisdiction":  "TX",
-                          "component":  "employerPaidExclusions",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
-                                                 "path":  "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
-                                                 "sha256":  "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
-                                             },
-                          "acceptanceRecord":  {
-                                                   "id":  "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
-                                                   "path":  "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
-                                                   "sha256":  "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
-                                               },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false
-                      },
-                      {
-                          "jurisdiction":  "TN",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005A-TN-2026-v1",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/TN.json",
-                                                 "sha256":  "6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "WY",
-                          "component":  "stateIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005B-WY-2026-v2",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WY.json",
-                                                 "sha256":  "2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      },
-                      {
-                          "jurisdiction":  "WY",
-                          "component":  "localIndividualIncomeTax",
-                          "recommendation":  "PENDING_REVIEW_ONLY",
-                          "evidencePacket":  {
-                                                 "id":  "FIN-01-TAX-005B-WY-2026-v2",
-                                                 "path":  "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WY.json",
-                                                 "sha256":  "2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27"
-                                             },
-                          "reviewerAttestation":  {
-                                                      "required":  true,
-                                                      "attested":  false
-                                                  },
-                          "productionUseAuthorized":  false,
-                          "acceptanceRecord":  null
-                      }
-                  ],
-    "stateIncomeTaxDecisions":  [
-                                    {
-                                        "jurisdiction":  "GA",
-                                        "recommendation":  "PENDING_REVIEW_ONLY",
-                                        "evidenceArtifact":  {
-                                                                 "id":  "FIN-01-TAX-008B-state-income-tax-evidence-v8",
-                                                                 "path":  "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-                                                                 "sha256":  "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
-                                                             },
-                                        "reviewerAttestation":  {
-                                                                    "required":  true,
-                                                                    "attested":  false
-                                                                },
-                                        "productionUseAuthorized":  false
-                                    },
-                                    {
-                                        "jurisdiction":  "IA",
-                                        "recommendation":  "PENDING_REVIEW_ONLY",
-                                        "evidenceArtifact":  {
-                                                                 "id":  "FIN-01-TAX-008B-state-income-tax-evidence-v8",
-                                                                 "path":  "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-                                                                 "sha256":  "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
-                                                             },
-                                        "reviewerAttestation":  {
-                                                                    "required":  true,
-                                                                    "attested":  false
-                                                                },
-                                        "productionUseAuthorized":  false
-                                    },
-                                    {
-                                        "jurisdiction":  "IL",
-                                        "recommendation":  "PENDING_REVIEW_ONLY",
-                                        "evidenceArtifact":  {
-                                                                 "id":  "FIN-01-TAX-008B-state-income-tax-evidence-v8",
-                                                                 "path":  "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-                                                                 "sha256":  "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
-                                                             },
-                                        "reviewerAttestation":  {
-                                                                    "required":  true,
-                                                                    "attested":  false
-                                                                },
-                                        "productionUseAuthorized":  false
-                                    },
-                                    {
-                                        "jurisdiction":  "LA",
-                                        "recommendation":  "PENDING_REVIEW_ONLY",
-                                        "evidenceArtifact":  {
-                                                                 "id":  "FIN-01-TAX-008B-state-income-tax-evidence-v8",
-                                                                 "path":  "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-                                                                 "sha256":  "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
-                                                             },
-                                        "reviewerAttestation":  {
-                                                                    "required":  true,
-                                                                    "attested":  false
-                                                                },
-                                        "productionUseAuthorized":  false
-                                    },
-                                    {
-                                        "jurisdiction":  "MS",
-                                        "recommendation":  "PENDING_REVIEW_ONLY",
-                                        "evidenceArtifact":  {
-                                                                 "id":  "FIN-01-TAX-008B-state-income-tax-evidence-v8",
-                                                                 "path":  "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-                                                                 "sha256":  "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
-                                                             },
-                                        "reviewerAttestation":  {
-                                                                    "required":  true,
-                                                                    "attested":  false
-                                                                },
-                                        "productionUseAuthorized":  false
-                                    },
-                                    {
-                                        "jurisdiction":  "NC",
-                                        "recommendation":  "PENDING_REVIEW_ONLY",
-                                        "evidenceArtifact":  {
-                                                                 "id":  "FIN-01-TAX-008B-state-income-tax-evidence-v8",
-                                                                 "path":  "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-                                                                 "sha256":  "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
-                                                             },
-                                        "reviewerAttestation":  {
-                                                                    "required":  true,
-                                                                    "attested":  false
-                                                                },
-                                        "productionUseAuthorized":  false
-                                    },
-                                    {
-                                        "jurisdiction":  "PA",
-                                        "recommendation":  "PENDING_REVIEW_ONLY",
-                                        "evidenceArtifact":  {
-                                                                 "id":  "FIN-01-TAX-008B-state-income-tax-evidence-v8",
-                                                                 "path":  "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-                                                                 "sha256":  "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
-                                                             },
-                                        "reviewerAttestation":  {
-                                                                    "required":  true,
-                                                                    "attested":  false
-                                                                },
-                                        "productionUseAuthorized":  false
-                                    }
-                                ]
+  "schemaVersion": 1,
+  "registerId": "FIN-01-TAX-017B-reviewer-decision-register-v9",
+  "taxYear": 2026,
+  "programDecisions": [
+    {
+      "jurisdiction": "AK",
+      "programId": "AK-employee-unemployment-insurance-2026",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-006A-payroll-program-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
+        "sha256": "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
+      },
+      "reviewerDecisionId": "FIN-01-TAX-006A-AK-UI-pending-review",
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "WA",
+      "programId": "WA-paid-leave-2026",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-006A-payroll-program-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
+        "sha256": "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
+      },
+      "reviewerDecisionId": "FIN-01-TAX-006A-WA-PFML-pending-review",
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "WA",
+      "programId": "WA-cares-2026",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-006A-payroll-program-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/payroll-program-evidence-2026.json",
+        "sha256": "d6e1cdfd019eff8143ce40e89f5510dc43a820210b748e9dc409fdc0f358db92"
+      },
+      "reviewerDecisionId": "FIN-01-TAX-006A-WA-CARES-pending-review",
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    }
+  ],
+  "decisions": [
+    {
+      "jurisdiction": "AK",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005C-AK-2026-v2",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/AK-2026-v2.json",
+        "sha256": "25bda5d0b977c1b672e697cfefe18872816f4ba5a2e48d154c50216402abb13e"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "FL",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-FL-2026-v1",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/FL.json",
+        "sha256": "2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "FL",
+      "component": "employerPaidExclusions",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-FL-2026-v1",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/FL.json",
+        "sha256": "2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "NV",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-NV-2026-v1",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/NV.json",
+        "sha256": "2a2acc1a485a5e367254b0a676391becdce5b01c92fb359068e4d68524c5ef3a"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "NH",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005B-NH-2026-v2",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/NH.json",
+        "sha256": "0d0e2e08ee3362771019cc46695b48670aff0345d8ee1ecf3fe8306ff5e0d4e7"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "SD",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-SD-2026-v1",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/SD.json",
+        "sha256": "18784bd153bba85d4f54ccfb4c4b8d2e66d0631ffda42947aa3214090401d566"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "TN",
+      "component": "employerPaidExclusions",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-TN-2026-v1",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/TN.json",
+        "sha256": "6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "TX",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+        "path": "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
+        "sha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": {
+        "id": "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
+        "path": "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
+        "sha256": "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-WA-2026-v1",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WA.json",
+        "sha256": "064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "WA",
+      "component": "localIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-WA-2026-v1",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WA.json",
+        "sha256": "064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "TX",
+      "component": "localIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+        "path": "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
+        "sha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
+      },
+      "acceptanceRecord": {
+        "id": "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
+        "path": "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
+        "sha256": "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "TX",
+      "component": "employerPaidExclusions",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+        "path": "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
+        "sha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b"
+      },
+      "acceptanceRecord": {
+        "id": "FIN-01-TAX-004B-004D-texas-component-acceptance-v2",
+        "path": "scripts/research/artifacts/texas-2026/texas-2026-component-acceptance-record.json",
+        "sha256": "54456857b7615bc75a1af56d3843a2a8138e09ede10c17ef4f43460db22eac83"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "TN",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005A-TN-2026-v1",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/TN.json",
+        "sha256": "6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "WY",
+      "component": "stateIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005B-WY-2026-v2",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WY.json",
+        "sha256": "2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    },
+    {
+      "jurisdiction": "WY",
+      "component": "localIndividualIncomeTax",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidencePacket": {
+        "id": "FIN-01-TAX-005B-WY-2026-v2",
+        "path": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WY.json",
+        "sha256": "2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false,
+      "acceptanceRecord": null
+    }
+  ],
+  "stateIncomeTaxDecisions": [
+    {
+      "jurisdiction": "AR",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "AZ",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "CA",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/ca-ks-batch4-evidence-2026.json",
+        "sha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "CT",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "DE",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "GA",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "IA",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "IL",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "KS",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/ca-ks-batch4-evidence-2026.json",
+        "sha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "LA",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "ME",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "MN",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "MS",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "MT",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "NC",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "NE",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "NJ",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    },
+    {
+      "jurisdiction": "PA",
+      "recommendation": "PENDING_REVIEW_ONLY",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "reviewerAttestation": {
+        "required": true,
+        "attested": false
+      },
+      "productionUseAuthorized": false
+    }
+  ]
 }

@@ -179,7 +179,7 @@ describe("nationwide jurisdiction evidence registry", () => {
 
   it("keeps bounded Standard W-2 state-liability readiness independent from unresolved local and payroll coverage", () => {
     const typed = registry as RegistryFixture & { stateIncomeTaxEvidence?: Array<{ jurisdiction: string; implementationReadiness: string; runtimeAuthorization: string; evidenceArtifact: { path: string; sha256: string }; calculationCompleteness?: { rateOrBracketModel: string; taxableIncomeDerivation: string; taxBeforeCredits: string; supportedAnnualLiability: string; creditsAndPhaseouts: string; standardW2EstimationProfile: string; localTaxCoverage: string; employeePayrollCoverage: string } }> };
-    assert.deepEqual(typed.stateIncomeTaxEvidence?.map((rule) => rule.jurisdiction), ["GA", "IA", "IL", "LA", "MS", "NC", "PA"]);
+    assert.deepEqual(typed.stateIncomeTaxEvidence?.map((rule) => rule.jurisdiction), ["AR", "AZ", "CA", "CT", "DE", "GA", "IA", "IL", "KS", "LA", "ME", "MN", "MS", "MT", "NC", "NE", "NJ", "PA"]);
     typed.stateIncomeTaxEvidence?.forEach((rule) => {
       assert.equal(rule.implementationReadiness, "PENDING_REVIEW_ONLY");
       assert.equal(rule.runtimeAuthorization, "NOT_AUTHORIZED");

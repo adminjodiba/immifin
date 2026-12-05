@@ -83,9 +83,9 @@ function noIncomeTaxPacket(
 }
 
 // Verified evidence packet SHA-256 hashes from registry.json (v10)
-const BATCH1_AZ_IL_SHA256 = "3d55c4cdea3ae442da003f117efb6d3a14ef13cd5f7b120f4306f64d024d4127";
-const BATCH1_GA_MS_SHA256 = "d3bf2088be78f1cb143defb1b4c6f5ff8999bc32e7b6801f0fb151123d59a930";
-const BATCH2_SHA256 = "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013";
+// FIN-01-TAX-017B: AZ, GA, IA, ID, IL, LA, MS, NC, OH and PA bind to one canonical packet
+// (supersedes legacy 007A v1 / 007F v5-v6 / 008A v7 / 008B v8 bindings for these states).
+const FLAT_RATE_V9_SHA256 = "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0";
 const BATCH3_SHA256 = "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292";
 const BATCH4_SHA256 = "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af";
 const BATCH5_SHA256 = "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d";
@@ -727,7 +727,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_FULL_LIABILITY",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH1_AZ_IL_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "FEDERAL_AGI",
     rateModel: { kind: "flat", ratePpm: 25_000 },
     standardDeductionByStatus: statusDollars({
@@ -998,7 +998,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_FULL_LIABILITY",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH1_GA_MS_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "FEDERAL_AGI",
     rateModel: { kind: "flat", ratePpm: 49_900 },
     standardDeductionByStatus: statusDollars({
@@ -1071,7 +1071,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_TAX_BEFORE_CREDITS",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH2_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "FEDERAL_TAXABLE_INCOME",
     rateModel: { kind: "flat", ratePpm: 38_000 },
     standardDeductionByStatus: null,
@@ -1103,7 +1103,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_TAX_BEFORE_CREDITS",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH3_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "FEDERAL_TAXABLE_INCOME",
     rateModel: { kind: "flat", ratePpm: 53_000 },
     standardDeductionByStatus: null,
@@ -1126,7 +1126,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_FULL_LIABILITY",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH1_AZ_IL_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "FEDERAL_AGI",
     rateModel: { kind: "flat", ratePpm: 49_500 },
     standardDeductionByStatus: null,
@@ -1270,7 +1270,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_TAX_BEFORE_CREDITS",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH2_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "FEDERAL_AGI",
     rateModel: { kind: "flat", ratePpm: 30_000 },
     standardDeductionByStatus: statusDollars({
@@ -1636,7 +1636,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_FULL_LIABILITY",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH1_GA_MS_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "W2_GROSS_WAGES",
     rateModel: {
       kind: "marginal",
@@ -1718,7 +1718,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_FULL_LIABILITY",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH2_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "FEDERAL_AGI",
     rateModel: { kind: "flat", ratePpm: 39_900 },
     standardDeductionByStatus: statusDollars({
@@ -1979,7 +1979,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_TAX_BEFORE_CREDITS",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH3_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "FEDERAL_AGI",
     rateModel: {
       kind: "marginal",
@@ -2097,7 +2097,7 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     authorityStatus: "BOUNDED_FULL_LIABILITY",
     runtimeAuthorization: "NOT_AUTHORIZED",
     reviewerAttested: false,
-    evidencePacketSha256: BATCH2_SHA256,
+    evidencePacketSha256: FLAT_RATE_V9_SHA256,
     taxBase: "STATE_MODIFIED_WAGES",
     rateModel: { kind: "flat", ratePpm: 30_700 },
     standardDeductionByStatus: null,

@@ -22,7 +22,7 @@ This report formally closes the **Finance Calculator #1 (Take-Home Pay & Savings
 | **Open Calculation-Engine Discrepancies** | **0 / 51** | All `4 / 4` tracked discrepancies in `lib/finance/taxInputs/discrepancies.ts` (`AZ`, `PA` Schedule SP, `PA` WPTC, `IN` EITC) are `RESOLVED`. |
 | **Evidence Complete — Ready for Independent Review** | **19 / 51** | `9` no-income-tax (`AK, FL, NH, NV, SD, TN, TX, WA, WY`) + `10` taxing states (`AR, CA, CT, DE, KS, ME, MN, MT, NE, NJ`). |
 | **Evidence Incomplete — Additional Research Required** | **32 / 51** | All remaining taxing jurisdictions requiring statutory capture, dated 2026 annual form/instruction capture, or direct primary-source resolution. |
-| **Engineering Discrepancy — Registry / Binding Lineage** | **8 / 51** *(+ cross-cutting runtime provider)* | `0` open calculation-formula bugs; `8` jurisdictions (`AZ, GA, IA, IL, LA, MS, NC, PA`) have packet-hash/registry-binding lineage mismatches that would block the V2 double authorization gate, plus cross-cutting `publishedTrustedTaxAuthorization.ts` `stateIncomeTaxDecisions` wiring. |
+| **Engineering Discrepancy — Registry / Binding Lineage** | **0 / 51 after `FIN-01-TAX-017B`** *(was 8 / 51 at `dc05c45`; see Addendum A)* *(+ cross-cutting runtime provider, specified for the next task)* | `0` open calculation-formula bugs; `8` jurisdictions (`AZ, GA, IA, IL, LA, MS, NC, PA`) have packet-hash/registry-binding lineage mismatches that would block the V2 double authorization gate, plus cross-cutting `publishedTrustedTaxAuthorization.ts` `stateIncomeTaxDecisions` wiring. |
 | **External Publication or Access Blocker** | **22 / 51** | `8` active network/DNS/WAF/TLS access blockers (`CO, IN, KY, MI, MO, RI, UT, WI`) + `14` pending 2026 statutory/final-form publications (`AL, HI, MA, MD, ND, NM, NY, OK, OR, PA, SC, VA, VT, WV`). |
 | **External Tax Reviewer Attestation** | **0 / 51** | Zero attestations fabricated; `reviewerAttested: false` across all 51 jurisdictions. |
 | **Runtime-Authorized State Income Tax** | **0 / 51** | All 51 packets remain `runtimeAuthorization: "NOT_AUTHORIZED"`. (`CA` SDI/PFL remains `1 / 51` state employee payroll only.) |
@@ -33,10 +33,10 @@ This report formally closes the **Finance Calculator #1 (Take-Home Pay & Savings
 | Classification Combination | Count | Jurisdictions |
 | --- | ---: | --- |
 | **Evidence complete — ready for independent review** | **19** | `AK, AR, CA, CT, DE, FL, KS, ME, MN, MT, NE, NH, NJ, NV, SD, TN, TX, WA, WY` |
-| **Evidence incomplete + External publication or access blocker** | **21** | `AL, CO, HI, IN, KY, MA, MD, MI, MO, ND, NM, NY, OK, OR, RI, SC, UT, VA, VT, WI, WV` |
-| **Evidence incomplete + Engineering discrepancy (registry/binding lineage)** | **7** | `AZ, GA, IA, IL, LA, MS, NC` |
-| **Evidence incomplete only** | **3** | `DC, ID, OH` |
-| **Evidence incomplete + Engineering discrepancy (registry/binding lineage) + External publication or access blocker** | **1** | `PA` |
+| **Evidence incomplete + External publication or access blocker** | **22** *(was 21; `PA` moved here after 017B)* | `AL, CO, HI, IN, KY, MA, MD, MI, MO, ND, NM, NY, OK, OR, PA, RI, SC, UT, VA, VT, WI, WV` |
+| **Evidence incomplete + Engineering discrepancy (registry/binding lineage)** | **0** *(was 7; reconciled in 017B)* | none |
+| **Evidence incomplete only** | **10** *(was 3)* | `AZ, DC, GA, IA, ID, IL, LA, MS, NC, OH` |
+| **Evidence incomplete + Engineering discrepancy + External publication or access blocker** | **0** *(was 1; `PA` lineage reconciled in 017B)* | none |
 | **Total** | **51** | **50 States + Washington, DC** |
 
 ---
@@ -138,6 +138,8 @@ This report formally closes the **Finance Calculator #1 (Take-Home Pay & Savings
 - **Common State Across All 51 Jurisdictions (unless noted):** `reviewerAttested: false` (`0 / 51`), `runtimeAuthorization: "NOT_AUTHORIZED"` (`0 / 51` state income tax; `CA` SDI/PFL is `1 / 51` state employee payroll only).
 
 ### 4.2 Jurisdiction-by-Jurisdiction Readiness Table (All 50 States + DC)
+
+> **017B note:** Lineage and "unbound" statements for `AZ, GA, IA, ID, IL, LA, MS, NC, OH, PA` below describe the `dc05c45` state and are superseded by Addendum A. Wave 2 states now have pending-review `stateIncomeTaxDecisions[]` entries.
 
 | State | V2 Scope | Classification(s) | Retained Primary Evidence & Registry Binding | Missing Statutory / Dated 2026 Form Evidence | Discrepancies (Calc vs. Lineage) | State Inputs & Federal Credit Deps | Attestation & Runtime Auth Blockers |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -273,3 +275,24 @@ Tasks are sequenced strictly by **highest ROI, smallest blast radius, and zero-e
 - **Reviewer attestations / runtime authorizations changed:** None (`0 / 51` attested; `0 / 51` state income tax runtime-authorized).
 - **Remote Git push / merge / production deployment:** None.
 - **Localhost server:** Left running untouched.
+
+---
+
+## Addendum A — FIN-01-TAX-017B Reconciliation Results (2026-12-05)
+
+Full report: [FIN-01-TAX-017B-EVIDENCE-REGISTRY-AND-PACKET-LINEAGE-RECONCILIATION.md](./FIN-01-TAX-017B-EVIDENCE-REGISTRY-AND-PACKET-LINEAGE-RECONCILIATION.md).
+
+| Metric | At `dc05c45` (017A) | After 017B |
+| --- | ---: | ---: |
+| Registry/V2 packet lineage discrepancies | 8 / 51 | **0 / 51** |
+| Evidence complete — ready for independent review | 19 / 51 | 19 / 51 |
+| Evidence incomplete | 32 / 51 | 32 / 51 |
+| Registry components with retained evidence bound | 35 | 44 |
+| State-income-tax pending-review decision entries | 7 | 18 (Wave 2 = 10 added, plus `AZ`) |
+| Evidence-complete states with a pending-review decision entry | 9 / 19 | 19 / 19 |
+| Attested / runtime-authorized | 0 / 51 | 0 / 51 |
+
+- Canonical flat-rate packet `FIN-01-TAX-017B-state-income-tax-evidence-v9` (`a437ca6f…a0d0`) now binds `AZ, GA, IA, ID, IL, LA, MS, NC, OH, PA` in the registry, state rules, decision register and V2 packets. `IL` is `IMPLEMENTED_PENDING_REVIEW`.
+- The runtime `stateIncomeTaxDecisions[]` lookup is specified (not implemented) in §8 of the 017B report. Taxing states with no decision entry: 24 of 42 (was 35 of 42).
+- The 017A recommendation for `FIN-01-TAX-017B` is complete. Next: `FIN-01-TAX-017C`.
+

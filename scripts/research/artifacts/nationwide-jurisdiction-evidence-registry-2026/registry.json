@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryId": "FIN-01-TAX-014-nationwide-jurisdiction-evidence-registry-v10",
+  "registryId": "FIN-01-TAX-017B-nationwide-jurisdiction-evidence-registry-v11",
   "taxYear": 2026,
   "runtimeCoverageBoundary": "RESEARCH_STATUS_IS_NOT_RUNTIME_TAX_COVERAGE",
   "payrollProgramEvidence": [
@@ -364,8 +364,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-008A-state-income-tax-evidence-v7",
-        "sha256": "3d55c4cdea3ae442da003f117efb6d3a14ef13cd5f7b120f4306f64d024d4127",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -377,17 +377,62 @@
             "AZ annual taxable/base income",
             "full-year resident status"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "AZ-az-2026-140es.pdf",
+              "officialUrl": "https://azdor.gov/individuals",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/az-2026-140es.pdf",
+              "sha256": "aabbb77a51587288015d6a8a0e3d0171a94758b738deed0b5c28d5d24b0753b6",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "AZ-az-43-1041.html",
+              "officialUrl": "https://www.azleg.gov/ars/43/01041.htm",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/az-43-1041.html",
+              "sha256": "665e11e46d981dc511b1925cd321778e81fa9df7c427c15b996619e3a2e4beab",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "AZ-az-43-1073-01.html",
+              "officialUrl": "https://www.azleg.gov/ars/43/01073-01.htm",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/az-43-1073-01.html",
+              "sha256": "90fb4bc77ec3ccd4600c65dc7d5d51bc9625f41003ad59693f21bfbe77932856",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "AZ-az-hb4168.pdf",
+              "officialUrl": "https://www.azleg.gov/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/az-hb4168.pdf",
+              "sha256": "cd6d67d86e2ea9daf401a38568c2868c0311b9e55166c75c842a9450018da935",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "AZ-az-hb4168-summary.html",
+              "officialUrl": "https://www.azleg.gov/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/az-hb4168-summary.html",
+              "sha256": "53b40749e8a7a2a9be82bdfd9347fa7cd5f1f4f42965bc3bc72318b08863b373",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "AZ-irs-rp-25-32.pdf",
+              "officialUrl": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/irs-rp-25-32.pdf",
+              "sha256": "e9ada115fb43a4af5ea326ca91edd40ab0bf29b9be01d2c13d7b8fa96214635b",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
-            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "missingFact": "Final dated 2026 Arizona Form 140 instructions confirming the complete ordinary credit scope for BOUNDED_FULL_LIABILITY, plus external reviewer attestation. A.R.S. 43-1041, 43-1073.01, Laws 2026 Ch. 140 (H.B. 4168), AZ 2026 Form 140ES and IRS Rev. Proc. 2025-32 are now retained and bound (FIN-01-TAX-017B).",
             "sourcesExamined": [
-              "FIN-01-TAX-007A retained official-source batch artifact"
+              "FIN-01-TAX-007A retained official-source batch artifact",
+              "FIN-01-TAX-009C retained statutory and bill captures",
+              "FIN-01-TAX-008B retained AZ 2026 Form 140ES (az-2026-140es.pdf)"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, and local-tax authority"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+            "recommendedNextAction": "Retain the remaining 2026 final authority named above from a sanctioned source; do not infer values and do not mark complete until byte-hashed."
           }
         },
         {
@@ -1579,8 +1624,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v6",
-        "sha256": "d3bf2088be78f1cb143defb1b4c6f5ff8999bc32e7b6801f0fb151123d59a930",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -1595,7 +1640,29 @@
             "qualifying dependent/child facts",
             "canonical federal income or profile pre-tax safeguard"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "GA-ga-important-tax-updates.html",
+              "officialUrl": "https://dor.georgia.gov/taxes/important-tax-updates",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ga-important-tax-updates.html",
+              "sha256": "77c5f0ccf3f29f28412b1fc091cc6299726e02b603e9c46126d5fca97c4298e7",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "GA-ga-ers-hb-463-2026.html",
+              "officialUrl": "https://www.ers.ga.gov/post/retirees-georgia-income-tax-rate-changes",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ga-ers-hb-463-2026.html",
+              "sha256": "b96b6068ab7ec06aae049ed6e1c674184f0cc3153bd63f4102ad6ee8484168e6",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "GA-ga-nfc-2026-withholding.html",
+              "officialUrl": "https://help.nfc.usda.gov/bulletins/2026/1784643404.htm",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ga-nfc-2026-withholding.html",
+              "sha256": "f2db13a9d10f3fe84d358e9e5a089b964284017f43a0fac726701bd237331226",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
             "missingFact": "Georgia low-income-credit calculation parameters for federal AGI below $20,000, plus excluded itemization, special exclusions, and residency allocation.",
             "sourcesExamined": [
@@ -1887,8 +1954,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
-        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -1900,17 +1967,34 @@
             "ID annual taxable/base income",
             "full-year resident status"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "ID-id-general-information-2025.pdf",
+              "officialUrl": "https://tax.idaho.gov/taxes/income-tax/individual-income/individual-income-tax-rate-schedule/",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/id-general-information-2025.pdf",
+              "sha256": "952263e92f7c096b10aba50555cc7c166c78efc3b6ce6e5029d4837404553005",
+              "effectivePeriod": "2025 baseline guidance retained as non-final corroboration (FIN-01-TAX-017B binding; not 2026 final)."
+            },
+            {
+              "sourceId": "ID-id-rate-schedule.html",
+              "officialUrl": "https://tax.idaho.gov/taxes/income-tax/individual-income/individual-income-tax-rate-schedule/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009D/id-rate-schedule.html",
+              "sha256": "29c3b25b42ed21fc1482b3b52f2730d251f67e0d1f52c6e600456b7253ebb8e1",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
-            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "missingFact": "Byte-hashed Idaho Code 63-3024 and dated 2026 Form 40 instructions establishing the complete annual modification bridge and ordinary credit scope, plus external reviewer attestation. The ID rate-schedule capture (5.3%) and 2025 general-information baseline are now retained and bound (FIN-01-TAX-017B).",
             "sourcesExamined": [
-              "FIN-01-TAX-007A retained official-source batch artifact"
+              "FIN-01-TAX-007A retained official-source batch artifact",
+              "FIN-01-TAX-009D id-rate-schedule.html",
+              "FIN-01-TAX-008B id-general-information-2025.pdf (2025 baseline)"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, and local-tax authority"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+            "recommendedNextAction": "Retain the remaining 2026 final authority named above from a sanctioned source; do not infer values and do not mark complete until byte-hashed."
           }
         },
         {
@@ -2026,8 +2110,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-008A-state-income-tax-evidence-v7",
-        "sha256": "3d55c4cdea3ae442da003f117efb6d3a14ef13cd5f7b120f4306f64d024d4127",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -2044,7 +2128,29 @@
             "IL-2026-noStateModificationsConfirmed",
             "IL-2026-noUnsupportedCreditsConfirmed"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "IL-il-2026-il1040-instructions.pdf",
+              "officialUrl": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/il-2026-il1040-instructions.pdf",
+              "sha256": "4513631d4cbc0c149c18875e7c1630b5c7fa5124e2f5c13735d8c3eedf6894a6",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "IL-il-2026-eitc-instructions.pdf",
+              "officialUrl": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/draft-forms/documents/iit-draft-forms/2026-iit-vendor-forms-and-instructions/2026-sch-il-e-eitc-instr-vendor.pdf",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/il-2026-eitc-instructions.pdf",
+              "sha256": "c7e10c55da8a82b871a495b94e2ad4750cec573dc751a189aa8e0c58ef293591",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "IL-il-2026-personal-exemption.html",
+              "officialUrl": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/il-2026-personal-exemption.html",
+              "sha256": "a4cb136da1447520afda612fabdde3061ed9eec4b37070f1b7bdc6ee670d9dd0",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
             "missingFact": "Illinois Schedule M modifications and credits (including EITC/Expanded EITC and property-tax credit) cannot be inferred from the ordinary W-2 profile.",
             "sourcesExamined": [
@@ -2310,8 +2416,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v5",
-        "sha256": "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -2326,7 +2432,29 @@
             "qualifying dependent/child facts",
             "canonical federal income or profile pre-tax safeguard"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "IA-ia-2026-rate.html",
+              "officialUrl": "https://revenue.iowa.gov/press-release/2025-10-21/idr-announces-2026-individual-income-tax-and-interest-rates",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ia-2026-rate.html",
+              "sha256": "9da8201f4c7225b37b2f1cb9fe5934140790ba34a9133977e35d0520897e96d1",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "IA-ia-2026-1040es.pdf",
+              "officialUrl": "https://revenue.iowa.gov/forms",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009D/ia-2026-1040es.pdf",
+              "sha256": "c2bd976c0c9e76a7539dffc629d6fa2e10fa383f1d7ce3aabb2420d5e315d825",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "IA-FIN-01-TAX-009D-ia-2026-rate.html",
+              "officialUrl": "https://revenue.iowa.gov/press-release/2025-10-21/idr-announces-2026-individual-income-tax-and-interest-rates",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009D/ia-2026-rate.html",
+              "sha256": "447082a87ee83d13850d5b4c7a803f3edaf032bfb5d6834a0d22743cbc63ca5d",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
             "missingFact": "The profile can use canonical federal taxable income but final Iowa liability remains unavailable: retained evidence does not establish all ordinary credit eligibility inputs, including age/blind and federal-credit-dependent paths, and those taxes are not silently zeroed.",
             "sourcesExamined": [
@@ -2783,8 +2911,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v5",
-        "sha256": "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -2799,7 +2927,22 @@
             "qualifying dependent/child facts",
             "canonical federal income or profile pre-tax safeguard"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "LA-la-individual-income-tax.html",
+              "officialUrl": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/la-individual-income-tax.html",
+              "sha256": "f92cc77b01b70ecbcda906009da3ecbbdc3ea0a55a1a4cbf3fa55b480b69201e",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "LA-la-2026-individual-forms.html",
+              "officialUrl": "https://revenue.louisiana.gov/tax-forms/individuals/?tax_type=individual&years=2026",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/la-2026-individual-forms.html",
+              "sha256": "9ca7f633d1b224644e7c3f15ad22cae1af03760fd2a19c9c3bcd0b5b84bcac58",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
             "missingFact": "Rate model is retained at 3%, but a complete 2026 ordinary-resident taxable-income bridge and confirmed indexed deduction parameters are not retained; final Standard W-2 liability remains unavailable.",
             "sourcesExamined": [
@@ -3769,8 +3912,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-008A-state-income-tax-evidence-v7",
-        "sha256": "d3bf2088be78f1cb143defb1b4c6f5ff8999bc32e7b6801f0fb151123d59a930",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -3785,7 +3928,29 @@
             "qualifying dependent/child facts",
             "canonical federal income or profile pre-tax safeguard"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "MS-ms-general-information.html",
+              "officialUrl": "https://www.dor.ms.gov/general-information",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ms-general-information.html",
+              "sha256": "01cdbdb4b7b17a7b94c25b00939baf9ac33ab71fa4659e242c6c035298eae6c7",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "MS-ms-2026-withholding-form-89-700.pdf",
+              "officialUrl": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/89700251revised1.13.2026.pdf",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ms-2026-withholding-form-89-700.pdf",
+              "sha256": "5eabfe62a2d271ab21f72f741c95d1e0b49021b4ef286a644f4270b512a4d585",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "MS-ms-individual-income-tax-faq.html",
+              "officialUrl": "https://www.dor.ms.gov/individual/individual-income-tax-frequently-asked-questions",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ms-individual-income-tax-faq.html",
+              "sha256": "e10a7035a6d516b64c1150ec42a6072341938c9627f176d4c33737ed844b8c27",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
             "missingFact": "Taxpayer-selected Mississippi MFJ deduction allocation between spouses.",
             "sourcesExamined": [
@@ -5195,8 +5360,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v5",
-        "sha256": "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -5211,7 +5376,15 @@
             "qualifying dependent/child facts",
             "canonical federal income or profile pre-tax safeguard"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "NC-nc-tax-rate-schedules.html",
+              "officialUrl": "https://www.ncdor.gov/taxes-forms/individual-income-tax/tax-rate-schedules",
+              "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/nc-tax-rate-schedules.html",
+              "sha256": "9f3c92bcf5a002dcd48edb386900b8e99335ee705d399ffba45373207e7d34d2",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
             "missingFact": "Standard W-2 Profile V1.0 automatically applies the standard deduction, statutory child deduction by filing status/federal AGI/qualifying-child count, and 3.99% rate for ordinary full-year-resident W-2 households. Itemization, exceptional additions/subtractions, credits outside the profile, and residency allocation remain unsupported.",
             "sourcesExamined": [
@@ -5501,8 +5674,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-007A-flat-rate-state-income-tax-evidence-v1",
-        "sha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -5514,17 +5687,34 @@
             "OH annual taxable/base income",
             "full-year resident status"
           ],
-          "evidence": [],
+          "evidence": [
+            {
+              "sourceId": "OH-oh-annual-tax-rates.html",
+              "officialUrl": "https://tax.ohio.gov/individual/file-now/annual-tax-rates",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/oh-annual-tax-rates.html",
+              "sha256": "a70bc8ee20d29e22556a8b7243099d17b7c852256c8e094fbf53a7fc1bbe0be1",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "OH-oh-whats-new.html",
+              "officialUrl": "https://tax.ohio.gov/individual/who-must-file/whats-new",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/oh-whats-new.html",
+              "sha256": "c98da1ec42a0074cde2e3eedc2ffe5c3876b6c27d5dd9d4b78aa7cd8f5157253",
+              "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            }
+          ],
           "unresolved": {
-            "missingFact": "Material annual-liability evidence or retained official-source bytes are incomplete for a safe 2026 definition.",
+            "missingFact": "Byte-hashed Ohio H.B. 96 / R.C. 5747.02 statutory text, dated 2026 Form IT 1040 instructions (taxable-income bridge and MAGI-tiered personal exemptions), plus external reviewer attestation. The Ohio Department of Taxation annual-rate and What's New captures are now retained and bound (FIN-01-TAX-017B).",
             "sourcesExamined": [
-              "FIN-01-TAX-007A retained official-source batch artifact"
+              "FIN-01-TAX-007A retained official-source batch artifact",
+              "FIN-01-TAX-014 oh-annual-tax-rates.html",
+              "FIN-01-TAX-014 oh-whats-new.html"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, and local-tax authority"
             ],
             "affectsOrdinaryW2Calculation": true,
-            "recommendedNextAction": "Obtain and review the remaining official annual-return/local/payroll authority; do not infer an amount or exemption."
+            "recommendedNextAction": "Retain the remaining 2026 final authority named above from a sanctioned source; do not infer values and do not mark complete until byte-hashed."
           }
         },
         {
@@ -5979,8 +6169,8 @@
       "researchStatus": "RESEARCHED",
       "effectiveTaxYear": 2026,
       "evidencePacket": {
-        "id": "FIN-01-TAX-007F-flat-rate-state-income-tax-evidence-v5",
-        "sha256": "67c7dd8c1b1113e09603b73b115d1c9dc5293914a894e4a2e26dfc23cc1de013",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
         "reviewerAttested": false
       },
       "components": [
@@ -7893,11 +8083,111 @@
   ],
   "stateIncomeTaxEvidence": [
     {
+      "jurisdiction": "AR",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "AZ",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+        "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "CALCULABLE",
+        "creditsAndPhaseouts": "PARTIAL",
+        "standardW2EstimationProfile": "IMPLEMENTED",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/ca-ks-batch4-evidence-2026.json",
+        "sha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "CT",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
       "jurisdiction": "GA",
       "evidenceArtifact": {
-        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
         "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
       },
       "implementationReadiness": "PENDING_REVIEW_ONLY",
       "runtimeAuthorization": "NOT_AUTHORIZED",
@@ -7915,9 +8205,9 @@
     {
       "jurisdiction": "IA",
       "evidenceArtifact": {
-        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
         "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
       },
       "implementationReadiness": "PENDING_REVIEW_ONLY",
       "runtimeAuthorization": "NOT_AUTHORIZED",
@@ -7935,9 +8225,9 @@
     {
       "jurisdiction": "IL",
       "evidenceArtifact": {
-        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
         "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
       },
       "implementationReadiness": "PENDING_REVIEW_ONLY",
       "runtimeAuthorization": "NOT_AUTHORIZED",
@@ -7953,11 +8243,31 @@
       }
     },
     {
+      "jurisdiction": "KS",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/ca-ks-batch4-evidence-2026.json",
+        "sha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
       "jurisdiction": "LA",
       "evidenceArtifact": {
-        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
         "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
       },
       "implementationReadiness": "PENDING_REVIEW_ONLY",
       "runtimeAuthorization": "NOT_AUTHORIZED",
@@ -7973,11 +8283,51 @@
       }
     },
     {
+      "jurisdiction": "ME",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "MN",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
       "jurisdiction": "MS",
       "evidenceArtifact": {
-        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
         "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
       },
       "implementationReadiness": "PENDING_REVIEW_ONLY",
       "runtimeAuthorization": "NOT_AUTHORIZED",
@@ -7993,11 +8343,31 @@
       }
     },
     {
+      "jurisdiction": "MT",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
       "jurisdiction": "NC",
       "evidenceArtifact": {
-        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
         "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
       },
       "implementationReadiness": "PENDING_REVIEW_ONLY",
       "runtimeAuthorization": "NOT_AUTHORIZED",
@@ -8013,11 +8383,51 @@
       }
     },
     {
+      "jurisdiction": "NE",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "evidenceArtifact": {
+        "id": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+        "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+        "sha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d"
+      },
+      "implementationReadiness": "PENDING_REVIEW_ONLY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "calculationCompleteness": {
+        "rateOrBracketModel": "IMPLEMENTED",
+        "taxableIncomeDerivation": "PARTIAL",
+        "taxBeforeCredits": "CALCULABLE",
+        "supportedAnnualLiability": "UNAVAILABLE",
+        "creditsAndPhaseouts": "UNAVAILABLE",
+        "standardW2EstimationProfile": "PARTIAL",
+        "localTaxCoverage": "UNAVAILABLE",
+        "employeePayrollCoverage": "UNAVAILABLE"
+      }
+    },
+    {
       "jurisdiction": "PA",
       "evidenceArtifact": {
-        "id": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+        "id": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
         "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
-        "sha256": "6ad331f94b94bbc0826b78c24e061f7b9ff8eb5029ccc087612299c385ac8b15"
+        "sha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0"
       },
       "implementationReadiness": "PENDING_REVIEW_ONLY",
       "runtimeAuthorization": "NOT_AUTHORIZED",

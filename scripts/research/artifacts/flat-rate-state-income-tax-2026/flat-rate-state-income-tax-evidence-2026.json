@@ -1,19 +1,44 @@
 {
   "schemaVersion": 1,
-  "artifactId": "FIN-01-TAX-008B-state-income-tax-evidence-v8",
+  "artifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
   "taxYear": 2026,
   "purpose": "Retained official-source research for pending-review annual state individual wage-income-tax definitions, Standard W-2 Estimation Profile V1.0 boundaries, and taxable-income derivation. This artifact is not reviewer attestation, production authorization, canonical publication, or runtime calculator integration.",
   "jurisdictions": [
     {
       "stateCode": "AZ",
       "status": "IMPLEMENTED_PENDING_REVIEW",
-      "annualStructure": "2.5% flat tax; return starts with federal AGI.",
-      "blocker": "Retained source establishes federal-AGI dependency but this batch does not implement Arizona additions, subtractions, exemptions, credits, or resident/nonresident allocation.",
+      "annualStructure": "2.5% flat tax on Arizona taxable income; return starts with federal AGI, applies federal-conforming standard deductions ($16,100 Single/MFS, $24,150 HOH, $32,200 MFJ per A.R.S. § 43-1041(H)), and applies nonrefundable dependent tax credit ($125 under age 17 / $25 age 17+, reduced 5% per $1,000 or fraction over $200k non-MFJ / $400k MFJ FAGI per A.R.S. § 43-1073.01 and Laws 2026, Ch. 140 / H.B. 4168 §§ 18, 35(B)).",
+      "blocker": "Statutory rate, federal-conforming standard deductions, and Laws 2026 Ch. 140 dependent tax credit are retained and reconciled (FIN-01-TAX-015A). Final dated 2026 Arizona Form 140 instructions confirming complete ordinary credit scope for BOUNDED_FULL_LIABILITY, local/payroll separation, and external reviewer attestation remain required before runtime authorization.",
       "sources": [
         {
           "url": "https://azdor.gov/individuals",
           "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/az-2026-140es.pdf",
           "sha256": "aabbb77a51587288015d6a8a0e3d0171a94758b738deed0b5c28d5d24b0753b6"
+        },
+        {
+          "url": "https://www.azleg.gov/ars/43/01041.htm",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/az-43-1041.html",
+          "sha256": "665e11e46d981dc511b1925cd321778e81fa9df7c427c15b996619e3a2e4beab"
+        },
+        {
+          "url": "https://www.azleg.gov/ars/43/01073-01.htm",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/az-43-1073-01.html",
+          "sha256": "90fb4bc77ec3ccd4600c65dc7d5d51bc9625f41003ad59693f21bfbe77932856"
+        },
+        {
+          "url": "https://www.azleg.gov/",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/az-hb4168.pdf",
+          "sha256": "cd6d67d86e2ea9daf401a38568c2868c0311b9e55166c75c842a9450018da935"
+        },
+        {
+          "url": "https://www.azleg.gov/",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/az-hb4168-summary.html",
+          "sha256": "53b40749e8a7a2a9be82bdfd9347fa7cd5f1f4f42965bc3bc72318b08863b373"
+        },
+        {
+          "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009C/irs-rp-25-32.pdf",
+          "sha256": "e9ada115fb43a4af5ea326ca91edd40ab0bf29b9be01d2c13d7b8fa96214635b"
         }
       ]
     },
@@ -57,20 +82,25 @@
       "stateCode": "ID",
       "status": "RESEARCHED_UNAVAILABLE",
       "annualStructure": "Idaho's latest retained guidance identifies a flat individual-tax framework.",
-      "blocker": "The retained source does not establish a complete 2026 annual return calculation including taxable-income definition, deductions, credits, and residency treatment.",
+      "blocker": "Retained Idaho State Tax Commission rate schedule (FIN-01-TAX-009D) confirms the 5.3% flat framework alongside the 2025 general-information baseline. Byte-hashed Idaho Code § 63-3024, dated 2026 Form 40 instructions establishing the complete annual modification bridge and ordinary credit scope, and external reviewer attestation remain required.",
       "sources": [
         {
           "url": "https://tax.idaho.gov/taxes/income-tax/individual-income/individual-income-tax-rate-schedule/",
           "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/id-general-information-2025.pdf",
           "sha256": "952263e92f7c096b10aba50555cc7c166c78efc3b6ce6e5029d4837404553005"
+        },
+        {
+          "url": "https://tax.idaho.gov/taxes/income-tax/individual-income/individual-income-tax-rate-schedule/",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009D/id-rate-schedule.html",
+          "sha256": "29c3b25b42ed21fc1482b3b52f2730d251f67e0d1f52c6e600456b7253ebb8e1"
         }
       ]
     },
     {
       "stateCode": "IL",
-      "status": "RESEARCHED_UNAVAILABLE",
+      "status": "IMPLEMENTED_PENDING_REVIEW",
       "annualStructure": "4.95% flat individual income tax; 2026 personal exemption $2,925, phased out above $250,000 non-MFJ / $500,000 MFJ federal AGI.",
-      "blocker": "Standard W-2 Profile V1.0 calculates the ordinary Illinois full-year-resident W-2 scenario under its established no-exception assumptions: no Schedule M additions/subtractions and no Illinois credits outside the profile. It applies the 4.95% rate and the $2,925 taxpayer, spouse, and qualifying-dependent exemption allowance at or below the retained $250,000 non-MFJ / $500,000 MFJ federal-AGI thresholds. Ordinary households are not required to separately reconfirm each excluded adjustment or credit. Illinois EITC/Expanded EITC, property-tax credit, actual Schedule M modifications, nonresident/part-year allocation, local tax, and other credit scenarios remain unavailable.",
+      "blocker": "Standard W-2 Profile calculates the ordinary Illinois full-year-resident W-2 scenario under its established no-exception assumptions (4.95% rate and $2,925 taxpayer, spouse, and qualifying-dependent exemption allowance at or below $250,000 non-MFJ / $500,000 MFJ federal AGI). Illinois EITC/Expanded EITC, property-tax credit, actual Schedule M modifications, nonresident/part-year allocation, and local/payroll taxes remain unavailable. Final (non-vendor-draft) 2026 Schedule IL-E/EIC instructions and external reviewer attestation remain required before runtime authorization.",
       "sources": [
         {
           "url": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
@@ -100,12 +130,22 @@
       "stateCode": "IA",
       "status": "IMPLEMENTED_PENDING_REVIEW",
       "annualStructure": "3.8% flat tax on all taxable individual income.",
-      "blocker": "The profile can use canonical federal taxable income but final Iowa liability remains unavailable: retained evidence does not establish all ordinary credit eligibility inputs, including age/blind and federal-credit-dependent paths, and those taxes are not silently zeroed.",
+      "blocker": "Retained 2026 IA-1040ES instructions and IDR 2026 rate release establish the 3.8% flat rate on federal taxable income under the ordinary no-modification assumption; below the federal EITC completed-phaseout ceiling ($62,974 non-MFJ / $70,244 MFJ, requiring 2026.3 federal ruleset publication), final liability remains unavailable. Final dated 2026 Form IA 1040 instructions, statutory Iowa EITC confirmation, and external reviewer attestation remain required.",
       "sources": [
         {
           "url": "https://revenue.iowa.gov/press-release/2025-10-21/idr-announces-2026-individual-income-tax-and-interest-rates",
           "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ia-2026-rate.html",
           "sha256": "9da8201f4c7225b37b2f1cb9fe5934140790ba34a9133977e35d0520897e96d1"
+        },
+        {
+          "url": "https://revenue.iowa.gov/forms",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009D/ia-2026-1040es.pdf",
+          "sha256": "c2bd976c0c9e76a7539dffc629d6fa2e10fa383f1d7ce3aabb2420d5e315d825"
+        },
+        {
+          "url": "https://revenue.iowa.gov/press-release/2025-10-21/idr-announces-2026-individual-income-tax-and-interest-rates",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009D/ia-2026-rate.html",
+          "sha256": "447082a87ee83d13850d5b4c7a803f3edaf032bfb5d6834a0d22743cbc63ca5d"
         }
       ]
     },
@@ -136,12 +176,17 @@
       "stateCode": "LA",
       "status": "IMPLEMENTED_PENDING_REVIEW",
       "annualStructure": "3% flat tax on Louisiana taxable income for tax years 2025 and after.",
-      "blocker": "Rate model is retained at 3%, but a complete 2026 ordinary-resident taxable-income bridge and confirmed indexed deduction parameters are not retained; final Standard W-2 liability remains unavailable.",
+      "blocker": "Flat 3.00% rate (La. R.S. 47:32) is retained; provisional V2 packet models controlling annual LDR RIB 26-019 ($12,838 Single/MFS; $25,676 MFJ/HOH — explicitly NOT using withholding-only la-rib-26-005.pdf). Byte-hashed capture of controlling annual LDR RIB 26-019, La. R.S. §§ 47:32 & 47:294, dated 2026 Form IT-540 instructions, and external reviewer attestation remain required before runtime authorization.",
       "sources": [
         {
           "url": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
           "path": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/la-individual-income-tax.html",
           "sha256": "f92cc77b01b70ecbcda906009da3ecbbdc3ea0a55a1a4cbf3fa55b480b69201e"
+        },
+        {
+          "url": "https://revenue.louisiana.gov/tax-forms/individuals/?tax_type=individual&years=2026",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/la-2026-individual-forms.html",
+          "sha256": "9ca7f633d1b224644e7c3f15ad22cae1af03760fd2a19c9c3bcd0b5b84bcac58"
         }
       ]
     },
@@ -192,14 +237,25 @@
       "stateCode": "OH",
       "status": "RESEARCHED_UNAVAILABLE",
       "annualStructure": "2026: 0% through $26,050; $332 plus 2.75% of excess over $26,050.",
-      "blocker": "Official annual schedule could not be retained after two non-repeating 404 responses; municipal income tax and school-district income tax require geographic residence/work-location resolution.",
-      "sources": []
+      "blocker": "Retained Ohio Department of Taxation annual rate and What's New pages (FIN-01-TAX-014) corroborate the 2026 0%/$332 + 2.75% schedule. Byte-hashed enacted Ohio H.B. 96 / R.C. § 5747.02 statutory text, dated 2026 Form IT 1040 instructions confirming the Line 7 taxable-income bridge and MAGI-tiered personal exemptions ($2,400/$2,150/$1,900/$0), and external reviewer attestation remain required. Municipal and school-district local income taxes remain separate.",
+      "sources": [
+        {
+          "url": "https://tax.ohio.gov/individual/file-now/annual-tax-rates",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/oh-annual-tax-rates.html",
+          "sha256": "a70bc8ee20d29e22556a8b7243099d17b7c852256c8e094fbf53a7fc1bbe0be1"
+        },
+        {
+          "url": "https://tax.ohio.gov/individual/who-must-file/whats-new",
+          "path": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/oh-whats-new.html",
+          "sha256": "c98da1ec42a0074cde2e3eedc2ffe5c3876b6c27d5dd9d4b78aa7cd8f5157253"
+        }
+      ]
     },
     {
       "stateCode": "PA",
       "status": "IMPLEMENTED_PENDING_REVIEW",
       "annualStructure": "3.07% Pennsylvania personal income tax on Pennsylvania taxable compensation. The Standard W-2 Profile derives ordinary salary compensation from annual gross W-2 wages, preserves traditional retirement deferrals, subtracts only explicit supported pre-tax health/benefit deductions, and accepts actual W-2 Box 16 as an optional authoritative override. Schedule SP uses annually rounded whole-dollar eligibility income under its supported no-other-income scenarios.",
-      "blocker": "Standard W-2 Profile V1.0 now calculates ordinary full-year-resident Pennsylvania state liability without an existing W-2: gross annual W-2 compensation is the default taxable-compensation base; explicit supported pre-tax health/benefit deductions reduce only that derived base; traditional retirement deferrals are not deducted. An explicitly supplied PA Box 16 amount overrides derivation, but may not be combined with a derived health/benefit deduction for the same earner, preventing duplicate reductions. Schedule SP applies the retained annual whole-dollar eligibility-income table for single, HOH, and MFJ scenarios with no other eligibility income. Married filing separately, a taxpayer potentially claimed by another taxpayer, other eligibility income, invalid material compensation facts, and local EIT/LST remain unavailable.",
+      "blocker": "Standard W-2 Profile calculates ordinary full-year-resident Pennsylvania state liability (3.07% on PA taxable compensation with per-earner Box 16 override or supported pre-tax health deduction, bounded Schedule SP Tax Forgiveness, and fail-closed FEDERAL_EITC guard for the refundable Working Pennsylvanians Tax Credit requiring 2026.3 federal ruleset publication). Byte-hashed enrolled 2025 PA budget act / codified WPTC statute, codified 72 P.S. §§ 7302–7304, dated 2026 Form PA-40 / Schedule SP / Schedule WPTC forms & instructions, and external reviewer attestation remain required before runtime authorization. MFS/dependent-filer/non-W-2 Schedule SP income, local EIT/LST, and PA employee UC payroll remain unavailable.",
       "sources": [
         {
           "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/tax-forgiveness",
@@ -236,5 +292,6 @@
         }
       ]
     }
-  ]
+  ],
+  "supersedesArtifactId": "FIN-01-TAX-008B-state-income-tax-evidence-v8"
 }
