@@ -39,6 +39,7 @@ export type TakeHomeTaxRuleset = {
   readonly creditForOtherDependentPerDependentCents?: MoneyCents;
   readonly dependentCreditPhaseoutThresholdByStatus?: Record<FilingStatus, MoneyCents>;
   readonly dependentCreditPhaseoutReductionPerThousandCents?: MoneyCents;
+  readonly federalEitcCompletedPhaseoutByStatusCents?: Record<FilingStatus, MoneyCents>;
   readonly stateIncomeTaxRulesets?: readonly AnnualStateIncomeTaxParameterPacket[];
 };
 

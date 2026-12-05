@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
+import { FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
 import {
   createCanonicalTaxRulesetV2,
   evaluateAnnualStateIncomeTaxFromPacket,
@@ -272,7 +273,7 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
     assert.equal(inMissing.calculable, false);
     assert.deepEqual(inMissing.missingFactKeys, ["IN-2026-firstTimeAdditionalDependentChildCount"]);
 
-    // Indiana with explicit 0 calculates cleanly
+    // Indiana with explicit 0 calculates cleanly when bound annual federal EITC thresholds are provided
     const inExplicitZero = evaluateAnnualStateIncomeTaxFromPacket(packetFor("IN"), {
       taxYear: 2026,
       filingStatus: "marriedFilingJointly",
@@ -282,6 +283,7 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
       qualifyingDependentCount: 1,
       qualifyingChildCount: 1,
       fullYearResidentConfirmed: true,
+      federalEitcCompletedPhaseoutByStatusCents: FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS,
       stateSpecificInputs: { household: { firstTimeAdditionalDependentChildCount: 0 }, confirmedForTaxYear: 2026 },
     });
     assert.equal(inExplicitZero.calculable, true);
@@ -325,6 +327,7 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
       earnerWagesCents: [dollars(100_000), dollars(60_000)],
       qualifyingDependentCount: 0,
       fullYearResidentConfirmed: true,
+      federalEitcCompletedPhaseoutByStatusCents: FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS,
       stateSpecificInputs: {
         earners: [
           { paW2Box16CompensationCents: dollars(94_000) },
@@ -477,7 +480,7 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
     }
   });
 
-  it("records AZ and PA Schedule SP discrepancies as RESOLVED while tracking PA Working Pennsylvanians Tax Credit as OPEN", () => {
+  it("records AZ, PA Schedule SP, PA WPTC, and IN EITC engineering discrepancies as RESOLVED while preserving statutory/attestation blockers", () => {
     const azDiscrepancies = getStateInputDiscrepanciesForState("AZ", 2026);
     assert.equal(azDiscrepancies.length, 1);
     assert.equal(azDiscrepancies[0].id, "AZ-DEP-CREDIT-DISCREPANCY-2026");
@@ -500,8 +503,17 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
       (item) => item.stateCode === "PA" && item.id === "PA-WPTC-EITC-COMPLETENESS-DISCREPANCY-2026",
     );
     assert.ok(paWptc);
-    assert.equal(paWptc.status, "OPEN");
+    assert.equal(paWptc.status, "RESOLVED");
     assert.equal(paWptc.severity, "HIGH");
-    assert.equal(paWptc.blocksRuntimeAuthorization, true);
+    assert.equal(paWptc.blocksRuntimeAuthorization, false);
+    assert.equal(paWptc.resolvedInTaskId, "FIN-01-TAX-015C.2");
+    assert.match(paWptc.requiredRemediation, /external tax reviewer attestation/i);
+
+    const inEitc = STATE_INPUT_INTEGRATION_DISCREPANCIES.find(
+      (item) => item.stateCode === "IN" && item.id === "IN-EITC-V2-PARITY-DISCREPANCY-2026",
+    );
+    assert.ok(inEitc);
+    assert.equal(inEitc.status, "RESOLVED");
+    assert.equal(inEitc.resolvedInTaskId, "FIN-01-TAX-015C.2");
   });
 });

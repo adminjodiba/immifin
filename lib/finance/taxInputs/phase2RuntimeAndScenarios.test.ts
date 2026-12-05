@@ -19,6 +19,7 @@ import {
 } from "@/lib/finance/takeHomePay/comparison";
 import { createTrustedPublishedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/publishedTrustedTaxAuthorization";
 import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
+import { FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
 import {
   createCanonicalTaxRulesetV2,
   PROVISIONAL_2026_STATE_PARAMETER_PACKETS,
@@ -73,7 +74,9 @@ function buildAuthorizedV2Fixture(
     }
     return mutated;
   });
-  const v2: CanonicalTaxRulesetV2 = createCanonicalTaxRulesetV2(v1.value as CanonicalTaxRulesetV1, packets);
+  const v2: CanonicalTaxRulesetV2 = createCanonicalTaxRulesetV2(v1.value as CanonicalTaxRulesetV1, packets, {
+    federalEitcCompletedPhaseoutByStatusCents: FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS,
+  });
   const validated = validateCanonicalTaxRuleset(v2);
   assert.equal(validated.ok, true, validated.ok ? "" : JSON.stringify(validated.errors));
   if (!validated.ok) throw new Error("Expected valid authorized V2 test fixture.");
@@ -365,14 +368,17 @@ describe("FIN-01-TAX-014B — State-Specific Tax Input Framework (Phase 2)", () 
     // ($94,000 + $57,000) * 3.07% = $151,000 * 0.0307 = $4,635.70
     assert.equal(paDual.value.stateIncomeTaxCents, cents(463_570));
 
-    // 4b. PA Schedule SP runtime bridge: omitted dependent-filer status within threshold fails closed (never coerces to false),
-    // and explicit taxpayerCanBeClaimedAsDependent: false applies Schedule SP forgiveness credit
+    // 4b. PA Schedule SP runtime bridge:
+    // - Omitted dependent-filer status within Schedule SP range fails closed (never coerces to false).
+    // - Below $62,974 federal EITC ceiling ($8,000 Single), even with dependent-filer false, PA fails closed on WPTC.
+    // - Above $62,974 federal EITC ceiling (Single 6ch $65,000 -> 40% Schedule SP forgiveness), explicit false verifies exact net PA PIT.
     const paLowMissingDepFiler = calculateTakeHomePayWithTrustedAuthorizationProvider(
       {
         taxYear: 2026,
         filingStatus: "single",
         stateCode: "PA",
-        earner1AnnualW2IncomeCents: dollars(8_000),
+        earner1AnnualW2IncomeCents: dollars(65_000),
+        qualifyingChildrenUnder17: 6,
         fullYearResidentConfirmed: true,
       },
       provider,
@@ -384,7 +390,7 @@ describe("FIN-01-TAX-014B — State-Specific Tax Input Framework (Phase 2)", () 
     assert.equal(paLowMissingDepFiler.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
     assert.equal(paLowMissingDepFiler.value.completeTotalsAvailable, false);
 
-    const paLowConfirmedDepFilerFalse = calculateTakeHomePayWithTrustedAuthorizationProvider(
+    const paBelowEitcCeiling = calculateTakeHomePayWithTrustedAuthorizationProvider(
       {
         taxYear: 2026,
         filingStatus: "single",
@@ -399,11 +405,33 @@ describe("FIN-01-TAX-014B — State-Specific Tax Input Framework (Phase 2)", () 
       provider,
       ruleset,
     );
-    assert.equal(paLowConfirmedDepFilerFalse.status, "ok");
-    if (paLowConfirmedDepFilerFalse.status !== "ok") return;
-    // $8,000 * 3.07% = $245.60; 40% Schedule SP forgiveness -> $98.24 credit -> $147.36 net PA PIT
-    assert.equal(paLowConfirmedDepFilerFalse.value.stateIncomeTaxCents, cents(14_736));
-    assert.equal(paLowConfirmedDepFilerFalse.value.taxComponentAvailability.stateIncomeTax.availability, "VERIFIED");
+    assert.equal(paBelowEitcCeiling.status, "ok");
+    if (paBelowEitcCeiling.status !== "ok") return;
+    assert.equal(paBelowEitcCeiling.value.stateIncomeTaxCents, null);
+    assert.equal(paBelowEitcCeiling.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
+    assert.match(paBelowEitcCeiling.value.taxComponentAvailability.stateIncomeTax.message ?? "", /Working Pennsylvanians Tax Credit/i);
+
+    const paScheduleSpAboveEitcConfirmed = calculateTakeHomePayWithTrustedAuthorizationProvider(
+      {
+        taxYear: 2026,
+        filingStatus: "single",
+        stateCode: "PA",
+        earner1AnnualW2IncomeCents: dollars(65_000),
+        qualifyingChildrenUnder17: 6,
+        fullYearResidentConfirmed: true,
+        stateSpecificInputs: {
+          household: { taxpayerCanBeClaimedAsDependent: false },
+          confirmedForTaxYear: 2026,
+        },
+      },
+      provider,
+      ruleset,
+    );
+    assert.equal(paScheduleSpAboveEitcConfirmed.status, "ok");
+    if (paScheduleSpAboveEitcConfirmed.status !== "ok") return;
+    // $65,000 * 3.07% = $1,995.50 (199,550 cents); 40% Schedule SP forgiveness -> 79,820 credit -> 119,730 net ($1,197.30)
+    assert.equal(paScheduleSpAboveEitcConfirmed.value.stateIncomeTaxCents, cents(119_730));
+    assert.equal(paScheduleSpAboveEitcConfirmed.value.taxComponentAvailability.stateIncomeTax.availability, "VERIFIED");
 
     // 4c. Live/default PA runtime without authorization stays UNAVAILABLE (fail-closed authorization preserved)
     const paDefaultRuntime = calculateTakeHomePay({

@@ -38,6 +38,27 @@ export type TaxRateBracket = {
 export type FederalIncomeTaxParameters = {
   readonly standardDeductionByStatus: Record<FilingStatus, MoneyCents>;
   readonly bracketsByStatus: Record<FilingStatus, readonly TaxRateBracket[]>;
+  /**
+   * Authoritative IRS completed-phaseout thresholds (3+ qualifying children upper bound,
+   * exact cents, by filing status) at or above which federal IRC § 32 EITC is conclusively $0.
+   * Optional on V1 historical packets for backward compatibility; resolved from the bound
+   * immutable annual federal ruleset and never duplicated inside individual state packets.
+   */
+  readonly federalEitcCompletedPhaseoutByStatusCents?: Record<FilingStatus, MoneyCents>;
+};
+
+export const SUPPORTED_FEDERAL_CREDIT_DEPENDENCY_KINDS = ["FEDERAL_EITC"] as const;
+export type FederalCreditDependencyKind = (typeof SUPPORTED_FEDERAL_CREDIT_DEPENDENCY_KINDS)[number];
+
+/**
+ * Validated metadata declaring that a state's liability completeness depends on a
+ * federal tax credit whose authoritative thresholds live in the bound annual federal ruleset.
+ */
+export type StateFederalCreditDependencyDeclaration = {
+  readonly credit: FederalCreditDependencyKind;
+  readonly stateCreditName: string;
+  readonly missingFactKey: string;
+  readonly failClosedReason: string;
 };
 
 export type PayrollTaxParameters = {
@@ -101,6 +122,7 @@ export type AnnualStateIncomeTaxParameterPacket = {
   readonly surtaxes: readonly AnnualStateIncomeTaxSurtaxRule[];
   readonly stateSpecificParameters: Readonly<Record<string, number | string | boolean>>;
   readonly requiredInputs?: readonly StateSpecificInputDeclaration[];
+  readonly federalCreditDependencies?: readonly StateFederalCreditDependencyDeclaration[];
   readonly sourceReference: OfficialSourceReference;
 };
 

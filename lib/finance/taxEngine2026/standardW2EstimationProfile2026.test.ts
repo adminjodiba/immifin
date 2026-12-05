@@ -235,12 +235,19 @@ describe("Standard W-2 Estimation Profile V2.0", () => {
     assert.equal(lowIncome.annualEstimatedStateIncomeTaxCents, null);
     assert.deepEqual(lowIncome.missingFactKeys, ["MI-2026-federalEitcEligibilityAndAmount"]);
   });
-  it("derives Pennsylvania taxable compensation from ordinary salary and applies Schedule SP using annual-dollar eligibility-income rounding", () => {
-    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 650_000), profile).annualEstimatedStateIncomeTaxCents, 0);
-    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 675_000), profile).annualEstimatedStateIncomeTaxCents, 2072);
-    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 675_001), profile).annualEstimatedStateIncomeTaxCents, 2072);
-    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 675_050), profile).annualEstimatedStateIncomeTaxCents, 4145);
-    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 2_500_000), profile).annualEstimatedStateIncomeTaxCents, 76750);
+  it("derives Pennsylvania taxable compensation from ordinary salary, applies Schedule SP above federal EITC phaseout, and fails closed on WPTC below phaseout", () => {
+    // Above federal EITC completed-phaseout ($62,974 Single): 6-child Schedule SP rounding boundaries resolve cleanly
+    const sixChildren = { ...profile, qualifyingDependentCount: 6, qualifyingChildCount: 6 };
+    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 6_350_000), sixChildren).annualEstimatedStateIncomeTaxCents, 0);
+    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 6_375_000), sixChildren).annualEstimatedStateIncomeTaxCents, 19_571);
+    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 6_375_001), sixChildren).annualEstimatedStateIncomeTaxCents, 19_571);
+    assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", 6_375_050), sixChildren).annualEstimatedStateIncomeTaxCents, 39_143);
+    // Below federal EITC ceiling ($6,500 / $6,750 / $25,000 Single): fails closed on refundable WPTC while preserving taxBeforeCreditsCents
+    const lowWptc = estimateStandardW2StateIncomeTax2026("PA", input("PA", 2_500_000), profile);
+    assert.equal(lowWptc.finalEstimatedAnnualLiabilityCalculable, false);
+    assert.equal(lowWptc.taxBeforeCreditsCents, 76_750);
+    assert.equal(lowWptc.annualEstimatedStateIncomeTaxCents, null);
+    assert.deepEqual(lowWptc.missingFactKeys, ["PA-2026-federalEitcEligibilityAndAmount"]);
     const retirement = estimateStandardW2StateIncomeTax2026("PA", { ...input("PA", 10_000_000), federalIncome: { adjustedGrossIncomeCents: cents(9_000_000), taxableIncomeCents: cents(7_500_000) } }, { ...profile, noUnsupportedPreTaxAdjustmentsConfirmed: false });
     assert.equal(retirement.taxableIncomeCents, 10_000_000);
     assert.equal(retirement.annualEstimatedStateIncomeTaxCents, 307000);
@@ -277,8 +284,17 @@ describe("Standard W-2 Estimation Profile V2.0", () => {
     assert.equal(missingMaterial.finalEstimatedAnnualLiabilityCalculable, false);
   });
   it("covers Pennsylvania's required ordinary-income grid, MFJ/dependent scenario, and salary-estimation base", () => {
-    const incomes = [2_500_000, 5_000_000, 10_000_000, 18_000_000, 25_000_000, 50_000_000];
-    const expected = [76750, 153500, 307000, 552600, 767500, 1535000];
+    const lowIncomes = [2_500_000, 5_000_000];
+    const lowExpectedBeforeCredits = [76750, 153500];
+    lowIncomes.forEach((income, index) => {
+      const res = estimateStandardW2StateIncomeTax2026("PA", input("PA", income), profile);
+      assert.equal(res.finalEstimatedAnnualLiabilityCalculable, false);
+      assert.equal(res.taxBeforeCreditsCents, lowExpectedBeforeCredits[index]);
+      assert.equal(res.annualEstimatedStateIncomeTaxCents, null);
+      assert.deepEqual(res.missingFactKeys, ["PA-2026-federalEitcEligibilityAndAmount"]);
+    });
+    const incomes = [10_000_000, 18_000_000, 25_000_000, 50_000_000];
+    const expected = [307000, 552600, 767500, 1535000];
     incomes.forEach((income, index) => assert.equal(estimateStandardW2StateIncomeTax2026("PA", input("PA", income), profile).annualEstimatedStateIncomeTaxCents, expected[index]));
     const jointInput = { ...input("PA", 18_000_000, "marriedFilingJointly"), earners: [{ id: "one", annualW2WagesCents: cents(18_000_000) }, { id: "two", annualW2WagesCents: cents(18_000_000) }] };
     assert.equal(estimateStandardW2StateIncomeTax2026("PA", jointInput, profile).annualEstimatedStateIncomeTaxCents, 1105200);

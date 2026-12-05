@@ -58,6 +58,9 @@ export function evaluateTrustedRuntimeTaxComponents(
       v2Packet.evidencePacketSha256 === stateAuthorization.evidencePacketSha256;
 
     if (isDoubleAuthorized) {
+      const hasConfirmedFederalAgi =
+        context?.federalAgiCents !== undefined ||
+        engineInput?.federalIncome?.adjustedGrossIncomeCents !== undefined;
       const householdAgi =
         context?.federalAgiCents ??
         engineInput?.federalIncome?.adjustedGrossIncomeCents ??
@@ -79,6 +82,9 @@ export function evaluateTrustedRuntimeTaxComponents(
         federalStandardDeductionCents: context?.ruleset?.standardDeductionByStatus[input.filingStatus],
         ordinaryFederalIncomeTaxCents: context?.ordinaryFederalIncomeTaxCents,
         stateSpecificInputs: input.stateSpecificInputs,
+        federalEitcCompletedPhaseoutByStatusCents:
+          context?.ruleset?.federalEitcCompletedPhaseoutByStatusCents,
+        federalIncomeBasisComplete: hasConfirmedFederalAgi,
       });
       const source = {
         authority: v2Packet.sourceReference.authority,
@@ -150,6 +156,7 @@ export function evaluateTrustedRuntimeTaxComponents(
         noUnsupportedPreTaxAdjustmentsConfirmed: true,
         taxpayerCanBeClaimedAsDependent:
           typeof rawDependentFiler === "boolean" ? rawDependentFiler : undefined,
+        federalRuleset: context?.ruleset,
       });
       stateIncomeTax =
         !profile.finalEstimatedAnnualLiabilityCalculable ||

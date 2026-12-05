@@ -173,12 +173,31 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
           fullYearResidentConfirmed: true,
           federalStandardDeductionCents: federalRuleset2026.standardDeductionByStatus[sc.status],
           ordinaryFederalIncomeTaxCents: fedTax,
+          federalEitcCompletedPhaseoutByStatusCents: federalRuleset2026.federalEitcCompletedPhaseoutByStatusCents,
         });
+
+        const eitcThreshold = federalRuleset2026.federalEitcCompletedPhaseoutByStatusCents![sc.status];
+        const belowFederalEitcCeiling = legacy.federalAdjustedGrossIncomeCents! < eitcThreshold;
 
         if (state === "PA" && sc.status === "marriedFilingSeparately") {
           assert.equal(evaluated.calculable, false, "PA MFS must fail closed for Schedule SP spouse eligibility income");
           assert.equal(legacy.finalEstimatedAnnualLiabilityCalculable, false, "Legacy PA MFS must fail closed");
           assert.deepEqual(evaluated.missingFactKeys, ["PA-2026-spouseEligibilityIncome"]);
+          assert.equal(evaluated.estimatedTaxAfterCreditsCents, null);
+        } else if (state === "MI") {
+          assert.equal(evaluated.calculable, false, `MI (${sc.status} $${sc.wagesDollars}) must fail closed`);
+          assert.equal(legacy.finalEstimatedAnnualLiabilityCalculable, false);
+          assert.deepEqual(
+            evaluated.missingFactKeys,
+            [belowFederalEitcCeiling ? "MI-2026-federalEitcEligibilityAndAmount" : "MI-2026-otherCreditEligibilityAndAmount"],
+          );
+          assert.deepEqual(evaluated.missingFactKeys, legacy.missingFactKeys);
+          assert.equal(evaluated.estimatedTaxAfterCreditsCents, null);
+        } else if ((state === "IA" || state === "IN" || state === "PA") && belowFederalEitcCeiling) {
+          assert.equal(evaluated.calculable, false, `${state} (${sc.status} $${sc.wagesDollars}) below EITC ceiling must fail closed`);
+          assert.equal(legacy.finalEstimatedAnnualLiabilityCalculable, false);
+          assert.deepEqual(evaluated.missingFactKeys, [`${state}-2026-federalEitcEligibilityAndAmount`]);
+          assert.deepEqual(evaluated.missingFactKeys, legacy.missingFactKeys);
           assert.equal(evaluated.estimatedTaxAfterCreditsCents, null);
         } else {
           assert.equal(evaluated.calculable, true, `${state} (${sc.status} $${sc.wagesDollars}) must be calculable`);
@@ -311,6 +330,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
         fullYearResidentConfirmed: true,
         federalStandardDeductionCents: federalRuleset2026.standardDeductionByStatus[tc.status],
         ordinaryFederalIncomeTaxCents: fedTax,
+        federalEitcCompletedPhaseoutByStatusCents: federalRuleset2026.federalEitcCompletedPhaseoutByStatusCents,
       });
 
       assert.equal(evaluated.calculable, true, `Expected calculable for ${tc.label}`);
@@ -870,34 +890,33 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       expectedFinalCents: MoneyCents;
     }>;
 
+    const federalRuleset2026 = getTakeHomePayRuleset(2026)!;
+    const eitcThresholds2026 = federalRuleset2026.federalEitcCompletedPhaseoutByStatusCents!;
+
     const parityCases: readonly PaParityCase[] = [
-      // Table 1 (Single, 0 children): whole-dollar rounding & exact percentage boundaries
-      { label: "Single 0ch $6,500.00 (100%)", status: "single", wagesCents: cents(650_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(19_955), expectedCreditCents: cents(19_955), expectedFinalCents: cents(0) },
-      { label: "Single 0ch $6,500.49 rounds to $6,500 (100%)", status: "single", wagesCents: cents(650_049), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(19_957), expectedCreditCents: cents(19_957), expectedFinalCents: cents(0) },
-      { label: "Single 0ch $6,500.50 rounds to $6,501 (90%)", status: "single", wagesCents: cents(650_050), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(19_957), expectedCreditCents: cents(17_961), expectedFinalCents: cents(1_996) },
-      { label: "Single 0ch $6,750.00 (90%)", status: "single", wagesCents: cents(675_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(20_723), expectedCreditCents: cents(18_651), expectedFinalCents: cents(2_072) },
-      { label: "Single 0ch $6,750.01 rounds to $6,750 (90%)", status: "single", wagesCents: cents(675_001), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(20_723), expectedCreditCents: cents(18_651), expectedFinalCents: cents(2_072) },
-      { label: "Single 0ch $6,750.50 rounds to $6,751 (80%)", status: "single", wagesCents: cents(675_050), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(20_724), expectedCreditCents: cents(16_579), expectedFinalCents: cents(4_145) },
-      { label: "Single 0ch $7,500.00 (60%)", status: "single", wagesCents: cents(750_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(23_025), expectedCreditCents: cents(13_815), expectedFinalCents: cents(9_210) },
-      { label: "Single 0ch $8,000.00 (40%)", status: "single", wagesCents: cents(800_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(24_560), expectedCreditCents: cents(9_824), expectedFinalCents: cents(14_736) },
-      { label: "Single 0ch $8,750.00 (10%)", status: "single", wagesCents: cents(875_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(26_863), expectedCreditCents: cents(2_686), expectedFinalCents: cents(24_177) },
-      { label: "Single 0ch $8,750.49 rounds to $8,750 (10%)", status: "single", wagesCents: cents(875_049), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(26_864), expectedCreditCents: cents(2_686), expectedFinalCents: cents(24_178) },
-      { label: "Single 0ch $8,750.50 rounds to $8,751 (0%)", status: "single", wagesCents: cents(875_050), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(26_864), expectedCreditCents: cents(0), expectedFinalCents: cents(26_864) },
-      // Table 1 with children (REV-631 Example 1, 9 children, and >9 children linear per 72 P.S. § 7304(d)(1))
-      { label: "HOH 2ch $23,000 REV-631 Ex 1 (100%, HOH omits depFiler)", status: "headOfHousehold", wagesCents: dollars(23_000), dependents: 2, children: 2, expectedTaxBeforeCents: cents(70_610), expectedCreditCents: cents(70_610), expectedFinalCents: cents(0) },
-      { label: "Single 2ch $27,750 (10%)", status: "single", wagesCents: dollars(27_750), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(85_193), expectedCreditCents: cents(8_519), expectedFinalCents: cents(76_674) },
-      { label: "Single 2ch $27,751 (0%)", status: "single", wagesCents: dollars(27_751), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(85_196), expectedCreditCents: cents(0), expectedFinalCents: cents(85_196) },
+      // Table 1 (Single, 6 children -> $63,500 100% threshold >= $62,974 federal EITC ceiling): whole-dollar rounding & exact percentage boundaries
+      { label: "Single 6ch $63,500.00 (100%)", status: "single", wagesCents: cents(6_350_000), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(194_945), expectedCreditCents: cents(194_945), expectedFinalCents: cents(0) },
+      { label: "Single 6ch $63,500.49 rounds to $63,500 (100%)", status: "single", wagesCents: cents(6_350_049), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(194_947), expectedCreditCents: cents(194_947), expectedFinalCents: cents(0) },
+      { label: "Single 6ch $63,500.50 rounds to $63,501 (90%)", status: "single", wagesCents: cents(6_350_050), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(194_947), expectedCreditCents: cents(175_452), expectedFinalCents: cents(19_495) },
+      { label: "Single 6ch $63,750.00 (90%)", status: "single", wagesCents: cents(6_375_000), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(195_713), expectedCreditCents: cents(176_142), expectedFinalCents: cents(19_571) },
+      { label: "Single 6ch $63,750.01 rounds to $63,750 (90%)", status: "single", wagesCents: cents(6_375_001), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(195_713), expectedCreditCents: cents(176_142), expectedFinalCents: cents(19_571) },
+      { label: "Single 6ch $63,750.50 rounds to $63,751 (80%)", status: "single", wagesCents: cents(6_375_050), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(195_714), expectedCreditCents: cents(156_571), expectedFinalCents: cents(39_143) },
+      { label: "Single 6ch $64,500.00 (60%)", status: "single", wagesCents: cents(6_450_000), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(198_015), expectedCreditCents: cents(118_809), expectedFinalCents: cents(79_206) },
+      { label: "Single 6ch $65,000.00 (40%)", status: "single", wagesCents: cents(6_500_000), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(199_550), expectedCreditCents: cents(79_820), expectedFinalCents: cents(119_730) },
+      { label: "Single 6ch $65,750.00 (10%)", status: "single", wagesCents: cents(6_575_000), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(201_853), expectedCreditCents: cents(20_185), expectedFinalCents: cents(181_668) },
+      { label: "Single 6ch $65,750.49 rounds to $65,750 (10%)", status: "single", wagesCents: cents(6_575_049), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(201_854), expectedCreditCents: cents(20_185), expectedFinalCents: cents(181_669) },
+      { label: "Single 6ch $65,750.50 rounds to $65,751 (0%)", status: "single", wagesCents: cents(6_575_050), dependents: 6, children: 6, dependentFiler: false, expectedTaxBeforeCents: cents(201_854), expectedCreditCents: cents(0), expectedFinalCents: cents(201_854) },
+      // HOH 6ch omits depFiler & resolves cleanly above EITC ceiling
+      { label: "HOH 6ch $63,500 (100%, HOH omits depFiler)", status: "headOfHousehold", wagesCents: dollars(63_500), dependents: 6, children: 6, expectedTaxBeforeCents: cents(194_945), expectedCreditCents: cents(194_945), expectedFinalCents: cents(0) },
       { label: "Single 9ch $92,000 (100%)", status: "single", wagesCents: dollars(92_000), dependents: 9, children: 9, dependentFiler: false, expectedTaxBeforeCents: cents(282_440), expectedCreditCents: cents(282_440), expectedFinalCents: cents(0) },
       { label: "Single 9ch $94,250 (10%)", status: "single", wagesCents: dollars(94_250), dependents: 9, children: 9, dependentFiler: false, expectedTaxBeforeCents: cents(289_348), expectedCreditCents: cents(28_935), expectedFinalCents: cents(260_413) },
       { label: "Single 10ch >9 statutory linear $101,500 (100%)", status: "single", wagesCents: dollars(101_500), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(311_605), expectedCreditCents: cents(311_605), expectedFinalCents: cents(0) },
       { label: "Single 10ch >9 statutory linear $103,750 (10%)", status: "single", wagesCents: dollars(103_750), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(318_513), expectedCreditCents: cents(31_851), expectedFinalCents: cents(286_662) },
       { label: "Single 10ch >9 statutory linear $103,751 (0%)", status: "single", wagesCents: dollars(103_751), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(318_516), expectedCreditCents: cents(0), expectedFinalCents: cents(318_516) },
-      // Table 2 (MFJ): 0, 2, 9, and 10 children
-      { label: "MFJ 0ch $13,000 (100%)", status: "marriedFilingJointly", wagesCents: dollars(13_000), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(39_910), expectedCreditCents: cents(39_910), expectedFinalCents: cents(0) },
-      { label: "MFJ 0ch $15,250 (10%)", status: "marriedFilingJointly", wagesCents: dollars(15_250), dependents: 0, children: 0, dependentFiler: false, expectedTaxBeforeCents: cents(46_818), expectedCreditCents: cents(4_682), expectedFinalCents: cents(42_136) },
-      { label: "MFJ 2ch $32,000 (100%)", status: "marriedFilingJointly", wagesCents: dollars(32_000), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(98_240), expectedCreditCents: cents(98_240), expectedFinalCents: cents(0) },
-      { label: "MFJ 2ch $34,250 (10%)", status: "marriedFilingJointly", wagesCents: dollars(34_250), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(105_148), expectedCreditCents: cents(10_515), expectedFinalCents: cents(94_633) },
-      { label: "MFJ 2ch $34,251 (0%)", status: "marriedFilingJointly", wagesCents: dollars(34_251), dependents: 2, children: 2, dependentFiler: false, expectedTaxBeforeCents: cents(105_151), expectedCreditCents: cents(0), expectedFinalCents: cents(105_151) },
+      // Table 2 (MFJ): 7ch ($79,500 >= $70,244 EITC ceiling), 9ch, and 10ch
+      { label: "MFJ 7ch $79,500 (100%)", status: "marriedFilingJointly", wagesCents: dollars(79_500), dependents: 7, children: 7, dependentFiler: false, expectedTaxBeforeCents: cents(244_065), expectedCreditCents: cents(244_065), expectedFinalCents: cents(0) },
+      { label: "MFJ 7ch $81,750 (10%)", status: "marriedFilingJointly", wagesCents: dollars(81_750), dependents: 7, children: 7, dependentFiler: false, expectedTaxBeforeCents: cents(250_973), expectedCreditCents: cents(25_097), expectedFinalCents: cents(225_876) },
+      { label: "MFJ 7ch $81,751 (0%)", status: "marriedFilingJointly", wagesCents: dollars(81_751), dependents: 7, children: 7, dependentFiler: false, expectedTaxBeforeCents: cents(250_976), expectedCreditCents: cents(0), expectedFinalCents: cents(250_976) },
       { label: "MFJ 9ch $98,500 (100%)", status: "marriedFilingJointly", wagesCents: dollars(98_500), dependents: 9, children: 9, dependentFiler: false, expectedTaxBeforeCents: cents(302_395), expectedCreditCents: cents(302_395), expectedFinalCents: cents(0) },
       { label: "MFJ 10ch >9 statutory linear $108,000 (100%)", status: "marriedFilingJointly", wagesCents: dollars(108_000), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(331_560), expectedCreditCents: cents(331_560), expectedFinalCents: cents(0) },
       { label: "MFJ 10ch >9 statutory linear $110,250 (10%)", status: "marriedFilingJointly", wagesCents: dollars(110_250), dependents: 10, children: 10, dependentFiler: false, expectedTaxBeforeCents: cents(338_468), expectedCreditCents: cents(33_847), expectedFinalCents: cents(304_621) },
@@ -917,6 +936,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
         qualifyingChildCount: sc.children,
         ...(sc.dependentFiler !== undefined ? { taxpayerCanBeClaimedAsDependent: sc.dependentFiler } : {}),
         fullYearResidentConfirmed: true,
+        federalEitcCompletedPhaseoutByStatusCents: eitcThresholds2026,
       });
       const legacy = estimateStandardW2StateIncomeTax2026(
         "PA",
@@ -1073,17 +1093,18 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
     assert.equal(paBox16ReducedEval.calculable, false);
     assert.deepEqual(paBox16ReducedEval.missingFactKeys, ["PA-2026-scheduleSpEligibilityIncome"]);
 
-    // Explicit $0 pre-tax deduction does NOT reduce wages below gross -> resolves cleanly (40% forgiveness)
+    // Explicit $0 pre-tax deduction does NOT reduce wages below gross -> resolves cleanly (40% forgiveness for 6ch $65k >= $62,974 EITC ceiling)
     const paZeroHealthEval = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
       taxYear: 2026,
       filingStatus: "single",
-      federalAgiCents: dollars(8_000),
-      federalTaxableIncomeCents: cents(0),
-      w2GrossWagesCents: dollars(8_000),
-      earnerWagesCents: [dollars(8_000)],
-      qualifyingDependentCount: 0,
-      qualifyingChildCount: 0,
+      federalAgiCents: dollars(65_000),
+      federalTaxableIncomeCents: dollars(48_900),
+      w2GrossWagesCents: dollars(65_000),
+      earnerWagesCents: [dollars(65_000)],
+      qualifyingDependentCount: 6,
+      qualifyingChildCount: 6,
       fullYearResidentConfirmed: true,
+      federalEitcCompletedPhaseoutByStatusCents: eitcThresholds2026,
       stateSpecificInputs: {
         household: { taxpayerCanBeClaimedAsDependent: false },
         earners: [{ paSupportedPreTaxHealthDeductionsCents: cents(0) }],
@@ -1091,7 +1112,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       },
     });
     assert.equal(paZeroHealthEval.calculable, true);
-    assert.equal(paZeroHealthEval.estimatedTaxAfterCreditsCents, cents(14_736));
+    assert.equal(paZeroHealthEval.estimatedTaxAfterCreditsCents, cents(119_730));
 
     // Pre-tax deduction above ceiling ($100k - $5k = $95k > $8,750) resolves cleanly to 0% forgiveness
     const paHealthAboveCeiling = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
@@ -1104,6 +1125,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       qualifyingDependentCount: 0,
       qualifyingChildCount: 0,
       fullYearResidentConfirmed: true,
+      federalEitcCompletedPhaseoutByStatusCents: eitcThresholds2026,
       stateSpecificInputs: {
         earners: [{ paSupportedPreTaxHealthDeductionsCents: dollars(5_000) }],
         confirmedForTaxYear: 2026,
@@ -1141,21 +1163,22 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
     assert.deepEqual(paAmbiguousDepEval.missingFactKeys, ["PA-2026-scheduleSpEligibleDependentChildrenCount"]);
     assert.deepEqual(paAmbiguousDepLegacy.missingFactKeys, ["PA-2026-scheduleSpEligibleDependentChildrenCount"]);
 
-    // Above expanded ceiling ($50,000 > $18,250) -> resolves cleanly to 0% forgiveness
+    // Above expanded Schedule SP ceiling AND above federal EITC ceiling ($70,000 > $62,974) -> resolves cleanly to 0% forgiveness
     const paOtherDepAboveCeiling = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
       taxYear: 2026,
       filingStatus: "single",
-      federalAgiCents: dollars(50_000),
-      federalTaxableIncomeCents: dollars(33_900),
-      w2GrossWagesCents: dollars(50_000),
+      federalAgiCents: dollars(70_000),
+      federalTaxableIncomeCents: dollars(53_900),
+      w2GrossWagesCents: dollars(70_000),
       qualifyingDependentCount: 1,
       qualifyingChildCount: 0,
       taxpayerCanBeClaimedAsDependent: false,
       fullYearResidentConfirmed: true,
+      federalEitcCompletedPhaseoutByStatusCents: eitcThresholds2026,
     });
     assert.equal(paOtherDepAboveCeiling.calculable, true);
     assert.equal(paOtherDepAboveCeiling.nonrefundableCreditsCents, cents(0));
-    assert.equal(paOtherDepAboveCeiling.estimatedTaxAfterCreditsCents, cents(153_500));
+    assert.equal(paOtherDepAboveCeiling.estimatedTaxAfterCreditsCents, cents(214_900));
 
     // Out-of-bounds qualifyingChildCount > qualifyingDependentCount fails closed
     const paChildExceedsDep = evaluateAnnualStateIncomeTaxFromPacket(paPacket, {
@@ -1225,6 +1248,12 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       qualifyingChildCount: 10,
       taxpayerCanBeClaimedAsDependent: false,
       fullYearResidentConfirmed: true,
+      federalEitcCompletedPhaseoutByStatusCents: {
+        single: dollars(65_000),
+        marriedFilingJointly: dollars(72_500),
+        marriedFilingSeparately: dollars(65_000),
+        headOfHousehold: dollars(65_000),
+      },
     });
     assert.equal(pa2027Eval.calculable, true);
     assert.equal(pa2027Eval.taxBeforeCreditsCents, cents(299_018));

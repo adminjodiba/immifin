@@ -44,6 +44,22 @@ export const TAX_YEAR_2026_RULESET: TakeHomeTaxRuleset = {
   },
 };
 
+/**
+ * Authoritative 2026 IRS IRC § 32 Earned Income Tax Credit completed-phaseout amounts
+ * (3 or more qualifying children — absolute statutory upper bound per filing status at or
+ * above which no federal EITC is allowed regardless of qualifying-child count).
+ *
+ * Source: IRS Rev. Proc. 2025-32 / IRB 2025-45, Section 4.06(1) (pp. 14–15):
+ * - Married Filing Jointly: $70,244 (7,024,400 cents)
+ * - All other filing statuses (Single, Head of Household, and separated-spouse MFS under IRC § 32(d)): $62,974 (6,297,400 cents)
+ */
+export const FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS: Readonly<Record<FilingStatus, MoneyCents>> = Object.freeze({
+  single: dollars(62_974),
+  marriedFilingJointly: dollars(70_244),
+  marriedFilingSeparately: dollars(62_974),
+  headOfHousehold: dollars(62_974),
+});
+
 /** Additive 2026 credit extension; v1 remains immutable for canonical packet compatibility. */
 export const TAX_YEAR_2026_DEPENDENT_CREDITS_RULESET: TakeHomeTaxRuleset = {
   ...TAX_YEAR_2026_RULESET,
@@ -52,10 +68,11 @@ export const TAX_YEAR_2026_DEPENDENT_CREDITS_RULESET: TakeHomeTaxRuleset = {
   provenance: {
     rulesetId: "us-federal-w2-2026-v2-dependent-credits",
     version: "2026.2",
-    source: "IRS Rev. Proc. 2025-32 / IRB 2025-45 §4.01 and §4.05; 2026 Schedule 8812; SSA 2026 Contribution and Benefit Base; IRS Topic No. 560",
+    source: "IRS Rev. Proc. 2025-32 / IRB 2025-45 §4.01, §4.05, and §4.06; 2026 Schedule 8812; SSA 2026 Contribution and Benefit Base; IRS Topic No. 560",
   },
   childTaxCreditPerQualifyingChildCents: dollars(2_200),
   creditForOtherDependentPerDependentCents: dollars(500),
   dependentCreditPhaseoutThresholdByStatus: { single: dollars(200_000), marriedFilingJointly: dollars(400_000), marriedFilingSeparately: dollars(200_000), headOfHousehold: dollars(200_000) },
   dependentCreditPhaseoutReductionPerThousandCents: dollars(50),
+  federalEitcCompletedPhaseoutByStatusCents: FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS,
 };

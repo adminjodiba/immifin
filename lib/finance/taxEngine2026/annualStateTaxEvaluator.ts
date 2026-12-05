@@ -32,6 +32,7 @@ import {
   type CanonicalTaxRulesetV2,
   type PublishedStateTaxBracketRow,
 } from "@/lib/finance/taxRules/types";
+import { evaluateStateFederalCreditDependencies } from "./federalEitcDependency";
 
 export { PROVISIONAL_2026_STATE_PARAMETER_PACKETS } from "./provisionalStateParameterPackets2026";
 
@@ -53,6 +54,16 @@ export type EvaluateAnnualStateIncomeTaxInput = Readonly<{
   stateModifiedWagesCents?: MoneyCents;
   /** Explicit household & per-earner state-specific inputs (omitted keys never coerce to 0 or false). */
   stateSpecificInputs?: StateSpecificInputBundle;
+  /**
+   * Authoritative federal EITC completed-phaseout thresholds from the bound immutable annual
+   * federal ruleset (`ruleset.federalEitcCompletedPhaseoutByStatusCents`). Required whenever
+   * `packet.federalCreditDependencies` declares `FEDERAL_EITC`; omitted/malformed values fail closed.
+   */
+  federalEitcCompletedPhaseoutByStatusCents?: Readonly<Record<FilingStatus, MoneyCents>> | null;
+  /** Optional confirmed federal earned income in exact cents (IRC § 32(a)(2)(B) tests max(AGI, earned income)). */
+  federalEarnedIncomeCents?: MoneyCents | null;
+  /** Explicit completeness flag for federal AGI; `false` forces fail-closed on federal credit dependencies. */
+  federalIncomeBasisComplete?: boolean;
 }>;
 
 export type EvaluatedAnnualStateIncomeTax = Readonly<{
@@ -552,7 +563,13 @@ function evaluateBenefitRecapture(
 export function createCanonicalTaxRulesetV2(
   v1: CanonicalTaxRulesetV1,
   stateIncomeTaxRulesets: readonly AnnualStateIncomeTaxParameterPacket[],
+  options?: Readonly<{
+    federalEitcCompletedPhaseoutByStatusCents?: Record<FilingStatus, MoneyCents>;
+  }>,
 ): CanonicalTaxRulesetV2 {
+  const federalEitcCompletedPhaseoutByStatusCents =
+    options?.federalEitcCompletedPhaseoutByStatusCents ??
+    v1.federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents;
   return {
     schemaVersion: TAX_RULESET_SCHEMA_VERSION_V2,
     rulesetKey: v1.rulesetKey,
@@ -562,7 +579,12 @@ export function createCanonicalTaxRulesetV2(
     effectiveStart: v1.effectiveStart,
     effectiveEnd: v1.effectiveEnd,
     sources: v1.sources,
-    federalIncomeTax: v1.federalIncomeTax,
+    federalIncomeTax: {
+      ...v1.federalIncomeTax,
+      ...(federalEitcCompletedPhaseoutByStatusCents !== undefined
+        ? { federalEitcCompletedPhaseoutByStatusCents }
+        : {}),
+    },
     payrollTax: v1.payrollTax,
     supportedStateWageTaxTreatments: v1.supportedStateWageTaxTreatments,
     stateIncomeTaxRulesets: [...stateIncomeTaxRulesets],
@@ -1325,6 +1347,47 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
         );
       }
     }
+  }
+
+  // 12. Declared federal tax credit dependencies (e.g., PA WPTC, IN/IA/MI state EITC).
+  // Resolved strictly against the bound immutable annual federal ruleset and confirmed federal
+  // income basis (never substituting gross W-2 wages or state-modified wages).
+  const federalCreditCheck = evaluateStateFederalCreditDependencies(
+    packet.federalCreditDependencies,
+    {
+      filingStatus: status,
+      completedPhaseoutByStatusCents: input.federalEitcCompletedPhaseoutByStatusCents,
+      federalAgiCents: input.federalAgiCents,
+      federalEarnedIncomeCents: input.federalEarnedIncomeCents,
+      federalIncomeBasisComplete: input.federalIncomeBasisComplete,
+    },
+  );
+  if (!federalCreditCheck.satisfied) {
+    return beforeCreditFailClosed(
+      packet,
+      taxableIncomeCents,
+      baseTaxCents,
+      surtaxCents,
+      taxBeforeCreditsCents,
+      federalCreditCheck.reason,
+      [federalCreditCheck.missingFactKey],
+    );
+  }
+
+  // 13. Declared unresolved post-dependency state credits (e.g., MI non-EITC credit exclusions).
+  const unresolvedCreditsKey = optionalStringParam(params, "unresolvedCreditsMissingFactKey");
+  const unresolvedCreditsReason = optionalStringParam(params, "unresolvedCreditsReason");
+  if (unresolvedCreditsKey !== null || unresolvedCreditsReason !== null) {
+    return beforeCreditFailClosed(
+      packet,
+      taxableIncomeCents,
+      baseTaxCents,
+      surtaxCents,
+      taxBeforeCreditsCents,
+      unresolvedCreditsReason ??
+        `${packet.stateCode} (${packet.taxYear}) unresolved state credit exclusions prevent reporting complete final liability.`,
+      [unresolvedCreditsKey ?? `${packet.stateCode}-${packet.taxYear}-otherCreditEligibilityAndAmount`],
+    );
   }
 
   const estimatedTaxAfterCreditsCents = floorCents(taxBeforeCreditsCents - nonrefundableCreditsCents);

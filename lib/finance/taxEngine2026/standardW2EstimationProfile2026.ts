@@ -1,7 +1,8 @@
 import { addCents, scaleCents, subtractCents, type MoneyCents } from "@/lib/finance/calculationFoundation";
 import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
-import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
+import type { FilingStatus, TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 import type { StateOrDistrictCode, TaxEngine2026Input } from "./contracts";
+import { evaluateFederalEitcCompletedPhaseout } from "./federalEitcDependency";
 import { estimateExtendedStandardW2StateIncomeTax2026 } from "./standardW2StateRules2026";
 
 export const STANDARD_W2_ESTIMATION_PROFILE_2026 = {
@@ -21,6 +22,12 @@ export type StandardW2ProfileInput = Readonly<{
   noUnsupportedPreTaxAdjustmentsConfirmed: boolean;
   /** Tri-state dependent-filer status (`undefined` = unknown; never silently assumed to be `false`). */
   taxpayerCanBeClaimedAsDependent?: boolean;
+  /** Optional bound immutable annual federal ruleset (defaults to `getTakeHomePayRuleset(input.taxYear)` when omitted). */
+  federalRuleset?: TakeHomeTaxRuleset;
+  /** Optional confirmed federal earned income in exact cents (IRC § 32(a)(2)(B) evaluates max(AGI, earned income)). */
+  federalEarnedIncomeCents?: MoneyCents | null;
+  /** Explicit completeness flag for federal AGI; `false` forces fail-closed on federal credit dependencies. */
+  federalIncomeBasisComplete?: boolean;
 }>;
 
 export type StandardW2EstimatedStateIncomeTax2026 = Readonly<{
@@ -67,8 +74,8 @@ const nonNegativeCentsHouseholdFact = (input: TaxEngine2026Input, key: string): 
 function federalIncome(input: TaxEngine2026Input, profile: StandardW2ProfileInput): Readonly<{ agi: MoneyCents; taxable: MoneyCents }> | null {
   if (input.federalIncome) return { agi: input.federalIncome.adjustedGrossIncomeCents, taxable: input.federalIncome.taxableIncomeCents };
   if (!profile.noUnsupportedPreTaxAdjustmentsConfirmed) return null;
-  const ruleset = getTakeHomePayRuleset(input.taxYear);
-  if (!ruleset) throw new Error(`No federal 2026 W-2 ruleset exists for ${input.taxYear}.`);
+  const ruleset = profile.federalRuleset ?? getTakeHomePayRuleset(input.taxYear);
+  if (!ruleset || ruleset.year !== input.taxYear) return null;
   const agi = householdWages(input);
   return { agi, taxable: floor(agi - ruleset.standardDeductionByStatus[input.filingStatus]) };
 }
@@ -83,8 +90,37 @@ function childDeduction(status: FilingStatus, agi: MoneyCents, count: number): M
   return cents(perChild * count);
 }
 
-function completedFederalEitcPhaseoutCents(status: FilingStatus): MoneyCents {
-  return cents(status === "marriedFilingJointly" ? 7_024_400 : 6_297_400);
+function resolveFederalEitcDependencyForProfile(
+  input: TaxEngine2026Input,
+  profile: StandardW2ProfileInput,
+  federalAgiCents: MoneyCents,
+  stateCreditName: string,
+  belowThresholdReason: string,
+): Readonly<{ conclusivelyZero: true }> | Readonly<{ conclusivelyZero: false; reason: string }> {
+  const ruleset = profile.federalRuleset ?? getTakeHomePayRuleset(input.taxYear);
+  if (ruleset && ruleset.year !== input.taxYear) {
+    return {
+      conclusivelyZero: false,
+      reason: `${stateCreditName} depends on federal EITC completed phaseout: bound annual federal ruleset tax year (${ruleset.year}) does not match requested tax year (${input.taxYear}).`,
+    };
+  }
+  const evaluated = evaluateFederalEitcCompletedPhaseout({
+    filingStatus: input.filingStatus,
+    completedPhaseoutByStatusCents: ruleset?.federalEitcCompletedPhaseoutByStatusCents,
+    federalAgiCents,
+    federalEarnedIncomeCents: profile.federalEarnedIncomeCents,
+    federalIncomeBasisComplete: profile.federalIncomeBasisComplete,
+  });
+  if (evaluated.conclusivelyZero) {
+    return { conclusivelyZero: true };
+  }
+  return {
+    conclusivelyZero: false,
+    reason:
+      evaluated.failureCode === "BELOW_COMPLETED_PHASEOUT_THRESHOLD"
+        ? belowThresholdReason
+        : `${stateCreditName} depends on federal EITC completed phaseout: ${evaluated.reason}`,
+  };
 }
 
 function arizonaDependentCredit(agi: MoneyCents, status: FilingStatus, underSeventeenDependentCount: number, otherDependentCount: number): MoneyCents {
@@ -289,8 +325,15 @@ export function estimateStandardW2StateIncomeTax2026(stateCode: StateOrDistrictC
     case "IA": {
       const taxable = federal.taxable;
       const gross = taxAt(taxable, 380);
-      if (federal.agi >= completedFederalEitcPhaseoutCents(status)) return result("IA", federal, taxable, gross, ZERO);
-      return beforeCreditEstimate("IA", federal, taxable, gross, "Iowa's common earned-income-credit treatment can depend on a claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so the profile retains statewide tax before credits rather than treating an unresolved common credit as zero.", ["IA-2026-federalEitcEligibilityAndAmount"]);
+      const eitcCheck = resolveFederalEitcDependencyForProfile(
+        input,
+        profile,
+        federal.agi,
+        "Iowa Earned Income Tax Credit",
+        "Iowa's common earned-income-credit treatment can depend on a claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so the profile retains statewide tax before credits rather than treating an unresolved common credit as zero.",
+      );
+      if (eitcCheck.conclusivelyZero) return result("IA", federal, taxable, gross, ZERO);
+      return beforeCreditEstimate("IA", federal, taxable, gross, eitcCheck.reason, ["IA-2026-federalEitcEligibilityAndAmount"]);
     }
     case "IL": {
       const threshold = status === "marriedFilingJointly" ? 50_000_000 : 25_000_000;
@@ -312,9 +355,15 @@ export function estimateStandardW2StateIncomeTax2026(stateCode: StateOrDistrictC
       const firstTimeAdditionalExemption = firstTimeAdditionalDependentChildCount * 150_000;
       const taxable = floor(federal.agi - taxpayerAndSpouseExemption - ordinaryDependentExemption - additionalDependentChildExemption - firstTimeAdditionalExemption);
       const gross = taxAt(taxable, 295);
-      const federalEitcCompletedPhaseoutCents = completedFederalEitcPhaseoutCents(status);
-      if (federal.agi >= federalEitcCompletedPhaseoutCents) return result("IN", federal, taxable, gross, ZERO);
-      return beforeCreditEstimate("IN", federal, taxable, gross, "Indiana's EITC is 10% of a claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so federal-EITC eligibility and amount remain material. The state tax-before-credit estimate is shown, but final Indiana liability is unavailable.", ["IN-2026-federalEitcEligibilityAndAmount"]);
+      const eitcCheck = resolveFederalEitcDependencyForProfile(
+        input,
+        profile,
+        federal.agi,
+        "Indiana Earned Income Tax Credit",
+        "Indiana's EITC is 10% of a claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so federal-EITC eligibility and amount remain material. The state tax-before-credit estimate is shown, but final Indiana liability is unavailable.",
+      );
+      if (eitcCheck.conclusivelyZero) return result("IN", federal, taxable, gross, ZERO);
+      return beforeCreditEstimate("IN", federal, taxable, gross, eitcCheck.reason, ["IN-2026-federalEitcEligibilityAndAmount"]);
     }
     case "KY": {
       const standard = status === "marriedFilingJointly" ? 672_000 : 336_000;
@@ -374,7 +423,14 @@ export function estimateStandardW2StateIncomeTax2026(stateCode: StateOrDistrictC
       const exemptionCount = (status === "marriedFilingJointly" ? 2 : 1) + profile.qualifyingDependentCount;
       const taxable = floor(federal.agi - exemptionCount * 590_000);
       const gross = taxAt(taxable, 425);
-      if (federal.agi < completedFederalEitcPhaseoutCents(status)) return beforeCreditEstimate("MI", federal, taxable, gross, "Michigan's earned income tax credit depends on claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so federal-EITC eligibility and amount remain material. The statewide tax-before-credit estimate is shown, but final Michigan liability is unavailable; city income tax remains independent.", ["MI-2026-federalEitcEligibilityAndAmount"]);
+      const eitcCheck = resolveFederalEitcDependencyForProfile(
+        input,
+        profile,
+        federal.agi,
+        "Michigan Earned Income Tax Credit",
+        "Michigan's earned income tax credit depends on claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so federal-EITC eligibility and amount remain material. The statewide tax-before-credit estimate is shown, but final Michigan liability is unavailable; city income tax remains independent.",
+      );
+      if (!eitcCheck.conclusivelyZero) return beforeCreditEstimate("MI", federal, taxable, gross, eitcCheck.reason, ["MI-2026-federalEitcEligibilityAndAmount"]);
       return beforeCreditEstimate("MI", federal, taxable, gross, "Michigan common-credit eligibility and amounts outside the federal-EITC path remain unresolved. The bounded Standard W-2 Profile shows statewide tax before credits and does not silently set potentially applicable credits to zero; city income tax remains independent.", ["MI-2026-otherCreditEligibilityAndAmount"]);
     }
     case "PA": {
@@ -393,6 +449,16 @@ export function estimateStandardW2StateIncomeTax2026(stateCode: StateOrDistrictC
         compensation.reducedBelowGrossWages,
       );
       if (forgiveness.percent === null) return beforeCreditEstimate("PA", federal, compensation.compensationCents, gross, forgiveness.reason!, forgiveness.missingFactKeys);
+      const wptcCheck = resolveFederalEitcDependencyForProfile(
+        input,
+        profile,
+        federal.agi,
+        "Pennsylvania Working Pennsylvanians Tax Credit",
+        "Pennsylvania's refundable Working Pennsylvanians Tax Credit equals 10% of claimed federal EITC. Because confirmed federal income is below the annual federal EITC completed-phaseout ceiling, federal EITC eligibility and amount remain material (even when Schedule SP applies). Statewide tax before credits is retained, and final Pennsylvania liability fails closed.",
+      );
+      if (!wptcCheck.conclusivelyZero) {
+        return beforeCreditEstimate("PA", federal, compensation.compensationCents, gross, wptcCheck.reason, ["PA-2026-federalEitcEligibilityAndAmount"]);
+      }
       const credits = cents(Math.min(gross, valueOrThrow(scaleCents(gross, (forgiveness.percent / 100).toFixed(2), "pa-schedule-sp-tax-forgiveness"))));
       return result("PA", federal, compensation.compensationCents, gross, credits);
     }

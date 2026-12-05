@@ -18,6 +18,7 @@ import {
   type StateSpecificInputValueType,
 } from "@/lib/finance/taxInputs/types";
 import {
+  SUPPORTED_FEDERAL_CREDIT_DEPENDENCY_KINDS,
   TAX_RULESET_KEY_US_W2_INCOME_PAYROLL,
   TAX_RULESET_SCHEMA_VERSION,
   TAX_RULESET_SCHEMA_VERSION_V2,
@@ -27,8 +28,10 @@ import {
   type AnnualStateIncomeTaxRateModel,
   type AnnualStateIncomeTaxSurtaxRule,
   type CanonicalTaxRuleset,
+  type FederalCreditDependencyKind,
   type OfficialSourceReference,
   type PublishedStateTaxBracketRow,
+  type StateFederalCreditDependencyDeclaration,
   type SupportedStateWageTaxTreatment,
   type TaxRateBracket,
   type TaxRulesetValidationIssue,
@@ -153,6 +156,23 @@ function parseStatusMoney(value: unknown, path: string, errors: TaxRulesetValida
   }
   onlyExpectedKeys(value, FILING_STATUSES, path, errors);
   return Object.fromEntries(FILING_STATUSES.map((status) => [status, moneyCents(value[status], `${path}.${status}`, errors) ?? 0])) as Record<FilingStatus, MoneyCents>;
+}
+
+function parsePositiveStatusMoney(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): Record<FilingStatus, MoneyCents> {
+  if (!isRecord(value)) {
+    errors.push({ path, message: "Must be an object keyed by every filing status." });
+    return {} as Record<FilingStatus, MoneyCents>;
+  }
+  onlyExpectedKeys(value, FILING_STATUSES, path, errors);
+  return Object.fromEntries(
+    FILING_STATUSES.map((status) => {
+      const amount = moneyCents(value[status], `${path}.${status}`, errors);
+      if (amount !== null && amount <= 0) {
+        errors.push({ path: `${path}.${status}`, message: "Must be a strictly positive safe integer amount in cents." });
+      }
+      return [status, amount ?? (0 as MoneyCents)];
+    }),
+  ) as Record<FilingStatus, MoneyCents>;
 }
 
 function parseBrackets(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): TaxRateBracket[] {
@@ -296,6 +316,8 @@ function parseSurtaxes(value: unknown, path: string, errors: TaxRulesetValidatio
   });
 }
 
+const DISALLOWED_DUPLICATED_FEDERAL_EITC_PARAM_PATTERN = /(federal.*eitc|eitc.*(threshold|ceiling|phaseout|limit))/i;
+
 function parseStateSpecificParameters(value: unknown, path: string, errors: TaxRulesetValidationIssue[]): Readonly<Record<string, number | string | boolean>> {
   if (!isRecord(value)) {
     errors.push({ path, message: "Must be an object of primitive parameters." });
@@ -303,6 +325,14 @@ function parseStateSpecificParameters(value: unknown, path: string, errors: TaxR
   }
   const parsed: Record<string, number | string | boolean> = {};
   for (const [key, item] of Object.entries(value)) {
+    if (DISALLOWED_DUPLICATED_FEDERAL_EITC_PARAM_PATTERN.test(key)) {
+      errors.push({
+        path: `${path}.${key}`,
+        message:
+          "Federal EITC thresholds must not be duplicated in stateSpecificParameters; declare a FEDERAL_EITC entry in federalCreditDependencies and resolve thresholds from federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents.",
+      });
+      continue;
+    }
     if (typeof item === "number") {
       if (!Number.isFinite(item)) {
         errors.push({ path: `${path}.${key}`, message: "Numeric parameter must be finite." });
@@ -315,7 +345,83 @@ function parseStateSpecificParameters(value: unknown, path: string, errors: TaxR
       errors.push({ path: `${path}.${key}`, message: "State parameter values must be finite numbers, strings, or booleans." });
     }
   }
+  const hasUnresolvedKey = parsed.unresolvedCreditsMissingFactKey !== undefined;
+  const hasUnresolvedReason = parsed.unresolvedCreditsReason !== undefined;
+  if (hasUnresolvedKey || hasUnresolvedReason) {
+    if (
+      typeof parsed.unresolvedCreditsMissingFactKey !== "string" ||
+      parsed.unresolvedCreditsMissingFactKey.trim() === "" ||
+      parsed.unresolvedCreditsMissingFactKey !== parsed.unresolvedCreditsMissingFactKey.trim()
+    ) {
+      errors.push({
+        path: `${path}.unresolvedCreditsMissingFactKey`,
+        message: "unresolvedCreditsMissingFactKey must be a non-empty trimmed string when unresolvedCreditsReason is declared.",
+      });
+    }
+    if (
+      typeof parsed.unresolvedCreditsReason !== "string" ||
+      parsed.unresolvedCreditsReason.trim() === "" ||
+      parsed.unresolvedCreditsReason !== parsed.unresolvedCreditsReason.trim()
+    ) {
+      errors.push({
+        path: `${path}.unresolvedCreditsReason`,
+        message: "unresolvedCreditsReason must be a non-empty trimmed string when unresolvedCreditsMissingFactKey is declared.",
+      });
+    }
+  }
   return parsed;
+}
+
+function parseFederalCreditDependencies(
+  value: unknown,
+  path: string,
+  errors: TaxRulesetValidationIssue[],
+): StateFederalCreditDependencyDeclaration[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    errors.push({ path, message: "federalCreditDependencies must be an array when provided." });
+    return undefined;
+  }
+  const seenCredits = new Set<string>();
+  const declarations: StateFederalCreditDependencyDeclaration[] = [];
+  value.forEach((entry, index) => {
+    const entryPath = `${path}[${index}]`;
+    if (!isRecord(entry)) {
+      errors.push({ path: entryPath, message: "Must be an object." });
+      return;
+    }
+    onlyExpectedKeys(
+      entry,
+      ["credit", "stateCreditName", "missingFactKey", "failClosedReason"],
+      entryPath,
+      errors,
+    );
+    const credit =
+      typeof entry.credit === "string" &&
+      (SUPPORTED_FEDERAL_CREDIT_DEPENDENCY_KINDS as readonly string[]).includes(entry.credit)
+        ? (entry.credit as FederalCreditDependencyKind)
+        : null;
+    if (!credit) {
+      errors.push({
+        path: `${entryPath}.credit`,
+        message: `credit must be one of: ${SUPPORTED_FEDERAL_CREDIT_DEPENDENCY_KINDS.join(", ")}.`,
+      });
+    } else if (seenCredits.has(credit)) {
+      errors.push({
+        path: `${entryPath}.credit`,
+        message: `Duplicate federalCreditDependencies declaration for '${credit}'.`,
+      });
+    } else {
+      seenCredits.add(credit);
+    }
+    const stateCreditName = stringValue(entry.stateCreditName, `${entryPath}.stateCreditName`, errors);
+    const missingFactKey = stringValue(entry.missingFactKey, `${entryPath}.missingFactKey`, errors);
+    const failClosedReason = stringValue(entry.failClosedReason, `${entryPath}.failClosedReason`, errors);
+    if (credit && stateCreditName && missingFactKey && failClosedReason) {
+      declarations.push({ credit, stateCreditName, missingFactKey, failClosedReason });
+    }
+  });
+  return declarations;
 }
 
 const DEPENDENT_FILER_PARAMETER_KEYS = [
@@ -769,7 +875,7 @@ function parseStateIncomeTaxRulesets(
       ],
       entryPath,
       errors,
-      ["requiredInputs"],
+      ["requiredInputs", "federalCreditDependencies"],
     );
     const stateCode = stringValue(entry.stateCode, `${entryPath}.stateCode`, errors, false, STATE_CODE);
     if (stateCode && seenStates.has(stateCode)) errors.push({ path: `${entryPath}.stateCode`, message: "Duplicate stateCode in stateIncomeTaxRulesets." });
@@ -821,6 +927,7 @@ function parseStateIncomeTaxRulesets(
     const surtaxes = parseSurtaxes(entry.surtaxes, `${entryPath}.surtaxes`, errors);
     const stateSpecificParameters = parseStateSpecificParameters(entry.stateSpecificParameters, `${entryPath}.stateSpecificParameters`, errors);
     const requiredInputs = parseRequiredInputs(entry.requiredInputs, `${entryPath}.requiredInputs`, errors);
+    const federalCreditDependencies = parseFederalCreditDependencies(entry.federalCreditDependencies, `${entryPath}.federalCreditDependencies`, errors);
     const sourceReference = parseSource(entry.sourceReference, `${entryPath}.sourceReference`, errors);
 
     if (
@@ -868,6 +975,7 @@ function parseStateIncomeTaxRulesets(
           surtaxes,
           stateSpecificParameters,
           ...(requiredInputs !== undefined ? { requiredInputs } : {}),
+          ...(federalCreditDependencies !== undefined ? { federalCreditDependencies } : {}),
           sourceReference,
         },
       ];
@@ -923,7 +1031,13 @@ export function validateCanonicalTaxRuleset(value: unknown): TaxRulesetValidatio
     errors.push({ path: "$.federalIncomeTax", message: "Must be an object." });
   } else {
     const federalIncomeTaxInput = value.federalIncomeTax;
-    onlyExpectedKeys(federalIncomeTaxInput, ["standardDeductionByStatus", "bracketsByStatus"], "$.federalIncomeTax", errors);
+    onlyExpectedKeys(
+      federalIncomeTaxInput,
+      ["standardDeductionByStatus", "bracketsByStatus"],
+      "$.federalIncomeTax",
+      errors,
+      ["federalEitcCompletedPhaseoutByStatusCents"],
+    );
     const standardDeductionByStatus = parseStatusMoney(federalIncomeTaxInput.standardDeductionByStatus, "$.federalIncomeTax.standardDeductionByStatus", errors);
     let bracketsByStatus = {} as Record<FilingStatus, readonly TaxRateBracket[]>;
     if (!isRecord(federalIncomeTaxInput.bracketsByStatus)) {
@@ -938,7 +1052,21 @@ export function validateCanonicalTaxRuleset(value: unknown): TaxRulesetValidatio
         ]),
       ) as unknown as Record<FilingStatus, readonly TaxRateBracket[]>;
     }
-    federalIncomeTax = { standardDeductionByStatus, bracketsByStatus };
+    const federalEitcCompletedPhaseoutByStatusCents =
+      federalIncomeTaxInput.federalEitcCompletedPhaseoutByStatusCents === undefined
+        ? undefined
+        : parsePositiveStatusMoney(
+            federalIncomeTaxInput.federalEitcCompletedPhaseoutByStatusCents,
+            "$.federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents",
+            errors,
+          );
+    federalIncomeTax = {
+      standardDeductionByStatus,
+      bracketsByStatus,
+      ...(federalEitcCompletedPhaseoutByStatusCents !== undefined
+        ? { federalEitcCompletedPhaseoutByStatusCents }
+        : {}),
+    };
   }
   let payrollTax: CanonicalTaxRuleset["payrollTax"] | null = null;
   if (!isRecord(value.payrollTax)) {
@@ -958,6 +1086,18 @@ export function validateCanonicalTaxRuleset(value: unknown): TaxRulesetValidatio
   const stateIncomeTaxRulesets = isV2
     ? parseStateIncomeTaxRulesets(value.stateIncomeTaxRulesets, validTaxYear ? taxYear : null, "$.stateIncomeTaxRulesets", errors)
     : [];
+
+  if (isV2 && federalIncomeTax && !federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents) {
+    stateIncomeTaxRulesets.forEach((packet, index) => {
+      const hasEitcDep = packet.federalCreditDependencies?.some((dep) => dep.credit === "FEDERAL_EITC");
+      if (hasEitcDep && packet.runtimeAuthorization === "AUTHORIZED") {
+        errors.push({
+          path: `$.stateIncomeTaxRulesets[${index}].federalCreditDependencies`,
+          message: `Runtime-authorized state packet '${packet.stateCode}' declares a FEDERAL_EITC dependency, which requires federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents on the parent ruleset.`,
+        });
+      }
+    });
+  }
 
   if (errors.length || !id || !version || !validTaxYear || !effectiveStart || !effectiveEnd || !federalIncomeTax || !payrollTax) return { ok: false, errors };
 

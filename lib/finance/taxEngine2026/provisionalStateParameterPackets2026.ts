@@ -1079,13 +1079,22 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     dependentExemptionCents: null,
     surtaxes: [],
     stateSpecificParameters: {},
+    federalCreditDependencies: [
+      {
+        credit: "FEDERAL_EITC",
+        stateCreditName: "Iowa Earned Income Tax Credit",
+        missingFactKey: "IA-2026-federalEitcEligibilityAndAmount",
+        failClosedReason:
+          "Iowa's common earned-income-credit treatment can depend on a claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so the profile retains statewide tax before credits rather than treating an unresolved common credit as zero.",
+      },
+    ],
     sourceReference: {
       authority: "Iowa Department of Revenue",
       title: "2026 Iowa Flat Individual Income Tax Rate",
       citation: "Iowa Code § 422.5 (3.80% flat rate on federal taxable income).",
       url: null,
       publishedDate: null,
-      notes: "Iowa EITC below federal completed-phaseout ceiling remains separate; provisional v2 packet.",
+      notes: "Iowa EITC dependency gated fail-closed via bound annual federal ruleset completed-phaseout thresholds; provisional v2 packet.",
     },
   },
   {
@@ -1168,13 +1177,22 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       firstTimeAdditionalChildExemptionCents: dollars(1_500),
     },
     requiredInputs: IN_FIRST_TIME_CHILD_INPUTS,
+    federalCreditDependencies: [
+      {
+        credit: "FEDERAL_EITC",
+        stateCreditName: "Indiana Earned Income Tax Credit",
+        missingFactKey: "IN-2026-federalEitcEligibilityAndAmount",
+        failClosedReason:
+          "Indiana's EITC is 10% of a claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so federal-EITC eligibility and amount remain material. The state tax-before-credit estimate is shown, but final Indiana liability is unavailable.",
+      },
+    ],
     sourceReference: {
       authority: "Indiana Department of Revenue",
       title: "2026 Indiana Individual Income Tax Rate & Exemptions",
       citation: "IC 6-3-2-1, 6-3-1-3.5 (2.95% flat rate; $1k personal/dep + $1.5k qualifying child exemptions).",
       url: null,
       publishedDate: null,
-      notes: "County local income taxes and Indiana EITC remain separate; provisional v2 packet.",
+      notes: "Indiana EITC dependency gated fail-closed via bound annual federal ruleset completed-phaseout thresholds; county local income taxes remain separate; provisional v2 packet.",
     },
   },
   {
@@ -1470,14 +1488,27 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
     }),
     dependentExemptionCents: dollars(5_900),
     surtaxes: [],
-    stateSpecificParameters: {},
+    stateSpecificParameters: {
+      unresolvedCreditsMissingFactKey: "MI-2026-otherCreditEligibilityAndAmount",
+      unresolvedCreditsReason:
+        "Michigan common-credit eligibility and amounts outside the federal-EITC path remain unresolved. The bounded Standard W-2 Profile shows statewide tax before credits and does not silently set potentially applicable credits to zero; city income tax remains independent.",
+    },
+    federalCreditDependencies: [
+      {
+        credit: "FEDERAL_EITC",
+        stateCreditName: "Michigan Earned Income Tax Credit",
+        missingFactKey: "MI-2026-federalEitcEligibilityAndAmount",
+        failClosedReason:
+          "Michigan's earned income tax credit depends on claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so federal-EITC eligibility and amount remain material. The statewide tax-before-credit estimate is shown, but final Michigan liability is unavailable; city income tax remains independent.",
+      },
+    ],
     sourceReference: {
       authority: "Michigan Department of Treasury",
       title: "2026 Michigan Individual Income Tax Rate & Personal Exemption",
       citation: "MCL 206.30, 206.51 (4.25% flat rate; $5,900 personal/dependent exemption).",
       url: null,
       publishedDate: null,
-      notes: "Michigan credits and city income taxes remain separate; provisional v2 packet.",
+      notes: "Michigan EITC dependency gated fail-closed via bound annual federal ruleset completed-phaseout thresholds; other Michigan credits and city income taxes remain unresolved/separate; provisional v2 packet.",
     },
   },
   {
@@ -2082,13 +2113,22 @@ export const PROVISIONAL_2026_STATE_PARAMETER_PACKETS: readonly AnnualStateIncom
       scheduleSpMaxPhaseoutDollars: 2_250,
     },
     requiredInputs: PA_MODIFIED_WAGES_INPUTS,
+    federalCreditDependencies: [
+      {
+        credit: "FEDERAL_EITC",
+        stateCreditName: "Pennsylvania Working Pennsylvanians Tax Credit",
+        missingFactKey: "PA-2026-federalEitcEligibilityAndAmount",
+        failClosedReason:
+          "Pennsylvania's refundable Working Pennsylvanians Tax Credit equals 10% of claimed federal EITC. Because confirmed federal income is below the annual federal EITC completed-phaseout ceiling, federal EITC eligibility and amount remain material (even when Schedule SP applies). Statewide tax before credits is retained, and final Pennsylvania liability fails closed.",
+      },
+    ],
     sourceReference: {
       authority: "Pennsylvania Department of Revenue",
       title: "2026 PA-40 Flat 3.07% Personal Income Tax Rate & Schedule SP",
       citation: "72 P.S. §§ 7302, 7304 (3.07% flat rate on PA taxable compensation; Schedule SP Tax Forgiveness: $6,500/$13,000 base + $9,500/child, 10% reduction per $250 up to +$2,250).",
       url: null,
       publishedDate: null,
-      notes: "Schedule SP Tax Forgiveness applied after taxBeforeCredits within bounded no-other-eligibility-income W-2 scope (MFS, dependent-filer, Line 10 wage-reduction, and ambiguous other-dependent cases fail closed); Working Pennsylvanians Tax Credit (state EITC), dated 2026 form confirmation, local EIT/LST, and PA employee payroll remain separate blockers; provisional v2 packet.",
+      notes: "Schedule SP Tax Forgiveness applied after taxBeforeCredits within bounded no-other-eligibility-income W-2 scope (MFS, dependent-filer, Line 10 wage-reduction, and ambiguous other-dependent cases fail closed); refundable Working Pennsylvanians Tax Credit (state EITC) gated fail-closed via bound annual federal ruleset completed-phaseout thresholds; dated 2026 WPTC/Schedule SP statutory & form evidence, local EIT/LST, PA employee UC payroll, external reviewer attestation, and runtime authorization remain separate blockers; provisional v2 packet.",
     },
   },
   {

@@ -65,17 +65,40 @@ export const STATE_INPUT_INTEGRATION_DISCREPANCIES: readonly StateInputIntegrati
     stateCode: "PA",
     taxYear: 2026,
     severity: "HIGH",
-    status: "OPEN",
+    status: "RESOLVED",
     summary:
-      "Pennsylvania enacted the new state-level Working Pennsylvanians Tax Credit (state EITC, documented in retained PA Department of Revenue releases inside pa-tax-forgiveness.html), which is not modeled or gated in PA's provisional 2026 parameter packet, annualStateTaxEvaluator.ts, or standardW2EstimationProfile2026.ts and directly affects PA's BOUNDED_FULL_LIABILITY completeness claim for EITC-eligible W-2 households.",
+      "Pennsylvania's refundable Working Pennsylvanians Tax Credit (10% of claimed federal EITC) is now gated fail-closed in PA's provisional 2026 parameter packet, annualStateTaxEvaluator.ts, and standardW2EstimationProfile2026.ts via the reusable federal EITC dependency framework using authoritative IRS Rev. Proc. 2025-32 § 4.06(1) thresholds from the bound annual federal ruleset.",
     packetAuthorityStatus: "BOUNDED_FULL_LIABILITY",
     evaluatorCurrentBehavior:
-      "Evaluates 3.07% PA PIT less bounded Schedule SP tax forgiveness without modeling the Working Pennsylvanians Tax Credit or failing closed in the federal-EITC income range.",
+      "Evaluates 3.07% PA PIT and bounded Schedule SP tax forgiveness, then enforces PA's validated FEDERAL_EITC dependency metadata against the bound annual federal ruleset's federalEitcCompletedPhaseoutByStatusCents using confirmed federal AGI (never PA Box 16 or gross wages). Fails closed below $62,974 (non-MFJ) / $70,244 (MFJ) or on missing/malformed federal parameters or incomplete federal income, preserving taxBeforeCreditsCents without presenting final liability.",
     legacyProfileBehavior:
-      "Evaluates 3.07% PA PIT less bounded Schedule SP tax forgiveness without modeling or gating the Working Pennsylvanians Tax Credit.",
+      "Executes the exact same Schedule SP evaluation and shared evaluateFederalEitcCompletedPhaseout guard against the bound annual federal ruleset, matching annualStateTaxEvaluator.ts across all filing statuses, exact-cent boundaries, Schedule SP interactions, and missing-parameter/income fail-closed paths.",
     requiredRemediation:
-      "Capture dated official 2026 Pennsylvania Working Pennsylvanians Tax Credit statutory and DOR guidance, determine whether PA should model WPTC, add a federal-EITC-range fail-closed guard (matching MI), or reclassify authorityStatus to BOUNDED_TAX_BEFORE_CREDITS, and obtain independent external tax reviewer attestation prior to PA runtime authorization.",
-    blocksRuntimeAuthorization: true,
+      "Engineering completeness gap resolved in FIN-01-TAX-015C.2 within the bounded fail-closed scope. Mandatory pre-activation blockers remain OPEN separately: byte-hashed capture of the enrolled 2025 PA budget act / codified WPTC statute and dated 2026 PA-40, Schedule SP, and Schedule WPTC forms/instructions, local EIT/LST, PA employee UC payroll, independent external tax reviewer attestation, and explicit runtime authorization.",
+    blocksRuntimeAuthorization: false,
+    resolvedInTaskId: "FIN-01-TAX-015C.2",
+    resolutionSummary:
+      "Established authoritative 2026 federal EITC completed-phaseout thresholds ($62,974 non-MFJ / $70,244 MFJ per retained IRS Rev. Proc. 2025-32 § 4.06(1)) in the annual federal ruleset architecture (never duplicated in state packets), implemented the reusable year-agnostic federalEitcDependency.ts evaluator, declared validated FEDERAL_EITC metadata on PA (alongside IN, IA, and MI), preserved Schedule SP safeguards and taxBeforeCreditsCents, and verified exact cross-engine parity while keeping PA runtimeAuthorization = NOT_AUTHORIZED and reviewerAttested = false.",
+  },
+  {
+    id: "IN-EITC-V2-PARITY-DISCREPANCY-2026",
+    stateCode: "IN",
+    taxYear: 2026,
+    severity: "HIGH",
+    status: "RESOLVED",
+    summary:
+      "Indiana's V2 evaluator EITC dependency gap (where annualStateTaxEvaluator.ts previously emitted final liability below the federal EITC completed-phaseout ceiling while standardW2EstimationProfile2026.ts failed closed) is now resolved via validated FEDERAL_EITC metadata and the shared federal EITC dependency evaluator.",
+    packetAuthorityStatus: "BOUNDED_FULL_LIABILITY",
+    evaluatorCurrentBehavior:
+      "Computes 2.95% IN PIT with personal, dependent, qualifying child, and first-time child exemptions, then evaluates IN's validated FEDERAL_EITC metadata against the bound annual federal ruleset. Fails closed below $62,974 (non-MFJ) / $70,244 (MFJ) preserving taxBeforeCreditsCents with IN-2026-federalEitcEligibilityAndAmount; resolves final liability at or above the ceiling.",
+    legacyProfileBehavior:
+      "Uses the same shared evaluateFederalEitcCompletedPhaseout evaluator against the bound annual federal ruleset with exact-cent parity across all filing statuses and income boundaries.",
+    requiredRemediation:
+      "Engineering parity gap resolved in FIN-01-TAX-015C.2. County local income taxes, dated official 2026 IN statutory/form verification, independent external tax reviewer attestation, and explicit runtime authorization remain separate mandatory pre-activation gates.",
+    blocksRuntimeAuthorization: false,
+    resolvedInTaskId: "FIN-01-TAX-015C.2",
+    resolutionSummary:
+      "Added validated FEDERAL_EITC dependency metadata to IN's provisional 2026 packet (with zero duplicated federal thresholds) and aligned both annualStateTaxEvaluator.ts and standardW2EstimationProfile2026.ts on federalEitcDependency.ts and the bound annual federal ruleset.",
   },
 ] as const;
 

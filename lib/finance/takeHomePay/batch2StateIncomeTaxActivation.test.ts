@@ -35,7 +35,10 @@ const pennsylvaniaInput = {
   filingStatus: "single" as const,
   stateCode: "PA",
   fullYearResidentConfirmed: true,
-  earner1AnnualW2IncomeCents: cents(675_000),
+  earner1AnnualW2IncomeCents: cents(6_375_000),
+  qualifyingChildrenUnder17: 6,
+  otherQualifyingDependents: 0,
+  dependentCreditEligibility: "CONFIRMED_ELIGIBLE" as const,
   monthlyHousingCents: cents(0),
   monthlyLivingExpensesCents: cents(0),
   stateSpecificInputs: {
@@ -53,15 +56,28 @@ describe("Batch 2 state individual income-tax activation boundary", () => {
     assert.equal(result.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
   });
 
-  it("uses the profile's credit-aware Pennsylvania final liability only behind an isolated trusted fixture", () => {
+  it("uses the profile's credit-aware Pennsylvania final liability only behind an isolated trusted fixture and fails closed below federal EITC phaseout", () => {
+    // Single 6ch $63,750 (>= $62,974 federal EITC ceiling; $63,500 Schedule SP 100% threshold -> 90% forgiveness):
+    // $63,750 * 3.07% = $1,957.13 (195,713 cents); 90% credit = 176,142 cents; net = 19,571 cents ($195.71)
     const result = calculateTakeHomePayWithTrustedAuthorizationProvider(pennsylvaniaInput, batch2FixtureProvider);
     assert.equal(result.status, "ok");
     if (result.status !== "ok") return;
-    assert.equal(result.value.stateIncomeTaxCents, 20_72);
+    assert.equal(result.value.stateIncomeTaxCents, 19_571);
     assert.equal(result.value.taxComponentAvailability.stateIncomeTax.availability, "VERIFIED");
     assert.equal(result.value.completeTotalsAvailable, false);
     assert.equal(result.value.localIncomeTaxCents, null);
     assert.equal(result.value.stateEmployeePayrollTaxCents, null);
+
+    // Below $62,974 federal EITC ceiling ($6,750 Single): fails closed on refundable Working Pennsylvanians Tax Credit
+    const lowIncomeResult = calculateTakeHomePayWithTrustedAuthorizationProvider(
+      { ...pennsylvaniaInput, earner1AnnualW2IncomeCents: cents(675_000), qualifyingChildrenUnder17: 0 },
+      batch2FixtureProvider,
+    );
+    assert.equal(lowIncomeResult.status, "ok");
+    if (lowIncomeResult.status !== "ok") return;
+    assert.equal(lowIncomeResult.value.stateIncomeTaxCents, null);
+    assert.equal(lowIncomeResult.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
+    assert.match(lowIncomeResult.value.taxComponentAvailability.stateIncomeTax.message ?? "", /Working Pennsylvanians Tax Credit/i);
   });
 
   it("does not downgrade unsupported Pennsylvania Schedule SP scenarios into gross flat-tax calculations", () => {

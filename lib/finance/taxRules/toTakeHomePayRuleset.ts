@@ -18,6 +18,12 @@ export function toTakeHomePayTaxRuleset(ruleset: CanonicalTaxRuleset): TakeHomeT
     medicareRateBasisPoints: ruleset.payrollTax.medicareRateBasisPoints,
     additionalMedicareRateBasisPoints: ruleset.payrollTax.additionalMedicareRateBasisPoints,
     additionalMedicareThresholdByStatus: ruleset.payrollTax.additionalMedicareThresholdByStatus,
+    ...(ruleset.federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents
+      ? {
+          federalEitcCompletedPhaseoutByStatusCents:
+            ruleset.federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents,
+        }
+      : {}),
     ...(ruleset.schemaVersion === TAX_RULESET_SCHEMA_VERSION_V2
       ? { stateIncomeTaxRulesets: ruleset.stateIncomeTaxRulesets }
       : {}),
