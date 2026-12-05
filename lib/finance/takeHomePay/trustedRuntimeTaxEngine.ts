@@ -7,7 +7,32 @@ import { resolvePendingFlatRateStateIncomeTax2026 } from "@/lib/finance/taxEngin
 import { PENDING_EMPLOYER_PAID_EXCLUSIONS, PENDING_LOCAL_INCOME_TAX_DEFINITIONS, PENDING_STATE_WAGE_INCOME_TAX_DEFINITIONS, resolvePendingEmployerPaidExclusion, resolvePendingLocalNoIncomeTaxCoverage, resolvePendingStateNoIncomeTaxRule, type PendingJurisdictionRuleAuthorization } from "@/lib/finance/taxEngine2026/pendingJurisdictionRules";
 import type { TakeHomePayInput, TakeHomeTaxRuleset } from "./types";
 
-export type TrustedTaxAuthorizationProvider = Readonly<{ authorizationFor: (jurisdiction: TaxEngine2026Input["geography"]["residenceStateCode"], component: PendingJurisdictionRuleAuthorization["component"]) => PendingJurisdictionRuleAuthorization | null }>;
+export type StateIncomeTaxPublicationBinding = Readonly<{
+  taxYear: number;
+  rulesetId: string;
+  rulesetVersion: string;
+  rulesetSha256: string;
+}>;
+type TrustedTaxAuthorization = PendingJurisdictionRuleAuthorization & Readonly<{
+  publication?: StateIncomeTaxPublicationBinding;
+}>;
+export type TrustedTaxAuthorizationProvider = Readonly<{
+  authorizationFor: (
+    jurisdiction: StateOrDistrictCode,
+    component: PendingJurisdictionRuleAuthorization["component"],
+    publication?: StateIncomeTaxPublicationBinding,
+  ) => TrustedTaxAuthorization | null;
+}>;
+
+export function matchesStateIncomeTaxPublication(
+  approved: StateIncomeTaxPublicationBinding,
+  selected: StateIncomeTaxPublicationBinding,
+): boolean {
+  return approved.taxYear === selected.taxYear &&
+    approved.rulesetId === selected.rulesetId &&
+    approved.rulesetVersion === selected.rulesetVersion &&
+    approved.rulesetSha256 === selected.rulesetSha256;
+}
 export const NO_TRUSTED_TAX_AUTHORIZATION: TrustedTaxAuthorizationProvider = { authorizationFor: () => null };
 export type TrustedRuntimeTaxComponents = Readonly<{ stateIncomeTax: TaxComponentResult | null; stateEmployeePayrollTax: TaxComponentResult | null; localIncomeTax: TaxComponentResult | null }>;
 export type TrustedRuntimeEvaluationContext = Readonly<{
@@ -36,21 +61,37 @@ export function evaluateTrustedRuntimeTaxComponents(
     return { stateIncomeTax: null, stateEmployeePayrollTax: null, localIncomeTax: null };
   }
 
-  const stateAuthorization = provider.authorizationFor(stateCode, "stateIndividualIncomeTax");
+  const ruleset = context?.ruleset;
+  const publication = ruleset?.canonicalSha256 && ruleset.year === input.taxYear
+    ? { taxYear: ruleset.year, rulesetId: ruleset.id, rulesetVersion: ruleset.version, rulesetSha256: ruleset.canonicalSha256 }
+    : undefined;
+  const stateAuthorization = provider.authorizationFor(stateCode, "stateIndividualIncomeTax", publication);
   let stateIncomeTax: TaxComponentResult | null = null;
 
-  const v2Packet = context?.ruleset?.stateIncomeTaxRulesets?.find(
+  const v2Packets = ruleset?.stateIncomeTaxRulesets;
+  const matchingPackets = v2Packets?.filter(
     (candidate) => candidate.stateCode === stateCode,
   );
+  const v2Packet = matchingPackets?.length === 1 ? matchingPackets[0] : undefined;
 
-  if (v2Packet) {
+  if (v2Packets) {
     // Double fail-closed authorization gate for CanonicalTaxRuleset V2:
     // 1. Server-owned TrustedTaxAuthorizationProvider must attest & authorize this jurisdiction.
     // 2. The annual V2 parameter packet itself must match taxYear, declare runtimeAuthorization === "AUTHORIZED",
     //    reviewerAttested === true, and carry an evidencePacketSha256 matching the provider's attestation.
     const isDoubleAuthorized =
+      v2Packet !== undefined &&
       stateAuthorization !== null &&
       stateAuthorization.reviewerAttested === true &&
+      stateAuthorization.jurisdiction === stateCode &&
+      stateAuthorization.component === "stateIndividualIncomeTax" &&
+      typeof stateAuthorization.reviewerId === "string" &&
+      Boolean(stateAuthorization.reviewerId.trim()) &&
+      ruleset?.year === input.taxYear &&
+      publication !== undefined &&
+      stateAuthorization.publication != null &&
+      matchesStateIncomeTaxPublication(stateAuthorization.publication, publication) &&
+      stateAuthorization.acceptanceRecordSha256 === null &&
       v2Packet.taxYear === input.taxYear &&
       v2Packet.runtimeAuthorization === "AUTHORIZED" &&
       v2Packet.reviewerAttested === true &&
@@ -143,7 +184,7 @@ export function evaluateTrustedRuntimeTaxComponents(
         };
       }
     }
-  } else if (engineInput) {
+  } else if (engineInput && !stateAuthorization?.publication) {
     const flatRule = resolvePendingFlatRateStateIncomeTax2026(stateCode, stateAuthorization);
     if (flatRule) {
       const rawDependentFiler =

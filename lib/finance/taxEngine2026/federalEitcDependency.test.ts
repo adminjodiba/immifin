@@ -16,6 +16,7 @@ import {
 } from "@/lib/finance/takeHomePay/calculate";
 import { calculateSavedScenarioComparison } from "@/lib/finance/takeHomePay/comparison";
 import { createTrustedPublishedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/publishedTrustedTaxAuthorization";
+import { createSyntheticV2StateAuthorizationProvider } from "@/lib/finance/takeHomePay/stateIncomeTaxAuthorization.fixture";
 import {
   getEmbeddedTakeHomePayRulesetByProvenance,
   getTakeHomePayRuleset,
@@ -779,22 +780,7 @@ describe("FIN-01-TAX-015C.2 / FIN-01-TAX-015C.4 — Reusable Federal EITC Depend
     const runtime2027 = toTakeHomePayTaxRuleset(rolloverValidated.value);
     assert.deepEqual(runtime2027.federalEitcCompletedPhaseoutByStatusCents, synthetic2027Thresholds);
 
-    const provider2027 = createTrustedPublishedTaxAuthorizationProvider({
-      taxYear: 2026,
-      decisions: (["PA", "IN", "IA", "MI"] as const).map((code) => ({
-        jurisdiction: code,
-        component: "stateIndividualIncomeTax" as const,
-        evidencePacket: { sha256: packetFor(code).evidencePacketSha256! },
-        acceptanceRecord: null,
-        reviewerAttestation: {
-          required: true,
-          attested: true,
-          reviewerId: "test-reviewer-eitc-2027",
-          reviewedAt: "2026-12-05T12:00:00.000Z",
-        },
-        productionUseAuthorized: true,
-      })),
-    });
+    const provider2027 = createSyntheticV2StateAuthorizationProvider(runtime2027, ["PA", "IN", "IA", "MI"]);
 
     // At $64,000 Single (above 2026 $62,974 ceiling, BELOW 2027 $65,000 ceiling): PA, IN, IA, and MI all fail closed!
     for (const state of ["PA", "IN", "IA", "MI"] as const) {

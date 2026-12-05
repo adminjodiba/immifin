@@ -5,7 +5,7 @@ import {
   calculateTakeHomePay,
   calculateTakeHomePayWithTrustedAuthorizationProvider,
 } from "@/lib/finance/takeHomePay/calculate";
-import { createTrustedPublishedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/publishedTrustedTaxAuthorization";
+import { createSyntheticV2StateAuthorizationProvider } from "@/lib/finance/takeHomePay/stateIncomeTaxAuthorization.fixture";
 import {
   PROVISIONAL_2026_STATE_PARAMETER_PACKETS,
   createCanonicalTaxRulesetV2,
@@ -178,26 +178,7 @@ describe("FIN-01-ARCH-001 — Complete CanonicalTaxRuleset V2 Lifecycle & Runtim
     assert.equal(defaultResult.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
 
     // Even if a trusted provider authorizes IL, a V2 packet marked NOT_AUTHORIZED still fails closed
-    const ilPacket = v2Ruleset.stateIncomeTaxRulesets.find((p) => p.stateCode === "IL")!;
-    assert.ok(ilPacket.evidencePacketSha256);
-    const providerAuthorizingIl = createTrustedPublishedTaxAuthorizationProvider({
-      taxYear: 2026,
-      decisions: [
-        {
-          jurisdiction: "IL",
-          component: "stateIndividualIncomeTax",
-          evidencePacket: { sha256: ilPacket.evidencePacketSha256 },
-          acceptanceRecord: null,
-          reviewerAttestation: {
-            required: true,
-            attested: true,
-            reviewerId: "test-reviewer-v2",
-            reviewedAt: "2026-12-01T12:00:00.000Z",
-          },
-          productionUseAuthorized: true,
-        },
-      ],
-    });
+    const providerAuthorizingIl = createSyntheticV2StateAuthorizationProvider(runtimeRuleset, ["IL"]);
     const blockedByPacketGate = calculateTakeHomePayWithTrustedAuthorizationProvider(
       {
         taxYear: 2026,
@@ -217,15 +198,6 @@ describe("FIN-01-ARCH-001 — Complete CanonicalTaxRuleset V2 Lifecycle & Runtim
 
   it("evaluates double-authorized 2026 and synthetic 2027 V2 rulesets through the reusable annual evaluator without code changes and without cross-year leakage", () => {
     const synthetic2027 = buildSynthetic2027V2Ruleset();
-    const il2027Packet = synthetic2027.stateIncomeTaxRulesets.find((p) => p.stateCode === "IL")!;
-    const tx2027Packet = synthetic2027.stateIncomeTaxRulesets.find((p) => p.stateCode === "TX")!;
-    const sc2027Packet = synthetic2027.stateIncomeTaxRulesets.find((p) => p.stateCode === "SC")!;
-    const az2027Packet = synthetic2027.stateIncomeTaxRulesets.find((p) => p.stateCode === "AZ")!;
-    assert.ok(il2027Packet.evidencePacketSha256);
-    assert.ok(tx2027Packet.evidencePacketSha256);
-    assert.ok(sc2027Packet.evidencePacketSha256);
-    assert.ok(az2027Packet.evidencePacketSha256);
-
     // Promote only IL, TX, SC, AZ in this isolated test fixture (never in production data)
     const authorized2027V2: CanonicalTaxRulesetV2 = {
       ...synthetic2027,
@@ -240,63 +212,34 @@ describe("FIN-01-ARCH-001 — Complete CanonicalTaxRuleset V2 Lifecycle & Runtim
     if (!validation.ok) return;
 
     const runtime2027 = toTakeHomePayTaxRuleset(validation.value);
-    const fixtureProvider = createTrustedPublishedTaxAuthorizationProvider({
-      taxYear: 2026,
-      decisions: [
-        {
-          jurisdiction: "IL",
-          component: "stateIndividualIncomeTax",
-          evidencePacket: { sha256: il2027Packet.evidencePacketSha256 },
-          acceptanceRecord: null,
-          reviewerAttestation: {
-            required: true,
-            attested: true,
-            reviewerId: "test-reviewer-2027",
-            reviewedAt: "2026-12-01T12:00:00.000Z",
-          },
-          productionUseAuthorized: true,
-        },
-        {
-          jurisdiction: "TX",
-          component: "stateIndividualIncomeTax",
-          evidencePacket: { sha256: tx2027Packet.evidencePacketSha256 },
-          acceptanceRecord: null,
-          reviewerAttestation: {
-            required: true,
-            attested: true,
-            reviewerId: "test-reviewer-2027",
-            reviewedAt: "2026-12-01T12:00:00.000Z",
-          },
-          productionUseAuthorized: true,
-        },
-        {
-          jurisdiction: "SC",
-          component: "stateIndividualIncomeTax",
-          evidencePacket: { sha256: sc2027Packet.evidencePacketSha256 },
-          acceptanceRecord: null,
-          reviewerAttestation: {
-            required: true,
-            attested: true,
-            reviewerId: "test-reviewer-2027",
-            reviewedAt: "2026-12-01T12:00:00.000Z",
-          },
-          productionUseAuthorized: true,
-        },
-        {
-          jurisdiction: "AZ",
-          component: "stateIndividualIncomeTax",
-          evidencePacket: { sha256: az2027Packet.evidencePacketSha256 },
-          acceptanceRecord: null,
-          reviewerAttestation: {
-            required: true,
-            attested: true,
-            reviewerId: "test-reviewer-2027",
-            reviewedAt: "2026-12-01T12:00:00.000Z",
-          },
-          productionUseAuthorized: true,
-        },
-      ],
-    });
+    const fixtureProvider = createSyntheticV2StateAuthorizationProvider(runtime2027, ["IL", "TX", "SC", "AZ"]);
+
+    const ilInput = {
+      taxYear: 2027, filingStatus: "single", stateCode: "IL",
+      fullYearResidentConfirmed: true, earner1AnnualW2IncomeCents: cents(100_000_00),
+    } as const;
+    for (const blockedRuleset of [
+      // Same identity with a changed canonical payload must have a different digest.
+      toTakeHomePayTaxRuleset(synthetic2027),
+      { ...runtime2027, canonicalSha256: undefined },
+      { ...runtime2027, stateIncomeTaxRulesets: [] },
+      {
+        ...runtime2027,
+        stateIncomeTaxRulesets: runtime2027.stateIncomeTaxRulesets?.map((packet) =>
+          packet.stateCode === "IL" ? { ...packet, evidencePacketSha256: "f".repeat(64) } : packet),
+      },
+    ]) {
+      const blocked = calculateTakeHomePayWithTrustedAuthorizationProvider(ilInput, fixtureProvider, blockedRuleset);
+      assert.equal(blocked.status, "ok");
+      if (blocked.status === "ok") assert.equal(blocked.value.stateIncomeTaxCents, null);
+    }
+    for (const jurisdiction of ["IL", "TX"] as const) {
+      const historical = calculateTakeHomePayWithTrustedAuthorizationProvider(
+        { ...ilInput, stateCode: jurisdiction, taxYear: 2026 }, fixtureProvider,
+      );
+      const unchanged = calculateTakeHomePay({ ...ilInput, stateCode: jurisdiction, taxYear: 2026 });
+      assert.deepEqual(historical, unchanged);
+    }
 
     // IL 2027 uses the 2027 $3,000 personal exemption: ($100,000 - $3,000) * 4.95% = $4,801.50
     const il2027 = calculateTakeHomePayWithTrustedAuthorizationProvider(

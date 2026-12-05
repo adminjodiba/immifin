@@ -77,9 +77,10 @@ describe("canonical annual tax rules", () => {
     assert.equal(result.value.schemaVersion, TAX_RULESET_SCHEMA_VERSION_V2);
     assert.equal(result.value.stateIncomeTaxRulesets.length, PROVISIONAL_2026_STATE_PARAMETER_PACKETS.length);
     const convertedV2 = toTakeHomePayTaxRuleset(result.value);
-    const { stateIncomeTaxRulesets, ...convertedFederalPayroll } = convertedV2;
+    const { stateIncomeTaxRulesets, canonicalSha256, ...convertedFederalPayroll } = convertedV2;
     assert.deepEqual(convertedFederalPayroll, TAX_YEAR_2026_RULESET);
     assert.deepEqual(stateIncomeTaxRulesets, result.value.stateIncomeTaxRulesets);
+    assert.equal(canonicalSha256, hashCanonicalTaxRuleset(result.value));
     assert.equal(hashCanonicalTaxRuleset(result.value), hashCanonicalTaxRuleset(structuredClone(result.value)));
 
     // v2 without stateIncomeTaxRulesets is rejected

@@ -1,4 +1,5 @@
 import type { TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
+import { hashCanonicalTaxRuleset } from "./canonical";
 import { TAX_RULESET_SCHEMA_VERSION_V2, type CanonicalTaxRuleset } from "./types";
 
 export function toTakeHomePayTaxRuleset(ruleset: CanonicalTaxRuleset): TakeHomeTaxRuleset {
@@ -25,7 +26,7 @@ export function toTakeHomePayTaxRuleset(ruleset: CanonicalTaxRuleset): TakeHomeT
         }
       : {}),
     ...(ruleset.schemaVersion === TAX_RULESET_SCHEMA_VERSION_V2
-      ? { stateIncomeTaxRulesets: ruleset.stateIncomeTaxRulesets }
+      ? { stateIncomeTaxRulesets: ruleset.stateIncomeTaxRulesets, canonicalSha256: hashCanonicalTaxRuleset(ruleset) }
       : {}),
   };
 }

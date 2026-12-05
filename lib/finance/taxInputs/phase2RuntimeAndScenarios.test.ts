@@ -17,7 +17,7 @@ import {
   calculateSavedScenarioComparison,
   calculateTakeHomePayComparison,
 } from "@/lib/finance/takeHomePay/comparison";
-import { createTrustedPublishedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/publishedTrustedTaxAuthorization";
+import { createSyntheticV2StateAuthorizationProvider } from "@/lib/finance/takeHomePay/stateIncomeTaxAuthorization.fixture";
 import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
 import { FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
 import {
@@ -61,7 +61,7 @@ function baseScenarioInput(
 }
 
 function buildAuthorizedV2Fixture(
-  authorizedStates: readonly string[],
+  authorizedStates: readonly import("@/lib/finance/taxEngine2026/contracts").StateOrDistrictCode[],
   mutatePacket?: (packet: AnnualStateIncomeTaxParameterPacket) => AnnualStateIncomeTaxParameterPacket,
 ) {
   const v1 = validateCanonicalTaxRuleset(packet2026Json);
@@ -69,7 +69,7 @@ function buildAuthorizedV2Fixture(
   if (!v1.ok) throw new Error("Expected valid 2026 v1 seed.");
   const packets = PROVISIONAL_2026_STATE_PARAMETER_PACKETS.map((packet) => {
     const mutated = mutatePacket ? mutatePacket(packet) : packet;
-    if (authorizedStates.includes(mutated.stateCode)) {
+    if (authorizedStates.some((state) => state === mutated.stateCode)) {
       return { ...mutated, runtimeAuthorization: "AUTHORIZED" as const, reviewerAttested: true };
     }
     return mutated;
@@ -81,30 +81,8 @@ function buildAuthorizedV2Fixture(
   assert.equal(validated.ok, true, validated.ok ? "" : JSON.stringify(validated.errors));
   if (!validated.ok) throw new Error("Expected valid authorized V2 test fixture.");
 
-  const provider = createTrustedPublishedTaxAuthorizationProvider({
-    taxYear: 2026,
-    decisions: authorizedStates.map((stateCode) => {
-      const p = packets.find((candidate) => candidate.stateCode === stateCode)!;
-      return {
-        jurisdiction: stateCode as "IN" | "NY" | "PA" | "SC" | "TX",
-        component: "stateIndividualIncomeTax",
-        evidencePacket: { sha256: p.evidencePacketSha256! },
-        acceptanceRecord: null,
-        reviewerAttestation: {
-          required: true,
-          attested: true,
-          reviewerId: "phase2-test-reviewer",
-          reviewedAt: "2026-12-02T12:00:00.000Z",
-        },
-        productionUseAuthorized: true,
-      };
-    }),
-  });
-
-  return {
-    ruleset: toTakeHomePayTaxRuleset(validated.value),
-    provider,
-  };
+  const ruleset = toTakeHomePayTaxRuleset(validated.value);
+  return { ruleset, provider: createSyntheticV2StateAuthorizationProvider(ruleset, authorizedStates) };
 }
 
 describe("FIN-01-TAX-014B — State-Specific Tax Input Framework (Phase 2)", () => {

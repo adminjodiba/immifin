@@ -27,6 +27,7 @@ export type TakeHomeTaxRuleset = {
   readonly year: number;
   readonly id: string;
   readonly version: string;
+  readonly canonicalSha256?: string;
   readonly provenance: CalculationRulesetProvenance;
   readonly federalBracketsByStatus: Record<FilingStatus, readonly ProgressiveBracket[]>;
   readonly standardDeductionByStatus: Record<FilingStatus, MoneyCents>;
