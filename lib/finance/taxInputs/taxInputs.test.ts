@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
-import { FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
+import { TAX_YEAR_2026_EITC_CANDIDATE_RULESET } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
 import {
   createCanonicalTaxRulesetV2,
   evaluateAnnualStateIncomeTaxFromPacket,
@@ -283,7 +283,7 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
       qualifyingDependentCount: 1,
       qualifyingChildCount: 1,
       fullYearResidentConfirmed: true,
-      federalEitcCompletedPhaseoutByStatusCents: FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS,
+      federalRuleset: TAX_YEAR_2026_EITC_CANDIDATE_RULESET,
       stateSpecificInputs: { household: { firstTimeAdditionalDependentChildCount: 0 }, confirmedForTaxYear: 2026 },
     });
     assert.equal(inExplicitZero.calculable, true);
@@ -327,7 +327,7 @@ describe("FIN-01-TAX-014A — State-Specific Tax Input Framework (Phase 1)", () 
       earnerWagesCents: [dollars(100_000), dollars(60_000)],
       qualifyingDependentCount: 0,
       fullYearResidentConfirmed: true,
-      federalEitcCompletedPhaseoutByStatusCents: FEDERAL_EITC_COMPLETED_PHASEOUT_2026_BY_STATUS_CENTS,
+      federalRuleset: TAX_YEAR_2026_EITC_CANDIDATE_RULESET,
       stateSpecificInputs: {
         earners: [
           { paW2Box16CompensationCents: dollars(94_000) },

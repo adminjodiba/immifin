@@ -78,7 +78,7 @@ export const STATE_INPUT_INTEGRATION_DISCREPANCIES: readonly StateInputIntegrati
     blocksRuntimeAuthorization: false,
     resolvedInTaskId: "FIN-01-TAX-015C.2",
     resolutionSummary:
-      "Established authoritative 2026 federal EITC completed-phaseout thresholds ($62,974 non-MFJ / $70,244 MFJ per retained IRS Rev. Proc. 2025-32 § 4.06(1)) in the annual federal ruleset architecture (never duplicated in state packets), implemented the reusable year-agnostic federalEitcDependency.ts evaluator, declared validated FEDERAL_EITC metadata on PA (alongside IN, IA, and MI), preserved Schedule SP safeguards and taxBeforeCreditsCents, and verified exact cross-engine parity while keeping PA runtimeAuthorization = NOT_AUTHORIZED and reviewerAttested = false.",
+      "Established authoritative 2026 federal EITC completed-phaseout thresholds ($62,974 non-MFJ / $70,244 MFJ per retained IRS Rev. Proc. 2025-32 § 4.06(1)) on the uniquely identified inactive 2026.3 candidate ruleset (us-federal-w2-2026-v3-eitc-candidate) while keeping historical 2026.1 and active 2026.2 strictly immutable, implemented the reusable year-agnostic federalEitcDependency.ts evaluator requiring explicitly bound tax-year-compatible ruleset provenance with zero static fallback or detached overrides, declared validated FEDERAL_EITC metadata on PA (alongside IN, IA, and MI), preserved Schedule SP safeguards and taxBeforeCreditsCents, and verified exact cross-engine parity while keeping PA runtimeAuthorization = NOT_AUTHORIZED and reviewerAttested = false.",
   },
   {
     id: "IN-EITC-V2-PARITY-DISCREPANCY-2026",
@@ -98,7 +98,7 @@ export const STATE_INPUT_INTEGRATION_DISCREPANCIES: readonly StateInputIntegrati
     blocksRuntimeAuthorization: false,
     resolvedInTaskId: "FIN-01-TAX-015C.2",
     resolutionSummary:
-      "Added validated FEDERAL_EITC dependency metadata to IN's provisional 2026 packet (with zero duplicated federal thresholds) and aligned both annualStateTaxEvaluator.ts and standardW2EstimationProfile2026.ts on federalEitcDependency.ts and the bound annual federal ruleset.",
+      "Added validated FEDERAL_EITC dependency metadata to IN's provisional 2026 packet (with zero duplicated federal thresholds) and aligned both annualStateTaxEvaluator.ts and standardW2EstimationProfile2026.ts on federalEitcDependency.ts requiring an explicitly bound, tax-year-compatible annual federal ruleset (failing closed on 2026.1/2026.2 and evaluating cleanly under the inactive 2026.3 candidate).",
   },
 ] as const;
 

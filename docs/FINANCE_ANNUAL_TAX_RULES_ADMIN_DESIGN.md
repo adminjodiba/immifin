@@ -107,7 +107,7 @@ Third-party tax sites, calculators, search snippets, or AI summaries may be used
 
 ### 3.2 Annual JSON preparation
 
-Prepare a new packet with a unique canonical ruleset ID/version and a target-year effective period. Do not edit a previously imported/published packet in place.
+Prepare a new packet with a unique canonical ruleset ID/version and a target-year effective period. Do not edit a previously imported/published packet in place. This same immutability requirement extends equally to **embedded application rulesets** (`lib/finance/takeHomePay/rulesets/`) once exposed to users or referenced by any saved scenario (e.g., `2026.1` and `2026.2`): never mutate an exposed or scenario-referenced embedded ruleset's payload or provenance in place — introduce new or revised parameters only on a newly identified inactive candidate version (e.g., `2026.3`) and require explicitly bound, tax-year-compatible ruleset provenance at evaluation time with zero implicit fallback to the latest embedded ruleset.
 
 The packet must conform exactly to `CanonicalTaxRuleset`:
 

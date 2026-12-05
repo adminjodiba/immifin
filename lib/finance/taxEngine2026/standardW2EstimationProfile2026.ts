@@ -22,8 +22,12 @@ export type StandardW2ProfileInput = Readonly<{
   noUnsupportedPreTaxAdjustmentsConfirmed: boolean;
   /** Tri-state dependent-filer status (`undefined` = unknown; never silently assumed to be `false`). */
   taxpayerCanBeClaimedAsDependent?: boolean;
-  /** Optional bound immutable annual federal ruleset (defaults to `getTakeHomePayRuleset(input.taxYear)` when omitted). */
-  federalRuleset?: TakeHomeTaxRuleset;
+  /**
+   * Explicitly bound immutable annual federal ruleset (`TakeHomeTaxRuleset`) matching `input.taxYear`.
+   * Required for states with federal EITC dependencies (PA, IN, IA, MI); never falls back to the
+   * latest active embedded ruleset for EITC evaluation.
+   */
+  federalRuleset?: TakeHomeTaxRuleset | null;
   /** Optional confirmed federal earned income in exact cents (IRC § 32(a)(2)(B) evaluates max(AGI, earned income)). */
   federalEarnedIncomeCents?: MoneyCents | null;
   /** Explicit completeness flag for federal AGI; `false` forces fail-closed on federal credit dependencies. */
@@ -97,16 +101,13 @@ function resolveFederalEitcDependencyForProfile(
   stateCreditName: string,
   belowThresholdReason: string,
 ): Readonly<{ conclusivelyZero: true }> | Readonly<{ conclusivelyZero: false; reason: string }> {
-  const ruleset = profile.federalRuleset ?? getTakeHomePayRuleset(input.taxYear);
-  if (ruleset && ruleset.year !== input.taxYear) {
-    return {
-      conclusivelyZero: false,
-      reason: `${stateCreditName} depends on federal EITC completed phaseout: bound annual federal ruleset tax year (${ruleset.year}) does not match requested tax year (${input.taxYear}).`,
-    };
-  }
+  // Strictly require an explicitly bound, tax-year-compatible immutable federal ruleset.
+  // Never fall back to getTakeHomePayRuleset(input.taxYear) so historical or unbound callers
+  // cannot accidentally inherit candidate or newer-version federal EITC parameters.
   const evaluated = evaluateFederalEitcCompletedPhaseout({
+    taxYear: input.taxYear,
     filingStatus: input.filingStatus,
-    completedPhaseoutByStatusCents: ruleset?.federalEitcCompletedPhaseoutByStatusCents,
+    boundFederalRuleset: profile.federalRuleset,
     federalAgiCents,
     federalEarnedIncomeCents: profile.federalEarnedIncomeCents,
     federalIncomeBasisComplete: profile.federalIncomeBasisComplete,

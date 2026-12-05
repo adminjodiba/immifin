@@ -19,7 +19,7 @@
  */
 
 import { addCents, scaleCents, type MoneyCents } from "@/lib/finance/calculationFoundation";
-import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
+import type { FilingStatus, TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 import {
   validateStateSpecificInputBundle,
   type HouseholdStateSpecificInputKey,
@@ -55,11 +55,12 @@ export type EvaluateAnnualStateIncomeTaxInput = Readonly<{
   /** Explicit household & per-earner state-specific inputs (omitted keys never coerce to 0 or false). */
   stateSpecificInputs?: StateSpecificInputBundle;
   /**
-   * Authoritative federal EITC completed-phaseout thresholds from the bound immutable annual
-   * federal ruleset (`ruleset.federalEitcCompletedPhaseoutByStatusCents`). Required whenever
-   * `packet.federalCreditDependencies` declares `FEDERAL_EITC`; omitted/malformed values fail closed.
+   * Explicitly bound immutable annual federal ruleset (`TakeHomeTaxRuleset`) matching `taxYear`.
+   * Required whenever `packet.federalCreditDependencies` declares `FEDERAL_EITC`; omitted,
+   * tax-year-mismatched, or parameter-absent rulesets (including historical 2026.1 / 2026.2)
+   * fail closed. Detached threshold overrides are intentionally disallowed.
    */
-  federalEitcCompletedPhaseoutByStatusCents?: Readonly<Record<FilingStatus, MoneyCents>> | null;
+  federalRuleset?: TakeHomeTaxRuleset | null;
   /** Optional confirmed federal earned income in exact cents (IRC § 32(a)(2)(B) tests max(AGI, earned income)). */
   federalEarnedIncomeCents?: MoneyCents | null;
   /** Explicit completeness flag for federal AGI; `false` forces fail-closed on federal credit dependencies. */
@@ -1355,8 +1356,9 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
   const federalCreditCheck = evaluateStateFederalCreditDependencies(
     packet.federalCreditDependencies,
     {
+      taxYear: packet.taxYear,
       filingStatus: status,
-      completedPhaseoutByStatusCents: input.federalEitcCompletedPhaseoutByStatusCents,
+      boundFederalRuleset: input.federalRuleset,
       federalAgiCents: input.federalAgiCents,
       federalEarnedIncomeCents: input.federalEarnedIncomeCents,
       federalIncomeBasisComplete: input.federalIncomeBasisComplete,

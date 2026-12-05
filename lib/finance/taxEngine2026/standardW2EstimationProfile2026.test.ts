@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
+import { TAX_YEAR_2026_EITC_CANDIDATE_RULESET } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
 import { estimateStandardW2StateIncomeTax2026, STANDARD_W2_ESTIMATION_PROFILE_2026 } from "./standardW2EstimationProfile2026";
 
 const cents = (value: number) => value as MoneyCents;
 const input = (stateCode: "AZ" | "CA" | "CO" | "GA" | "IA" | "ID" | "IL" | "IN" | "KS" | "KY" | "LA" | "MI" | "MS" | "NC" | "PA", income: number, filingStatus = "single") => ({ taxYear: 2026 as const, filingStatus: filingStatus as "single", geography: { residenceStateCode: stateCode }, earners: [{ id: "one", annualW2WagesCents: cents(income) }], householdStateSpecificFacts: { [`${stateCode}-2026-residency`]: "FULL_YEAR_RESIDENT" } });
-const profile = { qualifyingDependentCount: 0, qualifyingChildCount: 0, noUnsupportedPreTaxAdjustmentsConfirmed: true, taxpayerCanBeClaimedAsDependent: false } as const;
+const profile = { qualifyingDependentCount: 0, qualifyingChildCount: 0, noUnsupportedPreTaxAdjustmentsConfirmed: true, taxpayerCanBeClaimedAsDependent: false, federalRuleset: TAX_YEAR_2026_EITC_CANDIDATE_RULESET } as const;
 
 describe("Standard W-2 Estimation Profile V2.0", () => {
   it("documents a bounded ordinary W-2 profile rather than a tax-return preparation contract", () => {

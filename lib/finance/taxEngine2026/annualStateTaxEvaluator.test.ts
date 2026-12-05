@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { addCents, scaleCents, subtractCents, type MoneyCents } from "@/lib/finance/calculationFoundation";
 import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
+import { TAX_YEAR_2026_EITC_CANDIDATE_RULESET } from "@/lib/finance/takeHomePay/rulesets/taxYear2026";
 import type { FilingStatus } from "@/lib/finance/takeHomePay/types";
 import packet2026Json from "@/lib/finance/taxRules/packets/us-w2-income-payroll-2026.json";
 import { hashCanonicalTaxRuleset } from "@/lib/finance/taxRules/canonical";
@@ -98,7 +99,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
 
   it("matches estimateStandardW2StateIncomeTax2026 to the exact cent across ALL 42 taxing states and 9 no-tax states", () => {
     const noTaxStates = new Set<StateOrDistrictCode>(["AK", "FL", "NV", "NH", "SD", "TN", "TX", "WA", "WY"]);
-    const federalRuleset2026 = getTakeHomePayRuleset(2026)!;
+    const federalRuleset2026 = TAX_YEAR_2026_EITC_CANDIDATE_RULESET;
 
     // 1. All 9 no-income-tax jurisdictions evaluate to $0
     for (const code of noTaxStates) {
@@ -150,6 +151,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
             qualifyingChildCount: sc.children,
             noUnsupportedPreTaxAdjustmentsConfirmed: true,
             taxpayerCanBeClaimedAsDependent: false,
+            federalRuleset: federalRuleset2026,
           },
         );
         assert.ok(legacy.taxBeforeCreditsCents !== null, `Legacy ${state} must produce taxBeforeCreditsCents`);
@@ -173,7 +175,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
           fullYearResidentConfirmed: true,
           federalStandardDeductionCents: federalRuleset2026.standardDeductionByStatus[sc.status],
           ordinaryFederalIncomeTaxCents: fedTax,
-          federalEitcCompletedPhaseoutByStatusCents: federalRuleset2026.federalEitcCompletedPhaseoutByStatusCents,
+          federalRuleset: federalRuleset2026,
         });
 
         const eitcThreshold = federalRuleset2026.federalEitcCompletedPhaseoutByStatusCents![sc.status];
@@ -305,6 +307,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
           qualifyingChildCount: children,
           noUnsupportedPreTaxAdjustmentsConfirmed: true,
           taxpayerCanBeClaimedAsDependent: tc.dependentFiler ?? false,
+          federalRuleset: federalRuleset2026,
         },
       );
       assert.ok(legacy.taxBeforeCreditsCents !== null, `Legacy failed for ${tc.label}`);
@@ -330,7 +333,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
         fullYearResidentConfirmed: true,
         federalStandardDeductionCents: federalRuleset2026.standardDeductionByStatus[tc.status],
         ordinaryFederalIncomeTaxCents: fedTax,
-        federalEitcCompletedPhaseoutByStatusCents: federalRuleset2026.federalEitcCompletedPhaseoutByStatusCents,
+        federalRuleset: federalRuleset2026,
       });
 
       assert.equal(evaluated.calculable, true, `Expected calculable for ${tc.label}`);
@@ -890,8 +893,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       expectedFinalCents: MoneyCents;
     }>;
 
-    const federalRuleset2026 = getTakeHomePayRuleset(2026)!;
-    const eitcThresholds2026 = federalRuleset2026.federalEitcCompletedPhaseoutByStatusCents!;
+    const candidateRuleset2026 = TAX_YEAR_2026_EITC_CANDIDATE_RULESET;
 
     const parityCases: readonly PaParityCase[] = [
       // Table 1 (Single, 6 children -> $63,500 100% threshold >= $62,974 federal EITC ceiling): whole-dollar rounding & exact percentage boundaries
@@ -936,7 +938,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
         qualifyingChildCount: sc.children,
         ...(sc.dependentFiler !== undefined ? { taxpayerCanBeClaimedAsDependent: sc.dependentFiler } : {}),
         fullYearResidentConfirmed: true,
-        federalEitcCompletedPhaseoutByStatusCents: eitcThresholds2026,
+        federalRuleset: candidateRuleset2026,
       });
       const legacy = estimateStandardW2StateIncomeTax2026(
         "PA",
@@ -952,6 +954,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
           qualifyingChildCount: sc.children,
           noUnsupportedPreTaxAdjustmentsConfirmed: true,
           ...(sc.dependentFiler !== undefined ? { taxpayerCanBeClaimedAsDependent: sc.dependentFiler } : {}),
+          federalRuleset: candidateRuleset2026,
         },
       );
 
@@ -1104,7 +1107,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       qualifyingDependentCount: 6,
       qualifyingChildCount: 6,
       fullYearResidentConfirmed: true,
-      federalEitcCompletedPhaseoutByStatusCents: eitcThresholds2026,
+      federalRuleset: candidateRuleset2026,
       stateSpecificInputs: {
         household: { taxpayerCanBeClaimedAsDependent: false },
         earners: [{ paSupportedPreTaxHealthDeductionsCents: cents(0) }],
@@ -1125,7 +1128,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       qualifyingDependentCount: 0,
       qualifyingChildCount: 0,
       fullYearResidentConfirmed: true,
-      federalEitcCompletedPhaseoutByStatusCents: eitcThresholds2026,
+      federalRuleset: candidateRuleset2026,
       stateSpecificInputs: {
         earners: [{ paSupportedPreTaxHealthDeductionsCents: dollars(5_000) }],
         confirmedForTaxYear: 2026,
@@ -1174,7 +1177,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       qualifyingChildCount: 0,
       taxpayerCanBeClaimedAsDependent: false,
       fullYearResidentConfirmed: true,
-      federalEitcCompletedPhaseoutByStatusCents: eitcThresholds2026,
+      federalRuleset: candidateRuleset2026,
     });
     assert.equal(paOtherDepAboveCeiling.calculable, true);
     assert.equal(paOtherDepAboveCeiling.nonrefundableCreditsCents, cents(0));
@@ -1238,6 +1241,23 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       },
     };
     // 10 children capped at 9 -> 100% threshold = $7,000 + 9*$10,000 = $97,000; $97,400 -> 2 steps -> 80% forgiveness
+    const syntheticFederalRuleset2027 = {
+      ...candidateRuleset2026,
+      year: 2027,
+      id: "us-federal-w2-2027-synthetic-candidate",
+      version: "2027.1-synthetic",
+      provenance: {
+        rulesetId: "us-federal-w2-2027-synthetic-candidate",
+        version: "2027.1-synthetic",
+        source: "Synthetic 2027 rollover fixture",
+      },
+      federalEitcCompletedPhaseoutByStatusCents: {
+        single: dollars(65_000),
+        marriedFilingJointly: dollars(72_500),
+        marriedFilingSeparately: dollars(65_000),
+        headOfHousehold: dollars(65_000),
+      },
+    };
     const pa2027Eval = evaluateAnnualStateIncomeTaxFromPacket(syntheticPa2027, {
       taxYear: 2027,
       filingStatus: "single",
@@ -1248,12 +1268,7 @@ describe("FIN-01-ARCH-001 — Complete 51-Jurisdiction Externalized Annual State
       qualifyingChildCount: 10,
       taxpayerCanBeClaimedAsDependent: false,
       fullYearResidentConfirmed: true,
-      federalEitcCompletedPhaseoutByStatusCents: {
-        single: dollars(65_000),
-        marriedFilingJointly: dollars(72_500),
-        marriedFilingSeparately: dollars(65_000),
-        headOfHousehold: dollars(65_000),
-      },
+      federalRuleset: syntheticFederalRuleset2027,
     });
     assert.equal(pa2027Eval.calculable, true);
     assert.equal(pa2027Eval.taxBeforeCreditsCents, cents(299_018));

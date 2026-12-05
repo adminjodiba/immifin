@@ -4,6 +4,7 @@ import type { MoneyCents } from "@/lib/finance/calculationFoundation";
 import { currentFlatRateStateIncomeTaxEvidenceSha256 } from "@/lib/finance/taxEngine2026/flatRateStateIncomeTax2026";
 import { calculateTakeHomePay, calculateTakeHomePayWithTrustedAuthorizationProvider } from "./calculate";
 import { createTrustedPublishedTaxAuthorizationProvider } from "./publishedTrustedTaxAuthorization";
+import { TAX_YEAR_2026_EITC_CANDIDATE_RULESET } from "./rulesets/taxYear2026";
 
 const cents = (value: number) => value as MoneyCents;
 const batch2FixtureProvider = createTrustedPublishedTaxAuthorizationProvider({
@@ -56,10 +57,22 @@ describe("Batch 2 state individual income-tax activation boundary", () => {
     assert.equal(result.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
   });
 
-  it("uses the profile's credit-aware Pennsylvania final liability only behind an isolated trusted fixture and fails closed below federal EITC phaseout", () => {
-    // Single 6ch $63,750 (>= $62,974 federal EITC ceiling; $63,500 Schedule SP 100% threshold -> 90% forgiveness):
+  it("uses the profile's credit-aware Pennsylvania final liability only behind an isolated trusted fixture with an explicitly bound 2026.3 candidate ruleset and fails closed on 2026.2 or below federal EITC phaseout", () => {
+    // Active embedded 2026.2 does not carry federal EITC thresholds and therefore fails closed on PA WPTC
+    const active2026v2Result = calculateTakeHomePayWithTrustedAuthorizationProvider(pennsylvaniaInput, batch2FixtureProvider);
+    assert.equal(active2026v2Result.status, "ok");
+    if (active2026v2Result.status !== "ok") return;
+    assert.equal(active2026v2Result.value.stateIncomeTaxCents, null);
+    assert.equal(active2026v2Result.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
+    assert.match(active2026v2Result.value.taxComponentAvailability.stateIncomeTax.message ?? "", /absent or invalid in bound annual federal ruleset/i);
+
+    // Single 6ch $63,750 under inactive 2026.3 candidate (>= $62,974 federal EITC ceiling; $63,500 Schedule SP 100% threshold -> 90% forgiveness):
     // $63,750 * 3.07% = $1,957.13 (195,713 cents); 90% credit = 176,142 cents; net = 19,571 cents ($195.71)
-    const result = calculateTakeHomePayWithTrustedAuthorizationProvider(pennsylvaniaInput, batch2FixtureProvider);
+    const result = calculateTakeHomePayWithTrustedAuthorizationProvider(
+      pennsylvaniaInput,
+      batch2FixtureProvider,
+      TAX_YEAR_2026_EITC_CANDIDATE_RULESET,
+    );
     assert.equal(result.status, "ok");
     if (result.status !== "ok") return;
     assert.equal(result.value.stateIncomeTaxCents, 19_571);
@@ -72,6 +85,7 @@ describe("Batch 2 state individual income-tax activation boundary", () => {
     const lowIncomeResult = calculateTakeHomePayWithTrustedAuthorizationProvider(
       { ...pennsylvaniaInput, earner1AnnualW2IncomeCents: cents(675_000), qualifyingChildrenUnder17: 0 },
       batch2FixtureProvider,
+      TAX_YEAR_2026_EITC_CANDIDATE_RULESET,
     );
     assert.equal(lowIncomeResult.status, "ok");
     if (lowIncomeResult.status !== "ok") return;

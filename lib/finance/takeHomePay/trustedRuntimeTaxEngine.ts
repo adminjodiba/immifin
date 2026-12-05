@@ -82,8 +82,7 @@ export function evaluateTrustedRuntimeTaxComponents(
         federalStandardDeductionCents: context?.ruleset?.standardDeductionByStatus[input.filingStatus],
         ordinaryFederalIncomeTaxCents: context?.ordinaryFederalIncomeTaxCents,
         stateSpecificInputs: input.stateSpecificInputs,
-        federalEitcCompletedPhaseoutByStatusCents:
-          context?.ruleset?.federalEitcCompletedPhaseoutByStatusCents,
+        federalRuleset: context?.ruleset,
         federalIncomeBasisComplete: hasConfirmedFederalAgi,
       });
       const source = {
