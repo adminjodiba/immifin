@@ -15,6 +15,8 @@
 
 ## Finance Calculator #1 - Runtime Authorization Framework (FIN-01-TAX-018A)
 
+**Founder acceptance complete.** The Founder reported 10/10 localhost acceptance tests passed at `cb5843d`, covering Texas, California, saved scenarios, and existing ruleset behavior. Recorded under `FIN-01-TAX-018B.1`. Independent reviewer approval and DEV ruleset publication remain separate gates.
+
 The V2 state-income runtime gate now requires jurisdiction-specific approval, exact immutable ruleset identity and canonical hash, matching evidence lineage and both packet authorization flags. All 51 jurisdictions remain unauthorized for runtime state income tax. The 18 taxing-state decisions remain pending, 24 taxing states still need decisions, and nine no-income-tax states retain legacy pending decisions. Historical rulesets and inactive candidate `2026.3` are unchanged.
 
 See the [runtime authorization decision](./Architecture/ADR-FIN-01-TAX-018A-STATE-INCOME-TAX-RUNTIME-AUTHORIZATION.md) for the publication and reviewer gates.
