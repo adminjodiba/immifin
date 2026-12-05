@@ -1,0 +1,91 @@
+{
+  "LA": {
+    "assessment": "The bulletin sets the 2026 annual deduction at $12,838 single/MFS and $25,676 joint/HOH. R.S. 47:294 provides the annual index and R.S. 47:32 confirms the 3% individual rate.",
+    "remaining": "Final tax-year 2026 IT-540 and instructions were not found in the LDR 2026 resident forms listing, which lists IT-540ES.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "la-rib-26-019.pdf",
+      "la-rs-47-32.html",
+      "la-rs-47-294.html"
+    ]
+  },
+  "DC": {
+    "assessment": "D.C. Law 26-189 and OTR?s October notice reconcile the 2026 basic deduction to $15,000 single/MFS, $22,500 HOH and $30,000 MFJ. Retained D-40ES remains useful for brackets.",
+    "remaining": "The OTR D-40 index lists its 2026 filing season as tax year 2025. Final tax-year 2026 D-40, EITC, child tax credit and Schedule U evidence remain open.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "dc-law-26-189.html",
+      "dc-otr-oct-2026.html"
+    ]
+  },
+  "OH": {
+    "assessment": "R.C. 5747.02(A)(3) confirms zero through $26,050 and $332 plus 2.75% of the excess for 2026. The code identifies H.B. 96 as its originating legislation.",
+    "remaining": "The separate H.B. 96 bill endpoint returned UNABLE_TO_VERIFY_LEAF_SIGNATURE. The agency top forms list IT 1040 instructions for tax year 2025, and the 2026 What's New page is guidance. Final 2026 IT 1040 and instructions remain open.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "oh-rc-5747-02.html"
+    ]
+  },
+  "AZ": {
+    "assessment": "Reused the 017B bindings for A.R.S. ?? 43-1041 and 43-1073.01, H.B. 4168, Arizona 140ES and the IRS publication.",
+    "remaining": "Only tax-year 2025 resident Form 140 instructions and tax-year 2026 140ES were verified. Final dated 2026 Form 140 instructions remain open.",
+    "evidenceComplete": false,
+    "addedSources": []
+  },
+  "GA": {
+    "assessment": "The Legislative Counsel?s Act 465 summary is official corroboration for amendments to the rate and deduction framework. It is secondary to the enrolled statutory text.",
+    "remaining": "The official HB 463/AP document endpoint was inaccessible through source browsing. The DOR forms page links tax-year 2025 returns. Enacted ?? 48-7-20/27 text and the 2026 Form 500/IT-511 remain open.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "ga-2026-act-465-summary.pdf"
+    ]
+  },
+  "IA": {
+    "assessment": "Iowa Code ? 422.12B confirms a refundable 15% of federal EITC. Retained 2026 IA 1040ES remains estimated-payment evidence.",
+    "remaining": "The DOR expanded IA 1040 instructions identify tax year 2025. Final 2026 IA 1040 instructions and the inactive federal 2026.3 dependency remain open.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "ia-code-422-12b.pdf"
+    ]
+  },
+  "ID": {
+    "assessment": "Idaho Code ? 63-3024 confirms a 5.3% rate and indexed thresholds. The already-retained rate schedule and prior-year baseline remain bound.",
+    "remaining": "The Tax Commission Form 40 listing identifies 2025 as current. Final 2026 Form 40 and annual threshold validation remain open.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "id-code-63-3024.html"
+    ]
+  },
+  "IL": {
+    "assessment": "Reused the existing Illinois 2026 instructions and personal exemption source. The identified Schedule IL-E/EITC PDF is on the official vendor draft page.",
+    "remaining": "Final non-draft 2026 Schedule IL-E/EITC instructions remain open.",
+    "evidenceComplete": false,
+    "addedSources": []
+  },
+  "MS": {
+    "assessment": "H.B. 1 as sent to the Governor sets out 4% above $10,000 for calendar year 2026 under ? 27-7-5. The retained state general information and estimated-payment evidence corroborate the schedule.",
+    "remaining": "Current official ?? 27-7-17 and 27-7-21 text was not verified. The DOR form index lists 80-105 and 80-100 for 2025. Final 2026 resident return and instructions remain open.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "ms-hb1-sent-governor.html"
+    ]
+  },
+  "NC": {
+    "assessment": "N.C.G.S. ? 105-153.5 confirms the standard and child-deduction structure and ? 105-153.7 shows 3.99% after 2025, subject to trigger provisions. Retained DOR rate schedule remains bound.",
+    "remaining": "DOR lists 2026 NC-40 estimated-payment material and tax-year 2025 D-400/D-401. Final 2026 D-400/D-401 remain open.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "nc-gs-105-153-5.html",
+      "nc-gs-105-153-7.html"
+    ]
+  },
+  "PA": {
+    "assessment": "Tax Reform Code ?? 302?304 corroborate the 3.07% rate, classes of income and tax forgiveness. Act 45 of 2025 ?? 1603-W.2 and 1606-W.2 confirm a refundable 10% of federal EITC for the same tax year, applicable after 2024.",
+    "remaining": "The legacy bill-text URL returned HTTP 404. The published Act 45 PDF supplies the enacted text. Dated 2026 PA-40, Schedule SP and WPTC filing materials were not verified. Federal 2026.3 remains inactive.",
+    "evidenceComplete": false,
+    "addedSources": [
+      "pa-tax-reform-code.pdf",
+      "pa-act-45-of-2025.pdf"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryId": "FIN-01-TAX-017B-nationwide-jurisdiction-evidence-registry-v11",
+  "registryId": "FIN-01-TAX-017C-nationwide-jurisdiction-evidence-registry-v12",
   "taxYear": 2026,
   "runtimeCoverageBoundary": "RESEARCH_STATUS_IS_NOT_RUNTIME_TAX_COVERAGE",
   "payrollProgramEvidence": [
@@ -1339,7 +1339,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "2026 Form D-40ES (Rev. 03/2026, p. 11) & DC OTR guidance (D.C. Law 26-189): progressive 4.00%-10.75% brackets (verified in D-40ES p. 11) and decoupled 2026 DC standard deductions ($15,000 Single/MFS, $22,500 HOH, $30,000 MFJ). DC EITC, Child Tax Credit, and Schedule U credits remain unresolved.",
+          "finding": "2026 Form D-40ES (Rev. 03/2026, p. 11) & DC OTR guidance (D.C. Law 26-189): progressive 4.00%-10.75% brackets (verified in D-40ES p. 11) and decoupled 2026 DC standard deductions ($15,000 Single/MFS, $22,500 HOH, $30,000 MFJ). DC EITC, Child Tax Credit, and Schedule U credits remain unresolved. FIN-01-TAX-017C: D.C. Law 26-189 and OTR?s October notice reconcile the 2026 basic deduction to $15,000 single/MFS, $22,500 HOH and $30,000 MFJ. Retained D-40ES remains useful for brackets.",
           "requiredInputFacts": [
             "filing status",
             "annual W-2 wages",
@@ -1360,13 +1360,29 @@
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/dc-individual-forms.html",
               "sha256": "62406386ed04160f9206e06c6e8e5487273580da82e5d934b8ed7b6c98e9e3ea",
               "effectivePeriod": "2026"
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-DC-LAW-26-189",
+              "officialUrl": "https://code.dccouncil.gov/us/dc/council/laws/26-189",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/dc-law-26-189.html",
+              "sha256": "6a60e5d4cc9963f295489040c9e9265893fa10848e90b804af93af7d3de003cb",
+              "effectivePeriod": "2026 basic standard deduction under budget support act"
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-DC-OTR-OCT-2026",
+              "officialUrl": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/dc-otr-oct-2026.html",
+              "sha256": "28c395e633b9f4ee8bc7b3bb4c026284b577d768af5a7d85c642e2cc9e368390",
+              "effectivePeriod": "Tax year 2026 and later periods identified in notice"
             }
           ],
           "unresolved": {
-            "missingFact": "Reconciliation between D-40ES Rev. 03/2026 printed standard deduction ($16,100/$24,150/$32,200) and DC OTR decoupled guidance ($15,000/$22,500/$30,000), DC EITC, Child Tax Credit, Schedule U credits, and external reviewer attestation.",
+            "missingFact": "The OTR D-40 index lists its 2026 filing season as tax year 2025. Final tax-year 2026 D-40, EITC, child tax credit and Schedule U evidence remain open. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "DC-OTR-2026-D40ES",
-              "DC-OTR-INDIVIDUAL-FORMS"
+              "DC-OTR-INDIVIDUAL-FORMS",
+              "FIN-01-TAX-017C-DC-LAW-26-189",
+              "FIN-01-TAX-017C-DC-OTR-OCT-2026"
             ],
             "alternativesAttempted": [
               "Direct official state revenue/legislature/secretary-of-state capture",
@@ -1632,7 +1648,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Standard W-2 Profile V1.0 automatically applies the $15,000/$30,000 standard deduction, $5,000 qualifying-dependent deduction, and 4.99% rate without state-tax-return inputs for full-year resident ordinary W-2 households at federal AGI of $20,000 or more. Below $20,000, Georgia low-income-credit calculation parameters are not retained. Itemization, special exclusions, and residency allocation remain unsupported.",
+          "finding": "Standard W-2 Profile V1.0 automatically applies the $15,000/$30,000 standard deduction, $5,000 qualifying-dependent deduction, and 4.99% rate without state-tax-return inputs for full-year resident ordinary W-2 households at federal AGI of $20,000 or more. Below $20,000, Georgia low-income-credit calculation parameters are not retained. Itemization, special exclusions, and residency allocation remain unsupported. FIN-01-TAX-017C: The Legislative Counsel?s Act 465 summary is official corroboration for amendments to the rate and deduction framework. It is secondary to the enrolled statutory text.",
           "requiredInputFacts": [
             "filing status",
             "full-year resident status",
@@ -1661,15 +1677,23 @@
               "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ga-nfc-2026-withholding.html",
               "sha256": "f2db13a9d10f3fe84d358e9e5a089b964284017f43a0fac726701bd237331226",
               "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-GA-2026-ACT-465-SUMMARY",
+              "officialUrl": "https://www.legis.ga.gov/api/document/docs/default-source/legislative-counsel-document-library/sumdoc2026-edit.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/ga-2026-act-465-summary.pdf",
+              "sha256": "91ff699f809ee9c78e9c0fe1e99a392624b01e0173f4754bf80a8bd3410cdec8",
+              "effectivePeriod": "Act 465 summary, applicable beginning tax year 2026"
             }
           ],
           "unresolved": {
-            "missingFact": "Georgia low-income-credit calculation parameters for federal AGI below $20,000, plus excluded itemization, special exclusions, and residency allocation.",
+            "missingFact": "The official HB 463/AP document endpoint was inaccessible through source browsing. The DOR forms page links tax-year 2025 returns. Enacted sections 48-7-20/27 text and the 2026 Form 500/IT-511 remain open. The low-income credit below $20,000 federal AGI and special exclusions, itemization and residency allocation remain outside the verified profile. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "FIN-01-TAX-007B retained official-source packet",
               "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review",
               "2026 ERSGA HB 463 notice",
-              "2026 NFC Georgia withholding formula"
+              "2026 NFC Georgia withholding formula",
+              "FIN-01-TAX-017C-GA-2026-ACT-465-SUMMARY"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, deduction, exemption, and credit authority"
@@ -1962,7 +1986,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Flat-rate structure requires complete current Idaho annual-return parameters. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "finding": "Flat-rate structure requires complete current Idaho annual-return parameters. Research is retained, but this component remains calculation-unavailable: see documented blocker. FIN-01-TAX-017C: Idaho Code ? 63-3024 confirms a 5.3% rate and indexed thresholds. The already-retained rate schedule and prior-year baseline remain bound.",
           "requiredInputFacts": [
             "ID annual taxable/base income",
             "full-year resident status"
@@ -1981,14 +2005,22 @@
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009D/id-rate-schedule.html",
               "sha256": "29c3b25b42ed21fc1482b3b52f2730d251f67e0d1f52c6e600456b7253ebb8e1",
               "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-ID-CODE-63-3024",
+              "officialUrl": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024/",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/id-code-63-3024.html",
+              "sha256": "451aa1ba8c24446ecd6337fe80e2756a6019669933d8f3f7396fae24d61d2cde",
+              "effectivePeriod": "Codified rate and indexing framework for tax year 2026"
             }
           ],
           "unresolved": {
-            "missingFact": "Byte-hashed Idaho Code 63-3024 and dated 2026 Form 40 instructions establishing the complete annual modification bridge and ordinary credit scope, plus external reviewer attestation. The ID rate-schedule capture (5.3%) and 2025 general-information baseline are now retained and bound (FIN-01-TAX-017B).",
+            "missingFact": "The Tax Commission Form 40 listing identifies 2025 as current. Final 2026 Form 40 and annual threshold validation remain open. The annual modification bridge and ordinary credit scope remain incomplete. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "FIN-01-TAX-007A retained official-source batch artifact",
               "FIN-01-TAX-009D id-rate-schedule.html",
-              "FIN-01-TAX-008B id-general-information-2025.pdf (2025 baseline)"
+              "FIN-01-TAX-008B id-general-information-2025.pdf (2025 baseline)",
+              "FIN-01-TAX-017C-ID-CODE-63-3024"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, and local-tax authority"
@@ -2424,7 +2456,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "The profile can use canonical federal taxable income but final Iowa liability remains unavailable: retained evidence does not establish all ordinary credit eligibility inputs, including age/blind and federal-credit-dependent paths, and those taxes are not silently zeroed.",
+          "finding": "The profile can use canonical federal taxable income but final Iowa liability remains unavailable: retained evidence does not establish all ordinary credit eligibility inputs, including age/blind and federal-credit-dependent paths, and those taxes are not silently zeroed. FIN-01-TAX-017C: Iowa Code ? 422.12B confirms a refundable 15% of federal EITC. Retained 2026 IA 1040ES remains estimated-payment evidence.",
           "requiredInputFacts": [
             "filing status",
             "full-year resident status",
@@ -2453,13 +2485,21 @@
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-009D/ia-2026-rate.html",
               "sha256": "447082a87ee83d13850d5b4c7a803f3edaf032bfb5d6834a0d22743cbc63ca5d",
               "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-IA-CODE-422-12B",
+              "officialUrl": "https://www.legis.iowa.gov/docs/code/2026/422.12B.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/ia-code-422-12b.pdf",
+              "sha256": "14f4b8e8a788390a6c0f00de726b0df0751b8ee91201b12f4e1919c6846bd28f",
+              "effectivePeriod": "Iowa Code 2026, 15% for tax years beginning on or after Jan. 1, 2014"
             }
           ],
           "unresolved": {
-            "missingFact": "The profile can use canonical federal taxable income but final Iowa liability remains unavailable: retained evidence does not establish all ordinary credit eligibility inputs, including age/blind and federal-credit-dependent paths, and those taxes are not silently zeroed.",
+            "missingFact": "The DOR expanded IA 1040 instructions identify tax year 2025. Final 2026 IA 1040 instructions and the inactive federal 2026.3 dependency remain open. Ordinary credits and eligibility inputs, including age and blindness, remain incomplete. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "FIN-01-TAX-007B retained official-source packet",
-              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review"
+              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review",
+              "FIN-01-TAX-017C-IA-CODE-422-12B"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, deduction, exemption, and credit authority"
@@ -2919,7 +2959,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Rate model is retained at 3%, but a complete 2026 ordinary-resident taxable-income bridge and confirmed indexed deduction parameters are not retained; final Standard W-2 liability remains unavailable.",
+          "finding": "Rate model is retained at 3%, but a complete 2026 ordinary-resident taxable-income bridge and confirmed indexed deduction parameters are not retained; final Standard W-2 liability remains unavailable. FIN-01-TAX-017C: The bulletin sets the 2026 annual deduction at $12,838 single/MFS and $25,676 joint/HOH. R.S. 47:294 provides the annual index and R.S. 47:32 confirms the 3% individual rate.",
           "requiredInputFacts": [
             "filing status",
             "full-year resident status",
@@ -2941,13 +2981,37 @@
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/la-2026-individual-forms.html",
               "sha256": "9ca7f633d1b224644e7c3f15ad22cae1af03760fd2a19c9c3bcd0b5b84bcac58",
               "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-LA-RIB-26-019",
+              "officialUrl": "https://dam.ldr.la.gov/lawspolicies/RIB%2026-019.pdf",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/la-rib-26-019.pdf",
+              "sha256": "f22663cde2ebdf56eed6688779d25583e1c8fb86feaa773c8454b8735dd71067",
+              "effectivePeriod": "Tax year 2026"
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-LA-RS-47-32",
+              "officialUrl": "https://legis.la.gov/Legis/LawPrint.aspx?d=101946",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/la-rs-47-32.html",
+              "sha256": "6eaebdb8b21f537d42307aa79b75a9a2f2b4943125c22a89cbb144bfa04b7c5a",
+              "effectivePeriod": "Effective Dec. 4, 2024, applicable in tax year 2026"
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-LA-RS-47-294",
+              "officialUrl": "https://www.legis.la.gov/legis/Law.aspx?d=101761",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/la-rs-47-294.html",
+              "sha256": "835ecd49f9165c20d299f3d92cad630a0d703888c6fd9c820806b2fa7c2089e2",
+              "effectivePeriod": "Annual inflation adjustment begins Jan. 1, 2026"
             }
           ],
           "unresolved": {
-            "missingFact": "Rate model is retained at 3%, but a complete 2026 ordinary-resident taxable-income bridge and confirmed indexed deduction parameters are not retained; final Standard W-2 liability remains unavailable.",
+            "missingFact": "Final tax-year 2026 IT-540 and instructions were not found in the LDR 2026 resident forms listing, which lists IT-540ES. The ordinary-resident taxable-income bridge and final Standard W-2 liability remain incomplete. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "FIN-01-TAX-007B retained official-source packet",
-              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review"
+              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review",
+              "FIN-01-TAX-017C-LA-RIB-26-019",
+              "FIN-01-TAX-017C-LA-RS-47-32",
+              "FIN-01-TAX-017C-LA-RS-47-294"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, deduction, exemption, and credit authority"
@@ -3920,7 +3984,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Standard W-2 Profile V1.0 automatically applies retained standard deduction, personal exemption, dependent exemption, and the separate $10,000 zero-rate band for single/MFS/HOH ordinary W-2 residents at the retained 2026 4.0% excess rate. MFJ remains unavailable because Mississippi permits taxpayer-selected allocation of joint deductions between spouses.",
+          "finding": "Standard W-2 Profile V1.0 automatically applies retained standard deduction, personal exemption, dependent exemption, and the separate $10,000 zero-rate band for single/MFS/HOH ordinary W-2 residents at the retained 2026 4.0% excess rate. MFJ remains unavailable because Mississippi permits taxpayer-selected allocation of joint deductions between spouses. FIN-01-TAX-017C: H.B. 1 as sent to the Governor sets out 4% above $10,000 for calendar year 2026 under ? 27-7-5. The retained state general information and estimated-payment evidence corroborate the schedule.",
           "requiredInputFacts": [
             "filing status",
             "full-year resident status",
@@ -3949,15 +4013,23 @@
               "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/ms-individual-income-tax-faq.html",
               "sha256": "e10a7035a6d516b64c1150ec42a6072341938c9627f176d4c33737ed844b8c27",
               "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-MS-HB1-SENT-GOVERNOR",
+              "officialUrl": "https://billstatus.ls.state.ms.us/documents/2025/html/HB/0001-0099/HB0001SG.htm",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/ms-hb1-sent-governor.html",
+              "sha256": "061dc0bb0aba11436c6004ea67026d6a7b4d40a9898a0c5f7fdbeb17db88cf84",
+              "effectivePeriod": "2025 bill as sent to governor, calendar-year 2026 schedule in ? 1"
             }
           ],
           "unresolved": {
-            "missingFact": "Taxpayer-selected Mississippi MFJ deduction allocation between spouses.",
+            "missingFact": "Current official sections 27-7-17 and 27-7-21 text was not verified. The DOR form index lists 80-105 and 80-100 for 2025. Final 2026 resident return and instructions remain open. Taxpayer-selected Mississippi MFJ deduction allocation between spouses remains unsupported. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "FIN-01-TAX-007B retained official-source packet",
               "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review",
               "2026 Mississippi Form 89-700 withholding instructions",
-              "Mississippi individual income-tax FAQ retained as stale/conflicting 4.4% guidance"
+              "Mississippi individual income-tax FAQ retained as stale/conflicting 4.4% guidance",
+              "FIN-01-TAX-017C-MS-HB1-SENT-GOVERNOR"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, deduction, exemption, and credit authority"
@@ -5368,7 +5440,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Standard W-2 Profile V1.0 automatically applies the standard deduction, statutory child deduction by filing status/federal AGI/qualifying-child count, and 3.99% rate for ordinary full-year-resident W-2 households. Itemization, exceptional additions/subtractions, credits outside the profile, and residency allocation remain unsupported.",
+          "finding": "Standard W-2 Profile V1.0 automatically applies the standard deduction, statutory child deduction by filing status/federal AGI/qualifying-child count, and 3.99% rate for ordinary full-year-resident W-2 households. Itemization, exceptional additions/subtractions, credits outside the profile, and residency allocation remain unsupported. FIN-01-TAX-017C: N.C.G.S. ? 105-153.5 confirms the standard and child-deduction structure and ? 105-153.7 shows 3.99% after 2025, subject to trigger provisions. Retained DOR rate schedule remains bound.",
           "requiredInputFacts": [
             "filing status",
             "full-year resident status",
@@ -5383,13 +5455,29 @@
               "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/nc-tax-rate-schedules.html",
               "sha256": "9f3c92bcf5a002dcd48edb386900b8e99335ee705d399ffba45373207e7d34d2",
               "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-NC-GS-105-153-5",
+              "officialUrl": "https://www.ncleg.gov/enactedlegislation/statutes/html/bysection/chapter_105/gs_105-153.5.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/nc-gs-105-153-5.html",
+              "sha256": "f1a24c9f7aa3af6225491b88f08e75d10a471c74642bee63d2966f79ffbbf44f",
+              "effectivePeriod": "Apply the provisions effective for tax year 2026"
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-NC-GS-105-153-7",
+              "officialUrl": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-153.7.html",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/nc-gs-105-153-7.html",
+              "sha256": "32b3852efdedb19b585193c53e5f3c4fe5941301ca9d49f3c75977437d52ecfe",
+              "effectivePeriod": "3.99% statutory schedule after 2025, subject to trigger provisions"
             }
           ],
           "unresolved": {
-            "missingFact": "Standard W-2 Profile V1.0 automatically applies the standard deduction, statutory child deduction by filing status/federal AGI/qualifying-child count, and 3.99% rate for ordinary full-year-resident W-2 households. Itemization, exceptional additions/subtractions, credits outside the profile, and residency allocation remain unsupported.",
+            "missingFact": "DOR lists 2026 NC-40 estimated-payment material and tax-year 2025 D-400/D-401. Final 2026 D-400/D-401 remain open. Itemization, exceptional adjustments, out-of-profile credits and residency allocation remain unsupported. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "FIN-01-TAX-007B retained official-source packet",
-              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review"
+              "FIN-01-TAX-007C Standard W-2 Estimation Profile V1.0 review",
+              "FIN-01-TAX-017C-NC-GS-105-153-5",
+              "FIN-01-TAX-017C-NC-GS-105-153-7"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, deduction, exemption, and credit authority"
@@ -5682,7 +5770,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "0% through $26,050, then $332 plus 2.75% of excess; municipal and school-district systems apply. Research is retained, but this component remains calculation-unavailable: see documented blocker.",
+          "finding": "0% through $26,050, then $332 plus 2.75% of excess; municipal and school-district systems apply. Research is retained, but this component remains calculation-unavailable: see documented blocker. FIN-01-TAX-017C: R.C. 5747.02(A)(3) confirms zero through $26,050 and $332 plus 2.75% of the excess for 2026. The code identifies H.B. 96 as its originating legislation.",
           "requiredInputFacts": [
             "OH annual taxable/base income",
             "full-year resident status"
@@ -5701,14 +5789,22 @@
               "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-014/oh-whats-new.html",
               "sha256": "c98da1ec42a0074cde2e3eedc2ffe5c3876b6c27d5dd9d4b78aa7cd8f5157253",
               "effectivePeriod": "Tax year 2026 research source retained and bound by FIN-01-TAX-017B; reviewer verification pending."
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-OH-RC-5747-02",
+              "officialUrl": "https://codes.ohio.gov/ohio-revised-code/section-5747.02/9-30-2025",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/oh-rc-5747-02.html",
+              "sha256": "36700182663f28bc5797ac4ff2db7b15d203b18f826e81be5f970f7d987b208f",
+              "effectivePeriod": "Sept. 30, 2025 version, division (A)(3) applies from tax year 2026"
             }
           ],
           "unresolved": {
-            "missingFact": "Byte-hashed Ohio H.B. 96 / R.C. 5747.02 statutory text, dated 2026 Form IT 1040 instructions (taxable-income bridge and MAGI-tiered personal exemptions), plus external reviewer attestation. The Ohio Department of Taxation annual-rate and What's New captures are now retained and bound (FIN-01-TAX-017B).",
+            "missingFact": "The separate H.B. 96 bill endpoint returned UNABLE_TO_VERIFY_LEAF_SIGNATURE. The agency top forms list IT 1040 instructions for tax year 2025, and the 2026 What's New page is guidance. Final 2026 IT 1040 and instructions remain open. The annual taxable-income bridge and MAGI-tiered personal exemptions still require validation. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "FIN-01-TAX-007A retained official-source batch artifact",
               "FIN-01-TAX-014 oh-annual-tax-rates.html",
-              "FIN-01-TAX-014 oh-whats-new.html"
+              "FIN-01-TAX-014 oh-whats-new.html",
+              "FIN-01-TAX-017C-OH-RC-5747-02"
             ],
             "alternativesAttempted": [
               "Official annual-return, rate, and local-tax authority"
@@ -6177,7 +6273,7 @@
         {
           "component": "stateIndividualIncomeTax",
           "coverage": "RESEARCHED_PENDING_REVIEW",
-          "finding": "Standard W-2 Profile V1.0 derives Pennsylvania taxable compensation for ordinary full-year-resident W-2 salary scenarios from annual gross compensation, preserves traditional retirement deferrals, and subtracts only explicit supported pre-tax health/benefit deductions. An actual PA W-2 Box 16 amount remains an optional authoritative override and is mutually exclusive with a derived health/benefit reduction for the same earner. Schedule SP uses the official annually rounded whole-dollar eligibility-income table under the profile?s no-other-income assumption. Local EIT/LST remains unresolved separately.",
+          "finding": "Standard W-2 Profile V1.0 derives Pennsylvania taxable compensation for ordinary full-year-resident W-2 salary scenarios from annual gross compensation, preserves traditional retirement deferrals, and subtracts only explicit supported pre-tax health/benefit deductions. An actual PA W-2 Box 16 amount remains an optional authoritative override and is mutually exclusive with a derived health/benefit reduction for the same earner. Schedule SP uses the official annually rounded whole-dollar eligibility-income table under the profile?s no-other-income assumption. Local EIT/LST remains unresolved separately. FIN-01-TAX-017C: Tax Reform Code ?? 302?304 corroborate the 3.07% rate, classes of income and tax forgiveness. Act 45 of 2025 ?? 1603-W.2 and 1606-W.2 confirm a refundable 10% of federal EITC for the same tax year, applicable after 2024.",
           "requiredInputFacts": [
             "filing status",
             "full-year resident status",
@@ -6216,13 +6312,29 @@
               "retainedPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/sources/pa-rev-581-official.pdf",
               "sha256": "d4ec277d1c68c6192316c001845a16f1d69e9c0cab88a0a306b2cab3117978ac",
               "effectivePeriod": "Official Pennsylvania personal income tax rate notice retained for the 2026 annual-estimate research packet."
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-PA-TAX-REFORM-CODE",
+              "officialUrl": "https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1971/0/0002..PDF",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/pa-tax-reform-code.pdf",
+              "sha256": "ca429677dc5e4ae38c487d658a2c45ce37bd684506eb018067fbcd68972f80b5",
+              "effectivePeriod": "Sections 302?304, resident W-2 income and tax forgiveness for tax year 2026"
+            },
+            {
+              "sourceId": "FIN-01-TAX-017C-PA-ACT-45-OF-2025",
+              "officialUrl": "https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?ActNum=0045.&SessInd=0&SessYr=2025&txtType=PDF",
+              "retainedPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/source-captures/FIN-01-TAX-017C/pa-act-45-of-2025.pdf",
+              "sha256": "0686f9e1ff25c40c45034f5b3a4819abffdc94974ab51570d419c8a50fd9d27e",
+              "effectivePeriod": "Article XVI-W.2 applies to taxable years beginning after Dec. 31, 2024"
             }
           ],
           "unresolved": {
-            "missingFact": "PA Schedule SP remains unavailable for married filing separately, a taxpayer potentially claimed by another taxpayer, or any scenario with other eligibility income. Pennsylvania compensation also remains unavailable when a supplied Box 16 override is paired with a derived health/benefit deduction or a supplied material compensation fact is invalid. Local earned-income tax/local services tax coverage remains separate.",
+            "missingFact": "The legacy bill-text URL returned HTTP 404. The published Act 45 PDF supplies the enacted text. Dated 2026 PA-40, Schedule SP and WPTC filing materials were not verified. Federal 2026.3 remains inactive. Schedule SP exclusions for separate filing, potential dependent filers and other eligibility income remain. Box 16 overrides combined with derived health or benefit deductions and invalid compensation facts remain unsupported. Local taxes remain separate. Independent review and authorization gates remain open.",
             "sourcesExamined": [
               "FIN-01-TAX-007C retained official-source packet",
-              "FIN-01-TAX-007E PA Department of Revenue Tax Forgiveness, REV-631, compensation guide, and rate packet"
+              "FIN-01-TAX-007E PA Department of Revenue Tax Forgiveness, REV-631, compensation guide, and rate packet",
+              "FIN-01-TAX-017C-PA-TAX-REFORM-CODE",
+              "FIN-01-TAX-017C-PA-ACT-45-OF-2025"
             ],
             "alternativesAttempted": [
               "Parameter-level official tax-forgiveness table",

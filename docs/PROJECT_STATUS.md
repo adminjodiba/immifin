@@ -13,6 +13,13 @@
 
 ---
 
+## Finance Calculator #1 - Accessible Official Tax Evidence (FIN-01-TAX-017C)
+
+Registry v12 binds 14 official sources across nine jurisdictions and records checkpoints for all 11 targets. Independent-review readiness remains **19 / 51**, with **32 / 51** incomplete. All 11 targets still lack verified final 2026 annual return material. V2 packet lineage has zero discrepancies and reviewer attestations and runtime authorizations remain at zero.
+
+See the [017C closure report](./FIN-01-TAX-017C-ACCESSIBLE-OFFICIAL-TAX-EVIDENCE-CLOSURE.md) and [calculation findings](./FIN-01-TAX-017C-CALCULATION-FINDINGS.md). Next task is FIN-01-TAX-017D for the separate access-blocked sources, followed by FIN-01-TAX-017E as final forms become available.
+
+---
 ## Finance Calculator #1 — Tax Evidence Status (FIN-01-TAX-017B)
 
 **Branch:** `feature/finance-calculator-1-tax-engine-2026` (local only; not pushed or deployed). Calculator #1 UI is frozen except for release-blocking defects.
@@ -27,7 +34,7 @@
 | Reviewer attestations / runtime-authorized state income tax | 0 / 51 / 0 / 51 |
 | Runtime `stateIncomeTaxDecisions[]` lookup | Specified, **not implemented** (see 017B report §8) |
 
-Details: [FIN-01-TAX-017B report](./FIN-01-TAX-017B-EVIDENCE-REGISTRY-AND-PACKET-LINEAGE-RECONCILIATION.md) and [017A audit](./FIN-01-TAX-017A-NATIONWIDE-TAX-EVIDENCE-READINESS-AUDIT.md) (Addendum A). Next recommended task: `FIN-01-TAX-017C` (non-blocked statutory/form captures).
+Details: [FIN-01-TAX-017B report](./FIN-01-TAX-017B-EVIDENCE-REGISTRY-AND-PACKET-LINEAGE-RECONCILIATION.md) and [017A audit](./FIN-01-TAX-017A-NATIONWIDE-TAX-EVIDENCE-READINESS-AUDIT.md) (Addendum A). The follow-up evidence pass is recorded above.
 
 ---
 ## Overall status
