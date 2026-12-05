@@ -127,6 +127,10 @@ describe("Take-Home Pay comparison capability and responsive contracts", () => {
     assert.equal(calculator.includes('className="finance-fidelity-error" role="status"'), false);
     assert.ok(styles.includes(".finance-fidelity-partial-tax{"));
     assert.ok(styles.includes("color:#b42336"));
+    assert.ok(calculator.includes('className="finance-fidelity-tax-row--explained"'));
+    assert.ok(calculator.includes('<dd className="finance-fidelity-tax-note">{item.explanation}</dd>'));
+    assert.ok(styles.includes(".finance-fidelity-tax>dl>div{display:grid;grid-template-columns:minmax(0,1fr) auto"));
+    assert.ok(styles.includes(".finance-fidelity-tax>dl>div>dd.finance-fidelity-tax-note{grid-column:1 / -1"));
   });
 
   it("shows provisional savings for Free, Pro, and Power from known taxes and entered expenses without mutating blank inputs", async () => {

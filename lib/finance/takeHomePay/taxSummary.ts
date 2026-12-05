@@ -156,6 +156,39 @@ function componentLabelFor(
   }
 }
 
+function simplifyComponentExplanation(
+  id: StateLocalTaxComponentId,
+  availability: TaxDataAvailability,
+  annualCents: MoneyCents | null,
+  rawMessage: string | null,
+): string {
+  const MAX_CONCISE_LENGTH = 95;
+  if (availability === "NOT_APPLICABLE") {
+    if (rawMessage && rawMessage.length <= MAX_CONCISE_LENGTH) return rawMessage;
+    return defaultComponentExplanation(id, "NOT_APPLICABLE", ZERO);
+  }
+  if (availability === "UNAVAILABLE" || annualCents === null) {
+    if (rawMessage) {
+      if (/DE 4|California PIT/i.test(rawMessage)) {
+        return "California PIT requires DE 4 withholding details; excluded from totals.";
+      }
+      if (/not currently authorized|authorized,\s*fact-complete rule/i.test(rawMessage)) {
+        return "Not yet supported for this state; excluded from totals (not assumed $0).";
+      }
+      if (/selected location|local income-tax|local employee payroll-tax/i.test(rawMessage)) {
+        return "Not yet supported for local jurisdictions; excluded from totals.";
+      }
+      if (/tax year/i.test(rawMessage)) {
+        return "Not available for this tax year; excluded from totals.";
+      }
+      if (rawMessage.length <= MAX_CONCISE_LENGTH) return rawMessage;
+    }
+    return "Not supported for this scenario; excluded from totals.";
+  }
+  if (rawMessage && rawMessage.length <= MAX_CONCISE_LENGTH) return rawMessage;
+  return defaultComponentExplanation(id, availability, annualCents);
+}
+
 function buildComponentPresentation(
   id: StateLocalTaxComponentId,
   availabilityInfo: TaxComponentAvailability,
@@ -178,7 +211,7 @@ function buildComponentPresentation(
       formattedValue: "Not applicable",
       isDeduction: false,
       isKnown: true,
-      explanation: trimmedMessage ?? defaultComponentExplanation(id, availability, ZERO),
+      explanation: simplifyComponentExplanation(id, availability, ZERO, trimmedMessage),
     };
   }
 
@@ -195,7 +228,7 @@ function buildComponentPresentation(
       formattedValue: "Unavailable",
       isDeduction: false,
       isKnown: false,
-      explanation: trimmedMessage ?? defaultComponentExplanation(id, "UNAVAILABLE", null),
+      explanation: simplifyComponentExplanation(id, "UNAVAILABLE", null, trimmedMessage),
     };
   }
 
@@ -211,7 +244,7 @@ function buildComponentPresentation(
     formattedValue: isVerifiedZero ? "Verified zero ($0.00)" : formatDeductionCents(displayCents),
     isDeduction: displayCents > 0,
     isKnown: true,
-    explanation: trimmedMessage ?? defaultComponentExplanation(id, availability, annualCents),
+    explanation: simplifyComponentExplanation(id, availability, annualCents, trimmedMessage),
   };
 }
 
@@ -304,7 +337,7 @@ export function buildStateLocalTaxPresentation(
       hasUnavailableComponents: true,
       knownComponentCount: 0,
       unavailableComponentCount,
-      badgeLabel: `Unavailable · ${unavailableComponentCount} excluded`,
+      badgeLabel: `${unavailableComponentCount} ${unavailableComponentCount === 1 ? "component" : "components"} excluded`,
       popoverTitle: "State & local taxes unavailable",
       popoverSummary:
         "None of the four modeled state or local tax components are authorized for this scenario yet. Unavailable taxes are never treated as zero and are excluded from known-tax totals.",

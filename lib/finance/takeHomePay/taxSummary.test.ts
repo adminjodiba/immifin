@@ -269,7 +269,8 @@ describe("FIN-01-TAX-016B — Reusable State & Local Tax Presentation & Comparis
     assert.equal(allUnavailable.primaryDisplay, "Unavailable");
     assert.equal(allUnavailable.isDeduction, false);
     assert.equal(allUnavailable.hasUnavailableComponents, true);
-    assert.equal(allUnavailable.badgeLabel, "Unavailable · 4 excluded");
+    assert.equal(allUnavailable.badgeLabel, "4 components excluded");
+    assert.equal(allUnavailable.badgeLabel?.includes("Unavailable"), false);
     assert.equal(allUnavailable.includedComponents.length, 0);
     assert.equal(allUnavailable.unavailableComponents.length, 4);
   });
@@ -294,22 +295,48 @@ describe("FIN-01-TAX-016B — Reusable State & Local Tax Presentation & Comparis
     const txPres = buildStateLocalTaxPresentation(tx, "yearly", "TX");
     assert.equal(txPres.status, "ALL_UNAVAILABLE");
     assert.equal(txPres.primaryDisplay, "Unavailable");
+    assert.equal(txPres.badgeLabel, "4 components excluded");
     assert.equal(txPres.annualKnownSubtotalCents, null);
+    assert.equal(
+      txPres.components[0].explanation,
+      "Not yet supported for this state; excluded from totals (not assumed $0).",
+    );
+    assert.equal(
+      txPres.components[2].explanation,
+      "Not yet supported for local jurisdictions; excluded from totals.",
+    );
 
     const caPresYearly = buildStateLocalTaxPresentation(ca, "yearly", "CA");
     assert.equal(caPresYearly.status, "PARTIAL_CALCULATED");
     assert.equal(caPresYearly.primaryDisplay, "- $1,300.00");
     assert.equal(caPresYearly.badgeLabel, "Partial · 1 of 4 known");
+    assert.equal(
+      caPresYearly.components[0].explanation,
+      "California PIT requires DE 4 withholding details; excluded from totals.",
+    );
+    assert.equal(
+      caPresYearly.components[1].explanation,
+      "California SDI/PFL is included at the verified 2026 employee rate.",
+    );
     const caPresMonthly = buildStateLocalTaxPresentation(ca, "monthly", "CA");
     assert.equal(caPresMonthly.primaryDisplay, "- $108.33");
 
     const paPres = buildStateLocalTaxPresentation(pa, "yearly", "PA");
     assert.equal(paPres.status, "ALL_UNAVAILABLE");
     assert.equal(paPres.primaryDisplay, "Unavailable");
+    assert.equal(paPres.badgeLabel, "4 components excluded");
 
     const inPres = buildStateLocalTaxPresentation(indiana, "yearly", "IN");
     assert.equal(inPres.status, "ALL_UNAVAILABLE");
     assert.equal(inPres.primaryDisplay, "Unavailable");
+    assert.equal(inPres.badgeLabel, "4 components excluded");
+
+    // All customer-facing component explanations remain concise (<= 95 chars)
+    for (const pres of [txPres, caPresYearly, paPres, inPres]) {
+      for (const item of pres.components) {
+        assert.ok(item.explanation.length > 0 && item.explanation.length <= 95, item.explanation);
+      }
+    }
   });
 
   it("suppresses financial winner indicators and superiority rankings whenever any compared scenario has incomplete coverage", () => {
