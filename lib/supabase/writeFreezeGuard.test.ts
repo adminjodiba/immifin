@@ -101,6 +101,7 @@ describe("applyWriteFreezeGuard", () => {
     assert.throws(() => guarded.rpc("claim_stripe_webhook_event"), WriteFrozenError);
     assert.throws(() => guarded.rpc("import_finance_tax_ruleset"), WriteFrozenError);
     assert.throws(() => guarded.rpc("record_finance_tax_ruleset_source_verification"), WriteFrozenError);
+    assert.throws(() => guarded.rpc("append_finance_jurisdiction_review"), WriteFrozenError);
     assert.throws(() => guarded.rpc("publish_finance_tax_ruleset"), WriteFrozenError);
     guarded.rpc("sanitize_stripe_webhook_error_message");
 

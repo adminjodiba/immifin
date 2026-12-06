@@ -13,6 +13,12 @@
 
 ---
 
+## Finance Calculator #1 - Jurisdiction Reviewer Intake (FIN-01-TAX-018B.2B)
+
+Implemented restricted server-side intake and history retrieval, with forward-only migration `032` authored and unapplied. Approval intake is blocked at both the service and database RPC until independent reviewer identity and proof verification are approved. Existing evidence bindings, publication, runtime authorization and inactive candidate `2026.3` remain unchanged. The database regression fixture requires a separately authorized disposable test database with the migration applied.
+
+---
+
 ## Finance Calculator #1 - Runtime Authorization Framework (FIN-01-TAX-018A)
 
 **Founder acceptance complete.** The Founder reported 10/10 localhost acceptance tests passed at `cb5843d`, covering Texas, California, saved scenarios, and existing ruleset behavior. Recorded under `FIN-01-TAX-018B.1`. Independent reviewer approval and DEV ruleset publication remain separate gates.

@@ -15,6 +15,7 @@ export const MUTATING_SUPABASE_RPCS = [
   "fail_stripe_webhook_event",
   "import_finance_tax_ruleset",
   "record_finance_tax_ruleset_source_verification",
+  "append_finance_jurisdiction_review",
   "publish_finance_tax_ruleset",
   "create_calculator_saved_scenario",
   "replace_calculator_saved_scenario",
