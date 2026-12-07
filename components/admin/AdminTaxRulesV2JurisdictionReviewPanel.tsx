@@ -52,6 +52,7 @@ export type AdminTaxRulesV2JurisdictionReviewPanelProps = Readonly<{
   previewMode?: Readonly<{
     readiness: AdminV2JurisdictionReadinessReport;
     historyByJurisdiction: Readonly<Record<string, readonly GovernedReviewEventRecord[]>>;
+    resetToken?: number;
     onSimulatedIntake?: (input: {
       jurisdiction: string;
       decision: IntakeDecision;
@@ -155,9 +156,14 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
     }
   }, [detail.id, detail.schemaVersion, previewMode]);
 
+  const isPreviewMode = Boolean(previewMode);
+  const previewResetToken = previewMode?.resetToken;
+
   useEffect(() => {
-    if (previewMode) {
+    if (isPreviewMode) {
       setLoadState("ready");
+      setActionNotice(null);
+      setActiveIntake(null);
       return;
     }
     setExpandedJurisdiction(null);
@@ -165,7 +171,7 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
     setActiveIntake(null);
     setActionNotice(null);
     void fetchReadiness();
-  }, [detail.id, currentVerification?.id, currentVerification?.verificationStatus, fetchReadiness, previewMode]);
+  }, [detail.id, currentVerification?.id, currentVerification?.verificationStatus, fetchReadiness, isPreviewMode, previewResetToken]);
 
   useEffect(() => {
     onReadinessChange?.(readiness);
@@ -191,7 +197,7 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
               [jurisdiction]: {
                 state: "unavailable",
                 items: [],
-                message: "Migrations 032/033 are not applied. Append-only history is unavailable.",
+                message: "Decision history unavailable — jurisdiction review database migrations are not applied.",
               },
             }));
             return;
@@ -548,11 +554,18 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
                   filteredJurisdictions.map((row) => {
                     const isExpanded = expandedJurisdiction === row.jurisdiction;
                     const historyState = previewMode
-                      ? {
-                          state: "ready" as const,
-                          items: previewMode.historyByJurisdiction[row.jurisdiction] ?? [],
-                          message: undefined,
-                        }
+                      ? readiness.contractStatus === "migrations_unavailable"
+                        ? {
+                            state: "unavailable" as const,
+                            items: [] as readonly GovernedReviewEventRecord[],
+                            message:
+                              "Decision history unavailable — jurisdiction review database migrations are not applied.",
+                          }
+                        : {
+                            state: "ready" as const,
+                            items: previewMode.historyByJurisdiction[row.jurisdiction] ?? [],
+                            message: undefined,
+                          }
                       : historyByJurisdiction[row.jurisdiction];
 
                     return (
@@ -592,6 +605,10 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
                             ) : row.reviewerProvenance ? (
                               <span className="text-[11px] text-slate-500">
                                 Recorded by {row.reviewerProvenance.recordedByClerkUserId}
+                              </span>
+                            ) : readiness.contractStatus === "migrations_unavailable" ? (
+                              <span className="text-[11px] text-amber-800">
+                                Unavailable (migrations not applied)
                               </span>
                             ) : (
                               <span className="text-slate-400">None</span>
@@ -801,6 +818,13 @@ function JurisdictionExpandedDetails({
                 <dd className="text-slate-800">{row.reviewerProvenance.reason}</dd>
               </div>
             </dl>
+          ) : contractStatus === "migrations_unavailable" ? (
+            <p
+              className="mt-2 text-xs text-amber-800"
+              data-testid="v2-provenance-migrations-unavailable"
+            >
+              Reviewer provenance unavailable — jurisdiction review database migrations are not applied.
+            </p>
           ) : (
             <p className="mt-2 text-xs text-slate-500">
               No reviewer decision event has been recorded for {row.jurisdiction}.
@@ -920,7 +944,14 @@ function JurisdictionExpandedDetails({
         <h5 className="text-xs font-semibold text-slate-900">
           Append-Only Reviewer Decision History ({row.jurisdiction})
         </h5>
-        {!historyState || historyState.state === "loading" ? (
+        {contractStatus === "migrations_unavailable" ? (
+          <p
+            className="mt-2 text-xs text-amber-800"
+            data-testid="v2-history-migrations-unavailable"
+          >
+            Decision history unavailable — jurisdiction review database migrations are not applied.
+          </p>
+        ) : !historyState || historyState.state === "loading" ? (
           <p className="mt-2 text-xs text-slate-500">Loading append-only decision history…</p>
         ) : historyState.state === "unavailable" ? (
           <p className="mt-2 text-xs text-amber-800">{historyState.message}</p>

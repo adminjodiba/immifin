@@ -204,4 +204,35 @@ describe("FIN-01-TAX-018B.2D — Admin V2 Jurisdiction Review & Publication Read
       assert.doesNotMatch(source, /import ["']server-only["']/);
     }
   });
+
+  it("clears synthetic action notifications on scenario switch/reset and uses migrations-unavailable copy for history and provenance", () => {
+    const panelSource = readFileSync(
+      new URL("../../../components/admin/AdminTaxRulesV2JurisdictionReviewPanel.tsx", import.meta.url),
+      "utf8",
+    );
+    const previewClientSource = readFileSync(
+      new URL("../../../components/admin/DevAdminV2JurisdictionPreviewClient.tsx", import.meta.url),
+      "utf8",
+    );
+
+    // Correction 1: scenario switch and reset increment resetToken, clearing actionNotice and activeIntake
+    assert.match(previewClientSource, /setResetToken\(\(token\) => token \+ 1\)/);
+    assert.match(previewClientSource, /onClick=\{\(\) => selectScenario\(key\)\}/);
+    assert.match(previewClientSource, /resetToken,/);
+    assert.match(panelSource, /const previewResetToken = previewMode\?\.resetToken;/);
+    assert.match(panelSource, /if \(isPreviewMode\) \{\s*setLoadState\("ready"\);\s*setActionNotice\(null\);\s*setActiveIntake\(null\);/);
+
+    // Correction 2: explicit migrations-unavailable copy for both decision history and reviewer provenance
+    assert.match(
+      panelSource,
+      /Decision history unavailable — jurisdiction review database migrations are not applied\./,
+    );
+    assert.match(
+      panelSource,
+      /Reviewer provenance unavailable — jurisdiction review database migrations are not applied\./,
+    );
+    assert.match(panelSource, /v2-history-migrations-unavailable/);
+    assert.match(panelSource, /v2-provenance-migrations-unavailable/);
+    assert.match(panelSource, /Unavailable \(migrations not applied\)/);
+  });
 });

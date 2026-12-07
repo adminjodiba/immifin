@@ -15,6 +15,7 @@ export function DevAdminV2JurisdictionPreviewClient({
   scenarios: Readonly<Record<DevPreviewScenarioKey, DevPreviewScenarioBundle>>;
 }>) {
   const [scenarioKey, setScenarioKey] = useState<DevPreviewScenarioKey>("governed_blocked");
+  const [resetToken, setResetToken] = useState(0);
   const scenario = scenarios[scenarioKey];
 
   const [historyState, setHistoryState] = useState<
@@ -74,11 +75,17 @@ export function DevAdminV2JurisdictionPreviewClient({
     });
   };
 
+  const selectScenario = (nextKey: DevPreviewScenarioKey) => {
+    setScenarioKey(nextKey);
+    setResetToken((token) => token + 1);
+  };
+
   const resetCurrentScenario = () => {
     setHistoryState((prev) => ({
       ...prev,
       [scenarioKey]: { ...scenarios[scenarioKey].initialHistoryByJurisdiction },
     }));
+    setResetToken((token) => token + 1);
   };
 
   return (
@@ -113,7 +120,7 @@ export function DevAdminV2JurisdictionPreviewClient({
               <button
                 key={key}
                 type="button"
-                onClick={() => setScenarioKey(key)}
+                onClick={() => selectScenario(key)}
                 className={`rounded-xl border p-3 text-left transition ${
                   active
                     ? "border-brand-700 bg-white ring-2 ring-brand-200"
@@ -134,6 +141,7 @@ export function DevAdminV2JurisdictionPreviewClient({
         previewMode={{
           readiness,
           historyByJurisdiction: currentHistory,
+          resetToken,
           onSimulatedIntake: handleSimulatedIntake,
         }}
       />
