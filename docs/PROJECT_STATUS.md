@@ -1,6 +1,6 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-05  
+**Last updated:** 2026-12-07  
 **Version:** v0.4.2 + Notification Platform v1.0 on production; Sprint 7 commercial + UX polish in repo  
 **Latest production commit:** `6f1df7e` — Notification Platform v1.0  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
@@ -10,6 +10,12 @@
 > **Sprint 6 handoff:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) — planned vs completed  
 > **Sprint 7 handoff:** [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) — **Stripe Subscription Platform (current)** — includes shared My Immifin menu, guest login modal over Home, menu-sweep label fix  
 > **Notification Platform v1.0:** [NOTIFICATION_PLATFORM_SIGNOFF.md](./NOTIFICATION_PLATFORM_SIGNOFF.md) — **Production Validated**
+
+---
+
+## Finance Calculator #1 - Governed Publication and Runtime (FIN-01-TAX-018B.2C)
+
+V2 publication now checks the exact approved jurisdiction subset in the Admin service and the authored database guard (`033`), in addition to existing official-source verification. Authenticated Finance calculations (`/api/finance/take-home-pay-savings/calculate`), saved-scenario calculations and comparisons use current server-side decision history for the selected immutable V2 ruleset, with debounced stale-response protection in the calculator UI. Application validation passed (`382/382` Finance + write-freeze tests across `60` suites, `tsc --noEmit` 0 errors, scoped `next lint` 0 errors/warnings). Transactional database regression fixture `lib/finance/taxRules/governedPublication.database.test.sql` is authored for migration `033` and requires a separately authorized disposable database with migrations `032` and `033` applied. Migrations `032` and `033` remain unapplied. Independent reviewer verification remains disabled, with zero runtime state income tax authorizations and candidate `2026.3` inactive.
 
 ---
 

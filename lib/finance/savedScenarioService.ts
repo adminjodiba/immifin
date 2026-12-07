@@ -21,7 +21,9 @@ import type { TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 import {
   resolveHistoricalTaxRuleset,
   resolvePublishedTaxRuleset,
+  type FinanceTaxRulesetRecord,
 } from "@/lib/finance/taxRules/taxRulesetService";
+import { evaluateGovernedJurisdictionSnapshot, readGovernedJurisdictionSnapshot } from "@/lib/finance/taxRules/governedJurisdictionPublication";
 import { toTakeHomePayTaxRuleset } from "@/lib/finance/taxRules/toTakeHomePayRuleset";
 import { TAX_RULESET_KEY_US_W2_INCOME_PAYROLL } from "@/lib/finance/taxRules/types";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
@@ -66,6 +68,22 @@ function isMissingSchemaOrRpcError(error: unknown): boolean {
   return /42883|42703|42P01|PGRST202|does not exist|Could not find the function/i.test(message);
 }
 
+async function bindPublishedRuleset(record: FinanceTaxRulesetRecord): Promise<BoundTaxRulesetForScenario> {
+  const ruleset = toTakeHomePayTaxRuleset(record.canonicalPayload);
+  const bound = { databaseId: record.databaseId, ruleset, canonicalSha256: record.canonicalSha256 };
+  if (record.canonicalPayload.schemaVersion !== 2) return bound;
+  const snapshot = await readGovernedJurisdictionSnapshot(record.databaseId).catch(() => null);
+  const { provider } = evaluateGovernedJurisdictionSnapshot({
+    databaseId: record.databaseId, canonicalSha256: record.canonicalSha256, ruleset: record.canonicalPayload,
+  }, snapshot);
+  return { ...bound, authorizationProvider: provider };
+}
+
+export async function resolveGovernedCalculatorRuleset(taxYear: number): Promise<TakeHomeTaxRuleset | null> {
+  const record = await resolvePublishedTaxRuleset(TAX_RULESET_KEY_US_W2_INCOME_PAYROLL, taxYear).catch(() => null);
+  return record?.canonicalPayload.schemaVersion === 2 ? toTakeHomePayTaxRuleset(record.canonicalPayload) : null;
+}
+
 /**
  * Resolves the active published immutable tax ruleset for a given tax year, if
  * migration 025/026 is deployed and a published ruleset exists. Fails safely
@@ -79,15 +97,17 @@ export async function resolveActivePublishedTaxRulesetForScenario(
   try {
     const published = await resolvePublishedTaxRuleset(TAX_RULESET_KEY_US_W2_INCOME_PAYROLL, taxYear);
     if (!published) return null;
-    return {
-      databaseId: published.databaseId,
-      ruleset: toTakeHomePayTaxRuleset(published.canonicalPayload),
-      canonicalSha256: published.canonicalSha256,
-    };
+    return await bindPublishedRuleset(published);
   } catch (error) {
     if (isMissingSchemaOrRpcError(error)) return null;
     throw error;
   }
+}
+
+/** Fresh calculator sessions retain their embedded behavior until a V2 ruleset is published. */
+export async function resolveGovernedCalculatorBinding(taxYear: number): Promise<BoundTaxRulesetForScenario | null> {
+  const bound = await resolveActivePublishedTaxRulesetForScenario(taxYear);
+  return bound?.ruleset.stateIncomeTaxRulesets ? bound : null;
 }
 
 /**
@@ -100,9 +120,9 @@ export async function resolveActivePublishedTaxRulesetForScenario(
  * mismatch throws an AuthError rather than silently recalculating against a
  * different ruleset.
  */
-export async function resolveSavedScenarioBoundRuleset(
+export async function resolveSavedScenarioBoundRulesetContext(
   scenario: Pick<SavedScenario, "name" | "taxRulesetId" | "input" | "calculation">,
-): Promise<TakeHomeTaxRuleset | null> {
+): Promise<BoundTaxRulesetForScenario | null> {
   if (!scenario.taxRulesetId) return null;
 
   let historical: Awaited<ReturnType<typeof resolveHistoricalTaxRuleset>>;
@@ -155,7 +175,13 @@ export async function resolveSavedScenarioBoundRuleset(
     );
   }
 
-  return toTakeHomePayTaxRuleset(historical.canonicalPayload);
+  return bindPublishedRuleset(historical);
+}
+
+export async function resolveSavedScenarioBoundRuleset(
+  scenario: Pick<SavedScenario, "name" | "taxRulesetId" | "input" | "calculation">,
+): Promise<TakeHomeTaxRuleset | null> {
+  return (await resolveSavedScenarioBoundRulesetContext(scenario))?.ruleset ?? null;
 }
 
 export type HistoricalRulesetLoadResolution =

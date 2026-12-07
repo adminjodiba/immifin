@@ -2,6 +2,9 @@ import { FinanceDisclaimerGate } from "@/components/finance/FinanceDisclaimerGat
 import { FinanceSidebar } from "@/components/finance/FinanceSidebar";
 import { FinanceTakeHomePaySavingsCalculator } from "@/components/finance/TakeHomePaySavingsCalculator";
 import { createMetadata } from "@/lib/metadata";
+import { resolveGovernedCalculatorRuleset } from "@/lib/finance/savedScenarioService";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = createMetadata({
   title: "Take-Home Pay & Savings",
@@ -9,7 +12,8 @@ export const metadata = createMetadata({
   path: "/finance/take-home-pay-savings",
 });
 
-export default function FinanceTakeHomePaySavingsPage() {
+export default async function FinanceTakeHomePaySavingsPage() {
+  const governedRuleset = await resolveGovernedCalculatorRuleset(2026);
   return <div className="ds2-finance-page"><div className="ds2-finance-shell ds2-finance-calculator-shell"><FinanceSidebar /><main className="ds2-finance-calculator-page"><style>{`
     @media (min-width:1040px){.finance-fidelity--pro .finance-fidelity-layout,.finance-fidelity--power .finance-fidelity-layout{grid-template-columns:minmax(18rem,.92fr) minmax(22rem,.98fr) minmax(18rem,.92fr)}}
     .finance-fidelity--pro .finance-fidelity-results>header,.finance-fidelity--power .finance-fidelity-results>header{align-items:center}
@@ -105,5 +109,5 @@ export default function FinanceTakeHomePaySavingsPage() {
     .finance-fidelity--pro>.finance-fidelity-source,.finance-fidelity--power>.finance-fidelity-source{margin-top:1rem}
     @media (prefers-reduced-motion:reduce){.finance-fidelity-period-tabs>span,.finance-fidelity-period-tabs button::before{transition:none}}
     @media (max-width:580px){.finance-fidelity--pro .finance-fidelity-summary,.finance-fidelity--power .finance-fidelity-summary{grid-template-columns:1fr}.finance-fidelity--pro .finance-fidelity-chart>div,.finance-fidelity--power .finance-fidelity-chart>div{grid-template-columns:1fr;justify-items:center}.finance-fidelity--pro .finance-fidelity-chart ul,.finance-fidelity--power .finance-fidelity-chart ul{width:100%}.finance-fidelity-take-home-row{align-items:flex-start;flex-wrap:wrap}.finance-fidelity-period-tabs{flex-basis:10.5rem;width:10.5rem}.finance-fidelity-calculation-tooltip>[role="tooltip"]{right:auto;left:0}}
-  `}</style><nav className="finance-calc-breadcrumb" aria-label="Breadcrumb"><span>Finance</span><span aria-hidden="true">›</span><span>Income &amp; Taxes</span><span aria-hidden="true">›</span><strong>Take-Home Pay &amp; Savings</strong></nav><FinanceDisclaimerGate surface="authenticated_finance" /><FinanceTakeHomePaySavingsCalculator surface="member" /></main></div></div>;
+  `}</style><nav className="finance-calc-breadcrumb" aria-label="Breadcrumb"><span>Finance</span><span aria-hidden="true">›</span><span>Income &amp; Taxes</span><span aria-hidden="true">›</span><strong>Take-Home Pay &amp; Savings</strong></nav><FinanceDisclaimerGate surface="authenticated_finance" /><FinanceTakeHomePaySavingsCalculator surface="member" governedRuleset={governedRuleset} /></main></div></div>;
 }

@@ -5,6 +5,7 @@ import { reviewed2026TaxRulesetImport } from "./reviewed2026Seed";
 import type { CanonicalTaxRuleset } from "./types";
 import { validateCanonicalTaxRuleset } from "./validate";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { assertAdminTaxRulesetPublicationEligible } from "./adminTaxRulesPublication";
 
 type TaxRulesetRow = {
   id: string;
@@ -33,6 +34,11 @@ export type FinanceTaxRulesetRecord = Readonly<{
 function toRecord(row: TaxRulesetRow): FinanceTaxRulesetRecord {
   const validation = validateCanonicalTaxRuleset(row.canonical_payload);
   if (!validation.ok) throw new Error(`Persisted tax ruleset ${row.id} is structurally invalid.`);
+  if (validation.value.id !== row.canonical_ruleset_id || validation.value.version !== row.version ||
+      validation.value.taxYear !== row.tax_year || validation.value.schemaVersion !== row.schema_version ||
+      validation.value.rulesetKey !== row.ruleset_key) {
+    throw new Error(`Persisted tax ruleset ${row.id} does not match its canonical identity.`);
+  }
   const canonicalSha256 = hashCanonicalTaxRuleset(validation.value);
   if (canonicalSha256 !== row.canonical_sha256) throw new Error(`Persisted tax ruleset ${row.id} hash does not match its canonical payload.`);
   return {
@@ -87,6 +93,7 @@ export async function resolveHistoricalTaxRuleset(taxRulesetId: string): Promise
 }
 
 export async function publishTaxRuleset(taxRulesetId: string, publishedByClerkUserId: string): Promise<FinanceTaxRulesetRecord> {
+  await assertAdminTaxRulesetPublicationEligible(taxRulesetId);
   const { data, error } = await getSupabaseAdminClient()
     .rpc("publish_finance_tax_ruleset", { p_ruleset_id: taxRulesetId, p_published_by_clerk_user_id: publishedByClerkUserId })
     .single();

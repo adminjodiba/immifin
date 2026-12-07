@@ -1,14 +1,16 @@
 import { AuthError } from "@/lib/auth/errors";
-import type { MoneyCents } from "@/lib/finance/calculationFoundation";
 import {
+  calculateScenarioTakeHomePay,
   verifySavedScenarioRulesetMatch,
+  type BoundTaxRulesetForScenario,
   type SavedScenario,
   type TakeHomePaySavingsScenarioCalculation,
   type TakeHomePaySavingsScenarioInput,
 } from "@/lib/finance/savedScenarios";
-import { calculateTakeHomePay } from "./calculate";
 import { getEmbeddedTakeHomePayRulesetByProvenance } from "./rulesets";
-import type { TakeHomePayBreakdown, TakeHomePayInput, TakeHomeTaxRuleset } from "./types";
+import type { TakeHomePayBreakdown, TakeHomeTaxRuleset } from "./types";
+
+import type { TrustedTaxAuthorizationProvider } from "./trustedRuntimeTaxEngine";
 
 export type TakeHomePayComparisonSide = {
   readonly input: TakeHomePaySavingsScenarioInput;
@@ -49,37 +51,12 @@ const componentLabels = {
   localEmployeePayrollTax: "Local employee payroll tax",
 } as const;
 
-function toCalculatorInput(input: TakeHomePaySavingsScenarioInput): TakeHomePayInput {
-  return {
-    taxYear: input.taxYear,
-    filingStatus: input.filingStatus,
-    stateCode: input.stateCode,
-    earner1AnnualW2IncomeCents: input.earner1AnnualW2IncomeCents as MoneyCents,
-    earner2AnnualW2IncomeCents: input.earner2AnnualW2IncomeCents === null ? undefined : input.earner2AnnualW2IncomeCents as MoneyCents,
-    monthlyHousingCents: input.monthlyHousingCents as MoneyCents,
-    monthlyLivingExpensesCents: input.monthlyLivingExpensesCents as MoneyCents,
-    qualifyingChildrenUnder17: input.qualifyingChildrenUnder17,
-    otherQualifyingDependents: input.otherQualifyingDependents,
-    dependentCreditEligibility: input.dependentCreditEligibility,
-    residenceZipCode: input.residenceZipCode,
-    residenceCounty: input.residenceCounty,
-    residenceCity: input.residenceCity,
-    workStateCode: input.workStateCode,
-    fullYearResidentConfirmed: input.fullYearResidentConfirmed,
-    earner1EmploymentClassification: input.earner1EmploymentClassification,
-    earner2EmploymentClassification: input.earner2EmploymentClassification,
-    stateSpecificInputs: input.stateSpecificInputs,
-  };
-}
-
 function compareSide(
   input: TakeHomePaySavingsScenarioInput,
   rulesetOverride?: TakeHomeTaxRuleset,
+  provider?: TrustedTaxAuthorizationProvider,
 ): TakeHomePayComparisonSide {
-  const calculation = calculateTakeHomePay(
-    toCalculatorInput(input),
-    rulesetOverride ? { rulesetOverride } : undefined,
-  );
+  const calculation = calculateScenarioTakeHomePay(input, rulesetOverride, provider);
   if (calculation.status !== "ok") {
     throw new Error(calculation.errors[0]?.message ?? "Comparison inputs cannot be calculated.");
   }
@@ -103,8 +80,12 @@ function compareSide(
 export function calculateTakeHomePayComparison(
   left: TakeHomePaySavingsScenarioInput,
   right: TakeHomePaySavingsScenarioInput,
+  bindings?: readonly [BoundTaxRulesetForScenario | null, BoundTaxRulesetForScenario | null],
 ): TakeHomePayComparison {
-  return { left: compareSide(left), right: compareSide(right) };
+  return {
+    left: compareSide(left, bindings?.[0]?.ruleset, bindings?.[0]?.authorizationProvider),
+    right: compareSide(right, bindings?.[1]?.ruleset, bindings?.[1]?.authorizationProvider),
+  };
 }
 
 /**
@@ -122,6 +103,7 @@ export function calculateSavedScenarioComparison(
     readonly calculation?: Pick<TakeHomePaySavingsScenarioCalculation, "rulesetId" | "rulesetVersion" | "taxYear">;
   })[],
   rulesetsByScenarioId?: ReadonlyMap<string, TakeHomeTaxRuleset>,
+  providersByScenarioId?: ReadonlyMap<string, TrustedTaxAuthorizationProvider>,
 ): SavedScenarioComparison {
   if (scenarios.length < 2 || scenarios.length > 4) {
     throw new Error("Select between 2 and 4 saved scenarios to compare.");
@@ -152,7 +134,7 @@ export function calculateSavedScenarioComparison(
         }
         resolvedRuleset = embeddedMatch;
       }
-      const side = compareSide(scenario.input, resolvedRuleset);
+      const side = compareSide(scenario.input, resolvedRuleset, providersByScenarioId?.get(scenario.id));
       if (scenario.calculation) {
         const match = verifySavedScenarioRulesetMatch(
           { name: scenario.name, input: scenario.input, calculation: scenario.calculation },

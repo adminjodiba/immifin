@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { AuthError, isAuthError } from "@/lib/auth/errors";
-import { listSavedScenarios, resolveSavedScenarioBoundRuleset } from "@/lib/finance/savedScenarioService";
+import { listSavedScenarios, resolveGovernedCalculatorBinding, resolveSavedScenarioBoundRulesetContext } from "@/lib/finance/savedScenarioService";
 import type { TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 import { authErrorResponse } from "@/lib/auth/http";
-import { validateTakeHomePaySavingsScenarioInput } from "@/lib/finance/savedScenarios";
+import { parseTakeHomePaySavingsScenarioInputStructure, validateTakeHomePaySavingsScenarioInput } from "@/lib/finance/savedScenarios";
+import type { TrustedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/trustedRuntimeTaxEngine";
 import { calculateSavedScenarioComparison, calculateTakeHomePayComparison } from "@/lib/finance/takeHomePay/comparison";
 import { requireCapability } from "@/lib/subscription/requireCapability";
 import { resolveSubscriptionEntitlement } from "@/lib/subscription/resolveSubscriptionEntitlement";
@@ -35,13 +36,15 @@ export async function POST(request: Request) {
       if (scenarios.some((scenario) => !scenario)) throw new AuthError("One or more selected scenarios are no longer available.", 409);
       const validScenarios = scenarios as NonNullable<typeof scenarios[number]>[];
       const rulesetsByScenarioId = new Map<string, TakeHomeTaxRuleset>();
+      const providersByScenarioId = new Map<string, TrustedTaxAuthorizationProvider>();
       await Promise.all(
         validScenarios.map(async (scenario) => {
-          const bound = await resolveSavedScenarioBoundRuleset(scenario);
-          if (bound) rulesetsByScenarioId.set(scenario.id, bound);
+          const bound = await resolveSavedScenarioBoundRulesetContext(scenario);
+          if (bound) rulesetsByScenarioId.set(scenario.id, bound.ruleset);
+          if (bound?.authorizationProvider) providersByScenarioId.set(scenario.id, bound.authorizationProvider);
         }),
       );
-      return NextResponse.json({ comparison: calculateSavedScenarioComparison(validScenarios, rulesetsByScenarioId) });
+      return NextResponse.json({ comparison: calculateSavedScenarioComparison(validScenarios, rulesetsByScenarioId, providersByScenarioId) }, { headers: { "Cache-Control": "private, no-store" } });
     }
     if (Object.keys(record).some((key) => key !== "left" && key !== "right")) throw new AuthError("Comparison request is invalid.", 400);
     const entitlement = resolveSubscriptionEntitlement({
@@ -49,11 +52,18 @@ export async function POST(request: Request) {
       subscription: profileWithRelations.subscription,
       clerkUserId: profileWithRelations.profile.clerk_user_id,
     });
-    const left = validateTakeHomePaySavingsScenarioInput(record.left, null, { tier: entitlement.tier });
-    const right = validateTakeHomePaySavingsScenarioInput(record.right, null, { tier: entitlement.tier });
+    const leftInput = parseTakeHomePaySavingsScenarioInputStructure(record.left);
+    const rightInput = parseTakeHomePaySavingsScenarioInputStructure(record.right);
+    if (!leftInput.ok) throw new AuthError(leftInput.error, 400);
+    if (!rightInput.ok) throw new AuthError(rightInput.error, 400);
+    const leftBound = await resolveGovernedCalculatorBinding(leftInput.input.taxYear);
+    const rightBound = leftInput.input.taxYear === rightInput.input.taxYear ? leftBound
+      : await resolveGovernedCalculatorBinding(rightInput.input.taxYear);
+    const left = validateTakeHomePaySavingsScenarioInput(leftInput.input, leftBound, { tier: entitlement.tier });
+    const right = validateTakeHomePaySavingsScenarioInput(rightInput.input, rightBound, { tier: entitlement.tier });
     if (!left.ok) throw new AuthError(left.error, 400);
     if (!right.ok) throw new AuthError(right.error, 400);
-    return NextResponse.json({ comparison: calculateTakeHomePayComparison(left.input, right.input) });
+    return NextResponse.json({ comparison: calculateTakeHomePayComparison(left.input, right.input, [leftBound, rightBound]) }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return errorResponse(error);
   }

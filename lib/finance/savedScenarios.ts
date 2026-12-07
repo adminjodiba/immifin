@@ -1,8 +1,9 @@
-import { FINANCE_CALCULATION_ENGINE_VERSION, type MoneyCents } from "@/lib/finance/calculationFoundation";
+import { FINANCE_CALCULATION_ENGINE_VERSION, type CalculationSuccess, type MoneyCents } from "@/lib/finance/calculationFoundation";
 import { compareTaxRulesetProvenance } from "@/lib/finance/rulesetVersioning";
-import { calculateTakeHomePay } from "@/lib/finance/takeHomePay/calculate";
+import { calculateTakeHomePay, calculateTakeHomePayWithTrustedAuthorizationProvider } from "@/lib/finance/takeHomePay/calculate";
+import type { TrustedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/trustedRuntimeTaxEngine";
 import { getTakeHomePayRuleset } from "@/lib/finance/takeHomePay/rulesets";
-import { FILING_STATUSES, type FilingStatus, type TakeHomePayInput, type TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
+import { FILING_STATUSES, type FilingStatus, type TakeHomePayBreakdown, type TakeHomePayInput, type TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
 import {
   parseStateSpecificInputBundleStructure,
   pruneNonApplicableStateSpecificInputs,
@@ -150,6 +151,7 @@ export type BoundTaxRulesetForScenario = Readonly<{
   databaseId: string;
   ruleset: TakeHomeTaxRuleset;
   canonicalSha256: string;
+  authorizationProvider?: TrustedTaxAuthorizationProvider;
 }>;
 
 export type ValidatedScenarioPayload = {
@@ -322,11 +324,39 @@ export function parseTakeHomePaySavingsScenarioInputStructure(
   return { ok: true, input };
 }
 
+export function calculateScenarioTakeHomePay(
+  input: TakeHomePaySavingsScenarioInput,
+  ruleset?: TakeHomeTaxRuleset,
+  provider?: TrustedTaxAuthorizationProvider,
+) {
+  const calculationInput = {
+    ...input,
+    earner1AnnualW2IncomeCents: input.earner1AnnualW2IncomeCents as MoneyCents,
+    earner2AnnualW2IncomeCents: input.earner2AnnualW2IncomeCents === null ? undefined : input.earner2AnnualW2IncomeCents as MoneyCents,
+    monthlyHousingCents: input.monthlyHousingCents as MoneyCents,
+    monthlyLivingExpensesCents: input.monthlyLivingExpensesCents as MoneyCents,
+    qualifyingChildrenUnder17: input.qualifyingChildrenUnder17,
+    otherQualifyingDependents: input.otherQualifyingDependents,
+    dependentCreditEligibility: input.dependentCreditEligibility,
+    residenceZipCode: input.residenceZipCode,
+    residenceCounty: input.residenceCounty,
+    residenceCity: input.residenceCity,
+    workStateCode: input.workStateCode,
+    fullYearResidentConfirmed: input.fullYearResidentConfirmed,
+    earner1EmploymentClassification: input.earner1EmploymentClassification,
+    earner2EmploymentClassification: input.earner2EmploymentClassification,
+    stateSpecificInputs: input.stateSpecificInputs,
+  } satisfies TakeHomePayInput;
+  return provider
+    ? calculateTakeHomePayWithTrustedAuthorizationProvider(calculationInput, provider, ruleset)
+    : calculateTakeHomePay(calculationInput, ruleset ? { rulesetOverride: ruleset } : undefined);
+}
+
 export function validateTakeHomePaySavingsScenarioInput(
   value: unknown,
   boundRuleset?: BoundTaxRulesetForScenario | null,
   options?: Readonly<{ tier?: SubscriptionTier }>,
-): { ok: true; input: TakeHomePaySavingsScenarioInput; calculation: TakeHomePaySavingsScenarioCalculation; taxRulesetId: string | null } | { ok: false; error: string } {
+): { ok: true; input: TakeHomePaySavingsScenarioInput; calculation: TakeHomePaySavingsScenarioCalculation; taxRulesetId: string | null; result: CalculationSuccess<TakeHomePayBreakdown> } | { ok: false; error: string } {
   const parsed = parseTakeHomePaySavingsScenarioInputStructure(value);
   if (!parsed.ok) return parsed;
   let { input } = parsed;
@@ -361,27 +391,7 @@ export function validateTakeHomePaySavingsScenarioInput(
     input = normalizedBundle ? { ...restInput, stateSpecificInputs: normalizedBundle } : restInput;
   }
 
-  const result = calculateTakeHomePay(
-    {
-      ...input,
-      earner1AnnualW2IncomeCents: input.earner1AnnualW2IncomeCents as MoneyCents,
-      earner2AnnualW2IncomeCents: input.earner2AnnualW2IncomeCents === null ? undefined : input.earner2AnnualW2IncomeCents as MoneyCents,
-      monthlyHousingCents: input.monthlyHousingCents as MoneyCents,
-      monthlyLivingExpensesCents: input.monthlyLivingExpensesCents as MoneyCents,
-      qualifyingChildrenUnder17: input.qualifyingChildrenUnder17,
-      otherQualifyingDependents: input.otherQualifyingDependents,
-      dependentCreditEligibility: input.dependentCreditEligibility,
-      residenceZipCode: input.residenceZipCode,
-      residenceCounty: input.residenceCounty,
-      residenceCity: input.residenceCity,
-      workStateCode: input.workStateCode,
-      fullYearResidentConfirmed: input.fullYearResidentConfirmed,
-      earner1EmploymentClassification: input.earner1EmploymentClassification,
-      earner2EmploymentClassification: input.earner2EmploymentClassification,
-      stateSpecificInputs: input.stateSpecificInputs,
-    } satisfies TakeHomePayInput,
-    boundRuleset ? { rulesetOverride: boundRuleset.ruleset } : undefined,
-  );
+  const result = calculateScenarioTakeHomePay(input, boundRuleset?.ruleset, boundRuleset?.authorizationProvider);
 
   if (result.status !== "ok") {
     return { ok: false, error: result.errors[0]?.message ?? "Scenario inputs cannot be calculated." };
@@ -390,6 +400,7 @@ export function validateTakeHomePaySavingsScenarioInput(
   return {
     ok: true,
     input,
+    result,
     taxRulesetId: boundRuleset ? boundRuleset.databaseId : null,
     calculation: {
       schemaVersion: TAKE_HOME_PAY_SAVINGS_SCENARIO_SCHEMA_VERSION,

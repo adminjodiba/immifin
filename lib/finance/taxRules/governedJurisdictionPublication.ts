@@ -1,0 +1,79 @@
+import "server-only";
+
+import evidenceRegistry from "@/scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/registry.json";
+import { US_STATE_AND_DC_CODES } from "@/lib/finance/taxEngine2026/contracts";
+import { createTrustedPublishedTaxAuthorizationProvider, publishedTrustedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/publishedTrustedTaxAuthorization";
+import type { TrustedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/trustedRuntimeTaxEngine";
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { hashCanonicalTaxRuleset } from "./canonical";
+import type { CanonicalTaxRulesetV2 } from "./types";
+
+type Snapshot = Readonly<{ verifierReady: boolean; decisions: readonly Record<string, unknown>[] }>;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isNonblank(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+export async function readGovernedJurisdictionSnapshot(databaseId: string): Promise<Snapshot | null> {
+  const { data, error } = await getSupabaseAdminClient().rpc("read_finance_governed_jurisdiction_reviews", {
+    p_ruleset_id: databaseId,
+  });
+  if (error || !isRecord(data) || typeof data.verifierReady !== "boolean" ||
+      !Array.isArray(data.decisions) || !data.decisions.every((row: unknown) =>
+        isRecord(row) && US_STATE_AND_DC_CODES.some((code) => code === row.jurisdiction))) return null;
+  return { verifierReady: data.verifierReady, decisions: data.decisions };
+}
+
+type RulesetBinding = Readonly<{ databaseId: string; canonicalSha256: string; ruleset: CanonicalTaxRulesetV2 }>;
+
+export function evaluateGovernedJurisdictionSnapshot(binding: RulesetBinding, snapshot: Snapshot | null) {
+  const { ruleset, canonicalSha256, databaseId } = binding;
+  const publication = {
+    taxYear: ruleset.taxYear, rulesetId: ruleset.id, rulesetVersion: ruleset.version, rulesetSha256: canonicalSha256,
+  };
+  const selected = ruleset.stateIncomeTaxRulesets.filter((packet) => packet.runtimeAuthorization === "AUTHORIZED");
+  const approved = snapshot?.decisions.filter((row) => row.decision === "APPROVED") ?? [];
+  const validDigest = hashCanonicalTaxRuleset(ruleset) === canonicalSha256;
+  const decisions = selected.flatMap((packet) => {
+    if (!validDigest || !snapshot?.verifierReady || packet.taxYear !== ruleset.taxYear || packet.reviewerAttested !== true ||
+        ruleset.stateIncomeTaxRulesets.filter((entry) => entry.stateCode === packet.stateCode).length !== 1) return [];
+    const jurisdiction = US_STATE_AND_DC_CODES.find((code) => code === packet.stateCode);
+    if (!jurisdiction) return [];
+    const heads = snapshot.decisions.filter((row) => row.jurisdiction === jurisdiction);
+    if (heads.length !== 1) return [];
+    const row = heads[0];
+    if (row.decision !== "APPROVED" || row.tax_ruleset_id !== databaseId ||
+        row.tax_year !== ruleset.taxYear || row.canonical_ruleset_id !== ruleset.id ||
+        row.ruleset_version !== ruleset.version || row.canonical_sha256 !== canonicalSha256 ||
+        row.evidence_sha256 !== packet.evidencePacketSha256 || typeof row.evidence_sha256 !== "string" ||
+        !isNonblank(row.evidence_artifact_id) || !isNonblank(row.evidence_artifact_path) ||
+        !isNonblank(row.independent_reviewer_id) || !isNonblank(row.recorded_by_clerk_user_id) ||
+        row.independent_reviewer_id.trim() === row.recorded_by_clerk_user_id.trim() ||
+        !isNonblank(row.reviewer_proof_reference) || typeof row.reviewer_proof_sha256 !== "string" ||
+        !/^[a-f0-9]{64}$/.test(row.reviewer_proof_sha256) ||
+        typeof row.reviewer_decided_at !== "string" || typeof row.recorded_at !== "string" ||
+        !(Date.parse(row.reviewer_decided_at) <= Date.parse(row.recorded_at))) return [];
+    return [{
+      jurisdiction, recommendation: "APPROVED_FOR_PRODUCTION", publication, productionUseAuthorized: true,
+      evidenceArtifact: { id: row.evidence_artifact_id, path: row.evidence_artifact_path, sha256: row.evidence_sha256 },
+      reviewerAttestation: { required: true as const, attested: true, reviewerId: row.independent_reviewer_id, reviewedAt: row.reviewer_decided_at },
+    }];
+  });
+  const scoped = createTrustedPublishedTaxAuthorizationProvider({
+    taxYear: ruleset.taxYear, decisions: [], stateIncomeTaxDecisions: decisions,
+  }, evidenceRegistry);
+  const provider: TrustedTaxAuthorizationProvider = {
+    authorizationFor: (jurisdiction, component, selectedPublication) => component === "stateIndividualIncomeTax"
+      ? scoped.authorizationFor(jurisdiction, component, selectedPublication)
+      : publishedTrustedTaxAuthorizationProvider.authorizationFor(jurisdiction, component, selectedPublication),
+  };
+  const approvalMismatch = approved.length !== selected.length ||
+    selected.some((packet) => !decisions.some(({ jurisdiction }) => jurisdiction === packet.stateCode &&
+      provider.authorizationFor(jurisdiction, "stateIndividualIncomeTax", publication)));
+  const publicationError = !snapshot || !validDigest ? "CONTRACT_UNAVAILABLE"
+    : selected.length > 0 && !snapshot.verifierReady ? "VERIFIER_UNAVAILABLE"
+    : approvalMismatch ? "APPROVAL_MISMATCH" : null;
+  return { provider, publicationError };
+}
