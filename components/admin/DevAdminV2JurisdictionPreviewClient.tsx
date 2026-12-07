@@ -3,14 +3,17 @@
 import { useMemo, useState } from "react";
 import { AdminTaxRulesV2JurisdictionReviewPanel } from "@/components/admin/AdminTaxRulesV2JurisdictionReviewPanel";
 import {
-  buildDevAdminV2PreviewScenarios,
   evaluatePreviewScenarioReadiness,
+  type DevPreviewScenarioBundle,
   type DevPreviewScenarioKey,
-} from "@/lib/finance/taxRules/adminV2JurisdictionPreviewFixture";
-import type { GovernedReviewEventRecord } from "@/lib/finance/taxRules/adminV2JurisdictionReadiness";
+  type GovernedReviewEventRecord,
+} from "@/lib/finance/taxRules/adminV2JurisdictionReadiness";
 
-export function DevAdminV2JurisdictionPreviewClient() {
-  const scenarios = useMemo(() => buildDevAdminV2PreviewScenarios(), []);
+export function DevAdminV2JurisdictionPreviewClient({
+  scenarios,
+}: Readonly<{
+  scenarios: Readonly<Record<DevPreviewScenarioKey, DevPreviewScenarioBundle>>;
+}>) {
   const [scenarioKey, setScenarioKey] = useState<DevPreviewScenarioKey>("governed_blocked");
   const scenario = scenarios[scenarioKey];
 

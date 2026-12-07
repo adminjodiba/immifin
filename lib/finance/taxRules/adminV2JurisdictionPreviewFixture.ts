@@ -1,32 +1,21 @@
+import "server-only";
+
 import evidenceRegistry from "@/scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/registry.json";
 import type {
   AdminTaxRulesetDetail,
   AdminTaxRulesetVerificationSummary,
 } from "./adminTaxRulesTypes";
 import {
-  buildAdminV2JurisdictionReadiness,
-  type AdminV2JurisdictionReadinessReport,
-  type GovernedContractStatus,
+  evaluatePreviewScenarioReadiness,
+  type DevPreviewScenarioBundle,
+  type DevPreviewScenarioKey,
   type GovernedReviewEventRecord,
 } from "./adminV2JurisdictionReadiness";
 import { prepareInactive2026V3EitcCandidateRuleset } from "./candidate2026Eitc";
 import { hashCanonicalTaxRuleset } from "./canonical";
 
-export type DevPreviewScenarioKey =
-  | "governed_blocked"
-  | "migrations_unavailable"
-  | "synthetic_partial_ready";
-
-export type DevPreviewScenarioBundle = Readonly<{
-  key: DevPreviewScenarioKey;
-  title: string;
-  description: string;
-  detail: AdminTaxRulesetDetail;
-  currentVerification: AdminTaxRulesetVerificationSummary | null;
-  contractStatus: GovernedContractStatus;
-  verifierReady: boolean;
-  initialHistoryByJurisdiction: Readonly<Record<string, readonly GovernedReviewEventRecord[]>>;
-}>;
+export { evaluatePreviewScenarioReadiness };
+export type { DevPreviewScenarioBundle, DevPreviewScenarioKey };
 
 function artifactFor(jurisdiction: string) {
   const rule = evidenceRegistry.stateIncomeTaxEvidence.find((entry) => entry.jurisdiction === jurisdiction);
@@ -296,27 +285,4 @@ export function buildDevAdminV2PreviewScenarios(): Readonly<Record<DevPreviewSce
       initialHistoryByJurisdiction: readyHistory,
     },
   };
-}
-
-export function evaluatePreviewScenarioReadiness(
-  scenario: DevPreviewScenarioBundle,
-  historyByJurisdiction: Readonly<Record<string, readonly GovernedReviewEventRecord[]>>,
-): AdminV2JurisdictionReadinessReport {
-  const heads = Object.values(historyByJurisdiction)
-    .map((events) => events[0])
-    .filter((event): event is GovernedReviewEventRecord => Boolean(event));
-
-  const readiness = buildAdminV2JurisdictionReadiness({
-    detail: scenario.detail,
-    currentVerification: scenario.currentVerification,
-    contractStatus: scenario.contractStatus,
-    snapshot:
-      scenario.contractStatus === "available"
-        ? { verifierReady: scenario.verifierReady, decisions: heads }
-        : null,
-  });
-  if (!readiness) {
-    throw new Error("Synthetic preview fixture failed to build V2 readiness.");
-  }
-  return readiness;
 }

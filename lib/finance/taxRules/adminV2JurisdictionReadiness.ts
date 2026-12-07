@@ -465,3 +465,42 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
     jurisdictions,
   };
 }
+
+export type DevPreviewScenarioKey =
+  | "governed_blocked"
+  | "migrations_unavailable"
+  | "synthetic_partial_ready";
+
+export type DevPreviewScenarioBundle = Readonly<{
+  key: DevPreviewScenarioKey;
+  title: string;
+  description: string;
+  detail: AdminTaxRulesetDetail;
+  currentVerification: AdminTaxRulesetVerificationSummary | null;
+  contractStatus: GovernedContractStatus;
+  verifierReady: boolean;
+  initialHistoryByJurisdiction: Readonly<Record<string, readonly GovernedReviewEventRecord[]>>;
+}>;
+
+export function evaluatePreviewScenarioReadiness(
+  scenario: DevPreviewScenarioBundle,
+  historyByJurisdiction: Readonly<Record<string, readonly GovernedReviewEventRecord[]>>,
+): AdminV2JurisdictionReadinessReport {
+  const heads = Object.values(historyByJurisdiction)
+    .map((events) => events[0])
+    .filter((event): event is GovernedReviewEventRecord => Boolean(event));
+
+  const readiness = buildAdminV2JurisdictionReadiness({
+    detail: scenario.detail,
+    currentVerification: scenario.currentVerification,
+    contractStatus: scenario.contractStatus,
+    snapshot:
+      scenario.contractStatus === "available"
+        ? { verifierReady: scenario.verifierReady, decisions: heads }
+        : null,
+  });
+  if (!readiness) {
+    throw new Error("Synthetic preview fixture failed to build V2 readiness.");
+  }
+  return readiness;
+}

@@ -182,5 +182,26 @@ describe("FIN-01-TAX-018B.2D — Admin V2 Jurisdiction Review & Publication Read
 
     const scenarios = buildDevAdminV2PreviewScenarios();
     assert.equal(scenarios.governed_blocked.detail.canonicalRulesetId, "synthetic-dev-preview-v2-2026");
+
+    // FIN-01-TAX-018B.2D.1: enforce strict client/server module boundary (no node:crypto or server-only in client bundle)
+    const serverFixtureSource = readFileSync(
+      new URL("./adminV2JurisdictionPreviewFixture.ts", import.meta.url),
+      "utf8",
+    );
+    assert.match(serverFixtureSource, /^import "server-only";/m);
+
+    const browserSafeModules = [
+      readFileSync(new URL("./adminV2JurisdictionReadiness.ts", import.meta.url), "utf8"),
+      readFileSync(new URL("../../../components/admin/DevAdminV2JurisdictionPreviewClient.tsx", import.meta.url), "utf8"),
+      panelSource,
+      adminMgmtSource,
+    ];
+    for (const source of browserSafeModules) {
+      assert.doesNotMatch(source, /node:crypto/);
+      assert.doesNotMatch(source, /adminV2JurisdictionPreviewFixture/);
+      assert.doesNotMatch(source, /candidate2026Eitc/);
+      assert.doesNotMatch(source, /from ["']\.\/canonical["']/);
+      assert.doesNotMatch(source, /import ["']server-only["']/);
+    }
   });
 });
