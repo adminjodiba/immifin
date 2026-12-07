@@ -9,6 +9,11 @@ import { hashCanonicalTaxRuleset } from "./canonical";
 import type { CanonicalTaxRulesetV2 } from "./types";
 
 type Snapshot = Readonly<{ verifierReady: boolean; decisions: readonly Record<string, unknown>[] }>;
+export type GovernedJurisdictionSnapshotReadResult =
+  | Readonly<{ status: "available"; snapshot: Snapshot }>
+  | Readonly<{ status: "migrations_unavailable"; snapshot: null }>
+  | Readonly<{ status: "error"; snapshot: null }>;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -16,14 +21,33 @@ function isNonblank(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-export async function readGovernedJurisdictionSnapshot(databaseId: string): Promise<Snapshot | null> {
+function isMissingGovernedContractError(error: { code?: string | null; message?: string | null }): boolean {
+  const text = `${error.code ?? ""} ${error.message ?? ""}`;
+  return /PGRST202|42883|42P01|does not exist|Could not find the function/i.test(text);
+}
+
+export async function readGovernedJurisdictionSnapshotWithStatus(
+  databaseId: string,
+): Promise<GovernedJurisdictionSnapshotReadResult> {
   const { data, error } = await getSupabaseAdminClient().rpc("read_finance_governed_jurisdiction_reviews", {
     p_ruleset_id: databaseId,
   });
-  if (error || !isRecord(data) || typeof data.verifierReady !== "boolean" ||
+  if (error) {
+    return isMissingGovernedContractError(error)
+      ? { status: "migrations_unavailable", snapshot: null }
+      : { status: "error", snapshot: null };
+  }
+  if (!isRecord(data) || typeof data.verifierReady !== "boolean" ||
       !Array.isArray(data.decisions) || !data.decisions.every((row: unknown) =>
-        isRecord(row) && US_STATE_AND_DC_CODES.some((code) => code === row.jurisdiction))) return null;
-  return { verifierReady: data.verifierReady, decisions: data.decisions };
+        isRecord(row) && US_STATE_AND_DC_CODES.some((code) => code === row.jurisdiction))) {
+    return { status: "error", snapshot: null };
+  }
+  return { status: "available", snapshot: { verifierReady: data.verifierReady, decisions: data.decisions } };
+}
+
+export async function readGovernedJurisdictionSnapshot(databaseId: string): Promise<Snapshot | null> {
+  const result = await readGovernedJurisdictionSnapshotWithStatus(databaseId);
+  return result.snapshot;
 }
 
 type RulesetBinding = Readonly<{ databaseId: string; canonicalSha256: string; ruleset: CanonicalTaxRulesetV2 }>;
