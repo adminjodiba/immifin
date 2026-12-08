@@ -57,3 +57,26 @@ Any modification to the text or version requires an intentional update to `UNIVE
 - Header and footer are hidden on `/disclaimer` via [SiteShell.tsx](../components/SiteShell.tsx).
 - Cross-tab synchronization uses `BroadcastChannel` (`immifin-universal-disclaimer-v1`) with a `localStorage` event fallback so accepting or declining in one tab synchronizes sibling tabs immediately.
 - If acknowledgement persistence fails or logout fails, protected access remains blocked with an accessible `role="alert"` error message.
+
+---
+
+## 6. Founder Acceptance & Pre-Migration Validation Closure (`IMMIFIN-LEGAL-001A`)
+
+### 6.1 Founder Isolated Preview Acceptance (7/7 PASS — Desktop Visual Design Locked)
+All seven isolated DEV preview acceptance scenarios (`/dev/universal-disclaimer-preview`, zero DB writes) passed Founder acceptance:
+1. **Desktop visual layout & branding:** Approved and locked (Immigration & Finance separate sections, version badge `V1.0`, exact two buttons, no checkbox/close/skip).
+2. **Limitation of Liability emphasis:** Entire heading and paragraph rendered in bold red (`#b91c1c`, font-weight `700`) with WCAG AA+ contrast.
+3. **New Login Session (`V1.0`):** Acknowledgement required, persistence grants access, same-session refresh/navigation does not re-prompt.
+4. **Version Bump (`V1.1`):** Version change immediately requires fresh acknowledgement and appends a new historical record.
+5. **Persistence Failure:** Failed save keeps protected access blocked with accessible `role="alert"` error and creates no acceptance record.
+6. **Decline & Logout:** Immediately terminates session and redirects to `/` with no extra confirmation dialog.
+7. **Logout Failure:** Failed logout keeps protected access blocked with error banner and creates no acceptance record.
+
+### 6.2 Security Audit & Regression Validation
+- **Protected Route & API Audit:** Audited all 57 API routes under `app/api/` and all protected pages. Closed two bypass gaps discovered during audit: added `await requireUser()` + `dynamic = "force-dynamic"` to [app/api/visa-bulletin/route.ts](../app/api/visa-bulletin/route.ts) and `await requireUniversalDisclaimerForPage("/insurance")` to [app/insurance/page.tsx](../app/insurance/page.tsx). Confirmed zero redirect loops and full public calculator accessibility (`9/9` public routes `200 OK`).
+- **Full Platform Regression Suite (`105/105` test files, `0` failures):**
+  - 99 `react-server` test files: `724/724` PASS.
+  - 6 React-rendering test files (`VisaBulletinPublicAnswer`, `AdminMonthlyUpdateCampaignDeliveryDetails`, `monthly-immigration-update-preview`, `monthly-update-failed-recipient-recovery`, `monthly-update-original-send`, `visaBulletinPublicPage`): `50/50` PASS.
+- **Disposable PostgreSQL `17.6` Validation (`universalDisclaimer.database.test.sql`):** `DISPOSABLE_PG_034_TEST_PASS` (exit code `0`) across `030` + `034` coexistence, RLS + 0 direct policies, `anon`/`authenticated`/`service_role` boundaries, idempotent repeat, multi-session & version-bump appends, and `UPDATE`/`DELETE`/`TRUNCATE` immutability enforcement.
+- **Supabase DEV Readiness (`vnhnagsuhisymougtoxs`, read-only verified):** PostgreSQL `17.11`, `31` applied migrations, `public.profiles` and `pgcrypto` present, `public.finance_legal_acceptances` preserved untouched (`2` rows), zero collisions (`legal_session_acceptances` and both RPCs absent). **Ready for separate Founder authorization to apply migration `034` in DEV.**
+

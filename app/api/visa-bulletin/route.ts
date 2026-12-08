@@ -1,5 +1,5 @@
 export const runtime = "nodejs";
-export const revalidate = 86400;
+export const dynamic = "force-dynamic";
 
 /**
  * Authenticated GET of current Visa Bulletin facts (Final Action / Dates for Filing).
@@ -8,6 +8,8 @@ export const revalidate = 86400;
  */
 
 import { NextResponse } from "next/server";
+import { authErrorResponse } from "@/lib/auth/http";
+import { requireUser } from "@/lib/auth/requireUser";
 import {
   getVisaBulletinData,
   type VisaBulletinDataType,
@@ -22,6 +24,12 @@ function parseDataType(value: string | null): VisaBulletinDataType | null {
 }
 
 export async function GET(request: Request) {
+  try {
+    await requireUser();
+  } catch (error: unknown) {
+    return authErrorResponse(error);
+  }
+
   const { searchParams } = new URL(request.url);
   const typeParam = searchParams.get("type");
 

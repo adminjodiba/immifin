@@ -3,6 +3,7 @@ import { WorkspaceSection } from "@/components/layout/WorkspaceSection";
 import { TopicCard } from "@/components/TopicCard";
 import { CalculatorCard } from "@/components/CalculatorCard";
 import { calculators } from "@/lib/data/calculators";
+import { requireUniversalDisclaimerForPage } from "@/lib/auth/requireUniversalDisclaimerPage";
 import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
@@ -35,7 +36,8 @@ const topics = [
   },
 ];
 
-export default function InsurancePage() {
+export default async function InsurancePage() {
+  await requireUniversalDisclaimerForPage("/insurance");
   const insuranceCalculators = calculators.filter((c) => c.category === "insurance");
 
   return (
