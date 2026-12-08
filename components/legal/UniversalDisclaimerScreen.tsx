@@ -7,11 +7,13 @@ import {
   UNIVERSAL_DISCLAIMER_API_PATH,
   UNIVERSAL_DISCLAIMER_BROADCAST_CHANNEL,
   UNIVERSAL_DISCLAIMER_CANONICAL_SHA256,
+  UNIVERSAL_DISCLAIMER_DECLINE_API_PATH,
   UNIVERSAL_DISCLAIMER_DOCUMENT,
   UNIVERSAL_DISCLAIMER_SYNC_STORAGE_KEY,
   UNIVERSAL_DISCLAIMER_VERSION,
   sanitizeDisclaimerNextPath,
 } from "@/lib/legal/universalDisclaimer";
+import { clearContactStatusCache } from "@/lib/onboarding/contactStatusCache";
 
 type SyncEventPayload = Readonly<{
   type: "ACCEPTED" | "DECLINED";
@@ -58,7 +60,7 @@ export function UniversalDisclaimerScreen({
   writeFreezeActive = false,
   previewHandlers,
 }: UniversalDisclaimerScreenProps) {
-  const { signOut } = useClerk();
+  const { signOut, loaded: clerkLoaded } = useClerk();
   const [busyAction, setBusyAction] = useState<"acknowledge" | "decline" | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const acknowledgeBtnRef = useRef<HTMLButtonElement>(null);
@@ -80,7 +82,8 @@ export function UniversalDisclaimerScreen({
       if (payload.type === "ACCEPTED" && payload.version === activeVersion) {
         window.location.assign(safeNext);
       } else if (payload.type === "DECLINED") {
-        window.location.assign("/");
+        clearContactStatusCache();
+        window.location.replace("/");
       }
     };
 
@@ -177,6 +180,34 @@ export function UniversalDisclaimerScreen({
         return;
       }
 
+      if (!clerkLoaded) {
+        setErrorMessage(
+          "Authentication client is still initializing. Please wait a moment and click Decline & Logout again.",
+        );
+        return;
+      }
+
+      // 1. Revoke the Clerk session authoritatively on the server so it cannot be reused.
+      const revokeResponse = await fetch(UNIVERSAL_DISCLAIMER_DECLINE_API_PATH, {
+        method: "POST",
+        cache: "no-store",
+      });
+      if (!revokeResponse.ok && revokeResponse.status !== 401) {
+        const revokeBody = (await revokeResponse.json().catch(() => ({}))) as { error?: string };
+        setErrorMessage(
+          revokeBody.error ??
+            "Unable to revoke your active session. Protected access remains blocked. Please retry Decline & Logout.",
+        );
+        return;
+      }
+
+      // 2. Clear all Clerk browser session cookies & client memory without soft-router navigation.
+      await signOut();
+
+      // 3. Clear local per-user client caches.
+      clearContactStatusCache();
+
+      // 4. Broadcast logout to sibling tabs ONLY after revocation and signOut succeed.
       broadcastTabSync({
         type: "DECLINED",
         sessionId,
@@ -184,7 +215,8 @@ export function UniversalDisclaimerScreen({
         timestamp: Date.now(),
       });
 
-      await signOut({ redirectUrl: "/" });
+      // 5. Hard full-page navigation wipes Next.js 15 Router Cache and React state.
+      window.location.replace("/");
     } catch {
       setErrorMessage(
         "Unable to complete logout. Protected access remains blocked. Please retry Decline & Logout or close your browser.",

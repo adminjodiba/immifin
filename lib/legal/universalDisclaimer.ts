@@ -8,6 +8,7 @@
 export const UNIVERSAL_DISCLAIMER_VERSION = "V1.0" as const;
 export const UNIVERSAL_DISCLAIMER_PATH = "/disclaimer" as const;
 export const UNIVERSAL_DISCLAIMER_API_PATH = "/api/legal/disclaimer" as const;
+export const UNIVERSAL_DISCLAIMER_DECLINE_API_PATH = "/api/legal/disclaimer/decline" as const;
 export const UNIVERSAL_DISCLAIMER_BROADCAST_CHANNEL = "immifin-universal-disclaimer-v1" as const;
 export const UNIVERSAL_DISCLAIMER_SYNC_STORAGE_KEY = "immifin:universal-disclaimer-sync:v1" as const;
 
