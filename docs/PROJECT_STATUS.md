@@ -1,6 +1,6 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-07  
+**Last updated:** 2026-12-08  
 **Version:** v0.4.2 + Notification Platform v1.0 on production; Sprint 7 commercial + UX polish in repo  
 **Latest production commit:** `6f1df7e` — Notification Platform v1.0  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
@@ -10,6 +10,12 @@
 > **Sprint 6 handoff:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) — planned vs completed  
 > **Sprint 7 handoff:** [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) — **Stripe Subscription Platform (current)** — includes shared My Immifin menu, guest login modal over Home, menu-sweep label fix  
 > **Notification Platform v1.0:** [NOTIFICATION_PLATFORM_SIGNOFF.md](./NOTIFICATION_PLATFORM_SIGNOFF.md) — **Production Validated**
+
+---
+
+## Finance Calculator #1 - Disposable PostgreSQL Integration Validation (FIN-01-TAX-018B.2F)
+
+**Disposable database integration validation PASS (`0` defects).** Provisioned official EnterpriseDB portable PostgreSQL `17.6` (`postgresql-17.6-2-windows-x64-binaries.zip`, matching Supabase DEV `17.6.1.127`; SHA-256 `46128e93245cab5fd18beb13e10a43ad8b31acf9bef1790a811bd59f1b721a58`) in an isolated temp cluster bound exclusively to `127.0.0.1:54399` with zero Supabase DEV/PROD contact. Applied both the minimal chain (`024, 025, 027, 032, 033`) and full Finance chain (`024–033`) cleanly (`ON_ERROR_STOP=1`). Extended and executed [jurisdictionReviews.database.test.sql](../lib/finance/taxRules/jurisdictionReviews.database.test.sql) and [governedPublication.database.test.sql](../lib/finance/taxRules/governedPublication.database.test.sql) against both chains (covering `UPDATE`/`DELETE`/`TRUNCATE` append-only triggers, table-level duplicate-root & competing-successor uniqueness, RLS `relrowsecurity = true` with zero policies, runtime `SET LOCAL ROLE anon/authenticated/service_role` denials, `reviewerAttested = false` & `evidence_sha256` mismatch rejection, atomic archive rollback, exact-subset partial publication, post-publication revocation, stale-head rejection, and `FINANCE_TAX_RULESET_IMMUTABLE` preservation) plus [test-governed-publication-concurrency.mjs](../scripts/finance/test-governed-publication-concurrency.mjs) verifying real two-session `FOR UPDATE` row-lock serialization in both orderings (Ordering A: concurrent revocation blocks publication -> `FINANCE_JURISDICTION_REVIEW_APPROVAL_MISMATCH`; Ordering B: concurrent publication blocks revocation -> post-commit revocation immediately updates snapshot to `GA=REVOKED`). Disposable server stopped (`0` listeners on `54399`); portable binaries retained at `C:\Temp\immifin-portable-postgres-17`. Application validation passed (`387/387` Finance + write-freeze tests across `61` suites, `tsc --noEmit` 0 errors, scoped `next lint` 0 errors/warnings). **Supabase DEV and PROD remain untouched:** migrations `032` and `033` remain unapplied in DEV/PROD, independent reviewer verification remains disabled, real V2 runtime authorization remains `0/51`, and candidate `2026.3` remains inactive.
 
 ---
 

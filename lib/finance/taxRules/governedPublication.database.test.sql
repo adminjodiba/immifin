@@ -9,13 +9,19 @@ declare
   prev_id constant uuid := '22222222-2222-4222-8222-222222222220';
   candidate_id constant uuid := '22222222-2222-4222-8222-222222222221';
   zero_auth_id constant uuid := '22222222-2222-4222-8222-222222222222';
+  unattested_id constant uuid := '22222222-2222-4222-8222-222222222223';
+  bad_hash_id constant uuid := '22222222-2222-4222-8222-222222222224';
   ruleset_key_val constant text := 'synthetic-governed-pub-fixture';
   prev_hash constant text := repeat('0', 64);
   candidate_hash constant text := repeat('a', 64);
   zero_auth_hash constant text := repeat('9', 64);
+  unattested_hash constant text := repeat('8', 64);
+  bad_hash_val constant text := repeat('7', 64);
   ga_evidence_hash constant text := repeat('b', 64);
   nc_evidence_hash constant text := repeat('c', 64);
   source_hash constant text := repeat('d', 64);
+  saved_candidate_payload jsonb;
+  saved_prev_payload jsonb;
   evidence_report_val constant jsonb := jsonb_build_object(
     'summary', 'Synthetic official-source verification',
     'methodology', 'Disposable fixture',
@@ -233,7 +239,131 @@ begin
     if sqlerrm <> 'JURISDICTION_REVIEW_STALE_HEAD' then raise; end if;
   end;
 
-  -- 6. Zero-authorized V2 candidate succeeds when no APPROVED heads exist (even with verifier disabled).
+  -- 6. Verify immutable ruleset payloads & historical bindings preserved after publication & revocation.
+  select canonical_payload into saved_candidate_payload from public.finance_tax_rulesets where id = candidate_id;
+  select canonical_payload into saved_prev_payload from public.finance_tax_rulesets where id = prev_id;
+  if saved_candidate_payload is null or saved_prev_payload is null
+    or (select superseded_by_ruleset_id from public.finance_tax_rulesets where id = prev_id) is distinct from candidate_id
+  then
+    raise exception 'Historical ruleset binding or payload was not preserved';
+  end if;
+
+  begin
+    update public.finance_tax_rulesets
+    set canonical_payload = jsonb_build_object('tampered', true)
+    where id = candidate_id;
+    raise exception 'Immutable ruleset payload update succeeded';
+  exception when data_exception then
+    if sqlerrm <> 'FINANCE_TAX_RULESET_IMMUTABLE' then raise; end if;
+  end;
+
+  -- 7. Reject AUTHORIZED packet with reviewerAttested = false even when APPROVED head exists.
+  insert into public.finance_tax_rulesets (
+    id, ruleset_key, canonical_ruleset_id, tax_year, version, schema_version, status,
+    canonical_payload, canonical_sha256, source_references, source_filename, source_sha256, validation_report
+  ) values (
+    unattested_id, ruleset_key_val, ruleset_key_val, 2099, '2099.3', 2, 'imported',
+    jsonb_build_object('stateIncomeTaxRulesets', jsonb_build_array(
+      jsonb_build_object('stateCode', 'GA', 'taxYear', 2099, 'evidencePacketSha256', ga_evidence_hash, 'runtimeAuthorization', 'AUTHORIZED', 'reviewerAttested', false)
+    )),
+    unattested_hash, '[]', 'unattested.json', source_hash, '{}'
+  );
+  perform public.record_finance_tax_ruleset_source_verification(
+    unattested_id, unattested_hash, source_hash, 'passed', 'official_source',
+    evidence_report_val, encode(extensions.digest(evidence_report_val::text, 'sha256'), 'hex'), recorder
+  );
+  ga_head := public.append_finance_jurisdiction_review(
+    unattested_id, 'GA', unattested_hash, 'ga-art', 'fixtures/ga.json', ga_evidence_hash,
+    'PENDING', null, recorder, 'Requested'
+  );
+  insert into public.finance_tax_ruleset_jurisdiction_reviews (
+    tax_ruleset_id, jurisdiction, tax_year, canonical_ruleset_id, ruleset_version, canonical_sha256,
+    evidence_artifact_id, evidence_artifact_path, evidence_sha256, event_number, decision,
+    supersedes_id, recorded_by_clerk_user_id, reason, independent_reviewer_id,
+    reviewer_decided_at, reviewer_proof_reference, reviewer_proof_sha256
+  ) values (
+    unattested_id, 'GA', 2099, ruleset_key_val, '2099.3', unattested_hash,
+    'ga-art', 'fixtures/ga.json', ga_evidence_hash, 2, 'APPROVED', ga_head.id, recorder,
+    'Synthetic approval', 'synthetic-independent-reviewer', now(), 'fixtures/ga-proof', repeat('e', 64)
+  );
+  begin
+    perform public.publish_finance_tax_ruleset(unattested_id, recorder);
+    raise exception 'Publication succeeded with reviewerAttested = false';
+  exception when raise_exception then
+    if sqlerrm <> 'FINANCE_JURISDICTION_REVIEW_APPROVAL_MISMATCH' then raise; end if;
+  end;
+
+  -- 8. Reject APPROVED head whose evidence_sha256 mismatches the packet evidencePacketSha256.
+  insert into public.finance_tax_rulesets (
+    id, ruleset_key, canonical_ruleset_id, tax_year, version, schema_version, status,
+    canonical_payload, canonical_sha256, source_references, source_filename, source_sha256, validation_report
+  ) values (
+    bad_hash_id, ruleset_key_val, ruleset_key_val, 2099, '2099.4', 2, 'imported',
+    jsonb_build_object('stateIncomeTaxRulesets', jsonb_build_array(
+      jsonb_build_object('stateCode', 'GA', 'taxYear', 2099, 'evidencePacketSha256', ga_evidence_hash, 'runtimeAuthorization', 'AUTHORIZED', 'reviewerAttested', true)
+    )),
+    bad_hash_val, '[]', 'badhash.json', source_hash, '{}'
+  );
+  perform public.record_finance_tax_ruleset_source_verification(
+    bad_hash_id, bad_hash_val, source_hash, 'passed', 'official_source',
+    evidence_report_val, encode(extensions.digest(evidence_report_val::text, 'sha256'), 'hex'), recorder
+  );
+  ga_head := public.append_finance_jurisdiction_review(
+    bad_hash_id, 'GA', bad_hash_val, 'ga-art', 'fixtures/ga.json', ga_evidence_hash,
+    'PENDING', null, recorder, 'Requested'
+  );
+  insert into public.finance_tax_ruleset_jurisdiction_reviews (
+    tax_ruleset_id, jurisdiction, tax_year, canonical_ruleset_id, ruleset_version, canonical_sha256,
+    evidence_artifact_id, evidence_artifact_path, evidence_sha256, event_number, decision,
+    supersedes_id, recorded_by_clerk_user_id, reason, independent_reviewer_id,
+    reviewer_decided_at, reviewer_proof_reference, reviewer_proof_sha256
+  ) values (
+    bad_hash_id, 'GA', 2099, ruleset_key_val, '2099.4', bad_hash_val,
+    'ga-art', 'fixtures/ga.json', repeat('1', 64), 2, 'APPROVED', ga_head.id, recorder,
+    'Synthetic approval with wrong evidence hash', 'synthetic-independent-reviewer', now(), 'fixtures/ga-proof', repeat('e', 64)
+  );
+  begin
+    perform public.publish_finance_tax_ruleset(bad_hash_id, recorder);
+    raise exception 'Publication succeeded with mismatched evidence_sha256';
+  exception when raise_exception then
+    if sqlerrm <> 'FINANCE_JURISDICTION_REVIEW_APPROVAL_MISMATCH' then raise; end if;
+  end;
+
+  -- 9. Runtime role execution checks on migration 033 RPCs.
+  foreach caller in array array['anon', 'authenticated'] loop
+    begin
+      execute format('set local role %I', caller);
+      perform public.read_finance_governed_jurisdiction_reviews(candidate_id);
+      raise exception 'read_finance_governed_jurisdiction_reviews succeeded for %', caller;
+    exception when insufficient_privilege then
+      reset role;
+    end;
+    begin
+      execute format('set local role %I', caller);
+      perform public.publish_finance_tax_ruleset(zero_auth_id, recorder);
+      raise exception 'publish_finance_tax_ruleset succeeded for %', caller;
+    exception when insufficient_privilege then
+      reset role;
+    end;
+  end loop;
+
+  begin
+    set local role service_role;
+    perform public.finance_jurisdiction_review_verifier_ready();
+    raise exception 'finance_jurisdiction_review_verifier_ready succeeded directly for service_role';
+  exception when insufficient_privilege then
+    reset role;
+  end;
+
+  set local role service_role;
+  snapshot := public.read_finance_governed_jurisdiction_reviews(candidate_id);
+  if snapshot is null then
+    reset role;
+    raise exception 'service_role could not read governed snapshot';
+  end if;
+  reset role;
+
+  -- 10. Zero-authorized V2 candidate succeeds when no APPROVED heads exist (even with verifier disabled).
   create or replace function public.finance_jurisdiction_review_verifier_ready()
   returns boolean language sql stable set search_path = '' as $fn$
     select false;

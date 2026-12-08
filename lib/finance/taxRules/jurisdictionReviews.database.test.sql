@@ -21,6 +21,18 @@ begin
     then raise exception 'Unexpected privileges for %', caller; end if;
   end loop;
 
+  -- Confirm RLS is enabled with zero direct table policies (fail-closed).
+  if not exists (
+    select 1 from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relname = 'finance_tax_ruleset_jurisdiction_reviews' and c.relrowsecurity = true
+  ) or exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'finance_tax_ruleset_jurisdiction_reviews'
+  ) then
+    raise exception 'RLS must be enabled with zero direct policies on finance_tax_ruleset_jurisdiction_reviews';
+  end if;
+
   insert into public.finance_tax_rulesets (
     id, ruleset_key, canonical_ruleset_id, tax_year, version, schema_version,
     canonical_payload, canonical_sha256, source_references, source_filename, source_sha256, validation_report
@@ -92,6 +104,78 @@ begin
   exception when raise_exception then
     if sqlerrm <> 'JURISDICTION_REVIEW_APPEND_ONLY' then raise; end if;
   end;
+
+  begin
+    truncate table public.finance_tax_ruleset_jurisdiction_reviews;
+    raise exception 'History truncate succeeded';
+  exception when raise_exception then
+    if sqlerrm <> 'JURISDICTION_REVIEW_APPEND_ONLY' then raise; end if;
+  end;
+
+  -- Table-level uniqueness: reject duplicate root (event_number = 1) and competing successor (same supersedes_id).
+  begin
+    insert into public.finance_tax_ruleset_jurisdiction_reviews (
+      tax_ruleset_id, jurisdiction, tax_year, canonical_ruleset_id, ruleset_version, canonical_sha256,
+      evidence_artifact_id, evidence_artifact_path, evidence_sha256, event_number, decision,
+      supersedes_id, recorded_by_clerk_user_id, reason
+    ) values (
+      ruleset_id, 'GA', 2099, 'synthetic-review-fixture', '2099.1', candidate_hash,
+      artifact_id, artifact_path, evidence_hash, 1, 'PENDING', null, recorder, 'Duplicate root'
+    );
+    raise exception 'Duplicate root insert succeeded';
+  exception when unique_violation then
+    null;
+  end;
+
+  begin
+    insert into public.finance_tax_ruleset_jurisdiction_reviews (
+      tax_ruleset_id, jurisdiction, tax_year, canonical_ruleset_id, ruleset_version, canonical_sha256,
+      evidence_artifact_id, evidence_artifact_path, evidence_sha256, event_number, decision,
+      supersedes_id, recorded_by_clerk_user_id, reason
+    ) values (
+      ruleset_id, 'GA', 2099, 'synthetic-review-fixture', '2099.1', candidate_hash,
+      artifact_id, artifact_path, evidence_hash, 6, 'PENDING', review.supersedes_id, recorder, 'Competing successor'
+    );
+    raise exception 'Competing successor insert succeeded';
+  exception when unique_violation then
+    null;
+  end;
+
+  -- Runtime role enforcement: anon/authenticated/service_role cannot directly read the table;
+  -- anon/authenticated cannot invoke RPCs; service_role can invoke list RPC.
+  foreach caller in array array['anon', 'authenticated', 'service_role'] loop
+    begin
+      execute format('set local role %I', caller);
+      perform 1 from public.finance_tax_ruleset_jurisdiction_reviews limit 1;
+      raise exception 'Direct table SELECT succeeded for %', caller;
+    exception when insufficient_privilege then
+      reset role;
+    end;
+  end loop;
+
+  foreach caller in array array['anon', 'authenticated'] loop
+    begin
+      execute format('set local role %I', caller);
+      perform * from public.list_finance_jurisdiction_reviews(ruleset_id, 'GA', null);
+      raise exception 'list_finance_jurisdiction_reviews succeeded for %', caller;
+    exception when insufficient_privilege then
+      reset role;
+    end;
+    begin
+      execute format('set local role %I', caller);
+      perform public.append_finance_jurisdiction_review(ruleset_id, 'GA', candidate_hash, artifact_id, artifact_path, evidence_hash, 'PENDING', review.id, recorder, 'Denied');
+      raise exception 'append_finance_jurisdiction_review succeeded for %', caller;
+    exception when insufficient_privilege then
+      reset role;
+    end;
+  end loop;
+
+  set local role service_role;
+  if (select count(*) from public.list_finance_jurisdiction_reviews(ruleset_id, 'GA', null)) <> 5 then
+    reset role;
+    raise exception 'service_role could not read review history via list RPC';
+  end if;
+  reset role;
 end;
 $$;
 
