@@ -1,6 +1,6 @@
 # IMMIFIN-LEGAL-001 — Universal Disclaimer & Mandatory Session Acknowledgement
 
-**Status:** Implemented locally; migration `034` authored and validated on disposable PostgreSQL `17.6` (unapplied in Supabase DEV/PROD pending separate Founder authorization).  
+**Status:** Migration `034` applied and verified in Supabase DEV (`vnhnagsuhisymougtoxs`, remote version `20261208191533`, live session enforcement active in DEV); Supabase PROD remains untouched pending separate Founder release authorization.  
 **Version:** `V1.0`  
 **Canonical SHA-256 (`V1.0`):** `d71238b6f575ebd75f2c850e6d8e90340c46c9127722474e2e9d55cd9e3f210c`  
 **Domain Contract:** [universalDisclaimer.ts](../lib/legal/universalDisclaimer.ts)
@@ -79,4 +79,14 @@ All seven isolated DEV preview acceptance scenarios (`/dev/universal-disclaimer-
   - 6 React-rendering test files (`VisaBulletinPublicAnswer`, `AdminMonthlyUpdateCampaignDeliveryDetails`, `monthly-immigration-update-preview`, `monthly-update-failed-recipient-recovery`, `monthly-update-original-send`, `visaBulletinPublicPage`): `50/50` PASS.
 - **Disposable PostgreSQL `17.6` Validation (`universalDisclaimer.database.test.sql`):** `DISPOSABLE_PG_034_TEST_PASS` (exit code `0`) across `030` + `034` coexistence, RLS + 0 direct policies, `anon`/`authenticated`/`service_role` boundaries, idempotent repeat, multi-session & version-bump appends, and `UPDATE`/`DELETE`/`TRUNCATE` immutability enforcement.
 - **Supabase DEV Readiness (`vnhnagsuhisymougtoxs`, read-only verified):** PostgreSQL `17.11`, `31` applied migrations, `public.profiles` and `pgcrypto` present, `public.finance_legal_acceptances` preserved untouched (`2` rows), zero collisions (`legal_session_acceptances` and both RPCs absent). **Ready for separate Founder authorization to apply migration `034` in DEV.**
+
+---
+
+## 7. Supabase DEV Migration `034` Applied & Verified (`IMMIFIN-LEGAL-001B`)
+
+- **Target:** Supabase DEV (`vnhnagsuhisymougtoxs` — `immifin Dev`, PostgreSQL `17.11.0.003`).
+- **Migration applied:** `034_universal_legal_session_acceptances` at remote version `20261208191533` (`32` total DEV migrations applied).
+- **Post-migration security verification:** `relrowsecurity = true`, `0` direct policies, `legal_session_acceptances_append_only` trigger active, direct table `SELECT` denied for `anon`/`authenticated`/`service_role`, `EXECUTE` on `record_universal_legal_session_acceptance` and `get_universal_legal_session_acceptance` granted exclusively to `service_role`.
+- **Before/after data integrity (100% preserved):** `legal_session_acceptances = 0` (empty, zero fabricated rows), `finance_legal_acceptances = 2`, `finance_tax_rulesets = 1`, `calculator_saved_scenarios = 5`, `calculator_saved_scenario_revisions = 1`, `finance_tax_ruleset_jurisdiction_reviews = 0`.
+- **Supabase PROD:** Completely untouched (migration `034` unapplied in PROD).
 
