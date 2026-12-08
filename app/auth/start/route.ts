@@ -5,7 +5,12 @@ import {
   readStartPagePreference,
   resolveAuthorizedStartPageHref,
 } from "@/lib/account/startPage";
-import { requireUser } from "@/lib/auth/requireUser";
+import { isLegalDisclaimerRequiredError } from "@/lib/auth/errors";
+import {
+  assertUniversalDisclaimerAccepted,
+  requireAuthenticatedSession,
+} from "@/lib/auth/requireUser";
+import { buildDisclaimerRedirectHref } from "@/lib/legal/universalDisclaimer";
 import { ONBOARDING_CONTACT_PATH } from "@/lib/onboarding/routes";
 import { resolveSubscriptionEntitlement } from "@/lib/subscription/resolveSubscriptionEntitlement";
 
@@ -19,24 +24,36 @@ function redirectTo(request: NextRequest, path: string): NextResponse {
 
 export async function GET(request: NextRequest) {
   try {
-    const profileWithRelations = await requireUser();
+    const session = await requireAuthenticatedSession();
+    const { profileWithRelations } = session;
 
+    let targetPath: string;
     if (!profileWithRelations.profile.phone_number?.trim()) {
-      return redirectTo(request, ONBOARDING_CONTACT_PATH);
+      targetPath = ONBOARDING_CONTACT_PATH;
+    } else {
+      const { tier } = resolveSubscriptionEntitlement({
+        profile: profileWithRelations.profile,
+        subscription: profileWithRelations.subscription,
+        clerkUserId: profileWithRelations.profile.clerk_user_id,
+      });
+      const context = buildStartPageAccessContext({
+        tier,
+        role: profileWithRelations.profile.role,
+      });
+      const stored = readStartPagePreference(profileWithRelations.immigrationProfile?.preferences);
+      targetPath = resolveAuthorizedStartPageHref(stored, context);
     }
 
-    const { tier } = resolveSubscriptionEntitlement({
-      profile: profileWithRelations.profile,
-      subscription: profileWithRelations.subscription,
-      clerkUserId: profileWithRelations.profile.clerk_user_id,
-    });
-    const context = buildStartPageAccessContext({
-      tier,
-      role: profileWithRelations.profile.role,
-    });
-    const stored = readStartPagePreference(profileWithRelations.immigrationProfile?.preferences);
+    try {
+      await assertUniversalDisclaimerAccepted(session);
+    } catch (disclaimerError: unknown) {
+      if (isLegalDisclaimerRequiredError(disclaimerError)) {
+        return redirectTo(request, buildDisclaimerRedirectHref(targetPath));
+      }
+      throw disclaimerError;
+    }
 
-    return redirectTo(request, resolveAuthorizedStartPageHref(stored, context));
+    return redirectTo(request, targetPath);
   } catch {
     return redirectTo(request, "/");
   }

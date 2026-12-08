@@ -1,5 +1,6 @@
 import { VisaBulletinDashboard2 } from "@/components/VisaBulletinDashboard2";
 import { VisaBulletinUnderstanding } from "@/components/VisaBulletinUnderstanding";
+import { requireUniversalDisclaimerForPage } from "@/lib/auth/requireUniversalDisclaimerPage";
 import { createMetadata } from "@/lib/metadata";
 import {
   formatVisaBulletinMonthShort,
@@ -20,6 +21,7 @@ export const metadata = {
 };
 
 export default async function ImmigrationVisaBulletinPage() {
+  await requireUniversalDisclaimerForPage("/immigration/visa-bulletin");
   const latestMonth = await getLatestVisaBulletinMonth();
   const bulletinMonthLabel = latestMonth ? formatVisaBulletinMonthShort(latestMonth) : null;
 

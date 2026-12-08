@@ -4,6 +4,7 @@ import {
 } from "@/components/common/PremiumFeaturePreview";
 import { VisaBulletinMovementTracker2 } from "@/components/VisaBulletinMovementTracker2";
 import { CAPABILITY } from "@/lib/subscription/capabilities";
+import { requireUniversalDisclaimerForPage } from "@/lib/auth/requireUniversalDisclaimerPage";
 import { createMetadata } from "@/lib/metadata";
 import {
   formatVisaBulletinMonthShort,
@@ -69,6 +70,7 @@ function formatBulletinColumnLabel(month: string | null): string | null {
 }
 
 export default async function VisaBulletinMovementPage() {
+  await requireUniversalDisclaimerForPage("/immigration/visa-bulletin-movement");
   const latestMonth = await getLatestVisaBulletinMonth();
   const previousMonth = latestMonth ? getPreviousMonthKey(latestMonth) : null;
   const bulletinMonthLabel = latestMonth ? formatVisaBulletinMonthShort(latestMonth) : null;

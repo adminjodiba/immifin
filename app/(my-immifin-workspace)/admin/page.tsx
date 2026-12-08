@@ -5,8 +5,9 @@ import { AdminMonthlyUpdateControlCenter } from "@/components/admin/AdminMonthly
 import { AdminNotificationTestForm } from "@/components/admin/AdminNotificationTestForm";
 import { AdminSendMonthlyImmigrationUpdateForm } from "@/components/admin/AdminSendMonthlyImmigrationUpdateForm";
 import { AdminSettingWorkspaceLayout } from "@/components/admin/AdminSettingWorkspaceLayout";
-import { isAuthError } from "@/lib/auth/errors";
+import { isAuthError, isLegalDisclaimerRequiredError } from "@/lib/auth/errors";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { buildDisclaimerRedirectHref } from "@/lib/legal/universalDisclaimer";
 import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
@@ -27,6 +28,10 @@ export default async function AdminDashboardPage() {
   try {
     await requireAdmin();
   } catch (error: unknown) {
+    if (isLegalDisclaimerRequiredError(error)) {
+      redirect(buildDisclaimerRedirectHref("/admin"));
+    }
+
     if (isAuthError(error)) {
       if (error.status === 401) {
         redirect("/login");

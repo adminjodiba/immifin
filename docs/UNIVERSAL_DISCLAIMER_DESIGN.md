@@ -1,0 +1,59 @@
+# IMMIFIN-LEGAL-001 — Universal Disclaimer & Mandatory Session Acknowledgement
+
+**Status:** Implemented locally; migration `034` authored and validated on disposable PostgreSQL `17.6` (unapplied in Supabase DEV/PROD pending separate Founder authorization).  
+**Version:** `V1.0`  
+**Canonical SHA-256 (`V1.0`):** `d71238b6f575ebd75f2c850e6d8e90340c46c9127722474e2e9d55cd9e3f210c`  
+**Domain Contract:** [universalDisclaimer.ts](../lib/legal/universalDisclaimer.ts)
+
+---
+
+## 1. Objective & Scope
+
+IMMIFIN requires every authenticated user (Free, Pro, Power, and Admin — both existing and newly registered) to review and acknowledge the platform-wide Immigration Disclaimer, Finance Disclaimer, and Limitation of Liability after **every new authenticated Clerk login session** before accessing protected IMMIFIN pages or APIs.
+
+Public landing pages, SEO content, and public calculators remain accessible without login, and existing public calculator disclaimers (`FinanceDisclaimerGate` for `public_calculator`) remain preserved.
+
+---
+
+## 2. Approved Legal Copy (`V1.0`)
+
+- **Immigration Disclaimer:** Informational and educational purposes only; no legal or immigration advice; independent verification required.
+- **Finance Disclaimer:** Informational and educational purposes only; no financial, tax, or investment advice; independent verification required.
+- **Limitation of Liability (displayed in bold red text — both heading and paragraph):** Users are solely responsible for decisions/actions; maximum-extent limitation of liability for IMMIFIN and its owners, operators, affiliates, and service providers.
+
+Any modification to the text or version requires an intentional update to `UNIVERSAL_DISCLAIMER_VERSION` and `UNIVERSAL_DISCLAIMER_CANONICAL_SHA256` (enforced by [universalDisclaimer.test.ts](../lib/legal/universalDisclaimer.test.ts)), which automatically requires a fresh acknowledgement across all active sessions.
+
+---
+
+## 3. Server-Side Enforcement Architecture
+
+1. **Lightweight Clerk-Only Middleware:** [middleware.ts](../middleware.ts) performs zero Supabase lookups. `/api/legal/disclaimer(.*)` is allowlisted in [publicRoutes.ts](../lib/auth/publicRoutes.ts) so unauthenticated API calls receive clean JSON `401` from the route handler. `/disclaimer` remains Clerk-protected.
+2. **Centralized API & Auth Gate (`requireUser` / `requireAdmin` / `requireCapability`):**
+   - `requireAuthenticatedSession()` in [requireUser.ts](../lib/auth/requireUser.ts) validates Clerk `userId` and `sessionId` plus active profile status without checking disclaimer status. It is restricted strictly to `/api/legal/disclaimer`, `/disclaimer`, and `/auth/start`.
+   - `requireUser()` calls `requireAuthenticatedSession()` and then `assertUniversalDisclaimerAccepted()`, throwing `LegalDisclaimerRequiredError` (HTTP `403`, `code: "LEGAL_DISCLAIMER_REQUIRED"`, `disclaimerVersion`, `redirectTo: "/disclaimer"`). Because `requireAdmin()` and `requireCapability()` both call `requireUser()`, all protected API routes and admin checks automatically enforce session acknowledgement.
+3. **Protected Page & Layout Enforcement:**
+   - [requireUniversalDisclaimerPage.ts](../lib/auth/requireUniversalDisclaimerPage.ts) enforces session acknowledgement server-side and redirects unacknowledged authenticated sessions to `/disclaimer?next=<encodedPath>`.
+   - Mounted in [app/(my-immifin-workspace)/layout.tsx](../app/(my-immifin-workspace)/layout.tsx), [app/finance/layout.tsx](../app/finance/layout.tsx), [app/auth/start/route.ts](../app/auth/start/route.ts), and protected Immigration/Onboarding pages.
+4. **Unapplied Migration Safety Boundary:**
+   - In `NODE_ENV === "production"`, enforcement always fails closed.
+   - In non-production while migration `034` awaits Founder authorization, missing-schema lookups return `migrationPending: true` so existing DEV workflows are not broken, while [app/dev/universal-disclaimer-preview/page.tsx](../app/dev/universal-disclaimer-preview/page.tsx) (strictly `NODE_ENV === "development"`, zero DB writes) enables full interactive Founder acceptance testing.
+
+---
+
+## 4. Immutable Audit History (Migration `034`)
+
+- **Migration:** [20261208120000_034_universal_legal_session_acceptances.sql](../supabase/migrations/20261208120000_034_universal_legal_session_acceptances.sql)
+- **Table:** `public.legal_session_acceptances` (`id`, `profile_id`, `clerk_user_id`, `clerk_session_id`, `disclaimer_version`, `content_sha256`, `acceptance_status = 'ACCEPTED'`, `accepted_at`).
+- **Idempotency & Multi-Session History:** `UNIQUE (profile_id, clerk_session_id, disclaimer_version, content_sha256)` ensures each new Clerk login session (and each disclaimer version bump) appends a new historical row, while repeated submissions within the same session and version are idempotent.
+- **Immutability & RLS:** Append-only `BEFORE UPDATE OR DELETE OR TRUNCATE` trigger (`LEGAL_SESSION_ACCEPTANCE_IMMUTABLE`), `ENABLE ROW LEVEL SECURITY`, zero direct table grants, and `SECURITY DEFINER` RPCs granted exclusively to `service_role`.
+- **Write Freeze:** `record_universal_legal_session_acceptance` is registered in `MUTATING_SUPABASE_RPCS` in [writeFreeze.ts](../lib/platform/writeFreeze.ts).
+- **Historical Preservation:** Existing `public.finance_legal_acceptances` (migration `030`) and its records remain completely untouched.
+
+---
+
+## 5. UI & Multi-Tab Behavior
+
+- [UniversalDisclaimerScreen.tsx](../components/legal/UniversalDisclaimerScreen.tsx) renders version `V1.0`, separate Immigration and Finance sections, bold red Limitation of Liability (heading and body), and **exactly two action buttons** (`Acknowledge & Continue` and `Decline & Logout`) with no checkbox, no close button, no skip option, and no decline confirmation dialog.
+- Header and footer are hidden on `/disclaimer` via [SiteShell.tsx](../components/SiteShell.tsx).
+- Cross-tab synchronization uses `BroadcastChannel` (`immifin-universal-disclaimer-v1`) with a `localStorage` event fallback so accepting or declining in one tab synchronizes sibling tabs immediately.
+- If acknowledgement persistence fails or logout fails, protected access remains blocked with an accessible `role="alert"` error message.

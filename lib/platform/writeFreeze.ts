@@ -21,6 +21,7 @@ export const MUTATING_SUPABASE_RPCS = [
   "replace_calculator_saved_scenario",
   "purge_calculator_saved_scenario_revisions_for_profile",
   "record_finance_legal_acceptance",
+  "record_universal_legal_session_acceptance",
 ] as const;
 
 const MUTATING_RPC_SET = new Set<string>(MUTATING_SUPABASE_RPCS);

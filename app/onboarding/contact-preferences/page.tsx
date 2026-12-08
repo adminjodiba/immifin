@@ -1,5 +1,6 @@
 import { ClerkAuthShell } from "@/components/auth/ClerkAuthShell";
 import { OnboardingContactPreferencesContent } from "@/components/onboarding/OnboardingContactPreferencesContent";
+import { requireUniversalDisclaimerForPage } from "@/lib/auth/requireUniversalDisclaimerPage";
 import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
@@ -8,7 +9,8 @@ export const metadata = createMetadata({
   path: "/onboarding/contact-preferences",
 });
 
-export default function ContactPreferencesOnboardingPage() {
+export default async function ContactPreferencesOnboardingPage() {
+  await requireUniversalDisclaimerForPage("/onboarding/contact-preferences");
   return (
     <ClerkAuthShell
       title="Complete your profile"

@@ -1,12 +1,23 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { AuthError } from "@/lib/auth/errors";
+import { AuthError, LegalDisclaimerRequiredError } from "@/lib/auth/errors";
 import { isActiveProfileStatus, isAdminRole } from "@/lib/auth/roles";
+import {
+  isUniversalDisclaimerAcceptanceCurrent,
+  UNIVERSAL_DISCLAIMER_VERSION,
+} from "@/lib/legal/universalDisclaimer";
+import { getUniversalDisclaimerSessionAcceptance } from "@/lib/legal/universalDisclaimerService";
 import {
   getProfileWithRelationsByClerkId,
   touchProfileActivity,
   upsertProfileFromClerk,
 } from "@/lib/supabase/profiles";
 import type { ProfileWithRelations } from "@/lib/supabase/types";
+
+export type AuthenticatedSessionContext = Readonly<{
+  profileWithRelations: ProfileWithRelations;
+  clerkUserId: string;
+  clerkSessionId: string;
+}>;
 
 function getPrimaryEmail(user: NonNullable<Awaited<ReturnType<typeof currentUser>>>): string {
   const primaryEmail = user.emailAddresses.find(
@@ -22,10 +33,17 @@ function getPrimaryEmail(user: NonNullable<Awaited<ReturnType<typeof currentUser
   return (primaryEmail ?? fallbackEmail!).toLowerCase();
 }
 
-export async function requireUser(): Promise<ProfileWithRelations> {
-  const { userId } = await auth();
+/**
+ * Verifies an active Clerk session and loads/syncs the IMMIFIN profile WITHOUT
+ * enforcing Universal Disclaimer session acknowledgement.
+ *
+ * Restricted strictly to authentication bootstrap, disclaimer acknowledgement,
+ * and logout/session-status routes so they never deadlock or loop.
+ */
+export async function requireAuthenticatedSession(): Promise<AuthenticatedSessionContext> {
+  const { userId, sessionId } = await auth();
 
-  if (!userId) {
+  if (!userId || !sessionId) {
     throw new AuthError("Authentication required.", 401);
   }
 
@@ -64,7 +82,45 @@ export async function requireUser(): Promise<ProfileWithRelations> {
     console.error("[auth] failed to update profile activity timestamps:", error);
   });
 
-  return profileWithRelations;
+  return {
+    profileWithRelations,
+    clerkUserId: userId,
+    clerkSessionId: sessionId,
+  };
+}
+
+/**
+ * Verifies that the authenticated Clerk session has persisted an acceptance
+ * record for the active Universal Disclaimer version and canonical SHA-256.
+ *
+ * Fails closed in production and whenever migration 034 is deployed. In
+ * non-production environments where migration 034 is still pending Founder
+ * authorization, allows existing DEV flows to remain operational while the
+ * isolated preview validates the full gate.
+ */
+export async function assertUniversalDisclaimerAccepted(
+  session: AuthenticatedSessionContext,
+): Promise<void> {
+  const { acceptance, migrationPending } = await getUniversalDisclaimerSessionAcceptance({
+    profileId: session.profileWithRelations.profile.id,
+    clerkSessionId: session.clerkSessionId,
+  });
+
+  if (migrationPending && process.env.NODE_ENV !== "production") {
+    return;
+  }
+
+  if (!isUniversalDisclaimerAcceptanceCurrent(acceptance, session.clerkSessionId)) {
+    throw new LegalDisclaimerRequiredError(
+      `Platform disclaimer acknowledgement (${UNIVERSAL_DISCLAIMER_VERSION}) is required for this session.`,
+    );
+  }
+}
+
+export async function requireUser(): Promise<ProfileWithRelations> {
+  const session = await requireAuthenticatedSession();
+  await assertUniversalDisclaimerAccepted(session);
+  return session.profileWithRelations;
 }
 
 /**

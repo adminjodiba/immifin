@@ -4,6 +4,7 @@ import {
 } from "@/components/common/PremiumFeaturePreview";
 import { VisaBulletinHistoricalTrends } from "@/components/VisaBulletinHistoricalTrends";
 import { CAPABILITY } from "@/lib/subscription/capabilities";
+import { requireUniversalDisclaimerForPage } from "@/lib/auth/requireUniversalDisclaimerPage";
 import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
@@ -41,7 +42,8 @@ const VISA_HISTORY_INFO_STATE = {
   freeToolsLinks: FREE_TOOL_LINKS,
 } as const;
 
-export default function VisaBulletinHistoryPage() {
+export default async function VisaBulletinHistoryPage() {
+  await requireUniversalDisclaimerForPage("/immigration/visa-bulletin-history");
   return (
     <div className="ds2-imm-v4-body">
       <PremiumFeaturePreview

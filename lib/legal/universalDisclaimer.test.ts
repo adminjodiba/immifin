@@ -1,0 +1,182 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { LegalDisclaimerRequiredError, isLegalDisclaimerRequiredError } from "@/lib/auth/errors";
+import { authErrorResponse } from "@/lib/auth/http";
+import { isMutatingSupabaseRpc } from "@/lib/platform/writeFreeze";
+import {
+  UNIVERSAL_DISCLAIMER_CANONICAL_SHA256,
+  UNIVERSAL_DISCLAIMER_DOCUMENT,
+  UNIVERSAL_DISCLAIMER_PATH,
+  UNIVERSAL_DISCLAIMER_VERSION,
+  buildDisclaimerRedirectHref,
+  computeUniversalDisclaimerSha256,
+  isUniversalDisclaimerAcceptanceCurrent,
+  resolveUniversalDisclaimerGateState,
+  sanitizeDisclaimerNextPath,
+  type UniversalDisclaimerAcceptanceRecord,
+} from "./universalDisclaimer";
+
+const root = process.cwd();
+
+describe("IMMIFIN-LEGAL-001 — Universal Disclaimer Domain Contract", () => {
+  it("pins exact canonical SHA-256 for Founder-approved V1.0 text", async () => {
+    const computed = await computeUniversalDisclaimerSha256(UNIVERSAL_DISCLAIMER_DOCUMENT);
+    assert.equal(UNIVERSAL_DISCLAIMER_VERSION, "V1.0");
+    assert.equal(computed, UNIVERSAL_DISCLAIMER_CANONICAL_SHA256);
+    assert.match(computed, /^[0-9a-f]{64}$/);
+  });
+
+  it("preserves exact approved Immigration, Finance, and Limitation of Liability wording", () => {
+    assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections.length, 2);
+    assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections[0]?.heading, "Immigration Disclaimer");
+    assert.equal(
+      UNIVERSAL_DISCLAIMER_DOCUMENT.sections[0]?.body,
+      "IMMIFIN provides immigration-related information, priority dates, eligibility dates, processing times, visa probabilities and projections for informational and educational purposes only. Information may be inaccurate, incomplete, outdated or subject to change. IMMIFIN does not provide legal or immigration advice. Users must independently verify all information before taking any action.",
+    );
+    assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections[1]?.heading, "Finance Disclaimer");
+    assert.equal(
+      UNIVERSAL_DISCLAIMER_DOCUMENT.sections[1]?.body,
+      "IMMIFIN provides financial calculations, tax estimates, take-home pay, savings projections and other financial information for informational and educational purposes only. Results may contain inaccuracies, omissions or outdated information and do not constitute financial, tax or investment advice. Users must independently verify all calculations before making financial decisions.",
+    );
+    assert.equal(
+      UNIVERSAL_DISCLAIMER_DOCUMENT.limitationOfLiability.heading,
+      "Limitation of Liability",
+    );
+    assert.equal(
+      UNIVERSAL_DISCLAIMER_DOCUMENT.limitationOfLiability.body,
+      "Users are solely responsible for any decisions or actions taken based on information provided by IMMIFIN. To the maximum extent permitted by applicable law, IMMIFIN and its owners, operators, affiliates and service providers shall not be liable for any financial loss, damages, expenses, adverse immigration consequences or other losses arising from reliance upon or use of the platform's information, estimates, calculations or projections.",
+    );
+  });
+
+  it("requires fresh acknowledgement on new session, version bump, or content hash mismatch", () => {
+    const baseRecord: UniversalDisclaimerAcceptanceRecord = {
+      id: "11111111-1111-1111-1111-111111111111",
+      profileId: "22222222-2222-2222-2222-222222222222",
+      clerkUserId: "user_abc",
+      clerkSessionId: "sess_1",
+      version: UNIVERSAL_DISCLAIMER_VERSION,
+      contentSha256: UNIVERSAL_DISCLAIMER_CANONICAL_SHA256,
+      acceptanceStatus: "ACCEPTED",
+      acceptedAtIso: "2026-12-08T17:00:00.000Z",
+    };
+
+    // Same session + version + hash -> ACCEPTED
+    assert.equal(isUniversalDisclaimerAcceptanceCurrent(baseRecord, "sess_1"), true);
+    assert.equal(
+      resolveUniversalDisclaimerGateState({ clerkSessionId: "sess_1", acceptance: baseRecord })
+        .status,
+      "ACCEPTED",
+    );
+
+    // New login session -> REQUIRED (SESSION_MISMATCH)
+    const newSessionGate = resolveUniversalDisclaimerGateState({
+      clerkSessionId: "sess_2",
+      acceptance: baseRecord,
+    });
+    assert.equal(newSessionGate.status, "REQUIRED");
+    assert.equal(newSessionGate.reason, "SESSION_MISMATCH");
+
+    // Version change -> REQUIRED (VERSION_OUTDATED)
+    const versionBumpGate = resolveUniversalDisclaimerGateState({
+      clerkSessionId: "sess_1",
+      acceptance: baseRecord,
+      requiredVersion: "V1.1",
+    });
+    assert.equal(versionBumpGate.status, "REQUIRED");
+    assert.equal(versionBumpGate.reason, "VERSION_OUTDATED");
+
+    // Content hash mismatch -> REQUIRED (CONTENT_HASH_MISMATCH)
+    const hashMismatchGate = resolveUniversalDisclaimerGateState({
+      clerkSessionId: "sess_1",
+      acceptance: baseRecord,
+      requiredContentSha256: "a".repeat(64),
+    });
+    assert.equal(hashMismatchGate.status, "REQUIRED");
+    assert.equal(hashMismatchGate.reason, "CONTENT_HASH_MISMATCH");
+
+    // Write-freeze active -> REQUIRED with persistence blocked
+    const frozenGate = resolveUniversalDisclaimerGateState({
+      clerkSessionId: "sess_1",
+      acceptance: null,
+      writeFreezeActive: true,
+    });
+    assert.equal(frozenGate.status, "REQUIRED");
+    assert.equal(frozenGate.writeFreezeBlocked, true);
+    assert.equal(frozenGate.canPersistAcceptance, false);
+  });
+
+  it("sanitizes redirect targets to prevent open redirects and loops", () => {
+    assert.equal(sanitizeDisclaimerNextPath("/dashboard"), "/dashboard");
+    assert.equal(sanitizeDisclaimerNextPath("/finance/take-home-pay-savings?x=1"), "/finance/take-home-pay-savings?x=1");
+    assert.equal(sanitizeDisclaimerNextPath("https://evil.example"), "/auth/start");
+    assert.equal(sanitizeDisclaimerNextPath("//evil.example"), "/auth/start");
+    assert.equal(sanitizeDisclaimerNextPath("/disclaimer"), "/auth/start");
+    assert.equal(sanitizeDisclaimerNextPath("/login"), "/auth/start");
+    assert.equal(sanitizeDisclaimerNextPath("/signup"), "/auth/start");
+    assert.equal(buildDisclaimerRedirectHref("/admin"), `${UNIVERSAL_DISCLAIMER_PATH}?next=%2Fadmin`);
+    assert.equal(buildDisclaimerRedirectHref("/disclaimer"), UNIVERSAL_DISCLAIMER_PATH);
+  });
+
+  it("maps LegalDisclaimerRequiredError to structured HTTP 403 JSON in authErrorResponse", async () => {
+    const err = new LegalDisclaimerRequiredError();
+    assert.equal(isLegalDisclaimerRequiredError(err), true);
+    const res = authErrorResponse(err);
+    assert.equal(res.status, 403);
+    const body = (await res.json()) as Record<string, unknown>;
+    assert.equal(body.code, "LEGAL_DISCLAIMER_REQUIRED");
+    assert.equal(body.disclaimerVersion, UNIVERSAL_DISCLAIMER_VERSION);
+    assert.equal(body.redirectTo, UNIVERSAL_DISCLAIMER_PATH);
+  });
+});
+
+describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contracts", () => {
+  const migration034 = readFileSync(
+    join(root, "supabase", "migrations", "20261208120000_034_universal_legal_session_acceptances.sql"),
+    "utf8",
+  );
+  const middlewareSource = readFileSync(join(root, "middleware.ts"), "utf8");
+  const screenSource = readFileSync(
+    join(root, "components", "legal", "UniversalDisclaimerScreen.tsx"),
+    "utf8",
+  );
+  const cssSource = readFileSync(
+    join(root, "components", "legal", "UniversalDisclaimerScreen.module.css"),
+    "utf8",
+  );
+
+  it("defines append-only RLS-protected migration 034 and registers RPC in write-freeze", () => {
+    assert.match(migration034, /create table public\.legal_session_acceptances/);
+    assert.match(
+      migration034,
+      /unique \(profile_id, clerk_session_id, disclaimer_version, content_sha256\)/,
+    );
+    assert.match(migration034, /before update or delete or truncate on public\.legal_session_acceptances/);
+    assert.match(migration034, /LEGAL_SESSION_ACCEPTANCE_IMMUTABLE/);
+    assert.match(migration034, /alter table public\.legal_session_acceptances enable row level security;/);
+    assert.match(
+      migration034,
+      /revoke all on table public\.legal_session_acceptances from public, anon, authenticated, service_role;/,
+    );
+    assert.match(
+      migration034,
+      /grant execute on function public\.record_universal_legal_session_acceptance\(uuid, text, text, text, text\) to service_role;/,
+    );
+    assert.equal(isMutatingSupabaseRpc("record_universal_legal_session_acceptance"), true);
+  });
+
+  it("keeps middleware.ts lightweight and Clerk-auth-only (no Supabase lookup)", () => {
+    assert.equal(middlewareSource.includes("legal_session_acceptances"), false);
+    assert.equal(middlewareSource.includes("supabase"), false);
+  });
+
+  it("enforces bold red Limitation of Liability and exactly two action buttons with no checkbox or close button", () => {
+    assert.match(cssSource, /\.liabilityHeading[\s\S]*font-weight:\s*700;[\s\S]*color:\s*#b91c1c;/);
+    assert.match(cssSource, /\.liabilityBody[\s\S]*font-weight:\s*700;[\s\S]*color:\s*#b91c1c;/);
+    assert.match(screenSource, /Acknowledge & Continue/);
+    assert.match(screenSource, /Decline & Logout/);
+    assert.equal(screenSource.includes('type="checkbox"'), false);
+    assert.equal(screenSource.includes("window.confirm"), false);
+  });
+});

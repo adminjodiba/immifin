@@ -67,6 +67,10 @@ export const PUBLIC_ROUTE_PATTERNS = [
   // (`requireUser()`) so unauthenticated callers receive a JSON 401 rather than
   // a middleware redirect or HTML response.
   "/api/finance/legal/disclaimer(.*)",
+  // Universal session disclaimer API enforces Clerk auth inside the route handler
+  // (`requireAuthenticatedSession()`) so unauthenticated callers receive JSON 401
+  // and signed-in users can acknowledge without a circular gate.
+  "/api/legal/disclaimer(.*)",
   // Cron self-call; route authenticates with DAILY_SHEET_SYNC_SECRET.
   "/api/internal/daily-sheet-sync(.*)",
   "/sitemap.xml",

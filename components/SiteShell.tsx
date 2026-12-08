@@ -28,7 +28,9 @@ function isDs2AuthPath(pathname: string): boolean {
     pathname === "/signup" ||
     pathname.startsWith("/signup/") ||
     pathname === "/auth/start" ||
-    pathname.startsWith("/auth/start/")
+    pathname.startsWith("/auth/start/") ||
+    pathname === "/disclaimer" ||
+    pathname.startsWith("/disclaimer/")
   );
 }
 
