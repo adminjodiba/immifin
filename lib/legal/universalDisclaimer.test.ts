@@ -174,7 +174,7 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
   it("enforces bold red Limitation of Liability and exactly two action buttons with no checkbox or close button", () => {
     assert.match(cssSource, /\.liabilityHeading[\s\S]*font-weight:\s*700;[\s\S]*color:\s*#b91c1c;/);
     assert.match(cssSource, /\.liabilityBody[\s\S]*font-weight:\s*700;[\s\S]*color:\s*#b91c1c;/);
-    assert.match(screenSource, /Acknowledge & Continue/);
+    assert.match(screenSource, /Acknowledge (&|&amp;) Continue/);
     assert.match(screenSource, /Decline & Logout/);
     assert.equal(screenSource.includes('type="checkbox"'), false);
     assert.equal(screenSource.includes("window.confirm"), false);
@@ -205,5 +205,18 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.ok(broadcastDeclinedIdx > signOutIdx, "cross-tab DECLINED broadcast must fire only after signOut() succeeds");
     assert.ok(hardRedirectIdx > broadcastDeclinedIdx, "hard navigation window.location.replace('/') must run after logout completes");
     assert.equal(screenSource.includes('signOut({ redirectUrl: "/" })'), false, "must not rely on soft Next.js 15 router redirect inside signOut");
+  });
+
+  it("retains Acknowledge & Continue label without Saving..., guards against duplicate submits, and aborts stalled requests cleanly (IMMIFIN-LEGAL-001D)", () => {
+    const disclaimerRouteSource = readFileSync(
+      join(root, "app", "api", "legal", "disclaimer", "route.ts"),
+      "utf8",
+    );
+    assert.equal(screenSource.includes("Saving..."), false, "must not display customer-facing Saving... wording");
+    assert.match(screenSource, /Acknowledge &amp; Continue/);
+    assert.match(screenSource, /submittingRef\.current/);
+    assert.match(screenSource, /new AbortController\(\)/);
+    assert.match(screenSource, /aria-busy=\{busyAction === "acknowledge"\}/);
+    assert.match(disclaimerRouteSource, /skipClerkUserFetch:\s*true/);
   });
 });

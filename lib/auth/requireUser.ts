@@ -40,30 +40,37 @@ function getPrimaryEmail(user: NonNullable<Awaited<ReturnType<typeof currentUser
  * Restricted strictly to authentication bootstrap, disclaimer acknowledgement,
  * and logout/session-status routes so they never deadlock or loop.
  */
-export async function requireAuthenticatedSession(): Promise<AuthenticatedSessionContext> {
+export async function requireAuthenticatedSession(
+  options?: Readonly<{ skipClerkUserFetch?: boolean }>,
+): Promise<AuthenticatedSessionContext> {
   const { userId, sessionId } = await auth();
 
   if (!userId || !sessionId) {
     throw new AuthError("Authentication required.", 401);
   }
 
-  const user = await currentUser();
-
-  if (!user) {
-    throw new AuthError("Authentication required.", 401);
-  }
-
   let profileWithRelations = await getProfileWithRelationsByClerkId(userId);
+  let clerkLastSignInAt: number | null = null;
 
-  if (!profileWithRelations) {
-    const profile = await upsertProfileFromClerk({
-      clerkUserId: userId,
-      email: getPrimaryEmail(user),
-      displayName: user.fullName,
-      avatarUrl: user.imageUrl,
-    });
+  if (!profileWithRelations || !options?.skipClerkUserFetch) {
+    const user = await currentUser();
 
-    profileWithRelations = await getProfileWithRelationsByClerkId(profile.clerk_user_id);
+    if (!user) {
+      throw new AuthError("Authentication required.", 401);
+    }
+
+    clerkLastSignInAt = user.lastSignInAt;
+
+    if (!profileWithRelations) {
+      const profile = await upsertProfileFromClerk({
+        clerkUserId: userId,
+        email: getPrimaryEmail(user),
+        displayName: user.fullName,
+        avatarUrl: user.imageUrl,
+      });
+
+      profileWithRelations = await getProfileWithRelationsByClerkId(profile.clerk_user_id);
+    }
   }
 
   if (!profileWithRelations) {
@@ -76,7 +83,7 @@ export async function requireAuthenticatedSession(): Promise<AuthenticatedSessio
 
   void touchProfileActivity({
     profileId: profileWithRelations.profile.id,
-    clerkLastSignInAt: user.lastSignInAt,
+    clerkLastSignInAt,
     storedLastLoginAt: profileWithRelations.profile.last_login_at,
   }).catch((error: unknown) => {
     console.error("[auth] failed to update profile activity timestamps:", error);

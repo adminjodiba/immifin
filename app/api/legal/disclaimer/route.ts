@@ -39,7 +39,7 @@ function errorResponse(error: unknown) {
 
 export async function GET() {
   try {
-    const session = await requireAuthenticatedSession();
+    const session = await requireAuthenticatedSession({ skipClerkUserFetch: true });
     const { acceptance, migrationPending } = await getUniversalDisclaimerSessionAcceptance({
       profileId: session.profileWithRelations.profile.id,
       clerkSessionId: session.clerkSessionId,
@@ -70,7 +70,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await requireAuthenticatedSession();
+    const session = await requireAuthenticatedSession({ skipClerkUserFetch: true });
 
     if (isWriteFreezeEnabled()) {
       return createWriteFreezeResponse();

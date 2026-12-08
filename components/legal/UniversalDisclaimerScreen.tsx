@@ -64,6 +64,7 @@ export function UniversalDisclaimerScreen({
   const [busyAction, setBusyAction] = useState<"acknowledge" | "decline" | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const acknowledgeBtnRef = useRef<HTMLButtonElement>(null);
+  const submittingRef = useRef(false);
 
   const safeNext = sanitizeDisclaimerNextPath(nextPath);
   const activeVersion = previewHandlers?.versionOverride ?? UNIVERSAL_DISCLAIMER_VERSION;
@@ -112,9 +113,14 @@ export function UniversalDisclaimerScreen({
   }, [activeVersion, previewHandlers, safeNext, sessionId]);
 
   const handleAcknowledge = async () => {
-    if (busyAction) return;
+    if (submittingRef.current || busyAction) return;
+    submittingRef.current = true;
     setBusyAction("acknowledge");
     setErrorMessage(null);
+
+    let navigating = false;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
 
     try {
       if (previewHandlers) {
@@ -129,6 +135,7 @@ export function UniversalDisclaimerScreen({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
+        signal: controller.signal,
         body: JSON.stringify({
           acknowledged: true,
           version: UNIVERSAL_DISCLAIMER_VERSION,
@@ -144,7 +151,7 @@ export function UniversalDisclaimerScreen({
       if (!response.ok || body.accepted !== true) {
         setErrorMessage(
           body.error ??
-            "Unable to save your disclaimer acknowledgement. Protected access remains blocked until acknowledgement is saved.",
+            "Unable to record your disclaimer acknowledgement. Protected access remains blocked until acknowledgement succeeds.",
         );
         return;
       }
@@ -156,13 +163,21 @@ export function UniversalDisclaimerScreen({
         timestamp: Date.now(),
       });
 
-      window.location.assign(safeNext);
-    } catch {
+      navigating = true;
+      window.location.replace(safeNext);
+    } catch (error: unknown) {
+      const timedOut = error instanceof DOMException && error.name === "AbortError";
       setErrorMessage(
-        "A network error occurred while saving your acknowledgement. Protected access remains blocked. Please try again or decline and log out.",
+        timedOut
+          ? "The acknowledgement request timed out. Protected access remains blocked. Please try again or decline and log out."
+          : "A network error occurred while processing your acknowledgement. Protected access remains blocked. Please try again or decline and log out.",
       );
     } finally {
-      setBusyAction(null);
+      window.clearTimeout(timeoutId);
+      if (!navigating) {
+        submittingRef.current = false;
+        setBusyAction(null);
+      }
     }
   };
 
@@ -317,8 +332,12 @@ export function UniversalDisclaimerScreen({
             className={styles.acknowledgeButton}
             onClick={handleAcknowledge}
             disabled={acknowledgeDisabled}
+            aria-busy={busyAction === "acknowledge"}
           >
-            {busyAction === "acknowledge" ? "Saving..." : "Acknowledge & Continue"}
+            {busyAction === "acknowledge" ? (
+              <span className={styles.spinner} aria-hidden="true" />
+            ) : null}
+            <span>Acknowledge &amp; Continue</span>
           </button>
         </footer>
       </section>
