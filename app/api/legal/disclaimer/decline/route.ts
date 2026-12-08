@@ -2,7 +2,8 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { isAuthError } from "@/lib/auth/errors";
 import { authErrorResponse } from "@/lib/auth/http";
-import { requireAuthenticatedSession } from "@/lib/auth/requireUser";
+import { requireLightweightSession } from "@/lib/auth/requireUser";
+import { invalidateCachedUniversalDisclaimerAcceptance } from "@/lib/legal/universalDisclaimerCache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ function isSessionAlreadyTerminatedError(error: unknown): boolean {
  */
 export async function POST() {
   try {
-    const session = await requireAuthenticatedSession();
+    const session = await requireLightweightSession();
     const client = await clerkClient();
 
     try {
@@ -41,6 +42,8 @@ export async function POST() {
         );
       }
     }
+
+    invalidateCachedUniversalDisclaimerAcceptance(session.clerkUserId, session.clerkSessionId);
 
     return NextResponse.json(
       {

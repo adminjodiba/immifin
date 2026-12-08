@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { UniversalDisclaimerScreen } from "@/components/legal/UniversalDisclaimerScreen";
 import { isAuthError } from "@/lib/auth/errors";
-import { requireAuthenticatedSession } from "@/lib/auth/requireUser";
+import { requireLightweightSession } from "@/lib/auth/requireUser";
 import {
   isUniversalDisclaimerAcceptanceCurrent,
   sanitizeDisclaimerNextPath,
@@ -35,7 +35,7 @@ export default async function UniversalDisclaimerPage({ searchParams }: Disclaim
 
   let session;
   try {
-    session = await requireAuthenticatedSession();
+    session = await requireLightweightSession();
   } catch (error: unknown) {
     if (isAuthError(error) && error.status === 401) {
       redirect("/login");
@@ -44,7 +44,8 @@ export default async function UniversalDisclaimerPage({ searchParams }: Disclaim
   }
 
   const { acceptance, migrationPending } = await getUniversalDisclaimerSessionAcceptance({
-    profileId: session.profileWithRelations.profile.id,
+    profileId: session.profileId,
+    clerkUserId: session.clerkUserId,
     clerkSessionId: session.clerkSessionId,
   });
 

@@ -24,7 +24,7 @@ function redirectTo(request: NextRequest, path: string): NextResponse {
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await requireAuthenticatedSession();
+    const session = await requireAuthenticatedSession({ skipClerkUserFetch: true });
     const { profileWithRelations } = session;
 
     let targetPath: string;

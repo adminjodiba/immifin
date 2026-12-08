@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { AuthError, isAuthError } from "@/lib/auth/errors";
 import { authErrorResponse } from "@/lib/auth/http";
-import { requireAuthenticatedSession } from "@/lib/auth/requireUser";
+import { requireLightweightSession } from "@/lib/auth/requireUser";
 import {
   UNIVERSAL_DISCLAIMER_CANONICAL_SHA256,
   UNIVERSAL_DISCLAIMER_DOCUMENT,
@@ -39,9 +39,10 @@ function errorResponse(error: unknown) {
 
 export async function GET() {
   try {
-    const session = await requireAuthenticatedSession({ skipClerkUserFetch: true });
+    const session = await requireLightweightSession();
     const { acceptance, migrationPending } = await getUniversalDisclaimerSessionAcceptance({
-      profileId: session.profileWithRelations.profile.id,
+      profileId: session.profileId,
+      clerkUserId: session.clerkUserId,
       clerkSessionId: session.clerkSessionId,
     });
     const gate = resolveUniversalDisclaimerGateState({
@@ -70,7 +71,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await requireAuthenticatedSession({ skipClerkUserFetch: true });
+    const session = await requireLightweightSession();
 
     if (isWriteFreezeEnabled()) {
       return createWriteFreezeResponse();
@@ -113,7 +114,7 @@ export async function POST(request: Request) {
     }
 
     const acceptance = await recordUniversalDisclaimerSessionAcceptance({
-      profileId: session.profileWithRelations.profile.id,
+      profileId: session.profileId,
       clerkUserId: session.clerkUserId,
       clerkSessionId: session.clerkSessionId,
     });

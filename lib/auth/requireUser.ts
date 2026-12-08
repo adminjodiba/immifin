@@ -5,8 +5,13 @@ import {
   isUniversalDisclaimerAcceptanceCurrent,
   UNIVERSAL_DISCLAIMER_VERSION,
 } from "@/lib/legal/universalDisclaimer";
+import {
+  getCachedActiveProfileId,
+  setCachedActiveProfileId,
+} from "@/lib/legal/universalDisclaimerCache";
 import { getUniversalDisclaimerSessionAcceptance } from "@/lib/legal/universalDisclaimerService";
 import {
+  getProfileByClerkId,
   getProfileWithRelationsByClerkId,
   touchProfileActivity,
   upsertProfileFromClerk,
@@ -15,6 +20,12 @@ import type { ProfileWithRelations } from "@/lib/supabase/types";
 
 export type AuthenticatedSessionContext = Readonly<{
   profileWithRelations: ProfileWithRelations;
+  clerkUserId: string;
+  clerkSessionId: string;
+}>;
+
+export type LightweightSessionContext = Readonly<{
+  profileId: string;
   clerkUserId: string;
   clerkSessionId: string;
 }>;
@@ -81,6 +92,8 @@ export async function requireAuthenticatedSession(
     throw new AuthError("This account is not active.", 403);
   }
 
+  setCachedActiveProfileId(userId, profileWithRelations.profile.id);
+
   void touchProfileActivity({
     profileId: profileWithRelations.profile.id,
     clerkLastSignInAt,
@@ -97,6 +110,52 @@ export async function requireAuthenticatedSession(
 }
 
 /**
+ * Low-latency authenticated session lookup for disclaimer routes and server
+ * layout guards. Avoids external Clerk `currentUser()` calls, `immigration_profiles`/
+ * `subscriptions` relation queries, and `touchProfileActivity` writes on the
+ * acknowledgement critical path, falling back to full profile bootstrap only
+ * for first-time users whose profile row does not yet exist.
+ */
+export async function requireLightweightSession(): Promise<LightweightSessionContext> {
+  const { userId, sessionId } = await auth();
+
+  if (!userId || !sessionId) {
+    throw new AuthError("Authentication required.", 401);
+  }
+
+  const cachedProfileId = getCachedActiveProfileId(userId);
+  if (cachedProfileId) {
+    return {
+      profileId: cachedProfileId,
+      clerkUserId: userId,
+      clerkSessionId: sessionId,
+    };
+  }
+
+  const profile = await getProfileByClerkId(userId);
+  if (!profile) {
+    const bootstrapped = await requireAuthenticatedSession();
+    return {
+      profileId: bootstrapped.profileWithRelations.profile.id,
+      clerkUserId: bootstrapped.clerkUserId,
+      clerkSessionId: bootstrapped.clerkSessionId,
+    };
+  }
+
+  if (!isActiveProfileStatus(profile.status)) {
+    throw new AuthError("This account is not active.", 403);
+  }
+
+  setCachedActiveProfileId(userId, profile.id);
+
+  return {
+    profileId: profile.id,
+    clerkUserId: userId,
+    clerkSessionId: sessionId,
+  };
+}
+
+/**
  * Verifies that the authenticated Clerk session has persisted an acceptance
  * record for the active Universal Disclaimer version and canonical SHA-256.
  *
@@ -106,10 +165,13 @@ export async function requireAuthenticatedSession(
  * isolated preview validates the full gate.
  */
 export async function assertUniversalDisclaimerAccepted(
-  session: AuthenticatedSessionContext,
+  session: AuthenticatedSessionContext | LightweightSessionContext,
 ): Promise<void> {
+  const profileId =
+    "profileId" in session ? session.profileId : session.profileWithRelations.profile.id;
   const { acceptance, migrationPending } = await getUniversalDisclaimerSessionAcceptance({
-    profileId: session.profileWithRelations.profile.id,
+    profileId,
+    clerkUserId: session.clerkUserId,
     clerkSessionId: session.clerkSessionId,
   });
 

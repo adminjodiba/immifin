@@ -185,8 +185,9 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
       join(root, "app", "api", "legal", "disclaimer", "decline", "route.ts"),
       "utf8",
     );
-    assert.match(declineRouteSource, /requireAuthenticatedSession\(\)/);
+    assert.match(declineRouteSource, /requireLightweightSession\(\)/);
     assert.match(declineRouteSource, /client\.sessions\.revokeSession\(session\.clerkSessionId\)/);
+    assert.match(declineRouteSource, /invalidateCachedUniversalDisclaimerAcceptance/);
     assert.equal(declineRouteSource.includes("getSupabaseAdminClient"), false);
     assert.equal(declineRouteSource.includes("recordUniversalDisclaimerSessionAcceptance"), false);
     assert.match(declineRouteSource, /"Cache-Control": "no-store"/);
@@ -217,6 +218,6 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.match(screenSource, /submittingRef\.current/);
     assert.match(screenSource, /new AbortController\(\)/);
     assert.match(screenSource, /aria-busy=\{busyAction === "acknowledge"\}/);
-    assert.match(disclaimerRouteSource, /skipClerkUserFetch:\s*true/);
+    assert.match(disclaimerRouteSource, /requireLightweightSession\(\)/);
   });
 });

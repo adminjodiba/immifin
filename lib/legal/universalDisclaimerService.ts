@@ -5,6 +5,10 @@ import {
   UNIVERSAL_DISCLAIMER_VERSION,
   type UniversalDisclaimerAcceptanceRecord,
 } from "@/lib/legal/universalDisclaimer";
+import {
+  getCachedUniversalDisclaimerAcceptance,
+  setCachedUniversalDisclaimerAcceptance,
+} from "@/lib/legal/universalDisclaimerCache";
 import { isWriteFreezeEnabled, WriteFrozenError } from "@/lib/platform/writeFreeze";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -63,12 +67,25 @@ function toRecord(row: LegalSessionAcceptanceRow): UniversalDisclaimerAcceptance
 
 export async function getUniversalDisclaimerSessionAcceptance(input: Readonly<{
   profileId: string;
+  clerkUserId?: string;
   clerkSessionId: string;
   version?: string;
   contentSha256?: string;
 }>): Promise<UniversalDisclaimerLookupResult> {
   const version = input.version ?? UNIVERSAL_DISCLAIMER_VERSION;
   const contentSha256 = input.contentSha256 ?? UNIVERSAL_DISCLAIMER_CANONICAL_SHA256;
+
+  if (input.clerkUserId) {
+    const cached = getCachedUniversalDisclaimerAcceptance({
+      clerkUserId: input.clerkUserId,
+      clerkSessionId: input.clerkSessionId,
+      version,
+      contentSha256,
+    });
+    if (cached && cached.profileId === input.profileId) {
+      return { acceptance: cached, migrationPending: false };
+    }
+  }
 
   const { data, error } = await getSupabaseAdminClient().rpc(
     "get_universal_legal_session_acceptance",
@@ -89,9 +106,14 @@ export async function getUniversalDisclaimerSessionAcceptance(input: Readonly<{
 
   const rows = Array.isArray(data) ? (data as LegalSessionAcceptanceRow[]) : data ? [data as LegalSessionAcceptanceRow] : [];
   const row = rows[0] ?? null;
+  const record = row ? toRecord(row) : null;
+
+  if (record) {
+    setCachedUniversalDisclaimerAcceptance(record);
+  }
 
   return {
-    acceptance: row ? toRecord(row) : null,
+    acceptance: record,
     migrationPending: false,
   };
 }
@@ -127,5 +149,7 @@ export async function recordUniversalDisclaimerSessionAcceptance(input: Readonly
     throw new Error(`Unable to record Universal disclaimer acceptance: ${error.message}`);
   }
 
-  return toRecord(data as LegalSessionAcceptanceRow);
+  const record = toRecord(data as LegalSessionAcceptanceRow);
+  setCachedUniversalDisclaimerAcceptance(record);
+  return record;
 }
