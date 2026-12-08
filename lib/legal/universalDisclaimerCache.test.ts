@@ -50,14 +50,31 @@ describe("IMMIFIN-LEGAL-001E — Bounded Immutable Session Acceptance Cache", ()
       null,
     );
 
-    // Version change -> guaranteed miss
+    // Version change -> guaranteed miss (V1.2 vs V1.1, and cached V1.0 vs V1.1)
     assert.equal(
       getCachedUniversalDisclaimerAcceptance(
-        { clerkUserId: "user_perf_1", clerkSessionId: "sess_perf_1", version: "V1.1" },
+        { clerkUserId: "user_perf_1", clerkSessionId: "sess_perf_1", version: "V1.2" },
         t0 + 1_000,
       ),
       null,
     );
+    clearUniversalDisclaimerCachesForTests();
+    setCachedUniversalDisclaimerAcceptance(
+      {
+        ...baseRecord,
+        version: "V1.0",
+        contentSha256: "d71238b6f575ebd75f2c850e6d8e90340c46c9127722474e2e9d55cd9e3f210c",
+      },
+      t0,
+    );
+    assert.equal(
+      getCachedUniversalDisclaimerAcceptance(
+        { clerkUserId: "user_perf_1", clerkSessionId: "sess_perf_1" },
+        t0 + 1_000,
+      ),
+      null,
+    );
+    setCachedUniversalDisclaimerAcceptance(baseRecord, t0);
 
     // Content hash change -> guaranteed miss
     assert.equal(

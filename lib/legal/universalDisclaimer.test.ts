@@ -21,15 +21,15 @@ import {
 const root = process.cwd();
 
 describe("IMMIFIN-LEGAL-001 — Universal Disclaimer Domain Contract", () => {
-  it("pins exact canonical SHA-256 for Founder-approved V1.0 text", async () => {
+  it("pins exact canonical SHA-256 for Founder-approved V1.1 text", async () => {
     const computed = await computeUniversalDisclaimerSha256(UNIVERSAL_DISCLAIMER_DOCUMENT);
-    assert.equal(UNIVERSAL_DISCLAIMER_VERSION, "V1.0");
+    assert.equal(UNIVERSAL_DISCLAIMER_VERSION, "V1.1");
     assert.equal(computed, UNIVERSAL_DISCLAIMER_CANONICAL_SHA256);
     assert.match(computed, /^[0-9a-f]{64}$/);
   });
 
-  it("preserves exact approved Immigration, Finance, and Limitation of Liability wording", () => {
-    assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections.length, 2);
+  it("preserves exact approved Immigration, Finance, Life, and Limitation of Liability wording", () => {
+    assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections.length, 3);
     assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections[0]?.heading, "Immigration Disclaimer");
     assert.equal(
       UNIVERSAL_DISCLAIMER_DOCUMENT.sections[0]?.body,
@@ -40,17 +40,41 @@ describe("IMMIFIN-LEGAL-001 — Universal Disclaimer Domain Contract", () => {
       UNIVERSAL_DISCLAIMER_DOCUMENT.sections[1]?.body,
       "IMMIFIN provides financial calculations, tax estimates, take-home pay, savings projections and other financial information for informational and educational purposes only. Results may contain inaccuracies, omissions or outdated information and do not constitute financial, tax or investment advice. Users must independently verify all calculations before making financial decisions.",
     );
+    assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections[2]?.heading, "Life Disclaimer");
+    assert.equal(
+      UNIVERSAL_DISCLAIMER_DOCUMENT.sections[2]?.body,
+      "IMMIFIN may provide life-related information, lifestyle insights, personal development guidance, astrological interpretations, predictions and projections for informational, educational and entertainment purposes only. Such information is interpretive in nature, may be inaccurate or incomplete, and does not guarantee any future event or outcome. IMMIFIN does not provide medical, psychological or other professional advice. Users must exercise independent judgment and seek qualified professional guidance before making significant personal, health or lifestyle decisions.",
+    );
     assert.equal(
       UNIVERSAL_DISCLAIMER_DOCUMENT.limitationOfLiability.heading,
       "Limitation of Liability",
     );
     assert.equal(
       UNIVERSAL_DISCLAIMER_DOCUMENT.limitationOfLiability.body,
-      "Users are solely responsible for any decisions or actions taken based on information provided by IMMIFIN. To the maximum extent permitted by applicable law, IMMIFIN and its owners, operators, affiliates and service providers shall not be liable for any financial loss, damages, expenses, adverse immigration consequences or other losses arising from reliance upon or use of the platform's information, estimates, calculations or projections.",
+      "Users are solely responsible for any decisions or actions taken based on information provided by IMMIFIN. To the maximum extent permitted by applicable law, IMMIFIN and its owners, operators, affiliates and service providers shall not be liable for any financial loss, damages, expenses, adverse immigration, personal, health or lifestyle consequences, or other losses arising from reliance upon or use of the platform's information, estimates, calculations or projections.",
     );
   });
 
-  it("requires fresh acknowledgement on new session, version bump, or content hash mismatch", () => {
+  it("requires fresh acknowledgement on V1.0 -> V1.1 upgrade, new session, version bump, or content hash mismatch", () => {
+    const legacyV10Record: UniversalDisclaimerAcceptanceRecord = {
+      id: "00000000-0000-0000-0000-000000000010",
+      profileId: "22222222-2222-2222-2222-222222222222",
+      clerkUserId: "user_abc",
+      clerkSessionId: "sess_1",
+      version: "V1.0",
+      contentSha256: "d71238b6f575ebd75f2c850e6d8e90340c46c9127722474e2e9d55cd9e3f210c",
+      acceptanceStatus: "ACCEPTED",
+      acceptedAtIso: "2026-12-08T17:00:00.000Z",
+    };
+
+    // Previously accepted V1.0 session must freshly acknowledge V1.1
+    const v10UpgradeGate = resolveUniversalDisclaimerGateState({
+      clerkSessionId: "sess_1",
+      acceptance: legacyV10Record,
+    });
+    assert.equal(v10UpgradeGate.status, "REQUIRED");
+    assert.equal(v10UpgradeGate.reason, "VERSION_OUTDATED");
+
     const baseRecord: UniversalDisclaimerAcceptanceRecord = {
       id: "11111111-1111-1111-1111-111111111111",
       profileId: "22222222-2222-2222-2222-222222222222",
@@ -82,7 +106,7 @@ describe("IMMIFIN-LEGAL-001 — Universal Disclaimer Domain Contract", () => {
     const versionBumpGate = resolveUniversalDisclaimerGateState({
       clerkSessionId: "sess_1",
       acceptance: baseRecord,
-      requiredVersion: "V1.1",
+      requiredVersion: "V1.2",
     });
     assert.equal(versionBumpGate.status, "REQUIRED");
     assert.equal(versionBumpGate.reason, "VERSION_OUTDATED");

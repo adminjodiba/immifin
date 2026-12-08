@@ -31,7 +31,7 @@ export function UniversalDisclaimerPreviewClient() {
   const [history, setHistory] = useState<readonly SimulatedRecord[]>([]);
 
   const sessionId = `sess_dev_preview_${sessionCounter}`;
-  const activeVersion = scenario === "version_change" ? "V1.1" : UNIVERSAL_DISCLAIMER_VERSION;
+  const activeVersion = scenario === "version_change" ? "V1.2" : UNIVERSAL_DISCLAIMER_VERSION;
 
   const resetForScenario = (nextScenario: PreviewScenario) => {
     setScenario(nextScenario);
@@ -82,8 +82,8 @@ export function UniversalDisclaimerPreviewClient() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
             {(
               [
-                ["new_session", "1. New Login Session (V1.0)"],
-                ["version_change", "2. Version Bump (V1.1)"],
+                ["new_session", "1. New Login Session (V1.1)"],
+                ["version_change", "2. Version Bump (V1.2)"],
                 ["persistence_failure", "3. Persistence Failure"],
                 ["logout_failure", "4. Logout Failure"],
               ] as const

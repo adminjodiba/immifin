@@ -5,7 +5,7 @@
  * Components, and Cloudflare Workers). Performs zero I/O or DB writes.
  */
 
-export const UNIVERSAL_DISCLAIMER_VERSION = "V1.0" as const;
+export const UNIVERSAL_DISCLAIMER_VERSION = "V1.1" as const;
 export const UNIVERSAL_DISCLAIMER_PATH = "/disclaimer" as const;
 export const UNIVERSAL_DISCLAIMER_API_PATH = "/api/legal/disclaimer" as const;
 export const UNIVERSAL_DISCLAIMER_DECLINE_API_PATH = "/api/legal/disclaimer/decline" as const;
@@ -70,10 +70,15 @@ export const UNIVERSAL_DISCLAIMER_DOCUMENT: UniversalDisclaimerDocument = Object
       heading: "Finance Disclaimer",
       body: "IMMIFIN provides financial calculations, tax estimates, take-home pay, savings projections and other financial information for informational and educational purposes only. Results may contain inaccuracies, omissions or outdated information and do not constitute financial, tax or investment advice. Users must independently verify all calculations before making financial decisions.",
     }),
+    Object.freeze({
+      id: "life-disclaimer",
+      heading: "Life Disclaimer",
+      body: "IMMIFIN may provide life-related information, lifestyle insights, personal development guidance, astrological interpretations, predictions and projections for informational, educational and entertainment purposes only. Such information is interpretive in nature, may be inaccurate or incomplete, and does not guarantee any future event or outcome. IMMIFIN does not provide medical, psychological or other professional advice. Users must exercise independent judgment and seek qualified professional guidance before making significant personal, health or lifestyle decisions.",
+    }),
   ]),
   limitationOfLiability: Object.freeze({
     heading: "Limitation of Liability",
-    body: "Users are solely responsible for any decisions or actions taken based on information provided by IMMIFIN. To the maximum extent permitted by applicable law, IMMIFIN and its owners, operators, affiliates and service providers shall not be liable for any financial loss, damages, expenses, adverse immigration consequences or other losses arising from reliance upon or use of the platform's information, estimates, calculations or projections.",
+    body: "Users are solely responsible for any decisions or actions taken based on information provided by IMMIFIN. To the maximum extent permitted by applicable law, IMMIFIN and its owners, operators, affiliates and service providers shall not be liable for any financial loss, damages, expenses, adverse immigration, personal, health or lifestyle consequences, or other losses arising from reliance upon or use of the platform's information, estimates, calculations or projections.",
   }),
 });
 
@@ -106,12 +111,12 @@ export async function computeUniversalDisclaimerSha256(
 }
 
 /**
- * Pinned canonical SHA-256 of UNIVERSAL_DISCLAIMER_DOCUMENT (`V1.0`).
+ * Pinned canonical SHA-256 of UNIVERSAL_DISCLAIMER_DOCUMENT (`V1.1`).
  * Verified by `universalDisclaimer.test.ts` so any modification to legal copy
  * requires an intentional version and hash update.
  */
 export const UNIVERSAL_DISCLAIMER_CANONICAL_SHA256 =
-  "d71238b6f575ebd75f2c850e6d8e90340c46c9127722474e2e9d55cd9e3f210c" as const;
+  "f69d2a215dbbbb23b62d6f22152cbffebca243c959fca6cd5900a8df6b6a9f3c" as const;
 
 export function isUniversalDisclaimerAcceptanceCurrent(
   record: UniversalDisclaimerAcceptanceRecord | null | undefined,

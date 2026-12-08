@@ -1,8 +1,9 @@
 # IMMIFIN-LEGAL-001 — Universal Disclaimer & Mandatory Session Acknowledgement
 
-**Status:** Migration `034` applied and verified in Supabase DEV (`vnhnagsuhisymougtoxs`, remote version `20261208191533`, live session enforcement active in DEV); Supabase PROD remains untouched pending separate Founder release authorization.  
-**Version:** `V1.0`  
-**Canonical SHA-256 (`V1.0`):** `d71238b6f575ebd75f2c850e6d8e90340c46c9127722474e2e9d55cd9e3f210c`  
+**Status:** Migration `034` applied and verified in Supabase DEV (`vnhnagsuhisymougtoxs`, remote version `20261208191533`, live session enforcement active in DEV); upgraded to `V1.1` (`IMMIFIN-LEGAL-001F`, Life Disclaimer included); Supabase PROD remains untouched pending separate Founder release authorization.  
+**Active Version:** `V1.1` (supersedes `V1.0`, preserving all historical `V1.0` records)  
+**Canonical SHA-256 (`V1.1`):** `f69d2a215dbbbb23b62d6f22152cbffebca243c959fca6cd5900a8df6b6a9f3c`  
+**Prior Canonical SHA-256 (`V1.0`, preserved in audit history):** `d71238b6f575ebd75f2c850e6d8e90340c46c9127722474e2e9d55cd9e3f210c`  
 **Domain Contract:** [universalDisclaimer.ts](../lib/legal/universalDisclaimer.ts)
 
 ---
@@ -15,11 +16,12 @@ Public landing pages, SEO content, and public calculators remain accessible with
 
 ---
 
-## 2. Approved Legal Copy (`V1.0`)
+## 2. Approved Legal Copy (`V1.1`)
 
 - **Immigration Disclaimer:** Informational and educational purposes only; no legal or immigration advice; independent verification required.
 - **Finance Disclaimer:** Informational and educational purposes only; no financial, tax, or investment advice; independent verification required.
-- **Limitation of Liability (displayed in bold red text — both heading and paragraph):** Users are solely responsible for decisions/actions; maximum-extent limitation of liability for IMMIFIN and its owners, operators, affiliates, and service providers.
+- **Life Disclaimer (`IMMIFIN-LEGAL-001F`):** Life-related information, lifestyle insights, personal development guidance, astrological interpretations, predictions, and projections for informational, educational, and entertainment purposes only; interpretive in nature with no guarantee of future events/outcomes; no medical, psychological, or other professional advice; independent judgment and qualified professional guidance required.
+- **Limitation of Liability (displayed in bold red text — both heading and paragraph):** Users are solely responsible for decisions/actions; maximum-extent limitation of liability covering financial loss, damages, expenses, adverse immigration, personal, health or lifestyle consequences, or other losses for IMMIFIN and its owners, operators, affiliates, and service providers.
 
 Any modification to the text or version requires an intentional update to `UNIVERSAL_DISCLAIMER_VERSION` and `UNIVERSAL_DISCLAIMER_CANONICAL_SHA256` (enforced by [universalDisclaimer.test.ts](../lib/legal/universalDisclaimer.test.ts)), which automatically requires a fresh acknowledgement across all active sessions.
 
