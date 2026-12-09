@@ -29,8 +29,24 @@ type CacheEntry<T> = Readonly<{
   expiresAtMs: number;
 }>;
 
-const acceptanceCache = new Map<string, CacheEntry<UniversalDisclaimerAcceptanceRecord>>();
-const activeProfileIdCache = new Map<string, CacheEntry<string>>();
+type UniversalDisclaimerGlobalCaches = {
+  acceptanceCache: Map<string, CacheEntry<UniversalDisclaimerAcceptanceRecord>>;
+  activeProfileIdCache: Map<string, CacheEntry<string>>;
+};
+
+const globalStore = globalThis as typeof globalThis & {
+  __immifinUniversalDisclaimerCaches?: UniversalDisclaimerGlobalCaches;
+};
+
+const caches: UniversalDisclaimerGlobalCaches =
+  globalStore.__immifinUniversalDisclaimerCaches ??
+  (globalStore.__immifinUniversalDisclaimerCaches = {
+    acceptanceCache: new Map<string, CacheEntry<UniversalDisclaimerAcceptanceRecord>>(),
+    activeProfileIdCache: new Map<string, CacheEntry<string>>(),
+  });
+
+const acceptanceCache = caches.acceptanceCache;
+const activeProfileIdCache = caches.activeProfileIdCache;
 
 function makeAcceptanceKey(
   clerkUserId: string,

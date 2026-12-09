@@ -37,6 +37,14 @@ function isDs2AuthPath(pathname: string): boolean {
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // IMMIFIN-LEGAL-001G: On the mandatory `/disclaimer` gate, render cleanly without
+  // mounting background account/subscription/dev-tier providers that fire protected
+  // API calls (`/api/account/subscription`, `/api/account/me`) before acknowledgement.
+  if (pathname === "/disclaimer" || pathname.startsWith("/disclaimer/")) {
+    return <main className="min-h-screen">{children}</main>;
+  }
+
   const hideLiveHeader = PREVIEW_OWN_HEADER_PATHS.has(pathname) || isDs2AuthPath(pathname);
   const hideLiveFooter = PREVIEW_HIDE_FOOTER_PATHS.has(pathname) || isDs2AuthPath(pathname);
   /**

@@ -244,4 +244,19 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.match(screenSource, /aria-busy=\{busyAction === "acknowledge"\}/);
     assert.match(disclaimerRouteSource, /requireLightweightSession\(\)/);
   });
+
+  it("isolates /disclaimer in SiteShell from background protected API providers and anchors cache on globalThis (IMMIFIN-LEGAL-001G)", () => {
+    const siteShellSource = readFileSync(join(root, "components", "SiteShell.tsx"), "utf8");
+    const cacheSource = readFileSync(
+      join(root, "lib", "legal", "universalDisclaimerCache.ts"),
+      "utf8",
+    );
+    const serviceSource = readFileSync(
+      join(root, "lib", "legal", "universalDisclaimerService.ts"),
+      "utf8",
+    );
+    assert.match(siteShellSource, /if \(pathname === "\/disclaimer" \|\| pathname\.startsWith\("\/disclaimer\/"\)\)/);
+    assert.match(cacheSource, /__immifinUniversalDisclaimerCaches/);
+    assert.match(serviceSource, /runRpcWithTransientRetry/);
+  });
 });

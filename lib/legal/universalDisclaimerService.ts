@@ -52,6 +52,26 @@ export function isMissingUniversalLegalSchemaError(error: unknown): boolean {
   );
 }
 
+export function isTransientNetworkError(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? `${error.name} ${error.message}`
+      : typeof error === "object" && error !== null && "message" in error
+        ? String((error as { message?: unknown }).message ?? "")
+        : String(error ?? "");
+  return /fetch failed|ECONNRESET|ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT|socket hang up/i.test(message);
+}
+
+async function runRpcWithTransientRetry<T>(
+  operation: () => PromiseLike<{ data: T; error: { message: string; code?: string } | null }>,
+): Promise<{ data: T; error: { message: string; code?: string } | null }> {
+  let result = await operation();
+  if (result.error && isTransientNetworkError(result.error)) {
+    result = await operation();
+  }
+  return result;
+}
+
 function toRecord(row: LegalSessionAcceptanceRow): UniversalDisclaimerAcceptanceRecord {
   return {
     id: row.id,
@@ -87,14 +107,13 @@ export async function getUniversalDisclaimerSessionAcceptance(input: Readonly<{
     }
   }
 
-  const { data, error } = await getSupabaseAdminClient().rpc(
-    "get_universal_legal_session_acceptance",
-    {
+  const { data, error } = await runRpcWithTransientRetry(() =>
+    getSupabaseAdminClient().rpc("get_universal_legal_session_acceptance", {
       p_profile_id: input.profileId,
       p_clerk_session_id: input.clerkSessionId,
       p_disclaimer_version: version,
       p_content_sha256: contentSha256,
-    },
+    }),
   );
 
   if (error) {
@@ -132,15 +151,17 @@ export async function recordUniversalDisclaimerSessionAcceptance(input: Readonly
   const version = input.version ?? UNIVERSAL_DISCLAIMER_VERSION;
   const contentSha256 = input.contentSha256 ?? UNIVERSAL_DISCLAIMER_CANONICAL_SHA256;
 
-  const { data, error } = await getSupabaseAdminClient()
-    .rpc("record_universal_legal_session_acceptance", {
-      p_profile_id: input.profileId,
-      p_clerk_user_id: input.clerkUserId,
-      p_clerk_session_id: input.clerkSessionId,
-      p_disclaimer_version: version,
-      p_content_sha256: contentSha256,
-    })
-    .single();
+  const { data, error } = await runRpcWithTransientRetry(() =>
+    getSupabaseAdminClient()
+      .rpc("record_universal_legal_session_acceptance", {
+        p_profile_id: input.profileId,
+        p_clerk_user_id: input.clerkUserId,
+        p_clerk_session_id: input.clerkSessionId,
+        p_disclaimer_version: version,
+        p_content_sha256: contentSha256,
+      })
+      .single(),
+  );
 
   if (error) {
     if (isMissingUniversalLegalSchemaError(error)) {
