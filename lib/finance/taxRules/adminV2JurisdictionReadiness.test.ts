@@ -35,7 +35,7 @@ describe("FIN-01-TAX-018B.2D — Admin V2 Jurisdiction Review & Publication Read
     assert.equal(readiness.publicationReadiness.eligible, false);
     assert.ok(
       readiness.publicationReadiness.blockers.some((b) =>
-        b.includes("Independent reviewer verification is disabled"),
+        b.includes("Jurisdiction authorization is disabled"),
       ),
     );
 
@@ -169,7 +169,7 @@ describe("FIN-01-TAX-018B.2D — Admin V2 Jurisdiction Review & Publication Read
       "utf8",
     );
     assert.match(adminMgmtSource, /AdminTaxRulesV2JurisdictionReviewPanel/);
-    assert.match(adminMgmtSource, /Independent reviewer approval/);
+    assert.match(adminMgmtSource, /Jurisdiction authorization/);
     assert.match(adminMgmtSource, /Validate annual tax-rules JSON/);
     assert.match(adminMgmtSource, /Record official-source verification/);
 

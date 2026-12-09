@@ -142,7 +142,7 @@ export type AdminV2JurisdictionReadinessReport = Readonly<{
 }>;
 
 export const APPROVE_DISABLED_REASON =
-  "Approval submission is disabled until the independent reviewer roster and cryptographic proof verification mechanism are approved and enabled.";
+  "Independent professional attestation (Tier 2) is disabled until an external CPA/EA/attorney reviewer roster and cryptographic proof mechanism are approved and enabled. Tier 1 Technical Verification — Founder Authorized operates separately.";
 
 const STATE_NAMES: Record<StateOrDistrictCode, string> = {
   AK: "Alaska", AL: "Alabama", AR: "Arkansas", AZ: "Arizona", CA: "California",
@@ -360,7 +360,9 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
       if (contractStatus !== "available") {
         rowBlockers.push("Jurisdiction review database contract (032/033) is unavailable.");
       } else if (!verifierReady) {
-        rowBlockers.push("Independent reviewer verification mechanism is disabled.");
+        rowBlockers.push(
+          "Both jurisdiction authorization modes (Technical Verification — Founder Authorized and Independent Professional Attested) are disabled.",
+        );
       }
       if (!packetReviewerAttested) {
         rowBlockers.push("Packet reviewerAttested flag is false.");
@@ -371,11 +373,11 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
       if (reviewerDecisionStatus !== "APPROVED") {
         rowBlockers.push(
           reviewerDecisionStatus === "NONE"
-            ? "Missing independent reviewer approval."
-            : `Current reviewer decision is ${reviewerDecisionStatus} (APPROVED required).`,
+            ? "Missing jurisdiction authorization approval (Technical Verification — Founder Authorized or Independent Professional Attested)."
+            : `Current authorization decision is ${reviewerDecisionStatus} (APPROVED required).`,
         );
       } else if (!approvalBindingValid) {
-        rowBlockers.push("Approved review head does not match this immutable ruleset or evidence lineage.");
+        rowBlockers.push("Approved decision head does not match this immutable ruleset, active authorization mode, or evidence lineage.");
       }
     } else if (reviewerDecisionStatus === "APPROVED") {
       rowBlockers.push("Approved review head exists, but packet does not request runtime authorization.");
@@ -497,7 +499,7 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
   if (contractStatus === "available") {
     if (requestedAuthorizationCount > 0 && !verifierReady) {
       reviewerBlockers.push(
-        `Independent reviewer verification is disabled while ${requestedAuthorizationCount} jurisdiction(s) request runtime authorization.`,
+        `Jurisdiction authorization is disabled (both Technical Verification — Founder Authorized and Independent Professional Attested are disabled) while ${requestedAuthorizationCount} jurisdiction(s) request runtime authorization.`,
       );
     }
     const mismatchedRows = jurisdictions.filter((row) => row.blockers.length > 0);
@@ -505,7 +507,7 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
       const sample = mismatchedRows.slice(0, 6).map((row) => row.jurisdiction).join(", ");
       const suffix = mismatchedRows.length > 6 ? ` (+${mismatchedRows.length - 6} more)` : "";
       reviewerBlockers.push(
-        `${mismatchedRows.length} jurisdiction(s) have unresolved reviewer or lineage blockers: ${sample}${suffix}.`,
+        `${mismatchedRows.length} jurisdiction(s) have unresolved authorization or lineage blockers: ${sample}${suffix}.`,
       );
     }
   }
@@ -578,9 +580,9 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
           : `Ready (${actualRuntimeAuthorizedCount} of ${requestedAuthorizationCount} authorized)`
         : independentReviewerApprovalStatus === "unavailable"
           ? "Unavailable (migrations 032/033 not applied)"
-          : "Blocked (independent approval required)",
+          : "Blocked (jurisdiction authorization required)",
     explanation:
-      "Independent reviewer approval (migrations 032/033) governs which V2 state income tax packets may execute at runtime. Every requested jurisdiction requires a verified independent reviewer APPROVED head matching exact ruleset and evidence hashes.",
+      "Two-tier per-jurisdiction authorization (migrations 032/033/035) governs which V2 state income tax packets may execute at runtime. Every requested jurisdiction requires an APPROVED head under either Technical Verification — Founder Authorized (Tier 1) or Independent Professional Attested (Tier 2, currently disabled) matching exact ruleset and evidence hashes.",
     blockers: reviewerBlockers,
   } as const;
 

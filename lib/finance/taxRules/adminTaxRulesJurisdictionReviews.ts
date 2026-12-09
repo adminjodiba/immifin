@@ -5,9 +5,11 @@ import { US_STATE_AND_DC_CODES, type StateOrDistrictCode } from "@/lib/finance/t
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { assertAdminTaxRulesetId, getAdminTaxRuleset } from "./adminTaxRules";
 import { hashCanonicalTaxRuleset } from "./canonical";
+import { getCommittedTechnicalVerificationBundle } from "./committedTechnicalVerificationBundles";
 import {
   hashTechnicalVerificationBundle,
   parseTechnicalVerificationBundle,
+  serializeCanonicalTechnicalVerificationBundle,
   validateTechnicalVerificationBundleForJurisdiction,
   type JurisdictionBundlePreflightEntry,
   type TechnicalVerificationBundlePreflightSummary,
@@ -151,6 +153,7 @@ type ReviewDependencies = {
   append: (parameters: ReviewAppendParameters) => Promise<ReviewRpcResult>;
   list: (parameters: ReviewListParameters) => Promise<ReviewRpcResult>;
   recordTechnicalApproval?: (parameters: TechnicalApprovalParameters) => Promise<ReviewRpcResult>;
+  resolveCommittedBundle?: (reference: string) => unknown | null;
 };
 
 export function createAdminTaxRulesJurisdictionReviewService(dependencies: ReviewDependencies) {
@@ -272,9 +275,46 @@ export function createAdminTaxRulesJurisdictionReviewService(dependencies: Revie
         packet?.evidencePacketSha256 ?? null,
       );
 
-      // Validate actual bundle contents (never trust a caller-supplied hash alone).
+      // Enforce server-trusted committed bundle artifact lineage (ADR-FIN-01-TAX-018A §2).
+      // Caller-constructed self-consistent JSON with a matching SHA-256 is NEVER sufficient.
+      const bundleReference = input.verificationBundleReference.trim();
+      const resolveCommitted =
+        dependencies.resolveCommittedBundle ?? getCommittedTechnicalVerificationBundle;
+      const committedArtifact = resolveCommitted(bundleReference);
+      if (!committedArtifact) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "Technical verification bundle reference is not a committed server-trusted artifact. Caller-constructed JSON and self-calculated hashes are rejected.",
+          409,
+          "REVIEW_INVALID_BUNDLE",
+        );
+      }
+
+      const parsedCommitted = parseTechnicalVerificationBundle(committedArtifact);
+      if (!parsedCommitted) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "Committed technical verification bundle artifact failed schema validation.",
+          409,
+          "REVIEW_INVALID_BUNDLE",
+        );
+      }
+      if (input.verificationBundlePayload !== undefined) {
+        const parsedCaller = parseTechnicalVerificationBundle(input.verificationBundlePayload);
+        if (
+          !parsedCaller ||
+          serializeCanonicalTechnicalVerificationBundle(parsedCaller) !==
+            serializeCanonicalTechnicalVerificationBundle(parsedCommitted)
+        ) {
+          throw new AdminTaxRulesJurisdictionReviewError(
+            "Submitted bundle payload does not match the committed server-trusted Technical Verification Bundle artifact.",
+            409,
+            "REVIEW_INVALID_BUNDLE",
+          );
+        }
+      }
+
+      // Validate actual committed bundle contents (never trust a caller-supplied hash or JSON alone).
       const bundleValidation = validateTechnicalVerificationBundleForJurisdiction({
-        rawBundle: input.verificationBundlePayload,
+        rawBundle: parsedCommitted,
         expectedBundleSha256: input.verificationBundleSha256,
         expectedRuleset: {
           taxYear: ruleset.taxYear,
@@ -384,9 +424,27 @@ export function createAdminTaxRulesJurisdictionReviewService(dependencies: Revie
 
       const bundleReference = input.verificationBundleReference.trim();
       const expectedBundleSha256 = input.verificationBundleSha256;
-      const parsed = parseTechnicalVerificationBundle(input.verificationBundlePayload);
-      const computedBundleSha256 = parsed ? hashTechnicalVerificationBundle(parsed) : null;
-      const bundleHashMatches = computedBundleSha256 !== null && computedBundleSha256 === expectedBundleSha256;
+      const resolveCommitted =
+        dependencies.resolveCommittedBundle ?? getCommittedTechnicalVerificationBundle;
+      const committedArtifact = resolveCommitted(bundleReference);
+      const parsedCommitted = committedArtifact
+        ? parseTechnicalVerificationBundle(committedArtifact)
+        : null;
+      const parsedCaller = parseTechnicalVerificationBundle(input.verificationBundlePayload);
+      const callerMatchesCommitted =
+        parsedCommitted !== null &&
+        parsedCaller !== null &&
+        serializeCanonicalTechnicalVerificationBundle(parsedCaller) ===
+          serializeCanonicalTechnicalVerificationBundle(parsedCommitted);
+
+      const effectiveRawBundle =
+        committedArtifact && callerMatchesCommitted ? parsedCommitted : null;
+      const parsed = effectiveRawBundle;
+      const computedBundleSha256 = parsedCommitted
+        ? hashTechnicalVerificationBundle(parsedCommitted)
+        : null;
+      const bundleHashMatches =
+        computedBundleSha256 !== null && computedBundleSha256 === expectedBundleSha256;
       const rulesetBindingMatches =
         parsed !== null &&
         parsed.taxYear === ruleset.taxYear &&
@@ -397,15 +455,19 @@ export function createAdminTaxRulesJurisdictionReviewService(dependencies: Revie
 
       let topErrorCode: TechnicalVerificationBundlePreflightSummary["errorCode"] = null;
       let topErrorMessage: string | null = null;
-      if (!parsed) {
-        topErrorCode = "MALFORMED_BUNDLE";
+      if (!committedArtifact || !parsedCommitted) {
+        topErrorCode = "UNTRUSTED_BUNDLE_ARTIFACT";
         topErrorMessage =
-          "Technical verification bundle is malformed, missing required sections, or fails mandatory benchmark/regression/second-pass gates.";
+          "Technical verification bundle reference is not a committed server-trusted artifact. Caller-constructed JSON and self-calculated hashes are rejected.";
+      } else if (!callerMatchesCommitted) {
+        topErrorCode = "UNTRUSTED_BUNDLE_ARTIFACT";
+        topErrorMessage =
+          "Submitted bundle payload does not match the committed server-trusted Technical Verification Bundle artifact.";
       } else if (!bundleHashMatches) {
         topErrorCode = "BUNDLE_HASH_MISMATCH";
         topErrorMessage =
           "Computed bundle content SHA-256 does not match the submitted expected SHA-256 digest.";
-      } else if (Date.parse(parsed.verifiedAt) > Date.now() + 60_000) {
+      } else if (Date.parse(parsed!.verifiedAt) > Date.now() + 60_000) {
         topErrorCode = "STALE_OR_FUTURE_TIMESTAMP";
         topErrorMessage = "Verification bundle timestamp cannot be in the future.";
       } else if (!rulesetBindingMatches) {
@@ -449,23 +511,31 @@ export function createAdminTaxRulesJurisdictionReviewService(dependencies: Revie
           continue;
         }
 
-        const validation = validateTechnicalVerificationBundleForJurisdiction({
-          rawBundle: input.verificationBundlePayload,
-          expectedBundleSha256,
-          expectedRuleset: {
-            taxYear: ruleset.taxYear,
-            canonicalRulesetId: ruleset.canonicalRulesetId,
-            rulesetKey: ruleset.rulesetKey,
-            version: ruleset.version,
-            canonicalSha256: ruleset.canonicalSha256,
-          },
-          expectedJurisdiction: jurisdiction,
-          expectedEvidence: {
-            artifactId: artifact.id,
-            artifactPath: artifact.path,
-            sha256: artifact.sha256,
-          },
-        });
+        const validation = effectiveRawBundle
+          ? validateTechnicalVerificationBundleForJurisdiction({
+              rawBundle: effectiveRawBundle,
+              expectedBundleSha256,
+              expectedRuleset: {
+                taxYear: ruleset.taxYear,
+                canonicalRulesetId: ruleset.canonicalRulesetId,
+                rulesetKey: ruleset.rulesetKey,
+                version: ruleset.version,
+                canonicalSha256: ruleset.canonicalSha256,
+              },
+              expectedJurisdiction: jurisdiction,
+              expectedEvidence: {
+                artifactId: artifact.id,
+                artifactPath: artifact.path,
+                sha256: artifact.sha256,
+              },
+            })
+          : ({
+              ok: false as const,
+              code: topErrorCode ?? ("UNTRUSTED_BUNDLE_ARTIFACT" as const),
+              message:
+                topErrorMessage ??
+                "Technical verification bundle is not a committed server-trusted artifact.",
+            });
 
         if (validation.ok) {
           byJurisdiction[jurisdiction] = {
@@ -690,4 +760,5 @@ export const adminTaxRulesJurisdictionReviews = createAdminTaxRulesJurisdictionR
   list: async (parameters) => getSupabaseAdminClient().rpc("list_finance_jurisdiction_reviews", parameters),
   recordTechnicalApproval: async (parameters) =>
     getSupabaseAdminClient().rpc("record_technical_finance_jurisdiction_approval", parameters).single(),
+  resolveCommittedBundle: getCommittedTechnicalVerificationBundle,
 });

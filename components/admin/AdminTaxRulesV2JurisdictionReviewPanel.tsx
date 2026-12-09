@@ -682,7 +682,7 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
             V2 Jurisdiction Review &amp; Publication Readiness
           </h3>
           <p className="mt-1 text-xs text-slate-600">
-            Per-jurisdiction independent reviewer governance for immutable V2 candidate{" "}
+            Two-tier per-jurisdiction authorization governance ({LOCKED_TECHNICAL_ADMIN_PROVENANCE_LABEL} or Independent Professional Attested) for immutable V2 candidate{" "}
             <span className="font-mono">{detail.canonicalRulesetId}</span> (v{detail.version}).
           </p>
         </div>

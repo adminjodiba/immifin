@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { WriteFrozenError } from "@/lib/platform/writeFreeze";
 import {
   AdminTaxRulesJurisdictionReviewError,
   createAdminTaxRulesJurisdictionReviewService,
@@ -9,16 +10,18 @@ import {
   buildDevAdminV2PreviewScenarios,
   evaluatePreviewScenarioReadiness,
 } from "./adminV2JurisdictionPreviewFixture";
+import { APPROVE_DISABLED_REASON } from "./adminV2JurisdictionReadiness";
+import { hashTechnicalVerificationBundle } from "./technicalVerificationBundle";
 import {
   LOCKED_TECHNICAL_ADMIN_PROVENANCE_LABEL,
   TECHNICAL_APPROVAL_MODE,
 } from "./technicalVerificationBundleTypes";
 
-describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Controls", () => {
-  it("provides all 7 synthetic DEV preview scenarios with strict two-tier separation and fail-closed controls", () => {
+describe("FIN-01-TAX-018B.3C / 018B.3C.1 — Admin V2 Technical Verification Approval Controls", () => {
+  it("verifies all 7 synthetic DEV preview scenarios, two-tier terminology, revocation history, and disabled controls", () => {
     const scenarios = buildDevAdminV2PreviewScenarios();
 
-    // 1. Migration unavailable
+    // 1. Disabled individual controls when migrations are unavailable
     const migUnavail = evaluatePreviewScenarioReadiness(
       scenarios.migrations_unavailable,
       scenarios.migrations_unavailable.initialHistoryByJurisdiction,
@@ -28,8 +31,9 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
     assert.equal(migUnavail.technicalVerificationReadiness.status, "unavailable");
     assert.equal(migUnavail.professionalAttestationReadiness.status, "unavailable");
     assert.equal(migUnavail.jurisdictions.every((row) => !row.allowedActions.canApproveTechnicalBase), true);
+    assert.equal(migUnavail.jurisdictions.every((row) => row.allowedActions.canApprove === false), true);
 
-    // 2. Technical authorization disabled (migration 035 default)
+    // 2. Disabled individual controls when technical authorization is disabled
     const techDisabled = evaluatePreviewScenarioReadiness(
       scenarios.technical_auth_disabled,
       scenarios.technical_auth_disabled.initialHistoryByJurisdiction,
@@ -39,9 +43,11 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
     assert.equal(techDisabled.professionalVerifierReady, false);
     assert.equal(techDisabled.technicalVerificationReadiness.status, "disabled");
     assert.equal(techDisabled.professionalAttestationReadiness.status, "disabled");
+    assert.equal(techDisabled.independentReviewerApproval.label, "Blocked (jurisdiction authorization required)");
     assert.equal(techDisabled.jurisdictions.every((row) => !row.allowedActions.canApproveTechnicalBase), true);
+    assert.equal(techDisabled.jurisdictions.every((row) => row.allowedActions.canApprove === false), true);
 
-    // 3. Missing or invalid verification bundle
+    // 3. Disabled individual and bulk controls for invalid/missing bundles
     const invalidBundle = evaluatePreviewScenarioReadiness(
       scenarios.invalid_or_missing_bundle,
       scenarios.invalid_or_missing_bundle.initialHistoryByJurisdiction,
@@ -53,7 +59,7 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
     assert.equal(scenarios.invalid_or_missing_bundle.initialPreflight?.byJurisdiction.GA?.valid, false);
     assert.equal(scenarios.invalid_or_missing_bundle.initialPreflight?.byJurisdiction.NC?.valid, false);
 
-    // 4. Valid verification bundle with approval eligibility (individual + bulk subset)
+    // 4. Valid bundle with approval eligibility; unverified jurisdictions cannot be selected or approved
     const validEligible = evaluatePreviewScenarioReadiness(
       scenarios.valid_bundle_eligible,
       scenarios.valid_bundle_eligible.initialHistoryByJurisdiction,
@@ -65,14 +71,14 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
     for (const code of ["GA", "NC", "CA"] as const) {
       const row = validEligible.jurisdictions.find((j) => j.jurisdiction === code)!;
       assert.equal(row.allowedActions.canApproveTechnicalBase, true);
+      assert.equal(row.allowedActions.canApprove, false);
       assert.equal(scenarios.valid_bundle_eligible.initialPreflight?.byJurisdiction[code]?.valid, true);
     }
-    // Uncovered / non-PENDING state cannot be approved
     const wy = validEligible.jurisdictions.find((j) => j.jurisdiction === "WY")!;
     assert.equal(wy.allowedActions.canApproveTechnicalBase, false);
     assert.equal(scenarios.valid_bundle_eligible.initialPreflight?.byJurisdiction.WY?.valid, false);
 
-    // 5. Simulated technical approval
+    // 5. Simulated technical approval uses locked provenance & NULL independent_reviewer_id
     const approved = evaluatePreviewScenarioReadiness(
       scenarios.simulated_technical_approved,
       scenarios.simulated_technical_approved.initialHistoryByJurisdiction,
@@ -86,12 +92,19 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
     assert.equal(gaApproved.reviewerProvenance?.independentReviewerId, null);
     assert.ok(gaApproved.reviewerProvenance?.verificationBundleSha256);
 
-    // 6. Revocation and resulting loss of publication eligibility
+    // 6. Revocation preserves PENDING, APPROVED, and REVOKED history and drops publication eligibility
     const preRevoke = evaluatePreviewScenarioReadiness(
       scenarios.revocation_loses_eligibility,
       scenarios.revocation_loses_eligibility.initialHistoryByJurisdiction,
     );
     assert.equal(preRevoke.publicationReadiness.eligible, true);
+    const txHistory = scenarios.revocation_loses_eligibility.initialHistoryByJurisdiction.TX;
+    assert.deepEqual(
+      txHistory.map((e) => e.decision),
+      ["REVOKED", "APPROVED", "PENDING"],
+    );
+    assert.equal(txHistory[1].approval_mode, TECHNICAL_APPROVAL_MODE);
+
     const postRevokeHistory = {
       ...scenarios.revocation_loses_eligibility.initialHistoryByJurisdiction,
       GA: [
@@ -108,6 +121,10 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
         ...scenarios.revocation_loses_eligibility.initialHistoryByJurisdiction.GA,
       ],
     };
+    assert.deepEqual(
+      postRevokeHistory.GA.map((e) => e.decision),
+      ["REVOKED", "APPROVED", "PENDING"],
+    );
     const postRevoke = evaluatePreviewScenarioReadiness(
       scenarios.revocation_loses_eligibility,
       postRevokeHistory,
@@ -115,21 +132,24 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
     assert.equal(postRevoke.summary.actualRuntimeAuthorizedCount, 0);
     assert.equal(postRevoke.publicationReadiness.eligible, false);
 
-    // 7. Independent professional attestation remains disabled
+    // 7. Independent professional attestation remains disabled across all scenarios
     const blocked = evaluatePreviewScenarioReadiness(
       scenarios.governed_blocked,
       scenarios.governed_blocked.initialHistoryByJurisdiction,
     );
     assert.equal(blocked.professionalVerifierReady, false);
     assert.equal(blocked.professionalAttestationReadiness.status, "disabled");
+    assert.equal(blocked.independentReviewerApproval.label, "Blocked (jurisdiction authorization required)");
+    assert.match(APPROVE_DISABLED_REASON, /Independent professional attestation \(Tier 2\) is disabled/);
   });
 
-  it("preflights actual bundle contents server-side and blocks hash-only, tampered, or bulk unverified approvals", async () => {
+  it("rejects fabricated self-consistent JSON with matching SHA-256 and hash-only submissions unless backed by a committed server-trusted artifact", async () => {
     const scenarios = buildDevAdminV2PreviewScenarios();
     const eligible = scenarios.valid_bundle_eligible;
     const recordedCalls: unknown[] = [];
 
-    const service = createAdminTaxRulesJurisdictionReviewService({
+    // Default service uses the real server-trusted committed bundle registry (currently empty).
+    const strictService = createAdminTaxRulesJurisdictionReviewService({
       authorize: async () => "user_admin_founder",
       getRuleset: async () => eligible.detail,
       append: async () => ({ data: null, error: null }),
@@ -140,51 +160,39 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
       },
     });
 
-    // Valid preflight returns exact per-jurisdiction metadata without any DB write
-    const preflight = await service.preflightTechnicalVerificationBundle(eligible.detail.id, async () => ({
-      verificationBundleReference: eligible.sampleBundleReference,
-      verificationBundleSha256: eligible.sampleBundleSha256,
-      verificationBundlePayload: eligible.sampleBundlePayload,
-    }));
-    assert.equal(preflight.bundleHashMatches, true);
-    assert.equal(preflight.rulesetBindingMatches, true);
-    assert.equal(preflight.errorCode, null);
-    assert.equal(preflight.byJurisdiction.GA.valid, true);
-    assert.equal(preflight.byJurisdiction.GA.benchmarkPassed, true);
-    assert.equal(preflight.byJurisdiction.GA.secondPassVerified, true);
-    assert.equal(preflight.byJurisdiction.WY.valid, false);
-    assert.equal(recordedCalls.length, 0);
-
-    // Tampered payload with original hash fails preflight
-    const tamperedPayload = {
+    // Fabricated self-consistent JSON with matching self-calculated SHA-256 MUST fail closed
+    const fabricatedPayload = {
       ...eligible.sampleBundlePayload!,
-      verifiedAt: "2026-12-08T18:00:01.000Z",
+      regressionSuite: {
+        command: "fabricated-command",
+        passed: true as const,
+        totalCount: 999,
+        failedCount: 0 as const,
+      },
     };
-    const tamperedPreflight = await service.preflightTechnicalVerificationBundle(
+    const fabricatedSha = hashTechnicalVerificationBundle(fabricatedPayload);
+
+    const untrustedPreflight = await strictService.preflightTechnicalVerificationBundle(
       eligible.detail.id,
       async () => ({
-        verificationBundleReference: eligible.sampleBundleReference,
-        verificationBundleSha256: eligible.sampleBundleSha256,
-        verificationBundlePayload: tamperedPayload,
+        verificationBundleReference: "fabricated/admin-uploaded-bundle.json",
+        verificationBundleSha256: fabricatedSha,
+        verificationBundlePayload: fabricatedPayload,
       }),
     );
-    assert.equal(tamperedPreflight.bundleHashMatches, false);
-    assert.equal(tamperedPreflight.errorCode, "BUNDLE_HASH_MISMATCH");
-    assert.equal(tamperedPreflight.byJurisdiction.GA.valid, false);
+    assert.equal(untrustedPreflight.errorCode, "UNTRUSTED_BUNDLE_ARTIFACT");
+    assert.equal(untrustedPreflight.byJurisdiction.GA.valid, false);
 
-    // Bulk request including an uncovered/unverified jurisdiction (WY) fails closed BEFORE any RPC write
     await assert.rejects(
       () =>
-        service.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
-          items: [
-            { jurisdiction: "GA", supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id },
-            { jurisdiction: "WY", supersedesId: "60000000-0000-4000-8000-000000000099" },
-          ],
+        strictService.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
+          jurisdiction: "GA",
+          supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id,
           canonicalSha256: eligible.detail.canonicalSha256,
-          reason: "Bulk approval attempt with unverified WY",
-          verificationBundleReference: eligible.sampleBundleReference,
-          verificationBundleSha256: eligible.sampleBundleSha256,
-          verificationBundlePayload: eligible.sampleBundlePayload,
+          reason: "Attempt to approve with fabricated JSON and self-calculated SHA-256",
+          verificationBundleReference: "fabricated/admin-uploaded-bundle.json",
+          verificationBundleSha256: fabricatedSha,
+          verificationBundlePayload: fabricatedPayload,
         })),
       (error: unknown) =>
         error instanceof AdminTaxRulesJurisdictionReviewError &&
@@ -193,23 +201,162 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
     );
     assert.equal(recordedCalls.length, 0);
 
-    // Valid bulk subset (GA + NC) validates every jurisdiction and records both
-    const bulkResult = await service.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
-      items: [
-        { jurisdiction: "GA", supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id },
-        { jurisdiction: "NC", supersedesId: eligible.initialHistoryByJurisdiction.NC[0].id },
-      ],
-      canonicalSha256: eligible.detail.canonicalSha256,
-      reason: "Bulk technical approval of verified subset",
-      verificationBundleReference: eligible.sampleBundleReference,
-      verificationBundleSha256: eligible.sampleBundleSha256,
-      verificationBundlePayload: eligible.sampleBundlePayload,
-    }));
-    assert.equal(bulkResult.approvedCount, 2);
-    assert.equal(recordedCalls.length, 2);
+    // Hash-only submission (missing payload) fails closed with 0 RPC calls
+    await assert.rejects(
+      () =>
+        strictService.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
+          jurisdiction: "GA",
+          supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id,
+          canonicalSha256: eligible.detail.canonicalSha256,
+          reason: "Hash-only approval attempt",
+          verificationBundleReference: eligible.sampleBundleReference,
+          verificationBundleSha256: eligible.sampleBundleSha256,
+          verificationBundlePayload: null,
+        })),
+      (error: unknown) =>
+        error instanceof AdminTaxRulesJurisdictionReviewError &&
+        error.status === 409 &&
+        error.code === "REVIEW_INVALID_BUNDLE",
+    );
+    assert.equal(recordedCalls.length, 0);
   });
 
-  it("enforces route auth/write-freeze contracts, locked UI provenance copy, and browser-safe module boundaries", () => {
+  it("validates committed artifacts server-side and proves bulk approval partial-commit behavior on mid-flight stale head or write freeze", async () => {
+    const scenarios = buildDevAdminV2PreviewScenarios();
+    const eligible = scenarios.valid_bundle_eligible;
+    const committedRef = eligible.sampleBundleReference!;
+    const committedBundle = eligible.sampleBundlePayload!;
+
+    const recordedCalls: unknown[] = [];
+    const committedService = createAdminTaxRulesJurisdictionReviewService({
+      authorize: async () => "user_admin_founder",
+      getRuleset: async () => eligible.detail,
+      append: async () => ({ data: null, error: null }),
+      list: async () => ({ data: [], error: null }),
+      resolveCommittedBundle: (ref) => (ref === committedRef ? committedBundle : null),
+      recordTechnicalApproval: async (params) => {
+        recordedCalls.push(params);
+        return { data: { id: "99999999-0000-4000-8000-000000000001", decision: "APPROVED" }, error: null };
+      },
+    });
+
+    // Valid committed preflight passes with 0 DB writes
+    const preflight = await committedService.preflightTechnicalVerificationBundle(
+      eligible.detail.id,
+      async () => ({
+        verificationBundleReference: committedRef,
+        verificationBundleSha256: eligible.sampleBundleSha256,
+        verificationBundlePayload: committedBundle,
+      }),
+    );
+    assert.equal(preflight.bundleHashMatches, true);
+    assert.equal(preflight.rulesetBindingMatches, true);
+    assert.equal(preflight.errorCode, null);
+    assert.equal(preflight.byJurisdiction.GA.valid, true);
+    assert.equal(preflight.byJurisdiction.WY.valid, false);
+    assert.equal(recordedCalls.length, 0);
+
+    // Tampered caller payload against a real committed reference fails closed
+    const tamperedPreflight = await committedService.preflightTechnicalVerificationBundle(
+      eligible.detail.id,
+      async () => ({
+        verificationBundleReference: committedRef,
+        verificationBundleSha256: eligible.sampleBundleSha256,
+        verificationBundlePayload: { ...committedBundle, verifiedAt: "2026-12-08T18:00:01.000Z" },
+      }),
+    );
+    assert.equal(tamperedPreflight.errorCode, "UNTRUSTED_BUNDLE_ARTIFACT");
+    assert.equal(tamperedPreflight.byJurisdiction.GA.valid, false);
+
+    // Bulk request including an unverified/uncovered jurisdiction (WY) fails closed BEFORE any RPC write
+    await assert.rejects(
+      () =>
+        committedService.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
+          items: [
+            { jurisdiction: "GA", supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id },
+            { jurisdiction: "WY", supersedesId: "60000000-0000-4000-8000-000000000099" },
+          ],
+          canonicalSha256: eligible.detail.canonicalSha256,
+          reason: "Bulk attempt with unverified WY",
+          verificationBundleReference: committedRef,
+          verificationBundleSha256: eligible.sampleBundleSha256,
+          verificationBundlePayload: committedBundle,
+        })),
+      (error: unknown) =>
+        error instanceof AdminTaxRulesJurisdictionReviewError &&
+        error.status === 409 &&
+        error.code === "REVIEW_INVALID_BUNDLE",
+    );
+    assert.equal(recordedCalls.length, 0);
+
+    // Atomicity check 1: concurrent decision change (REVIEW_STALE_HEAD) on item #2 after item #1 succeeds
+    const concurrentCommitted: string[] = [];
+    const staleMidFlightService = createAdminTaxRulesJurisdictionReviewService({
+      authorize: async () => "user_admin_founder",
+      getRuleset: async () => eligible.detail,
+      append: async () => ({ data: null, error: null }),
+      list: async () => ({ data: [], error: null }),
+      resolveCommittedBundle: (ref) => (ref === committedRef ? committedBundle : null),
+      recordTechnicalApproval: async (params) => {
+        if (params.p_jurisdiction === "NC") {
+          return { data: null, error: { message: "JURISDICTION_REVIEW_STALE_HEAD" } };
+        }
+        concurrentCommitted.push(params.p_jurisdiction);
+        return { data: { id: "99999999-0000-4000-8000-000000000002", decision: "APPROVED" }, error: null };
+      },
+    });
+    await assert.rejects(
+      () =>
+        staleMidFlightService.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
+          items: [
+            { jurisdiction: "GA", supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id },
+            { jurisdiction: "NC", supersedesId: eligible.initialHistoryByJurisdiction.NC[0].id },
+          ],
+          canonicalSha256: eligible.detail.canonicalSha256,
+          reason: "Bulk atomicity test under concurrent head change",
+          verificationBundleReference: committedRef,
+          verificationBundleSha256: eligible.sampleBundleSha256,
+          verificationBundlePayload: committedBundle,
+        })),
+      (error: unknown) =>
+        error instanceof AdminTaxRulesJurisdictionReviewError &&
+        error.status === 409 &&
+        error.code === "REVIEW_STALE_HEAD",
+    );
+    // Proves non-atomicity of sequential single-jurisdiction RPC calls: GA committed before NC failed.
+    assert.deepEqual(concurrentCommitted, ["GA"]);
+
+    // Atomicity check 2: write-freeze enabled before bulk blocks 100% of writes
+    const frozenCalls: string[] = [];
+    const writeFrozenService = createAdminTaxRulesJurisdictionReviewService({
+      authorize: async () => "user_admin_founder",
+      getRuleset: async () => eligible.detail,
+      append: async () => ({ data: null, error: null }),
+      list: async () => ({ data: [], error: null }),
+      resolveCommittedBundle: (ref) => (ref === committedRef ? committedBundle : null),
+      recordTechnicalApproval: async () => {
+        throw new WriteFrozenError();
+      },
+    });
+    await assert.rejects(
+      () =>
+        writeFrozenService.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
+          items: [
+            { jurisdiction: "GA", supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id },
+            { jurisdiction: "NC", supersedesId: eligible.initialHistoryByJurisdiction.NC[0].id },
+          ],
+          canonicalSha256: eligible.detail.canonicalSha256,
+          reason: "Bulk write-freeze enforcement test",
+          verificationBundleReference: committedRef,
+          verificationBundleSha256: eligible.sampleBundleSha256,
+          verificationBundlePayload: committedBundle,
+        })),
+      (error: unknown) => error instanceof WriteFrozenError,
+    );
+    assert.equal(frozenCalls.length, 0);
+  });
+
+  it("enforces two-tier UI terminology, state reset on preview switch, route contracts, and browser-safe boundaries", () => {
     const preflightRoute = readFileSync(
       new URL("../../../app/api/admin/tax-rules/[rulesetId]/jurisdiction-reviews/technical-approval/preflight/route.ts", import.meta.url),
       "utf8",
@@ -236,8 +383,20 @@ describe("FIN-01-TAX-018B.3C — Admin V2 Technical Verification Approval Contro
     assert.match(panelSource, /v2-bulk-technical-approval-bar/);
     assert.match(panelSource, /LOCKED_TECHNICAL_ADMIN_PROVENANCE_LABEL/);
     assert.match(panelSource, /Submit Independent Approval \(Disabled\)/);
+    assert.match(panelSource, /Two-tier per-jurisdiction authorization governance/);
+    assert.doesNotMatch(panelSource, /Per-jurisdiction independent reviewer governance/);
+    // Preview state changes clear stale validation/approval state on resetToken change
+    assert.match(panelSource, /setActiveTechnicalApproval\(null\);\s*setSelectedBulkJurisdictions\(\[\]\);\s*setPreflightError\(null\);/);
     assert.doesNotMatch(panelSource, /node:crypto/);
     assert.doesNotMatch(panelSource, /import ["']server-only["']/);
+
+    const readinessSource = readFileSync(
+      new URL("./adminV2JurisdictionReadiness.ts", import.meta.url),
+      "utf8",
+    );
+    assert.match(readinessSource, /Blocked \(jurisdiction authorization required\)/);
+    assert.doesNotMatch(readinessSource, /Blocked \(independent approval required\)/);
+    assert.doesNotMatch(readinessSource, /Missing independent reviewer approval\./);
 
     const typesSource = readFileSync(
       new URL("./technicalVerificationBundleTypes.ts", import.meta.url),

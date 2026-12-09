@@ -70,6 +70,7 @@ export interface TechnicalVerificationBundle {
 }
 
 export type TechnicalVerificationBundleValidationErrorCode =
+  | "UNTRUSTED_BUNDLE_ARTIFACT"
   | "MALFORMED_BUNDLE"
   | "BUNDLE_HASH_MISMATCH"
   | "RULESET_BINDING_MISMATCH"
