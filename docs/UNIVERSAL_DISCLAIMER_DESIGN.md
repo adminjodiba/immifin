@@ -92,3 +92,27 @@ All seven isolated DEV preview acceptance scenarios (`/dev/universal-disclaimer-
 - **Before/after data integrity (100% preserved):** `legal_session_acceptances = 0` (empty, zero fabricated rows), `finance_legal_acceptances = 2`, `finance_tax_rulesets = 1`, `calculator_saved_scenarios = 5`, `calculator_saved_scenario_revisions = 1`, `finance_tax_ruleset_jurisdiction_reviews = 0`.
 - **Supabase PROD:** Completely untouched (migration `034` unapplied in PROD).
 
+---
+
+## 8. Final Regression, Security Audit & Workstream Closure (`IMMIFIN-LEGAL-001K`)
+
+**Workstream Status:** **CLOSED & FROZEN** (design and functionality locked after Founder live DEV acceptance; ready to resume Finance Calculator #1).
+
+### 8.1 Verification Evidence Matrix
+- **Automated Verification (PASS):**
+  - Complete platform regression suite: **`769/769` PASS across `106/106` test files, `0` failures** (`719/719` across 100 `react-server` files + `50/50` across 6 React-rendering files).
+  - TypeScript (`npx tsc --noEmit`): **PASS (`0` errors)**.
+  - Full ESLint (`npm run lint`): **PASS (`0` errors; `0` warnings in legal/auth files)**.
+  - Local production build (`npm run build` / `next build`): **PASS (`BUILD_EXIT=0`, `101/101` static pages generated, `90.4 kB` Clerk-only middleware)**.
+  - Read-only Supabase DEV verification (`vnhnagsuhisymougtoxs`): `4` rows in `public.legal_session_acceptances` (`3` historical `V1.0` `d71238b6f575…` preserved + `1` `V1.1` `f69d2a215dbb…` persisted), `0` duplicate groups, `0` rows for declined sessions, and `2` historical `public.finance_legal_acceptances` rows preserved untouched.
+- **Founder-Confirmed Live Browser Behavior (PASS):**
+  - `V1.1` visual design (Immigration, Finance, Life sections; bold red Limitation of Liability; compact desktop/mobile layout; no checkbox/close/skip).
+  - `Acknowledge & Continue` persistence and responsiveness (no `"Saving..."` delay/timeout).
+  - Same-session refresh stability and multi-tab consistency in Chrome.
+  - Fresh-login mandatory acknowledgement enforcement.
+  - Standard Clerk `Decline & Logout` behavior and responsiveness (`IMMIFIN-LEGAL-001J`).
+- **Documented Limitations & Unverified Assumptions:**
+  - **Stateless Clerk JWT residual window:** Clerk's default stateless `__session` JWT TTL is ≤ 60 seconds (exact Clerk Dashboard JWT template TTL was not directly queried via Clerk API). For declined sessions, no acceptance row or cache entry exists, so even a replayed pre-expiration JWT is blocked (`403 LEGAL_DISCLAIMER_REQUIRED`). For previously accepted sessions that log out, any out-of-band copied JWT is bounded strictly by Clerk's stateless JWT `exp`, identical to normal IMMIFIN logout.
+  - **60-second `activeProfileIdCache` TTL:** Disabling a user's `profiles.status` takes up to 60 seconds to be observed by `requireLightweightSession()` (`requireUser()` checks fresh profile status on API calls).
+  - **Cloudflare Workers isolate cache scope & OpenNext bundle:** In-memory `globalThis` caches are per-isolate and degrade cleanly to Postgres RPC on cache miss with zero staleness (immutable rows). Local `npm run build` passed; `opennextjs-cloudflare build` and Supabase PROD migration `034` remain separate pre-release gates.
+
