@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { LegalDisclaimerRequiredError, isLegalDisclaimerRequiredError } from "@/lib/auth/errors";
@@ -204,37 +204,20 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.equal(screenSource.includes("window.confirm"), false);
   });
 
-  it("revokes Clerk session server-side with zero Supabase calls, invalidates caches, clears cookies via signOut callback, broadcasts after logout, and performs hard navigation on Decline & Logout (IMMIFIN-LEGAL-001C / 001H)", () => {
-    const declineRouteSource = readFileSync(
-      join(root, "app", "api", "legal", "disclaimer", "decline", "route.ts"),
-      "utf8",
-    );
-    assert.match(declineRouteSource, /const \{ userId, sessionId \} = await auth\(\);/);
-    assert.match(declineRouteSource, /client\.sessions\.revokeSession\(sessionId\)/);
-    assert.match(declineRouteSource, /invalidateCachedUniversalDisclaimerAcceptance\(userId, sessionId\)/);
-    assert.match(declineRouteSource, /invalidateCachedActiveProfileId\(userId\)/);
-    assert.match(declineRouteSource, /response\.cookies\.set\("__session", ""/);
-    assert.equal(declineRouteSource.includes("requireLightweightSession"), false, "decline route must not depend on Supabase profile lookups");
-    assert.equal(declineRouteSource.includes("getSupabaseAdminClient"), false);
-    assert.equal(declineRouteSource.includes("recordUniversalDisclaimerSessionAcceptance"), false);
-    assert.match(declineRouteSource, /"Cache-Control": "no-store"/);
+  it("reuses standard Clerk signOut({ redirectUrl: '/' }) with hydration/duplicate-click guards and post-logout cross-tab sync, without redundant custom decline route (IMMIFIN-LEGAL-001J)", () => {
+    const declineRoutePath = join(root, "app", "api", "legal", "disclaimer", "decline", "route.ts");
+    assert.equal(existsSync(declineRoutePath), false, "redundant custom decline API route must be removed");
 
-    // Ensure strict ordering in UniversalDisclaimerScreen.tsx:
-    // server revoke -> signOut(finishClientLogout) -> clearContactStatusCache() -> broadcastTabSync(DECLINED) -> window.location.replace("/")
-    const revokeIdx = screenSource.indexOf("UNIVERSAL_DISCLAIMER_DECLINE_API_PATH");
-    const finishIdx = screenSource.indexOf("const finishClientLogout = () =>");
-    const clearCacheIdx = screenSource.indexOf("clearContactStatusCache()", finishIdx);
-    const broadcastDeclinedIdx = screenSource.indexOf('type: "DECLINED"', finishIdx);
-    const hardRedirectIdx = screenSource.indexOf('window.location.replace("/")', broadcastDeclinedIdx);
-    const signOutCallIdx = screenSource.indexOf("await signOut(finishClientLogout)");
+    const clerkLoadedIdx = screenSource.indexOf("if (!clerkLoaded)");
+    const signOutIdx = screenSource.indexOf('await signOut({ redirectUrl: "/" })');
+    const clearCacheIdx = screenSource.indexOf("clearContactStatusCache()", signOutIdx);
+    const broadcastDeclinedIdx = screenSource.indexOf('type: "DECLINED"', signOutIdx);
 
-    assert.ok(revokeIdx > 0, "Decline handler must call server-side session revocation endpoint");
-    assert.ok(finishIdx > revokeIdx, "finishClientLogout must be defined after server-side revocation check");
-    assert.ok(clearCacheIdx > finishIdx, "local caches must be cleared in finishClientLogout");
-    assert.ok(broadcastDeclinedIdx > clearCacheIdx, "cross-tab DECLINED broadcast must fire after cache clear");
-    assert.ok(hardRedirectIdx > broadcastDeclinedIdx, "hard navigation window.location.replace('/') must run last");
-    assert.ok(signOutCallIdx > hardRedirectIdx, "signOut(finishClientLogout) must invoke finishClientLogout upon client sign-out completion");
-    assert.equal(screenSource.includes('signOut({ redirectUrl: "/" })'), false, "must not rely on soft Next.js 15 router redirect inside signOut");
+    assert.ok(clerkLoadedIdx > 0, "Decline handler must guard on Clerk hydration readiness");
+    assert.ok(signOutIdx > clerkLoadedIdx, "standard Clerk signOut({ redirectUrl: '/' }) must run after hydration check");
+    assert.ok(clearCacheIdx > signOutIdx, "local caches must be cleared after signOut resolves");
+    assert.ok(broadcastDeclinedIdx > signOutIdx, "cross-tab DECLINED broadcast must fire only after signOut resolves");
+    assert.equal(screenSource.includes("/api/legal/disclaimer/decline"), false, "must not call removed custom decline endpoint");
   });
 
   it("retains Acknowledge & Continue label without Saving..., guards against duplicate submits, and aborts stalled requests cleanly (IMMIFIN-LEGAL-001D)", () => {

@@ -7,7 +7,6 @@ import {
   UNIVERSAL_DISCLAIMER_API_PATH,
   UNIVERSAL_DISCLAIMER_BROADCAST_CHANNEL,
   UNIVERSAL_DISCLAIMER_CANONICAL_SHA256,
-  UNIVERSAL_DISCLAIMER_DECLINE_API_PATH,
   UNIVERSAL_DISCLAIMER_DOCUMENT,
   UNIVERSAL_DISCLAIMER_SYNC_STORAGE_KEY,
   UNIVERSAL_DISCLAIMER_VERSION,
@@ -188,8 +187,6 @@ export function UniversalDisclaimerScreen({
     setErrorMessage(null);
 
     let navigating = false;
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
 
     try {
       if (previewHandlers) {
@@ -207,51 +204,25 @@ export function UniversalDisclaimerScreen({
         return;
       }
 
-      // 1. Revoke the Clerk session authoritatively on the server so it cannot be reused.
-      const revokeResponse = await fetch(UNIVERSAL_DISCLAIMER_DECLINE_API_PATH, {
-        method: "POST",
-        cache: "no-store",
-        signal: controller.signal,
+      // IMMIFIN-LEGAL-001J: Reuse Clerk's standard single-call logout mechanism
+      // (`signOut({ redirectUrl: "/" })`), matching normal IMMIFIN logout. Clerk
+      // terminates the active session on its backend, clears browser session cookies,
+      // and redirects to `/`.
+      await signOut({ redirectUrl: "/" });
+
+      navigating = true;
+      clearContactStatusCache();
+      broadcastTabSync({
+        type: "DECLINED",
+        sessionId,
+        version: activeVersion,
+        timestamp: Date.now(),
       });
-      if (!revokeResponse.ok && revokeResponse.status !== 401) {
-        const revokeBody = (await revokeResponse.json().catch(() => ({}))) as { error?: string };
-        setErrorMessage(
-          revokeBody.error ??
-            "Unable to revoke your active session. Protected access remains blocked. Please retry Decline & Logout.",
-        );
-        return;
-      }
-
-      const finishClientLogout = () => {
-        if (navigating) return;
-        navigating = true;
-        // 3. Clear local per-user client caches.
-        clearContactStatusCache();
-
-        // 4. Broadcast logout to sibling tabs ONLY after revocation and signOut succeed.
-        broadcastTabSync({
-          type: "DECLINED",
-          sessionId,
-          version: activeVersion,
-          timestamp: Date.now(),
-        });
-
-        // 5. Hard full-page navigation wipes Next.js 15 Router Cache and React state
-        //    without blocking on Next.js's background router.refresh() of /disclaimer.
-        window.location.replace("/");
-      };
-
-      // 2. Clear Clerk browser session cookies & client memory; pass callback so hard
-      //    navigation runs immediately after Clerk finishes sign-out rather than waiting
-      //    for Next.js 15's post-setActive router.refresh() on /disclaimer.
-      await signOut(finishClientLogout);
-      finishClientLogout();
     } catch {
       setErrorMessage(
         "Unable to complete logout. Protected access remains blocked. Please retry Decline & Logout or close your browser.",
       );
     } finally {
-      window.clearTimeout(timeoutId);
       if (!navigating) {
         submittingRef.current = false;
         setBusyAction(null);
