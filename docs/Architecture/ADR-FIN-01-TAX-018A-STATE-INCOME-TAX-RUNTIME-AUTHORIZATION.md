@@ -41,3 +41,49 @@ Migrations `032` and `033` were validated against an isolated disposable Postgre
 ## FIN-01-TAX-018B.2H — Supabase DEV migrations 032/033 applied
 
 Migrations `032` (`20261208150356`) and `033` (`20261208150513`) are now applied and verified exclusively on Supabase DEV (`vnhnagsuhisymougtoxs`, `31` applied migrations total), with `0` rows in `public.finance_tax_ruleset_jurisdiction_reviews`, `relrowsecurity = true`, `0` direct policies, `finance_jurisdiction_reviews_append_only` and `finance_tax_rulesets_governed_jurisdiction_publication` triggers active, exact `service_role`-only RPC grants, and `finance_jurisdiction_review_verifier_ready() = false`. Existing DEV baseline data (`1` imported `2026.1` ruleset, `1` verification, `5` saved scenarios / `1` bound, `1` revision, `2` legal acceptances) is unchanged. Supabase PROD remains untouched; independent reviewer verification remains disabled; `0/51` jurisdictions are runtime-authorized; candidate `2026.3` remains inactive.
+
+## FIN-01-TAX-018B.3A.1 / 018B.3A.2 — Locked Two-Tier Tax Ruleset Release Governance
+
+**Status:** Founder-approved and locked (documentation-only lock at baseline `aac9b79`). No schema migrations, runtime activation, or Calculator #1 UI changes are executed under `018B.3A.2`.
+
+### 1. Two Separate, Truthful Authorization Modes
+- **`TECHNICAL_FOUNDER_VERIFIED` (Tier 1 — Pre-Revenue Launch Mode, \$0 additional cost):** Evidence-driven official-source research, deterministic automated calculation benchmarks, internal second-pass technical cross-verification, and explicit administrator publication authorization. At the database constraint level, `independent_reviewer_id` **must remain `NULL`** so technical/Founder verification can never be misrepresented as independent professional tax certification.
+- **`INDEPENDENT_PROFESSIONAL_ATTESTED` (Tier 2 — Future Post-Revenue Mode):** Retains full forward compatibility with paid external CPA/EA/tax attorney review and cryptographic attestation (`independent_reviewer_id IS NOT NULL AND independent_reviewer_id <> recorded_by_clerk_user_id`), preserving existing migration `032` separation-of-duties semantics without mutating historical Tier 1 records.
+
+### 2. Mandatory Technical Verification Bundle Validation (Never Hash-Only)
+- A caller-supplied SHA-256 hash alone **must never** authorize a jurisdiction.
+- Server-side intake must load the actual committed Technical Verification Bundle artifact, recompute its canonical SHA-256, and verify exact equality against the submitted digest.
+- Every bundle must bind:
+  - Exact immutable ruleset (`taxYear`, `canonicalRulesetId`, `rulesetVersion`, `canonicalSha256`).
+  - Exact jurisdiction code (`stateCode`).
+  - Exact retained official-source evidence lineage (`evidenceArtifact.id`, `evidenceArtifact.path`, `evidenceArtifact.sha256` matching both the V2 packet and evidence registry).
+  - Exact implementation revision (`gitCommitSha`).
+  - Passing deterministic benchmark results, automated regression test results (`0` formula/parity defects), and explicit second-pass technical cross-verification results.
+- Any fabricated, incomplete, stale, or mismatched bundle must fail closed and be rejected.
+
+### 3. Separate Activation Controls & Migration Numbering
+- Migration **`034`** is permanently assigned to Universal Disclaimer (`20261208120000_034_universal_legal_session_acceptances.sql`) and must not be reused.
+- **Migration `035`** (future `FIN-01-TAX-018B.3B`) introduces `approval_mode`, Technical Verification Bundle columns/constraints, and the restricted Founder-verified approval RPC while leaving **both** authorization modes disabled (`technical_verifier_ready = false`, `professional_verifier_ready = false`).
+- **Migration `036`** (future `FIN-01-TAX-018B.3D`, separately Founder-authorized) activates **only** `TECHNICAL_FOUNDER_VERIFIED` (`technical_verifier_ready = true`).
+- `INDEPENDENT_PROFESSIONAL_ATTESTED` (`professional_verifier_ready`) remains **`false`** until its dedicated external reviewer roster and cryptographic attestation infrastructure are separately implemented and authorized.
+
+### 4. Single-Administrator Architecture Preserved
+- Reuse the existing `requireAdmin()` gate (`profiles.role = 'admin'`). The existing IMMIFIN administrator is the authorized publication authority.
+- Do **not** introduce a separate Founder role, additional RBAC hierarchy, or new administrator permission structure.
+- Preserve server-side evidence validation, `service_role`-only restricted RPC access, `IMMIFIN_WRITE_FREEZE`, `FOR UPDATE` row-lock serialization, append-only audit history, revocation (`REVOKED`), and fail-closed runtime authorization.
+
+### 5. Locked Terminology (Documented for Future Use; Zero Calculator #1 UI Changes Here)
+- **Customer-facing wording (locked):**
+  > `"Tax estimates are based on our research of official government sources and reflect our understanding of applicable tax rules to the best of our knowledge."`
+- **Internal Admin provenance label (locked):** `Technical Verification — Founder Authorized`.
+- Neither customer-facing nor internal copy may imply independent professional CPA/EA/attorney certification under Tier 1.
+
+### 6. Nationwide Production Release Objective & Locked Implementation Sequence
+- **Wave 1 (9 no-income-tax states):** `AK, FL, NH, NV, SD, TN, TX, WA, WY` (evidence complete).
+- **Wave 2 (10 evidence-ready taxing states):** `AR, CA, CT, DE, KS, ME, MN, MT, NE, NJ` (evidence complete).
+- **Remaining 32 jurisdictions:** Preserve documented outstanding evidence requirements (`FIN-01-TAX-017D/E`) without repeatedly attempting blocked sources; unsupported or evidence-incomplete jurisdictions remain excluded (`Unavailable`, never `$0`).
+- **Locked Implementation Sequence:**
+  1. `FIN-01-TAX-018B.3B`: Author migration `035` (both modes disabled), Technical Verification Bundle generator & content-verifying server validator, runtime/service/readiness updates, disposable PostgreSQL `17.6` + full regression validation.
+  2. `FIN-01-TAX-018B.3C`: Admin V2 Technical Verification approval controls (`requireAdmin()`, `Technical Verification — Founder Authorized` provenance badge, full bundle content validation preflight) + Founder localhost acceptance.
+  3. `FIN-01-TAX-018B.3D`: Separately authorized DEV apply of migration `035` + activation migration `036` (activating **only** `TECHNICAL_FOUNDER_VERIFIED` in DEV) + Wave 1 (9) & Wave 2 (10) DEV end-to-end validation.
+  4. `FIN-01-TAX-017D/E` & Release Gates: Complete remaining 32 jurisdictions, generate full 51-jurisdiction Technical Verification Bundle, and complete mandatory production release gates (`AGENTS.md §12`).
