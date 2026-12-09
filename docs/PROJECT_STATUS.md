@@ -1,6 +1,6 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-08  
+**Last updated:** 2026-12-09  
 **Version:** v0.4.2 + Notification Platform v1.0 on production; Sprint 7 commercial + UX polish in repo  
 **Latest production commit:** `6f1df7e` — Notification Platform v1.0  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
@@ -10,6 +10,12 @@
 > **Sprint 6 handoff:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) — planned vs completed  
 > **Sprint 7 handoff:** [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) — **Stripe Subscription Platform (current)** — includes shared My Immifin menu, guest login modal over Home, menu-sweep label fix  
 > **Notification Platform v1.0:** [NOTIFICATION_PLATFORM_SIGNOFF.md](./NOTIFICATION_PLATFORM_SIGNOFF.md) — **Production Validated**
+
+---
+
+## Finance Calculator #1 - Admin V2 Technical Verification Approval Controls (FIN-01-TAX-018B.3A–018B.3C)
+
+**`FIN-01-TAX-018B.3C` implemented and validated locally (pending Founder localhost preview acceptance; migration `035` remains unapplied in DEV/PROD; both authorization modes remain disabled).** Extended the existing Admin Tax Rules Management V2 panel (`components/admin/AdminTaxRulesV2JurisdictionReviewPanel.tsx` and `lib/finance/taxRules/adminV2JurisdictionReadiness.ts`) with separate readiness states for **Tier 1 (`Technical Verification — Founder Authorized`)** and **Tier 2 (`Independent Professional Attested`, permanently disabled)**, per-jurisdiction technical verification details (official-source Gate 1 status, evidence lineage, bundle reference/SHA-256, benchmark validation, regression suite, second-pass technical cross-check, unsupported components, limitations, and immutable audit history), individual & fail-closed bulk-subset technical approval controls, and server-side `requireAdmin()` endpoints (`POST /api/admin/tax-rules/[rulesetId]/jurisdiction-reviews/technical-approval/preflight` and `POST /api/admin/tax-rules/[rulesetId]/jurisdiction-reviews/technical-approval`) that validate actual bundle contents (never hash-only) and respect `IMMIFIN_WRITE_FREEZE`. Split browser-safe bundle types/constants into `lib/finance/taxRules/technicalVerificationBundleTypes.ts` to keep client bundles free of `node:crypto`. Extended the isolated DEV synthetic preview harness (`/dev/admin-v2-jurisdiction-review-preview`) with all 7 required synthetic scenarios (migration unavailable, technical authorization disabled, missing/invalid bundle, valid bundle with individual/bulk eligibility, simulated technical approval, revocation losing publication eligibility, and independent professional attestation remaining disabled). **Validation:** complete Finance + write-freeze regression suite `394/394` PASS across `58` files (`0` failures), `tsc --noEmit` `0` errors, scoped `next lint` `0` errors/warnings, localhost `http://localhost:3000` HTTP `200` (`/dev/admin-v2-jurisdiction-review-preview` protected by Clerk `auth.protect()`, returning `404` unauthenticated as expected; ready for signed-in Founder acceptance). See [ADR-FIN-01-TAX-018A-STATE-INCOME-TAX-RUNTIME-AUTHORIZATION.md](./Architecture/ADR-FIN-01-TAX-018A-STATE-INCOME-TAX-RUNTIME-AUTHORIZATION.md). **Governance boundaries preserved:** migration `035` unapplied, migration `036` not authored, `0/51` jurisdictions runtime-authorized, Calculator #1 UI & Universal Disclaimer `V1.1` untouched, Supabase DEV/PROD untouched. Next step: **Founder localhost preview acceptance**, followed by separately authorized **`FIN-01-TAX-018B.3D`**.
 
 ---
 

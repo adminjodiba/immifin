@@ -7,7 +7,9 @@ import {
   PROFESSIONAL_APPROVAL_MODE,
   TECHNICAL_APPROVAL_MODE,
   type TaxApprovalMode,
-} from "./technicalVerificationBundle";
+  type TechnicalVerificationBundle,
+  type TechnicalVerificationBundlePreflightSummary,
+} from "./technicalVerificationBundleTypes";
 import { validateCanonicalTaxRuleset } from "./validate";
 
 export type JurisdictionReviewDecisionStatus = "APPROVED" | "PENDING" | "REJECTED" | "REVOKED" | "NONE";
@@ -35,6 +37,10 @@ export type GovernedReviewEventRecord = Readonly<{
   reviewer_decided_at: string | null;
   reviewer_proof_reference: string | null;
   reviewer_proof_sha256: string | null;
+  approval_mode?: TaxApprovalMode | null;
+  verification_bundle_reference?: string | null;
+  verification_bundle_sha256?: string | null;
+  verification_bundle_payload?: TechnicalVerificationBundle | null;
 }>;
 
 export type AdminV2JurisdictionReviewerProvenance = Readonly<{
@@ -57,6 +63,8 @@ export type AdminV2JurisdictionActions = Readonly<{
   canRevoke: boolean;
   canApprove: false;
   approveDisabledReason: string;
+  canApproveTechnicalBase: boolean;
+  technicalApproveBaseDisabledReason: string | null;
 }>;
 
 export type AdminV2JurisdictionRow = Readonly<{
@@ -74,8 +82,17 @@ export type AdminV2JurisdictionRow = Readonly<{
   runtimeAuthorizationRequested: boolean;
   packetReviewerAttested: boolean;
   actualRuntimeAuthorized: boolean;
+  unsupportedComponents: readonly string[];
+  limitations: readonly string[];
   blockers: readonly string[];
   allowedActions: AdminV2JurisdictionActions;
+}>;
+
+export type AuthorizationModeReadinessCard = Readonly<{
+  status: "ready" | "disabled" | "unavailable";
+  label: string;
+  explanation: string;
+  provenanceLabel: string;
 }>;
 
 export type AdminV2JurisdictionReadinessReport = Readonly<{
@@ -86,9 +103,10 @@ export type AdminV2JurisdictionReadinessReport = Readonly<{
   rulesetStatus: string;
   canonicalSha256: string;
   contractStatus: GovernedContractStatus;
+  tieredGovernanceMigrationAvailable: boolean;
   verifierReady: boolean;
-  technicalVerifierReady?: boolean;
-  professionalVerifierReady?: boolean;
+  technicalVerifierReady: boolean;
+  professionalVerifierReady: boolean;
   applicableCount: number;
   summary: Readonly<{
     requestedAuthorizationCount: number;
@@ -108,6 +126,8 @@ export type AdminV2JurisdictionReadinessReport = Readonly<{
     label: string;
     explanation: string;
   }>;
+  technicalVerificationReadiness: AuthorizationModeReadinessCard;
+  professionalAttestationReadiness: AuthorizationModeReadinessCard;
   independentReviewerApproval: Readonly<{
     status: "ready" | "blocked" | "unavailable";
     label: string;
@@ -238,14 +258,23 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
   if (!validated.ok || validated.value.schemaVersion !== 2) return null;
 
   const verifierReady = contractStatus === "available" && Boolean(snapshot?.verifierReady);
+  const tieredGovernanceMigrationAvailable =
+    contractStatus === "available" && typeof snapshot?.technicalVerifierReady === "boolean";
   const technicalVerifierReady =
-    contractStatus === "available" && Boolean(snapshot?.technicalVerifierReady);
+    tieredGovernanceMigrationAvailable && Boolean(snapshot?.technicalVerifierReady);
   const professionalVerifierReady =
     contractStatus === "available" &&
     (snapshot?.professionalVerifierReady === undefined
       ? verifierReady
       : Boolean(snapshot.professionalVerifierReady));
   const decisions = snapshot?.decisions ?? [];
+
+  const officialSourceStatus: "passed" | "failed" | "missing" =
+    currentVerification?.verificationStatus === "passed"
+      ? "passed"
+      : currentVerification?.verificationStatus === "failed"
+        ? "failed"
+        : "missing";
 
   const packets = [...validated.value.stateIncomeTaxRulesets].sort((a, b) =>
     a.stateCode.localeCompare(b.stateCode),
@@ -369,6 +398,43 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
     const canRevoke =
       canMutate && canRevokeStatus && reviewerDecisionStatus === "APPROVED" && head !== null;
 
+    let technicalApproveBaseDisabledReason: string | null = null;
+    if (contractStatus !== "available") {
+      technicalApproveBaseDisabledReason =
+        "Jurisdiction review database migrations (032/033/035) are unavailable.";
+    } else if (!tieredGovernanceMigrationAvailable) {
+      technicalApproveBaseDisabledReason =
+        "Two-tier governance migration 035 is not yet applied.";
+    } else if (!technicalVerifierReady) {
+      technicalApproveBaseDisabledReason =
+        "Technical Founder verification authorization is disabled.";
+    } else if (!isImported) {
+      technicalApproveBaseDisabledReason = `Ruleset status is "${detail.status}" (must be imported).`;
+    } else if (officialSourceStatus !== "passed") {
+      technicalApproveBaseDisabledReason =
+        "Candidate official-source verification (Gate 1) must pass before technical approval.";
+    } else if (evidenceStatus !== "MATCHED") {
+      technicalApproveBaseDisabledReason =
+        "Jurisdiction evidence lineage must be MATCHED before technical approval.";
+    } else if (reviewerDecisionStatus !== "PENDING" || head === null) {
+      technicalApproveBaseDisabledReason =
+        reviewerDecisionStatus === "APPROVED"
+          ? "Jurisdiction is already APPROVED."
+          : `Jurisdiction must be in PENDING review state before technical approval (current: ${reviewerDecisionStatus}).`;
+    }
+    const canApproveTechnicalBase = technicalApproveBaseDisabledReason === null;
+
+    const packetUnsupportedComponents: string[] = ["Local / municipal income taxes"];
+    const packetLimitations: string[] = [];
+    if (packet.authorityStatus === "BOUNDED_TAX_BEFORE_CREDITS") {
+      packetUnsupportedComponents.push("Non-standard state tax credits");
+      packetLimitations.push("Bounded W-2 estimate before optional state-specific credits.");
+    } else if (packet.authorityStatus === "NO_STATE_INCOME_TAX") {
+      packetLimitations.push("No state individual wage income tax for standard W-2 employment.");
+    } else {
+      packetLimitations.push("Standard W-2 bounded full liability profile only.");
+    }
+
     const rawApprovalMode =
       head?.approval_mode === TECHNICAL_APPROVAL_MODE
         ? TECHNICAL_APPROVAL_MODE
@@ -413,6 +479,8 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
       runtimeAuthorizationRequested,
       packetReviewerAttested,
       actualRuntimeAuthorized,
+      unsupportedComponents: packetUnsupportedComponents,
+      limitations: packetLimitations,
       blockers: rowBlockers,
       allowedActions: {
         canRequestPending,
@@ -420,6 +488,8 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
         canRevoke,
         canApprove: false,
         approveDisabledReason: APPROVE_DISABLED_REASON,
+        canApproveTechnicalBase,
+        technicalApproveBaseDisabledReason,
       },
     };
   });
@@ -440,13 +510,6 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
     }
   }
 
-  const officialSourceStatus: "passed" | "failed" | "missing" =
-    currentVerification?.verificationStatus === "passed"
-      ? "passed"
-      : currentVerification?.verificationStatus === "failed"
-        ? "failed"
-        : "missing";
-
   const officialSourceVerification = {
     status: officialSourceStatus,
     verifiedAt: currentVerification?.verifiedAt ?? null,
@@ -458,8 +521,46 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
           ? "Failed (adverse findings)"
           : "Missing (not recorded)",
     explanation:
-      "Official-source verification (migration 027) validates the candidate packet against cited government sources. It is separate from independent per-jurisdiction reviewer approval and never authorizes state income tax runtime calculation on its own.",
+      "Official-source verification (migration 027) validates the candidate packet against cited government sources. It is separate from per-jurisdiction authorization and never authorizes state income tax runtime calculation on its own.",
   } as const;
+
+  const technicalVerificationReadiness: AuthorizationModeReadinessCard = {
+    status:
+      contractStatus !== "available" || !tieredGovernanceMigrationAvailable
+        ? "unavailable"
+        : technicalVerifierReady
+          ? "ready"
+          : "disabled",
+    label:
+      contractStatus !== "available"
+        ? "Unavailable (migrations 032/033/035 not applied)"
+        : !tieredGovernanceMigrationAvailable
+          ? "Unavailable (migration 035 not applied)"
+          : technicalVerifierReady
+            ? "Enabled (bundle validation required)"
+            : "Disabled (migration 035 default)",
+    explanation:
+      "Tier 1 pre-revenue mode: requires passed official-source verification, exact evidence lineage, and server-side validation of actual Technical Verification Bundle contents (benchmarks, regression suite, second-pass cross-check). Never populates independent professional reviewer credentials.",
+    provenanceLabel: LOCKED_TECHNICAL_ADMIN_PROVENANCE_LABEL,
+  };
+
+  const professionalAttestationReadiness: AuthorizationModeReadinessCard = {
+    status:
+      contractStatus !== "available"
+        ? "unavailable"
+        : professionalVerifierReady
+          ? "ready"
+          : "disabled",
+    label:
+      contractStatus !== "available"
+        ? "Unavailable (migrations 032/033 not applied)"
+        : professionalVerifierReady
+          ? "Enabled"
+          : "Disabled (future external CPA/EA/attorney pathway)",
+    explanation:
+      "Tier 2 post-revenue mode: external CPA/EA/tax attorney review with cryptographic attestation and strict separation of duties. Remains disabled until separately implemented and authorized.",
+    provenanceLabel: PROFESSIONAL_ADMIN_PROVENANCE_LABEL,
+  };
 
   const independentReviewerApprovalStatus: "ready" | "blocked" | "unavailable" =
     contractStatus !== "available"
@@ -508,6 +609,7 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
     rulesetStatus: detail.status,
     canonicalSha256: detail.canonicalSha256,
     contractStatus,
+    tieredGovernanceMigrationAvailable,
     verifierReady,
     technicalVerifierReady,
     professionalVerifierReady,
@@ -524,6 +626,8 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
       evidenceIssueCount,
     },
     officialSourceVerification,
+    technicalVerificationReadiness,
+    professionalAttestationReadiness,
     independentReviewerApproval,
     publicationReadiness: {
       eligible: publicationBlockers.length === 0,
@@ -534,8 +638,13 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
 }
 
 export type DevPreviewScenarioKey =
-  | "governed_blocked"
   | "migrations_unavailable"
+  | "technical_auth_disabled"
+  | "invalid_or_missing_bundle"
+  | "valid_bundle_eligible"
+  | "simulated_technical_approved"
+  | "revocation_loses_eligibility"
+  | "governed_blocked"
   | "synthetic_partial_ready";
 
 export type DevPreviewScenarioBundle = Readonly<{
@@ -546,7 +655,14 @@ export type DevPreviewScenarioBundle = Readonly<{
   currentVerification: AdminTaxRulesetVerificationSummary | null;
   contractStatus: GovernedContractStatus;
   verifierReady: boolean;
+  technicalVerifierReady?: boolean;
+  professionalVerifierReady?: boolean;
   initialHistoryByJurisdiction: Readonly<Record<string, readonly GovernedReviewEventRecord[]>>;
+  initialPreflight?: TechnicalVerificationBundlePreflightSummary | null;
+  sampleBundlePayload?: TechnicalVerificationBundle | null;
+  sampleBundleReference?: string | null;
+  sampleBundleSha256?: string | null;
+  hiddenFromPrimarySelector?: boolean;
 }>;
 
 export function evaluatePreviewScenarioReadiness(
@@ -563,7 +679,12 @@ export function evaluatePreviewScenarioReadiness(
     contractStatus: scenario.contractStatus,
     snapshot:
       scenario.contractStatus === "available"
-        ? { verifierReady: scenario.verifierReady, decisions: heads }
+        ? {
+            verifierReady: scenario.verifierReady,
+            technicalVerifierReady: scenario.technicalVerifierReady,
+            professionalVerifierReady: scenario.professionalVerifierReady,
+            decisions: heads,
+          }
         : null,
   });
   if (!readiness) {

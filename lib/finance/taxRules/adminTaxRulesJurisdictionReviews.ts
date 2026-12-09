@@ -5,7 +5,13 @@ import { US_STATE_AND_DC_CODES, type StateOrDistrictCode } from "@/lib/finance/t
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { assertAdminTaxRulesetId, getAdminTaxRuleset } from "./adminTaxRules";
 import { hashCanonicalTaxRuleset } from "./canonical";
-import { validateTechnicalVerificationBundleForJurisdiction } from "./technicalVerificationBundle";
+import {
+  hashTechnicalVerificationBundle,
+  parseTechnicalVerificationBundle,
+  validateTechnicalVerificationBundleForJurisdiction,
+  type JurisdictionBundlePreflightEntry,
+  type TechnicalVerificationBundlePreflightSummary,
+} from "./technicalVerificationBundle";
 import { validateCanonicalTaxRuleset } from "./validate";
 
 type JurisdictionReviewErrorCode =
@@ -317,6 +323,359 @@ export function createAdminTaxRulesJurisdictionReviewService(dependencies: Revie
           p_verification_bundle_payload: bundleValidation.bundle,
         }),
       );
+    },
+
+    async preflightTechnicalVerificationBundle(
+      rulesetId: string,
+      readBody: () => Promise<unknown>,
+    ): Promise<TechnicalVerificationBundlePreflightSummary> {
+      await dependencies.authorize();
+      const id = assertAdminTaxRulesetId(rulesetId);
+      const rawBody = await readBody();
+      if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "A technical verification bundle payload and expected SHA-256 are required.",
+          400,
+          "INVALID_REQUEST",
+        );
+      }
+      const input = rawBody as Record<string, unknown>;
+      const allowedKeys = [
+        "verificationBundleReference",
+        "verificationBundleSha256",
+        "verificationBundlePayload",
+      ];
+      if (
+        Object.keys(input).some((key) => !allowedKeys.includes(key)) ||
+        typeof input.verificationBundleReference !== "string" ||
+        !input.verificationBundleReference.trim() ||
+        typeof input.verificationBundleSha256 !== "string" ||
+        !/^[a-f0-9]{64}$/.test(input.verificationBundleSha256)
+      ) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "Bundle reference, valid 64-character SHA-256, and bundle JSON payload are required.",
+          400,
+          "INVALID_REQUEST",
+        );
+      }
+
+      const ruleset = await dependencies.getRuleset(id);
+      if (!ruleset) {
+        throw new AdminTaxRulesJurisdictionReviewError("Tax ruleset not found.", 404, "RULESET_NOT_FOUND");
+      }
+
+      const canonical = validateCanonicalTaxRuleset(ruleset.canonicalPayload);
+      if (
+        !canonical.ok ||
+        canonical.value.schemaVersion !== 2 ||
+        ruleset.schemaVersion !== 2 ||
+        canonical.value.taxYear !== ruleset.taxYear ||
+        canonical.value.id !== ruleset.canonicalRulesetId ||
+        canonical.value.version !== ruleset.version ||
+        canonical.value.rulesetKey !== ruleset.rulesetKey ||
+        hashCanonicalTaxRuleset(canonical.value) !== ruleset.canonicalSha256
+      ) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "The immutable V2 ruleset does not match its canonical digest.",
+          409,
+          "REVIEW_LINEAGE_MISMATCH",
+        );
+      }
+
+      const bundleReference = input.verificationBundleReference.trim();
+      const expectedBundleSha256 = input.verificationBundleSha256;
+      const parsed = parseTechnicalVerificationBundle(input.verificationBundlePayload);
+      const computedBundleSha256 = parsed ? hashTechnicalVerificationBundle(parsed) : null;
+      const bundleHashMatches = computedBundleSha256 !== null && computedBundleSha256 === expectedBundleSha256;
+      const rulesetBindingMatches =
+        parsed !== null &&
+        parsed.taxYear === ruleset.taxYear &&
+        parsed.ruleset.canonicalRulesetId === ruleset.canonicalRulesetId &&
+        parsed.ruleset.rulesetKey === ruleset.rulesetKey &&
+        parsed.ruleset.version === ruleset.version &&
+        parsed.ruleset.canonicalSha256 === ruleset.canonicalSha256;
+
+      let topErrorCode: TechnicalVerificationBundlePreflightSummary["errorCode"] = null;
+      let topErrorMessage: string | null = null;
+      if (!parsed) {
+        topErrorCode = "MALFORMED_BUNDLE";
+        topErrorMessage =
+          "Technical verification bundle is malformed, missing required sections, or fails mandatory benchmark/regression/second-pass gates.";
+      } else if (!bundleHashMatches) {
+        topErrorCode = "BUNDLE_HASH_MISMATCH";
+        topErrorMessage =
+          "Computed bundle content SHA-256 does not match the submitted expected SHA-256 digest.";
+      } else if (Date.parse(parsed.verifiedAt) > Date.now() + 60_000) {
+        topErrorCode = "STALE_OR_FUTURE_TIMESTAMP";
+        topErrorMessage = "Verification bundle timestamp cannot be in the future.";
+      } else if (!rulesetBindingMatches) {
+        topErrorCode = "RULESET_BINDING_MISMATCH";
+        topErrorMessage =
+          "Verification bundle does not match this immutable V2 ruleset identity and canonical SHA-256.";
+      }
+
+      const byJurisdiction: Record<string, JurisdictionBundlePreflightEntry> = {};
+      for (const packet of canonical.value.stateIncomeTaxRulesets) {
+        const jurisdiction = US_STATE_AND_DC_CODES.find((code) => code === packet.stateCode);
+        if (!jurisdiction) continue;
+
+        let artifact: { id: string; path: string; sha256: string } | null = null;
+        try {
+          artifact = resolveEvidence(jurisdiction, ruleset.taxYear, packet.evidencePacketSha256 ?? null);
+        } catch {
+          artifact = null;
+        }
+
+        if (!artifact) {
+          byJurisdiction[jurisdiction] = {
+            jurisdiction,
+            valid: false,
+            errorCode: "EVIDENCE_LINEAGE_MISSING",
+            errorMessage: "Packet evidence hash does not match retained official jurisdiction evidence lineage.",
+            bundleReference,
+            bundleSha256: computedBundleSha256,
+            verifiedAt: parsed?.verifiedAt ?? null,
+            gitCommitSha: parsed?.implementationRevision.gitCommitSha ?? null,
+            benchmarkPassed: false,
+            benchmarkCaseCount: null,
+            regressionPassed: parsed?.regressionSuite.passed ?? false,
+            regressionTotalCount: parsed?.regressionSuite.totalCount ?? null,
+            regressionFailedCount: parsed?.regressionSuite.failedCount ?? null,
+            secondPassVerified: false,
+            secondPassMethodology: parsed?.secondPassVerification.methodology ?? null,
+            unsupportedComponents: [],
+            limitations: [],
+          };
+          continue;
+        }
+
+        const validation = validateTechnicalVerificationBundleForJurisdiction({
+          rawBundle: input.verificationBundlePayload,
+          expectedBundleSha256,
+          expectedRuleset: {
+            taxYear: ruleset.taxYear,
+            canonicalRulesetId: ruleset.canonicalRulesetId,
+            rulesetKey: ruleset.rulesetKey,
+            version: ruleset.version,
+            canonicalSha256: ruleset.canonicalSha256,
+          },
+          expectedJurisdiction: jurisdiction,
+          expectedEvidence: {
+            artifactId: artifact.id,
+            artifactPath: artifact.path,
+            sha256: artifact.sha256,
+          },
+        });
+
+        if (validation.ok) {
+          byJurisdiction[jurisdiction] = {
+            jurisdiction,
+            valid: true,
+            errorCode: null,
+            errorMessage: null,
+            bundleReference,
+            bundleSha256: validation.bundleSha256,
+            verifiedAt: validation.bundle.verifiedAt,
+            gitCommitSha: validation.bundle.implementationRevision.gitCommitSha,
+            benchmarkPassed: validation.jurisdictionEntry.benchmarkPassed,
+            benchmarkCaseCount: validation.jurisdictionEntry.benchmarkCaseCount,
+            regressionPassed: validation.bundle.regressionSuite.passed,
+            regressionTotalCount: validation.bundle.regressionSuite.totalCount,
+            regressionFailedCount: validation.bundle.regressionSuite.failedCount,
+            secondPassVerified: validation.jurisdictionEntry.secondPassVerified,
+            secondPassMethodology: validation.bundle.secondPassVerification.methodology,
+            unsupportedComponents: validation.jurisdictionEntry.unsupportedComponents,
+            limitations: validation.jurisdictionEntry.limitations,
+          };
+        } else {
+          const parsedEntry = parsed?.jurisdictions.find((item) => item.jurisdiction === jurisdiction);
+          byJurisdiction[jurisdiction] = {
+            jurisdiction,
+            valid: false,
+            errorCode: validation.code,
+            errorMessage: validation.message,
+            bundleReference,
+            bundleSha256: computedBundleSha256,
+            verifiedAt: parsed?.verifiedAt ?? null,
+            gitCommitSha: parsed?.implementationRevision.gitCommitSha ?? null,
+            benchmarkPassed: parsedEntry?.benchmarkPassed ?? false,
+            benchmarkCaseCount: parsedEntry?.benchmarkCaseCount ?? null,
+            regressionPassed: parsed?.regressionSuite.passed ?? false,
+            regressionTotalCount: parsed?.regressionSuite.totalCount ?? null,
+            regressionFailedCount: parsed?.regressionSuite.failedCount ?? null,
+            secondPassVerified: parsedEntry?.secondPassVerified ?? false,
+            secondPassMethodology: parsed?.secondPassVerification.methodology ?? null,
+            unsupportedComponents: parsedEntry?.unsupportedComponents ?? [],
+            limitations: parsedEntry?.limitations ?? [],
+          };
+        }
+      }
+
+      return {
+        bundleReference,
+        expectedBundleSha256,
+        computedBundleSha256,
+        bundleFormatValid: parsed !== null,
+        bundleHashMatches,
+        rulesetBindingMatches,
+        verifiedAt: parsed?.verifiedAt ?? null,
+        gitCommitSha: parsed?.implementationRevision.gitCommitSha ?? null,
+        regressionSuite: parsed
+          ? {
+              command: parsed.regressionSuite.command,
+              passed: parsed.regressionSuite.passed,
+              totalCount: parsed.regressionSuite.totalCount,
+              failedCount: parsed.regressionSuite.failedCount,
+            }
+          : null,
+        secondPassVerification: parsed
+          ? {
+              completed: parsed.secondPassVerification.completed,
+              actorType: parsed.secondPassVerification.actorType,
+              methodology: parsed.secondPassVerification.methodology,
+            }
+          : null,
+        errorCode: topErrorCode,
+        errorMessage: topErrorMessage,
+        byJurisdiction,
+      };
+    },
+
+    async recordTechnicalApprovalFromRequest(
+      rulesetId: string,
+      readBody: () => Promise<unknown>,
+    ): Promise<Readonly<{ events: readonly unknown[]; approvedCount: number }>> {
+      const rawBody = await readBody();
+      if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "A technical approval request body is required.",
+          400,
+          "INVALID_REQUEST",
+        );
+      }
+      const input = rawBody as Record<string, unknown>;
+
+      // Support either single jurisdiction or explicit bulk subset of { jurisdiction, supersedesId } items.
+      const isBulk = Array.isArray(input.items);
+      if (isBulk) {
+        const allowedBulkKeys = [
+          "items",
+          "canonicalSha256",
+          "reason",
+          "verificationBundleReference",
+          "verificationBundleSha256",
+          "verificationBundlePayload",
+        ];
+        const rawItems = input.items as unknown[];
+        if (
+          Object.keys(input).some((key) => !allowedBulkKeys.includes(key)) ||
+          rawItems.length === 0 ||
+          rawItems.length > 51
+        ) {
+          throw new AdminTaxRulesJurisdictionReviewError(
+            "Bulk technical approval requires 1 to 51 jurisdiction items with valid bundle fields.",
+            400,
+            "INVALID_REQUEST",
+          );
+        }
+
+        const seen = new Set<string>();
+        const parsedItems: Array<{ jurisdiction: StateOrDistrictCode; supersedesId: string }> = [];
+        for (const item of rawItems) {
+          if (!item || typeof item !== "object" || Array.isArray(item)) {
+            throw new AdminTaxRulesJurisdictionReviewError(
+              "Each bulk approval item must specify jurisdiction and supersedesId.",
+              400,
+              "INVALID_REQUEST",
+            );
+          }
+          const rec = item as Record<string, unknown>;
+          if (
+            Object.keys(rec).some((key) => !["jurisdiction", "supersedesId"].includes(key)) ||
+            typeof rec.supersedesId !== "string"
+          ) {
+            throw new AdminTaxRulesJurisdictionReviewError(
+              "Each bulk approval item must specify valid jurisdiction and supersedesId.",
+              400,
+              "INVALID_REQUEST",
+            );
+          }
+          const jurisdiction = assertJurisdiction(rec.jurisdiction);
+          if (seen.has(jurisdiction)) {
+            throw new AdminTaxRulesJurisdictionReviewError(
+              `Duplicate jurisdiction ${jurisdiction} in bulk technical approval request.`,
+              400,
+              "INVALID_REQUEST",
+            );
+          }
+          seen.add(jurisdiction);
+          parsedItems.push({
+            jurisdiction,
+            supersedesId: assertAdminTaxRulesetId(rec.supersedesId),
+          });
+        }
+
+        // Pre-validate every jurisdiction against actual bundle contents before attempting any RPC write.
+        const preflight = await this.preflightTechnicalVerificationBundle(rulesetId, async () => ({
+          verificationBundleReference: input.verificationBundleReference,
+          verificationBundleSha256: input.verificationBundleSha256,
+          verificationBundlePayload: input.verificationBundlePayload,
+        }));
+        for (const item of parsedItems) {
+          const check = preflight.byJurisdiction[item.jurisdiction];
+          if (!check?.valid) {
+            throw new AdminTaxRulesJurisdictionReviewError(
+              check?.errorMessage ??
+                `Bulk technical approval blocked: ${item.jurisdiction} failed bundle or evidence validation.`,
+              409,
+              "REVIEW_INVALID_BUNDLE",
+            );
+          }
+        }
+
+        const events: unknown[] = [];
+        for (const item of parsedItems) {
+          const event = await this.recordTechnicalApproval(rulesetId, {
+            jurisdiction: item.jurisdiction,
+            canonicalSha256: input.canonicalSha256,
+            supersedesId: item.supersedesId,
+            reason: input.reason,
+            verificationBundleReference: input.verificationBundleReference,
+            verificationBundleSha256: input.verificationBundleSha256,
+            verificationBundlePayload: input.verificationBundlePayload,
+          });
+          events.push(event);
+        }
+        return { events, approvedCount: events.length };
+      }
+
+      const allowedSingleKeys = [
+        "jurisdiction",
+        "canonicalSha256",
+        "supersedesId",
+        "reason",
+        "verificationBundleReference",
+        "verificationBundleSha256",
+        "verificationBundlePayload",
+      ];
+      if (Object.keys(input).some((key) => !allowedSingleKeys.includes(key))) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "The technical approval request contains unsupported fields.",
+          400,
+          "INVALID_REQUEST",
+        );
+      }
+
+      const event = await this.recordTechnicalApproval(rulesetId, {
+        jurisdiction: input.jurisdiction,
+        canonicalSha256: input.canonicalSha256,
+        supersedesId: input.supersedesId,
+        reason: input.reason,
+        verificationBundleReference: input.verificationBundleReference,
+        verificationBundleSha256: input.verificationBundleSha256,
+        verificationBundlePayload: input.verificationBundlePayload,
+      });
+      return { events: [event], approvedCount: 1 };
     },
   };
 }
