@@ -204,31 +204,36 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.equal(screenSource.includes("window.confirm"), false);
   });
 
-  it("revokes Clerk session server-side, awaits signOut without soft redirectUrl, clears caches, broadcasts after logout, and performs hard navigation on Decline & Logout (IMMIFIN-LEGAL-001C)", () => {
+  it("revokes Clerk session server-side with zero Supabase calls, invalidates caches, clears cookies via signOut callback, broadcasts after logout, and performs hard navigation on Decline & Logout (IMMIFIN-LEGAL-001C / 001H)", () => {
     const declineRouteSource = readFileSync(
       join(root, "app", "api", "legal", "disclaimer", "decline", "route.ts"),
       "utf8",
     );
-    assert.match(declineRouteSource, /requireLightweightSession\(\)/);
-    assert.match(declineRouteSource, /client\.sessions\.revokeSession\(session\.clerkSessionId\)/);
-    assert.match(declineRouteSource, /invalidateCachedUniversalDisclaimerAcceptance/);
+    assert.match(declineRouteSource, /const \{ userId, sessionId \} = await auth\(\);/);
+    assert.match(declineRouteSource, /client\.sessions\.revokeSession\(sessionId\)/);
+    assert.match(declineRouteSource, /invalidateCachedUniversalDisclaimerAcceptance\(userId, sessionId\)/);
+    assert.match(declineRouteSource, /invalidateCachedActiveProfileId\(userId\)/);
+    assert.match(declineRouteSource, /response\.cookies\.set\("__session", ""/);
+    assert.equal(declineRouteSource.includes("requireLightweightSession"), false, "decline route must not depend on Supabase profile lookups");
     assert.equal(declineRouteSource.includes("getSupabaseAdminClient"), false);
     assert.equal(declineRouteSource.includes("recordUniversalDisclaimerSessionAcceptance"), false);
     assert.match(declineRouteSource, /"Cache-Control": "no-store"/);
 
     // Ensure strict ordering in UniversalDisclaimerScreen.tsx:
-    // server revoke -> await signOut() -> clearContactStatusCache() -> broadcastTabSync(DECLINED) -> window.location.replace("/")
+    // server revoke -> signOut(finishClientLogout) -> clearContactStatusCache() -> broadcastTabSync(DECLINED) -> window.location.replace("/")
     const revokeIdx = screenSource.indexOf("UNIVERSAL_DISCLAIMER_DECLINE_API_PATH");
-    const signOutIdx = screenSource.indexOf("await signOut()");
-    const clearCacheIdx = screenSource.indexOf("clearContactStatusCache()", signOutIdx);
-    const broadcastDeclinedIdx = screenSource.indexOf('type: "DECLINED"', signOutIdx);
+    const finishIdx = screenSource.indexOf("const finishClientLogout = () =>");
+    const clearCacheIdx = screenSource.indexOf("clearContactStatusCache()", finishIdx);
+    const broadcastDeclinedIdx = screenSource.indexOf('type: "DECLINED"', finishIdx);
     const hardRedirectIdx = screenSource.indexOf('window.location.replace("/")', broadcastDeclinedIdx);
+    const signOutCallIdx = screenSource.indexOf("await signOut(finishClientLogout)");
 
     assert.ok(revokeIdx > 0, "Decline handler must call server-side session revocation endpoint");
-    assert.ok(signOutIdx > revokeIdx, "signOut() must run after server-side revocation");
-    assert.ok(clearCacheIdx > signOutIdx, "local caches must be cleared after signOut()");
-    assert.ok(broadcastDeclinedIdx > signOutIdx, "cross-tab DECLINED broadcast must fire only after signOut() succeeds");
-    assert.ok(hardRedirectIdx > broadcastDeclinedIdx, "hard navigation window.location.replace('/') must run after logout completes");
+    assert.ok(finishIdx > revokeIdx, "finishClientLogout must be defined after server-side revocation check");
+    assert.ok(clearCacheIdx > finishIdx, "local caches must be cleared in finishClientLogout");
+    assert.ok(broadcastDeclinedIdx > clearCacheIdx, "cross-tab DECLINED broadcast must fire after cache clear");
+    assert.ok(hardRedirectIdx > broadcastDeclinedIdx, "hard navigation window.location.replace('/') must run last");
+    assert.ok(signOutCallIdx > hardRedirectIdx, "signOut(finishClientLogout) must invoke finishClientLogout upon client sign-out completion");
     assert.equal(screenSource.includes('signOut({ redirectUrl: "/" })'), false, "must not rely on soft Next.js 15 router redirect inside signOut");
   });
 

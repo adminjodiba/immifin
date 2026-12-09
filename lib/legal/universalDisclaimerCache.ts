@@ -148,6 +148,10 @@ export function setCachedActiveProfileId(
   });
 }
 
+export function invalidateCachedActiveProfileId(clerkUserId: string): void {
+  activeProfileIdCache.delete(clerkUserId);
+}
+
 export function clearUniversalDisclaimerCachesForTests(): void {
   acceptanceCache.clear();
   activeProfileIdCache.clear();

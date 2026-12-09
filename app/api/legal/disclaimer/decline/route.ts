@@ -1,9 +1,9 @@
-import { clerkClient } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { isAuthError } from "@/lib/auth/errors";
-import { authErrorResponse } from "@/lib/auth/http";
-import { requireLightweightSession } from "@/lib/auth/requireUser";
-import { invalidateCachedUniversalDisclaimerAcceptance } from "@/lib/legal/universalDisclaimerCache";
+import {
+  invalidateCachedActiveProfileId,
+  invalidateCachedUniversalDisclaimerAcceptance,
+} from "@/lib/legal/universalDisclaimerCache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,19 +17,30 @@ function isSessionAlreadyTerminatedError(error: unknown): boolean {
 }
 
 /**
- * IMMIFIN-LEGAL-001C — Server-side Clerk session revocation for Decline & Logout.
+ * IMMIFIN-LEGAL-001C / 001H — Fast, server-side Clerk session revocation for
+ * Decline & Logout.
  *
- * Irreversibly revokes the current Clerk session on Clerk's backend before
- * client cookie cleanup and hard navigation to `/`. Never writes to
- * `public.legal_session_acceptances`.
+ * Uses Clerk `auth()` directly (zero Supabase or profile lookups) to keep the
+ * logout critical path lean and immune to database latency, irreversibly revokes
+ * the active Clerk session via `clerkClient().sessions.revokeSession`, clears
+ * server-side disclaimer/profile caches, and expires the `__session` cookie.
+ * Never writes to `public.legal_session_acceptances`.
  */
 export async function POST() {
   try {
-    const session = await requireLightweightSession();
+    const { userId, sessionId } = await auth();
+
+    if (!userId || !sessionId) {
+      return NextResponse.json(
+        { error: "Authentication required." },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
     const client = await clerkClient();
 
     try {
-      await client.sessions.revokeSession(session.clerkSessionId);
+      await client.sessions.revokeSession(sessionId);
     } catch (error: unknown) {
       if (!isSessionAlreadyTerminatedError(error)) {
         return NextResponse.json(
@@ -43,19 +54,25 @@ export async function POST() {
       }
     }
 
-    invalidateCachedUniversalDisclaimerAcceptance(session.clerkUserId, session.clerkSessionId);
+    invalidateCachedUniversalDisclaimerAcceptance(userId, sessionId);
+    invalidateCachedActiveProfileId(userId);
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         revoked: true,
-        sessionId: session.clerkSessionId,
+        sessionId,
       },
       { status: 200, headers: { "Cache-Control": "no-store" } },
     );
-  } catch (error: unknown) {
-    if (isAuthError(error)) {
-      return authErrorResponse(error);
-    }
+
+    response.cookies.set("__session", "", {
+      maxAge: 0,
+      path: "/",
+      sameSite: "lax",
+    });
+
+    return response;
+  } catch {
     return NextResponse.json(
       {
         revoked: false,

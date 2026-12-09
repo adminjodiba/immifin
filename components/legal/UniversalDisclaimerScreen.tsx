@@ -182,9 +182,14 @@ export function UniversalDisclaimerScreen({
   };
 
   const handleDecline = async () => {
-    if (busyAction) return;
+    if (submittingRef.current || busyAction) return;
+    submittingRef.current = true;
     setBusyAction("decline");
     setErrorMessage(null);
+
+    let navigating = false;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
 
     try {
       if (previewHandlers) {
@@ -206,6 +211,7 @@ export function UniversalDisclaimerScreen({
       const revokeResponse = await fetch(UNIVERSAL_DISCLAIMER_DECLINE_API_PATH, {
         method: "POST",
         cache: "no-store",
+        signal: controller.signal,
       });
       if (!revokeResponse.ok && revokeResponse.status !== 401) {
         const revokeBody = (await revokeResponse.json().catch(() => ({}))) as { error?: string };
@@ -216,28 +222,40 @@ export function UniversalDisclaimerScreen({
         return;
       }
 
-      // 2. Clear all Clerk browser session cookies & client memory without soft-router navigation.
-      await signOut();
+      const finishClientLogout = () => {
+        if (navigating) return;
+        navigating = true;
+        // 3. Clear local per-user client caches.
+        clearContactStatusCache();
 
-      // 3. Clear local per-user client caches.
-      clearContactStatusCache();
+        // 4. Broadcast logout to sibling tabs ONLY after revocation and signOut succeed.
+        broadcastTabSync({
+          type: "DECLINED",
+          sessionId,
+          version: activeVersion,
+          timestamp: Date.now(),
+        });
 
-      // 4. Broadcast logout to sibling tabs ONLY after revocation and signOut succeed.
-      broadcastTabSync({
-        type: "DECLINED",
-        sessionId,
-        version: activeVersion,
-        timestamp: Date.now(),
-      });
+        // 5. Hard full-page navigation wipes Next.js 15 Router Cache and React state
+        //    without blocking on Next.js's background router.refresh() of /disclaimer.
+        window.location.replace("/");
+      };
 
-      // 5. Hard full-page navigation wipes Next.js 15 Router Cache and React state.
-      window.location.replace("/");
+      // 2. Clear Clerk browser session cookies & client memory; pass callback so hard
+      //    navigation runs immediately after Clerk finishes sign-out rather than waiting
+      //    for Next.js 15's post-setActive router.refresh() on /disclaimer.
+      await signOut(finishClientLogout);
+      finishClientLogout();
     } catch {
       setErrorMessage(
         "Unable to complete logout. Protected access remains blocked. Please retry Decline & Logout or close your browser.",
       );
     } finally {
-      setBusyAction(null);
+      window.clearTimeout(timeoutId);
+      if (!navigating) {
+        submittingRef.current = false;
+        setBusyAction(null);
+      }
     }
   };
 
