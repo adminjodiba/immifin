@@ -1,6 +1,13 @@
 import evidenceRegistry from "@/scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/registry.json";
 import { US_STATE_AND_DC_CODES, type StateOrDistrictCode } from "@/lib/finance/taxEngine2026/contracts";
 import type { AdminTaxRulesetDetail, AdminTaxRulesetVerificationSummary } from "./adminTaxRulesTypes";
+import {
+  LOCKED_TECHNICAL_ADMIN_PROVENANCE_LABEL,
+  PROFESSIONAL_ADMIN_PROVENANCE_LABEL,
+  PROFESSIONAL_APPROVAL_MODE,
+  TECHNICAL_APPROVAL_MODE,
+  type TaxApprovalMode,
+} from "./technicalVerificationBundle";
 import { validateCanonicalTaxRuleset } from "./validate";
 
 export type JurisdictionReviewDecisionStatus = "APPROVED" | "PENDING" | "REJECTED" | "REVOKED" | "NONE";
@@ -31,10 +38,14 @@ export type GovernedReviewEventRecord = Readonly<{
 }>;
 
 export type AdminV2JurisdictionReviewerProvenance = Readonly<{
+  approvalMode?: TaxApprovalMode | null;
+  approvalModeLabel?: string | null;
   independentReviewerId: string | null;
   reviewerDecidedAt: string | null;
   reviewerProofReference: string | null;
   reviewerProofSha256: string | null;
+  verificationBundleReference?: string | null;
+  verificationBundleSha256?: string | null;
   recordedByClerkUserId: string;
   recordedAt: string;
   reason: string;
@@ -76,6 +87,8 @@ export type AdminV2JurisdictionReadinessReport = Readonly<{
   canonicalSha256: string;
   contractStatus: GovernedContractStatus;
   verifierReady: boolean;
+  technicalVerifierReady?: boolean;
+  professionalVerifierReady?: boolean;
   applicableCount: number;
   summary: Readonly<{
     requestedAuthorizationCount: number;
@@ -168,6 +181,7 @@ function isHeadApprovalBindingValid(
   detail: AdminTaxRulesetDetail,
   packetEvidenceSha256: string | null,
   registryArtifact: ReturnType<typeof resolveRegistryEvidence>,
+  modeReadiness: Readonly<{ technicalVerifierReady?: boolean; professionalVerifierReady?: boolean }>,
 ): boolean {
   if (row.decision !== "APPROVED") return false;
   if (row.tax_ruleset_id !== detail.id) return false;
@@ -179,19 +193,43 @@ function isHeadApprovalBindingValid(
   if (!registryArtifact || registryArtifact.sha256 !== packetEvidenceSha256) return false;
   if (row.evidence_artifact_id !== registryArtifact.artifactId) return false;
   if (row.evidence_artifact_path !== registryArtifact.artifactPath) return false;
-  if (!isNonblank(row.independent_reviewer_id) || !isNonblank(row.recorded_by_clerk_user_id)) return false;
+  if (!isNonblank(row.recorded_by_clerk_user_id)) return false;
+  if (typeof row.reviewer_decided_at !== "string" || typeof row.recorded_at !== "string") return false;
+  if (!(Date.parse(row.reviewer_decided_at) <= Date.parse(row.recorded_at))) return false;
+
+  if (row.approval_mode === TECHNICAL_APPROVAL_MODE) {
+    if (modeReadiness.technicalVerifierReady !== true) return false;
+    if (row.independent_reviewer_id != null || row.reviewer_proof_reference != null || row.reviewer_proof_sha256 != null) {
+      return false;
+    }
+    if (!isNonblank(row.verification_bundle_reference)) return false;
+    if (typeof row.verification_bundle_sha256 !== "string" || !/^[a-f0-9]{64}$/.test(row.verification_bundle_sha256)) {
+      return false;
+    }
+    return true;
+  }
+
+  if (row.approval_mode !== undefined && row.approval_mode !== null && row.approval_mode !== PROFESSIONAL_APPROVAL_MODE) {
+    return false;
+  }
+  if (modeReadiness.professionalVerifierReady === false) return false;
+  if (!isNonblank(row.independent_reviewer_id)) return false;
   if (row.independent_reviewer_id.trim() === row.recorded_by_clerk_user_id.trim()) return false;
   if (!isNonblank(row.reviewer_proof_reference)) return false;
   if (typeof row.reviewer_proof_sha256 !== "string" || !/^[a-f0-9]{64}$/.test(row.reviewer_proof_sha256)) return false;
-  if (typeof row.reviewer_decided_at !== "string" || typeof row.recorded_at !== "string") return false;
-  return Date.parse(row.reviewer_decided_at) <= Date.parse(row.recorded_at);
+  return true;
 }
 
 export function buildAdminV2JurisdictionReadiness(input: Readonly<{
   detail: AdminTaxRulesetDetail;
   currentVerification: AdminTaxRulesetVerificationSummary | null;
   contractStatus: GovernedContractStatus;
-  snapshot: Readonly<{ verifierReady: boolean; decisions: readonly Record<string, unknown>[] }> | null;
+  snapshot: Readonly<{
+    verifierReady: boolean;
+    technicalVerifierReady?: boolean;
+    professionalVerifierReady?: boolean;
+    decisions: readonly Record<string, unknown>[];
+  }> | null;
 }>): AdminV2JurisdictionReadinessReport | null {
   const { detail, currentVerification, contractStatus, snapshot } = input;
   if (detail.schemaVersion !== 2) return null;
@@ -200,6 +238,13 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
   if (!validated.ok || validated.value.schemaVersion !== 2) return null;
 
   const verifierReady = contractStatus === "available" && Boolean(snapshot?.verifierReady);
+  const technicalVerifierReady =
+    contractStatus === "available" && Boolean(snapshot?.technicalVerifierReady);
+  const professionalVerifierReady =
+    contractStatus === "available" &&
+    (snapshot?.professionalVerifierReady === undefined
+      ? verifierReady
+      : Boolean(snapshot.professionalVerifierReady));
   const decisions = snapshot?.decisions ?? [];
 
   const packets = [...validated.value.stateIncomeTaxRulesets].sort((a, b) =>
@@ -263,7 +308,10 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
 
     const approvalBindingValid =
       head !== null &&
-      isHeadApprovalBindingValid(head, detail, packetEvidenceSha256, registryEvidence);
+      isHeadApprovalBindingValid(head, detail, packetEvidenceSha256, registryEvidence, {
+        technicalVerifierReady,
+        professionalVerifierReady,
+      });
 
     const actualRuntimeAuthorized =
       contractStatus === "available" &&
@@ -321,12 +369,29 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
     const canRevoke =
       canMutate && canRevokeStatus && reviewerDecisionStatus === "APPROVED" && head !== null;
 
+    const rawApprovalMode =
+      head?.approval_mode === TECHNICAL_APPROVAL_MODE
+        ? TECHNICAL_APPROVAL_MODE
+        : head?.approval_mode === PROFESSIONAL_APPROVAL_MODE
+          ? PROFESSIONAL_APPROVAL_MODE
+          : null;
+    const approvalModeLabel =
+      rawApprovalMode === TECHNICAL_APPROVAL_MODE
+        ? LOCKED_TECHNICAL_ADMIN_PROVENANCE_LABEL
+        : rawApprovalMode === PROFESSIONAL_APPROVAL_MODE
+          ? PROFESSIONAL_ADMIN_PROVENANCE_LABEL
+          : null;
+
     const reviewerProvenance: AdminV2JurisdictionReviewerProvenance | null = head
       ? {
+          approvalMode: rawApprovalMode,
+          approvalModeLabel,
           independentReviewerId: asNullableString(head.independent_reviewer_id),
           reviewerDecidedAt: asNullableString(head.reviewer_decided_at),
           reviewerProofReference: asNullableString(head.reviewer_proof_reference),
           reviewerProofSha256: asNullableString(head.reviewer_proof_sha256),
+          verificationBundleReference: asNullableString(head.verification_bundle_reference),
+          verificationBundleSha256: asNullableString(head.verification_bundle_sha256),
           recordedByClerkUserId: asNullableString(head.recorded_by_clerk_user_id) ?? "—",
           recordedAt: asNullableString(head.recorded_at) ?? "—",
           reason: asNullableString(head.reason) ?? "—",
@@ -444,6 +509,8 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
     canonicalSha256: detail.canonicalSha256,
     contractStatus,
     verifierReady,
+    technicalVerifierReady,
+    professionalVerifierReady,
     applicableCount: jurisdictions.length,
     summary: {
       requestedAuthorizationCount,

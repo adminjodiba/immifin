@@ -5,12 +5,14 @@ import { US_STATE_AND_DC_CODES, type StateOrDistrictCode } from "@/lib/finance/t
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { assertAdminTaxRulesetId, getAdminTaxRuleset } from "./adminTaxRules";
 import { hashCanonicalTaxRuleset } from "./canonical";
+import { validateTechnicalVerificationBundleForJurisdiction } from "./technicalVerificationBundle";
 import { validateCanonicalTaxRuleset } from "./validate";
 
 type JurisdictionReviewErrorCode =
   | "INVALID_REQUEST"
   | "RULESET_NOT_FOUND"
   | "REVIEW_VERIFIER_UNAVAILABLE"
+  | "REVIEW_INVALID_BUNDLE"
   | "REVIEW_LINEAGE_MISMATCH"
   | "REVIEW_RPC_NOT_DEPLOYED"
   | "REVIEW_STALE_HEAD"
@@ -41,6 +43,21 @@ type ReviewListParameters = {
   p_tax_ruleset_id: string;
   p_jurisdiction: StateOrDistrictCode;
   p_before: number | null;
+};
+type TechnicalApprovalParameters = {
+  p_tax_ruleset_id: string;
+  p_jurisdiction: StateOrDistrictCode;
+  p_canonical_sha256: string;
+  p_evidence_artifact_id: string;
+  p_evidence_artifact_path: string;
+  p_evidence_sha256: string;
+  p_supersedes_id: string;
+  p_recorded_by_clerk_user_id: string;
+  p_reason: string;
+  p_verified_at: string;
+  p_verification_bundle_reference: string;
+  p_verification_bundle_sha256: string;
+  p_verification_bundle_payload: unknown;
 };
 type ReviewRpcResult = {
   data: unknown;
@@ -101,8 +118,14 @@ function unwrapReviewResult(result: ReviewRpcResult): unknown {
   if (error.message.includes("JURISDICTION_REVIEW_RULESET_NOT_FOUND")) {
     throw new AdminTaxRulesJurisdictionReviewError("Tax ruleset not found.", 404, "RULESET_NOT_FOUND");
   }
-  if (error.message.includes("JURISDICTION_REVIEW_VERIFIER_UNAVAILABLE")) {
-    throw new AdminTaxRulesJurisdictionReviewError("Independent reviewer verification is unavailable.", 503, "REVIEW_VERIFIER_UNAVAILABLE");
+  if (
+    error.message.includes("JURISDICTION_REVIEW_VERIFIER_UNAVAILABLE") ||
+    error.message.includes("JURISDICTION_REVIEW_TECHNICAL_VERIFIER_UNAVAILABLE")
+  ) {
+    throw new AdminTaxRulesJurisdictionReviewError("Tax jurisdiction approval verification is unavailable.", 503, "REVIEW_VERIFIER_UNAVAILABLE");
+  }
+  if (error.message.includes("JURISDICTION_REVIEW_INVALID_BUNDLE")) {
+    throw new AdminTaxRulesJurisdictionReviewError("The technical verification bundle is invalid or does not match exact lineage.", 409, "REVIEW_INVALID_BUNDLE");
   }
   if (error.message.includes("JURISDICTION_REVIEW_LINEAGE_MISMATCH")) {
     throw new AdminTaxRulesJurisdictionReviewError("The packet does not match retained jurisdiction evidence lineage.", 409, "REVIEW_LINEAGE_MISMATCH");
@@ -121,6 +144,7 @@ type ReviewDependencies = {
   getRuleset: typeof getAdminTaxRuleset;
   append: (parameters: ReviewAppendParameters) => Promise<ReviewRpcResult>;
   list: (parameters: ReviewListParameters) => Promise<ReviewRpcResult>;
+  recordTechnicalApproval?: (parameters: TechnicalApprovalParameters) => Promise<ReviewRpcResult>;
 };
 
 export function createAdminTaxRulesJurisdictionReviewService(dependencies: ReviewDependencies) {
@@ -174,6 +198,126 @@ export function createAdminTaxRulesJurisdictionReviewService(dependencies: Revie
         p_before: before,
       }));
     },
+
+    async recordTechnicalApproval(
+      rulesetId: string,
+      input: Readonly<{
+        jurisdiction: unknown;
+        canonicalSha256: unknown;
+        supersedesId: unknown;
+        reason: unknown;
+        verificationBundleReference: unknown;
+        verificationBundleSha256: unknown;
+        verificationBundlePayload: unknown;
+      }>,
+    ) {
+      const recorder = await dependencies.authorize();
+      const id = assertAdminTaxRulesetId(rulesetId);
+      const jurisdiction = assertJurisdiction(input.jurisdiction);
+      if (
+        typeof input.canonicalSha256 !== "string" ||
+        !/^[a-f0-9]{64}$/.test(input.canonicalSha256) ||
+        typeof input.supersedesId !== "string" ||
+        typeof input.reason !== "string" ||
+        !input.reason.trim() ||
+        input.reason.trim().length > 2000 ||
+        typeof input.verificationBundleReference !== "string" ||
+        !input.verificationBundleReference.trim() ||
+        typeof input.verificationBundleSha256 !== "string" ||
+        !/^[a-f0-9]{64}$/.test(input.verificationBundleSha256)
+      ) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "The technical approval request has invalid or missing fields.",
+          400,
+          "INVALID_REQUEST",
+        );
+      }
+      const supersedesId = assertAdminTaxRulesetId(input.supersedesId);
+      const ruleset = await dependencies.getRuleset(id);
+      if (!ruleset) {
+        throw new AdminTaxRulesJurisdictionReviewError("Tax ruleset not found.", 404, "RULESET_NOT_FOUND");
+      }
+
+      const canonical = validateCanonicalTaxRuleset(ruleset.canonicalPayload);
+      if (
+        !canonical.ok ||
+        canonical.value.schemaVersion !== 2 ||
+        ruleset.schemaVersion !== 2 ||
+        canonical.value.taxYear !== ruleset.taxYear ||
+        canonical.value.id !== ruleset.canonicalRulesetId ||
+        canonical.value.version !== ruleset.version ||
+        canonical.value.rulesetKey !== ruleset.rulesetKey ||
+        ruleset.canonicalSha256 !== input.canonicalSha256 ||
+        hashCanonicalTaxRuleset(canonical.value) !== ruleset.canonicalSha256
+      ) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "The immutable V2 ruleset does not match this request.",
+          409,
+          "REVIEW_LINEAGE_MISMATCH",
+        );
+      }
+
+      const packet = canonical.value.stateIncomeTaxRulesets.find(
+        (entry) => entry.stateCode === jurisdiction,
+      );
+      const artifact = resolveEvidence(
+        jurisdiction,
+        ruleset.taxYear,
+        packet?.evidencePacketSha256 ?? null,
+      );
+
+      // Validate actual bundle contents (never trust a caller-supplied hash alone).
+      const bundleValidation = validateTechnicalVerificationBundleForJurisdiction({
+        rawBundle: input.verificationBundlePayload,
+        expectedBundleSha256: input.verificationBundleSha256,
+        expectedRuleset: {
+          taxYear: ruleset.taxYear,
+          canonicalRulesetId: ruleset.canonicalRulesetId,
+          rulesetKey: ruleset.rulesetKey,
+          version: ruleset.version,
+          canonicalSha256: ruleset.canonicalSha256,
+        },
+        expectedJurisdiction: jurisdiction,
+        expectedEvidence: {
+          artifactId: artifact.id,
+          artifactPath: artifact.path,
+          sha256: artifact.sha256,
+        },
+      });
+      if (!bundleValidation.ok) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          bundleValidation.message,
+          409,
+          "REVIEW_INVALID_BUNDLE",
+        );
+      }
+
+      if (!dependencies.recordTechnicalApproval) {
+        throw new AdminTaxRulesJurisdictionReviewError(
+          "Technical verification approval contract is unavailable.",
+          503,
+          "REVIEW_VERIFIER_UNAVAILABLE",
+        );
+      }
+
+      return unwrapReviewResult(
+        await dependencies.recordTechnicalApproval({
+          p_tax_ruleset_id: id,
+          p_jurisdiction: jurisdiction,
+          p_canonical_sha256: ruleset.canonicalSha256,
+          p_evidence_artifact_id: artifact.id,
+          p_evidence_artifact_path: artifact.path,
+          p_evidence_sha256: artifact.sha256,
+          p_supersedes_id: supersedesId,
+          p_recorded_by_clerk_user_id: recorder,
+          p_reason: input.reason.trim(),
+          p_verified_at: bundleValidation.bundle.verifiedAt,
+          p_verification_bundle_reference: input.verificationBundleReference.trim(),
+          p_verification_bundle_sha256: bundleValidation.bundleSha256,
+          p_verification_bundle_payload: bundleValidation.bundle,
+        }),
+      );
+    },
   };
 }
 
@@ -185,4 +329,6 @@ export const adminTaxRulesJurisdictionReviews = createAdminTaxRulesJurisdictionR
   getRuleset: getAdminTaxRuleset,
   append: async (parameters) => getSupabaseAdminClient().rpc("append_finance_jurisdiction_review", parameters).single(),
   list: async (parameters) => getSupabaseAdminClient().rpc("list_finance_jurisdiction_reviews", parameters),
+  recordTechnicalApproval: async (parameters) =>
+    getSupabaseAdminClient().rpc("record_technical_finance_jurisdiction_approval", parameters).single(),
 });

@@ -6,9 +6,19 @@ import { createTrustedPublishedTaxAuthorizationProvider, publishedTrustedTaxAuth
 import type { TrustedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/trustedRuntimeTaxEngine";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { hashCanonicalTaxRuleset } from "./canonical";
+import {
+  PROFESSIONAL_APPROVAL_MODE,
+  TECHNICAL_APPROVAL_MODE,
+  type TaxApprovalMode,
+} from "./technicalVerificationBundle";
 import type { CanonicalTaxRulesetV2 } from "./types";
 
-type Snapshot = Readonly<{ verifierReady: boolean; decisions: readonly Record<string, unknown>[] }>;
+type Snapshot = Readonly<{
+  verifierReady: boolean;
+  technicalVerifierReady?: boolean;
+  professionalVerifierReady?: boolean;
+  decisions: readonly Record<string, unknown>[];
+}>;
 export type GovernedJurisdictionSnapshotReadResult =
   | Readonly<{ status: "available"; snapshot: Snapshot }>
   | Readonly<{ status: "migrations_unavailable"; snapshot: null }>
@@ -42,7 +52,19 @@ export async function readGovernedJurisdictionSnapshotWithStatus(
         isRecord(row) && US_STATE_AND_DC_CODES.some((code) => code === row.jurisdiction))) {
     return { status: "error", snapshot: null };
   }
-  return { status: "available", snapshot: { verifierReady: data.verifierReady, decisions: data.decisions } };
+  return {
+    status: "available",
+    snapshot: {
+      verifierReady: data.verifierReady,
+      technicalVerifierReady:
+        typeof data.technicalVerifierReady === "boolean" ? data.technicalVerifierReady : undefined,
+      professionalVerifierReady:
+        typeof data.professionalVerifierReady === "boolean"
+          ? data.professionalVerifierReady
+          : undefined,
+      decisions: data.decisions,
+    },
+  };
 }
 
 export async function readGovernedJurisdictionSnapshot(databaseId: string): Promise<Snapshot | null> {
@@ -73,16 +95,68 @@ export function evaluateGovernedJurisdictionSnapshot(binding: RulesetBinding, sn
         row.ruleset_version !== ruleset.version || row.canonical_sha256 !== canonicalSha256 ||
         row.evidence_sha256 !== packet.evidencePacketSha256 || typeof row.evidence_sha256 !== "string" ||
         !isNonblank(row.evidence_artifact_id) || !isNonblank(row.evidence_artifact_path) ||
-        !isNonblank(row.independent_reviewer_id) || !isNonblank(row.recorded_by_clerk_user_id) ||
-        row.independent_reviewer_id.trim() === row.recorded_by_clerk_user_id.trim() ||
-        !isNonblank(row.reviewer_proof_reference) || typeof row.reviewer_proof_sha256 !== "string" ||
-        !/^[a-f0-9]{64}$/.test(row.reviewer_proof_sha256) ||
+        !isNonblank(row.recorded_by_clerk_user_id) ||
         typeof row.reviewer_decided_at !== "string" || typeof row.recorded_at !== "string" ||
         !(Date.parse(row.reviewer_decided_at) <= Date.parse(row.recorded_at))) return [];
+
+    const approvalMode = row.approval_mode;
+    if (approvalMode === TECHNICAL_APPROVAL_MODE) {
+      if (snapshot.technicalVerifierReady !== true) return [];
+      // Technical approvals must never populate independent professional reviewer credentials.
+      if (row.independent_reviewer_id != null || row.reviewer_proof_reference != null || row.reviewer_proof_sha256 != null) {
+        return [];
+      }
+      if (!isNonblank(row.verification_bundle_reference) ||
+          typeof row.verification_bundle_sha256 !== "string" ||
+          !/^[a-f0-9]{64}$/.test(row.verification_bundle_sha256)) {
+        return [];
+      }
+      return [{
+        jurisdiction,
+        recommendation: "APPROVED_FOR_PRODUCTION",
+        publication,
+        productionUseAuthorized: true,
+        approvalMode: TECHNICAL_APPROVAL_MODE as TaxApprovalMode,
+        evidenceArtifact: { id: row.evidence_artifact_id, path: row.evidence_artifact_path, sha256: row.evidence_sha256 },
+        technicalVerification: {
+          verified: true as const,
+          verifiedAt: row.reviewer_decided_at,
+          bundleReference: row.verification_bundle_reference,
+          bundleSha256: row.verification_bundle_sha256,
+        } as
+          | Readonly<{ verified: true; verifiedAt: string; bundleReference: string; bundleSha256: string }>
+          | undefined,
+        reviewerAttestation: { required: true as const, attested: false } as Readonly<{
+          required: true;
+          attested: boolean;
+          reviewerId?: string;
+          reviewedAt?: string;
+        }>,
+      }];
+    }
+
+    // INDEPENDENT_PROFESSIONAL_ATTESTED (or legacy 033 row without explicit approval_mode)
+    if (approvalMode !== undefined && approvalMode !== null && approvalMode !== PROFESSIONAL_APPROVAL_MODE) {
+      return [];
+    }
+    if (snapshot.professionalVerifierReady === false) return [];
+    if (!isNonblank(row.independent_reviewer_id) ||
+        row.independent_reviewer_id.trim() === row.recorded_by_clerk_user_id.trim() ||
+        !isNonblank(row.reviewer_proof_reference) || typeof row.reviewer_proof_sha256 !== "string" ||
+        !/^[a-f0-9]{64}$/.test(row.reviewer_proof_sha256)) return [];
     return [{
       jurisdiction, recommendation: "APPROVED_FOR_PRODUCTION", publication, productionUseAuthorized: true,
+      approvalMode: PROFESSIONAL_APPROVAL_MODE as TaxApprovalMode,
+      technicalVerification: undefined as
+        | Readonly<{ verified: true; verifiedAt: string; bundleReference: string; bundleSha256: string }>
+        | undefined,
       evidenceArtifact: { id: row.evidence_artifact_id, path: row.evidence_artifact_path, sha256: row.evidence_sha256 },
-      reviewerAttestation: { required: true as const, attested: true, reviewerId: row.independent_reviewer_id, reviewedAt: row.reviewer_decided_at },
+      reviewerAttestation: { required: true as const, attested: true, reviewerId: row.independent_reviewer_id, reviewedAt: row.reviewer_decided_at } as Readonly<{
+        required: true;
+        attested: boolean;
+        reviewerId?: string;
+        reviewedAt?: string;
+      }>,
     }];
   });
   const scoped = createTrustedPublishedTaxAuthorizationProvider({

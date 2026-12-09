@@ -17,11 +17,20 @@ type PublishedJurisdictionDecision = Readonly<{
   recommendation?: string;
 }>;
 
+type TechnicalVerificationProvenance = Readonly<{
+  verified: true;
+  verifiedAt: string;
+  bundleReference: string;
+  bundleSha256: string;
+}>;
+
 type PublishedStateIncomeTaxDecision = Readonly<{
   jurisdiction: StateOrDistrictCode;
   recommendation: string;
   evidenceArtifact: EvidenceArtifactReference;
   publication?: StateIncomeTaxPublicationBinding;
+  approvalMode?: "TECHNICAL_FOUNDER_VERIFIED" | "INDEPENDENT_PROFESSIONAL_ATTESTED";
+  technicalVerification?: TechnicalVerificationProvenance;
   reviewerAttestation: ReviewerAttestation;
   productionUseAuthorized: boolean;
 }>;
@@ -91,6 +100,31 @@ export function createTrustedPublishedTaxAuthorizationProvider(
               record.evidencePacket?.id !== evidenceArtifact.id || record.evidencePacket.sha256 !== evidenceArtifact.sha256 ||
               evidence?.id !== evidenceArtifact.id || evidence.path !== evidenceArtifact.path ||
               evidence.sha256 !== evidenceArtifact.sha256) return null;
+          if (decision.approvalMode === "TECHNICAL_FOUNDER_VERIFIED") {
+            const tv = decision.technicalVerification;
+            if (
+              decision.productionUseAuthorized !== true ||
+              decision.reviewerAttestation?.attested !== false ||
+              decision.reviewerAttestation?.reviewerId != null ||
+              !tv ||
+              tv.verified !== true ||
+              !nonblank(tv.bundleReference) ||
+              !isSha256(tv.bundleSha256) ||
+              !nonblank(tv.verifiedAt) ||
+              Number.isNaN(Date.parse(tv.verifiedAt))
+            ) {
+              return null;
+            }
+            return {
+              reviewerAttested: true,
+              reviewerId: `technical-founder-verified:${tv.bundleSha256.slice(0, 12)}`,
+              jurisdiction,
+              component,
+              evidencePacketSha256: evidenceArtifact.sha256,
+              acceptanceRecordSha256: tv.bundleSha256,
+              publication,
+            };
+          }
           const reviewerId = authorizedReviewerId(decision);
           if (!reviewerId) return null;
           return {
