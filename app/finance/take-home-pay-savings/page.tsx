@@ -1,4 +1,3 @@
-import { FinanceDisclaimerGate } from "@/components/finance/FinanceDisclaimerGate";
 import { FinanceSidebar } from "@/components/finance/FinanceSidebar";
 import { FinanceTakeHomePaySavingsCalculator } from "@/components/finance/TakeHomePaySavingsCalculator";
 import { createMetadata } from "@/lib/metadata";
@@ -109,5 +108,5 @@ export default async function FinanceTakeHomePaySavingsPage() {
     .finance-fidelity--pro>.finance-fidelity-source,.finance-fidelity--power>.finance-fidelity-source{margin-top:1rem}
     @media (prefers-reduced-motion:reduce){.finance-fidelity-period-tabs>span,.finance-fidelity-period-tabs button::before{transition:none}}
     @media (max-width:580px){.finance-fidelity--pro .finance-fidelity-summary,.finance-fidelity--power .finance-fidelity-summary{grid-template-columns:1fr}.finance-fidelity--pro .finance-fidelity-chart>div,.finance-fidelity--power .finance-fidelity-chart>div{grid-template-columns:1fr;justify-items:center}.finance-fidelity--pro .finance-fidelity-chart ul,.finance-fidelity--power .finance-fidelity-chart ul{width:100%}.finance-fidelity-take-home-row{align-items:flex-start;flex-wrap:wrap}.finance-fidelity-period-tabs{flex-basis:10.5rem;width:10.5rem}.finance-fidelity-calculation-tooltip>[role="tooltip"]{right:auto;left:0}}
-  `}</style><nav className="finance-calc-breadcrumb" aria-label="Breadcrumb"><span>Finance</span><span aria-hidden="true">›</span><span>Income &amp; Taxes</span><span aria-hidden="true">›</span><strong>Take-Home Pay &amp; Savings</strong></nav><FinanceDisclaimerGate surface="authenticated_finance" /><FinanceTakeHomePaySavingsCalculator surface="member" governedRuleset={governedRuleset} /></main></div></div>;
+  `}</style><nav className="finance-calc-breadcrumb" aria-label="Breadcrumb"><span>Finance</span><span aria-hidden="true">›</span><span>Income &amp; Taxes</span><span aria-hidden="true">›</span><strong>Take-Home Pay &amp; Savings</strong></nav><FinanceTakeHomePaySavingsCalculator surface="member" governedRuleset={governedRuleset} /></main></div></div>;
 }

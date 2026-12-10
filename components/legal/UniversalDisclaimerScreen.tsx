@@ -280,6 +280,29 @@ export function UniversalDisclaimerScreen({
             </p>
           </section>
 
+          <p className={styles.termsAcknowledgement}>
+            {(() => {
+              const { text, termsPath } = UNIVERSAL_DISCLAIMER_DOCUMENT.termsAcknowledgement;
+              const label = "Terms of Use";
+              const idx = text.indexOf(label);
+              if (idx === -1) return text;
+              return (
+                <>
+                  {text.slice(0, idx)}
+                  <a
+                    href={termsPath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.termsLink}
+                  >
+                    {label}
+                  </a>
+                  {text.slice(idx + label.length)}
+                </>
+              );
+            })()}
+          </p>
+
           {!previewHandlers && migrationPending ? (
             <div className={`${styles.notice} ${styles.noticeWarning}`} role="status">
               Development notice: Database migration 034 (<code>legal_session_acceptances</code>)
@@ -326,7 +349,7 @@ export function UniversalDisclaimerScreen({
             {busyAction === "acknowledge" ? (
               <span className={styles.spinner} aria-hidden="true" />
             ) : null}
-            <span>Acknowledge &amp; Continue</span>
+            <span>Accept &amp; Continue</span>
           </button>
         </footer>
       </section>

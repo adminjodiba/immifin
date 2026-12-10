@@ -21,14 +21,15 @@ import {
 const root = process.cwd();
 
 describe("IMMIFIN-LEGAL-001 — Universal Disclaimer Domain Contract", () => {
-  it("pins exact canonical SHA-256 for Founder-approved V1.1 text", async () => {
+  it("pins exact canonical SHA-256 for Founder-approved V1.2 text including Terms of Use acknowledgement", async () => {
     const computed = await computeUniversalDisclaimerSha256(UNIVERSAL_DISCLAIMER_DOCUMENT);
-    assert.equal(UNIVERSAL_DISCLAIMER_VERSION, "V1.1");
+    assert.equal(UNIVERSAL_DISCLAIMER_VERSION, "V1.2");
     assert.equal(computed, UNIVERSAL_DISCLAIMER_CANONICAL_SHA256);
+    assert.equal(computed, "333e6ccd14b43e14cbb364e5e1e60a83647dff865f816e34b6bee263dda89509");
     assert.match(computed, /^[0-9a-f]{64}$/);
   });
 
-  it("preserves exact approved Immigration, Finance, Life, and Limitation of Liability wording", () => {
+  it("preserves exact approved Immigration, Finance, Life, Limitation of Liability, and Terms of Use wording", () => {
     assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections.length, 3);
     assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.sections[0]?.heading, "Immigration Disclaimer");
     assert.equal(
@@ -53,9 +54,15 @@ describe("IMMIFIN-LEGAL-001 — Universal Disclaimer Domain Contract", () => {
       UNIVERSAL_DISCLAIMER_DOCUMENT.limitationOfLiability.body,
       "Users are solely responsible for any decisions or actions taken based on information provided by IMMIFIN. To the maximum extent permitted by applicable law, IMMIFIN and its owners, operators, affiliates and service providers shall not be liable for any financial loss, damages, expenses, adverse immigration, personal, health or lifestyle consequences, or other losses arising from reliance upon or use of the platform's information, estimates, calculations or projections.",
     );
+    assert.equal(
+      UNIVERSAL_DISCLAIMER_DOCUMENT.termsAcknowledgement.text,
+      "By clicking Accept & Continue, you acknowledge that you have read and understood this disclaimer and agree to the IMMIFIN Terms of Use.",
+    );
+    assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.termsAcknowledgement.termsPath, "/terms");
+    assert.equal(UNIVERSAL_DISCLAIMER_DOCUMENT.termsAcknowledgement.termsLastUpdated, "2025-06-22");
   });
 
-  it("requires fresh acknowledgement on V1.0 -> V1.1 upgrade, new session, version bump, or content hash mismatch", () => {
+  it("requires fresh acknowledgement on V1.0/V1.1 -> V1.2 upgrade, new session, version bump, or content hash mismatch", () => {
     const legacyV10Record: UniversalDisclaimerAcceptanceRecord = {
       id: "00000000-0000-0000-0000-000000000010",
       profileId: "22222222-2222-2222-2222-222222222222",
@@ -67,13 +74,31 @@ describe("IMMIFIN-LEGAL-001 — Universal Disclaimer Domain Contract", () => {
       acceptedAtIso: "2026-12-08T17:00:00.000Z",
     };
 
-    // Previously accepted V1.0 session must freshly acknowledge V1.1
+    const legacyV11Record: UniversalDisclaimerAcceptanceRecord = {
+      id: "00000000-0000-0000-0000-000000000011",
+      profileId: "22222222-2222-2222-2222-222222222222",
+      clerkUserId: "user_abc",
+      clerkSessionId: "sess_1",
+      version: "V1.1",
+      contentSha256: "f69d2a215dbbbb23b62d6f22152cbffebca243c959fca6cd5900a8df6b6a9f3c",
+      acceptanceStatus: "ACCEPTED",
+      acceptedAtIso: "2026-12-08T19:30:00.000Z",
+    };
+
+    // Previously accepted V1.0 and V1.1 sessions must freshly acknowledge V1.2
     const v10UpgradeGate = resolveUniversalDisclaimerGateState({
       clerkSessionId: "sess_1",
       acceptance: legacyV10Record,
     });
     assert.equal(v10UpgradeGate.status, "REQUIRED");
     assert.equal(v10UpgradeGate.reason, "VERSION_OUTDATED");
+
+    const v11UpgradeGate = resolveUniversalDisclaimerGateState({
+      clerkSessionId: "sess_1",
+      acceptance: legacyV11Record,
+    });
+    assert.equal(v11UpgradeGate.status, "REQUIRED");
+    assert.equal(v11UpgradeGate.reason, "VERSION_OUTDATED");
 
     const baseRecord: UniversalDisclaimerAcceptanceRecord = {
       id: "11111111-1111-1111-1111-111111111111",
@@ -106,7 +131,7 @@ describe("IMMIFIN-LEGAL-001 — Universal Disclaimer Domain Contract", () => {
     const versionBumpGate = resolveUniversalDisclaimerGateState({
       clerkSessionId: "sess_1",
       acceptance: baseRecord,
-      requiredVersion: "V1.2",
+      requiredVersion: "V1.3",
     });
     assert.equal(versionBumpGate.status, "REQUIRED");
     assert.equal(versionBumpGate.reason, "VERSION_OUTDATED");
@@ -195,11 +220,14 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.equal(middlewareSource.includes("supabase"), false);
   });
 
-  it("enforces bold red Limitation of Liability and exactly two action buttons with no checkbox or close button", () => {
+  it("enforces bold red Limitation of Liability, clickable Terms of Use link, and exactly two action buttons with no checkbox or close button", () => {
     assert.match(cssSource, /\.liabilityHeading[\s\S]*font-weight:\s*700;[\s\S]*color:\s*#b91c1c;/);
     assert.match(cssSource, /\.liabilityBody[\s\S]*font-weight:\s*700;[\s\S]*color:\s*#b91c1c;/);
-    assert.match(screenSource, /Acknowledge (&|&amp;) Continue/);
+    assert.match(screenSource, /Accept (&|&amp;) Continue/);
     assert.match(screenSource, /Decline & Logout/);
+    assert.match(screenSource, /UNIVERSAL_DISCLAIMER_DOCUMENT\.termsAcknowledgement/);
+    assert.match(screenSource, /target="_blank"/);
+    assert.match(screenSource, /rel="noopener noreferrer"/);
     assert.equal(screenSource.includes('type="checkbox"'), false);
     assert.equal(screenSource.includes("window.confirm"), false);
   });
@@ -220,13 +248,13 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.equal(screenSource.includes("/api/legal/disclaimer/decline"), false, "must not call removed custom decline endpoint");
   });
 
-  it("retains Acknowledge & Continue label without Saving..., guards against duplicate submits, and aborts stalled requests cleanly (IMMIFIN-LEGAL-001D)", () => {
+  it("retains Accept & Continue label without Saving..., guards against duplicate submits, and aborts stalled requests cleanly (IMMIFIN-LEGAL-001D / LEGAL-002)", () => {
     const disclaimerRouteSource = readFileSync(
       join(root, "app", "api", "legal", "disclaimer", "route.ts"),
       "utf8",
     );
     assert.equal(screenSource.includes("Saving..."), false, "must not display customer-facing Saving... wording");
-    assert.match(screenSource, /Acknowledge &amp; Continue/);
+    assert.match(screenSource, /Accept &amp; Continue/);
     assert.match(screenSource, /submittingRef\.current/);
     assert.match(screenSource, /new AbortController\(\)/);
     assert.match(screenSource, /aria-busy=\{busyAction === "acknowledge"\}/);

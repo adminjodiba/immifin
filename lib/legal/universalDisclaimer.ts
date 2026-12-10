@@ -5,7 +5,9 @@
  * Components, and Cloudflare Workers). Performs zero I/O or DB writes.
  */
 
-export const UNIVERSAL_DISCLAIMER_VERSION = "V1.1" as const;
+export const UNIVERSAL_DISCLAIMER_VERSION = "V1.2" as const;
+export const UNIVERSAL_DISCLAIMER_TERMS_PATH = "/terms" as const;
+export const UNIVERSAL_DISCLAIMER_TERMS_LAST_UPDATED = "2025-06-22" as const;
 export const UNIVERSAL_DISCLAIMER_PATH = "/disclaimer" as const;
 export const UNIVERSAL_DISCLAIMER_API_PATH = "/api/legal/disclaimer" as const;
 export const UNIVERSAL_DISCLAIMER_BROADCAST_CHANNEL = "immifin-universal-disclaimer-v1" as const;
@@ -24,6 +26,11 @@ export interface UniversalDisclaimerDocument {
   readonly limitationOfLiability: Readonly<{
     heading: string;
     body: string;
+  }>;
+  readonly termsAcknowledgement: Readonly<{
+    text: string;
+    termsPath: string;
+    termsLastUpdated: string;
   }>;
 }
 
@@ -79,6 +86,11 @@ export const UNIVERSAL_DISCLAIMER_DOCUMENT: UniversalDisclaimerDocument = Object
     heading: "Limitation of Liability",
     body: "Users are solely responsible for any decisions or actions taken based on information provided by IMMIFIN. To the maximum extent permitted by applicable law, IMMIFIN and its owners, operators, affiliates and service providers shall not be liable for any financial loss, damages, expenses, adverse immigration, personal, health or lifestyle consequences, or other losses arising from reliance upon or use of the platform's information, estimates, calculations or projections.",
   }),
+  termsAcknowledgement: Object.freeze({
+    text: "By clicking Accept & Continue, you acknowledge that you have read and understood this disclaimer and agree to the IMMIFIN Terms of Use.",
+    termsPath: UNIVERSAL_DISCLAIMER_TERMS_PATH,
+    termsLastUpdated: UNIVERSAL_DISCLAIMER_TERMS_LAST_UPDATED,
+  }),
 });
 
 function sortCanonicalValue(value: unknown): unknown {
@@ -110,12 +122,12 @@ export async function computeUniversalDisclaimerSha256(
 }
 
 /**
- * Pinned canonical SHA-256 of UNIVERSAL_DISCLAIMER_DOCUMENT (`V1.1`).
+ * Pinned canonical SHA-256 of UNIVERSAL_DISCLAIMER_DOCUMENT (`V1.2`).
  * Verified by `universalDisclaimer.test.ts` so any modification to legal copy
  * requires an intentional version and hash update.
  */
 export const UNIVERSAL_DISCLAIMER_CANONICAL_SHA256 =
-  "f69d2a215dbbbb23b62d6f22152cbffebca243c959fca6cd5900a8df6b6a9f3c" as const;
+  "333e6ccd14b43e14cbb364e5e1e60a83647dff865f816e34b6bee263dda89509" as const;
 
 export function isUniversalDisclaimerAcceptanceCurrent(
   record: UniversalDisclaimerAcceptanceRecord | null | undefined,

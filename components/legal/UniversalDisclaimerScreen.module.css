@@ -142,6 +142,34 @@
   font-weight: 500;
 }
 
+.termsAcknowledgement {
+  margin: 0;
+  padding: 0.72rem 0.95rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.55rem;
+  background: #f8fafc;
+  font-size: 0.845rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.termsLink {
+  color: #146fea;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.termsLink:hover {
+  color: #0f2447;
+}
+
+.termsLink:focus-visible {
+  outline: 2px solid #146fea;
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

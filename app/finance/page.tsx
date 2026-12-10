@@ -1,4 +1,4 @@
-import { FinanceDisclaimerGate } from "@/components/finance/FinanceDisclaimerGate";
+import { FinanceDisclosuresSection } from "@/components/finance/FinanceDisclosuresSection";
 import { FinanceOverviewBody, FinanceOverviewHero } from "@/components/finance/FinanceOverviewBody";
 import { FinanceSidebar } from "@/components/finance/FinanceSidebar";
 import { createMetadata } from "@/lib/metadata";
@@ -12,7 +12,6 @@ export const metadata = createMetadata({
 export default function FinancePage() {
   return (
     <div className="ds2-finance-page">
-      <FinanceDisclaimerGate surface="authenticated_finance" />
       <div className="ds2-finance-shell">
         <div className="ds2-finance-hero-slot">
           <FinanceOverviewHero />
@@ -20,6 +19,7 @@ export default function FinancePage() {
         <FinanceSidebar />
         <FinanceOverviewBody />
       </div>
+      <FinanceDisclosuresSection />
     </div>
   );
 }

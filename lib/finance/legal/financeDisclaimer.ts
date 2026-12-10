@@ -19,14 +19,18 @@ export const FINANCE_DISCLAIMER_STORAGE_KEY = "immifin:finance-disclaimer-accept
 export type FinanceDisclaimerReleaseGate =
   | "DRAFT_INACTIVE"
   | "APPROVED_FOR_DEV_IMPLEMENTATION"
-  | "APPROVED_FOR_PUBLIC_PRODUCTION";
+  | "APPROVED_FOR_PUBLIC_PRODUCTION"
+  | "RETIRED_SUPERSEDED_BY_UNIVERSAL_DISCLAIMER";
 
 /**
- * Governance gate separating DEV implementation activation from public
- * production release while preserving the immutable canonical document hash.
+ * Governance gate: IMMIFIN-LEGAL-002 retired the separate Finance disclaimer
+ * modal in favor of the Universal Disclaimer (V1.2, including Terms of Use
+ * consent) and permanent passive Finance disclosures on `/finance`.
+ * Preserves `FINANCE_DISCLAIMER_DOCUMENT` and `FINANCE_DISCLAIMER_CANONICAL_SHA256`
+ * untouched for historical `finance_legal_acceptances` audit verification.
  */
 export const FINANCE_DISCLAIMER_RELEASE_GATE: FinanceDisclaimerReleaseGate =
-  "APPROVED_FOR_DEV_IMPLEMENTATION";
+  "RETIRED_SUPERSEDED_BY_UNIVERSAL_DISCLAIMER";
 
 export const FINANCE_DISCLAIMER_COVERED_CALCULATORS = Object.freeze([
   "Take-Home Pay & Savings Calculator",
@@ -106,6 +110,24 @@ export const FINANCE_DISCLAIMER_DOCUMENT: FinanceDisclaimerDocument = Object.fre
       id: "broader-financial-decisions-and-verification",
       heading: "Broader Financial Decisions, Independent Verification & Terms of Use",
       body: "Do not rely solely on IMMIFIN Finance estimates when making broader financial decisions—including job or relocation offers, tax planning or filing, home purchases, mortgage or refinancing commitments, rent-versus-buy choices, household budgeting, savings plans, or net-worth management. You remain solely responsible for independently verifying all figures with official government authorities, lenders, or qualified tax, legal, and financial professionals. By continuing, you also agree to the IMMIFIN Terms of Use (/terms).",
+    }),
+  ]),
+});
+
+export const FINANCE_PASSIVE_DISCLOSURES = Object.freeze({
+  heading: "Important Finance Disclosures & Terms of Use",
+  termsPath: FINANCE_DISCLAIMER_TERMS_PATH,
+  clauses: Object.freeze([
+    FINANCE_DISCLAIMER_DOCUMENT.clauses[0],
+    FINANCE_DISCLAIMER_DOCUMENT.clauses[1],
+    FINANCE_DISCLAIMER_DOCUMENT.clauses[2],
+    Object.freeze({
+      id: FINANCE_DISCLAIMER_DOCUMENT.clauses[3].id,
+      heading: FINANCE_DISCLAIMER_DOCUMENT.clauses[3].heading,
+      body: FINANCE_DISCLAIMER_DOCUMENT.clauses[3].body.replace(
+        "By continuing, you also agree to the IMMIFIN Terms of Use (/terms).",
+        "Use of IMMIFIN Finance tools is subject to the IMMIFIN Terms of Use.",
+      ),
     }),
   ]),
 });

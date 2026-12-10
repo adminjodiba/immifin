@@ -1,8 +1,9 @@
 # IMMIFIN-LEGAL-001 — Universal Disclaimer & Mandatory Session Acknowledgement
 
-**Status:** Migration `034` applied and verified in Supabase DEV (`vnhnagsuhisymougtoxs`, remote version `20261208191533`, live session enforcement active in DEV); upgraded to `V1.1` (`IMMIFIN-LEGAL-001F`, Life Disclaimer included); Supabase PROD remains untouched pending separate Founder release authorization.  
-**Active Version:** `V1.1` (supersedes `V1.0`, preserving all historical `V1.0` records)  
-**Canonical SHA-256 (`V1.1`):** `f69d2a215dbbbb23b62d6f22152cbffebca243c959fca6cd5900a8df6b6a9f3c`  
+**Status:** Migration `034` applied and verified in Supabase DEV (`vnhnagsuhisymougtoxs`, remote version `20261208191533`, live session enforcement active in DEV); upgraded to **`V1.2`** (`IMMIFIN-LEGAL-002`, explicit Terms of Use consent included in canonical document and Finance disclaimer modal retired to passive `/finance` disclosures); Supabase PROD remains untouched pending separate Founder release authorization.  
+**Active Version:** `V1.2` (supersedes `V1.1` and `V1.0`, preserving all historical records)  
+**Canonical SHA-256 (`V1.2`):** `333e6ccd14b43e14cbb364e5e1e60a83647dff865f816e34b6bee263dda89509`  
+**Prior Canonical SHA-256 (`V1.1`, preserved in audit history):** `f69d2a215dbbbb23b62d6f22152cbffebca243c959fca6cd5900a8df6b6a9f3c`  
 **Prior Canonical SHA-256 (`V1.0`, preserved in audit history):** `d71238b6f575ebd75f2c850e6d8e90340c46c9127722474e2e9d55cd9e3f210c`  
 **Domain Contract:** [universalDisclaimer.ts](../lib/legal/universalDisclaimer.ts)
 
@@ -12,16 +13,18 @@
 
 IMMIFIN requires every authenticated user (Free, Pro, Power, and Admin — both existing and newly registered) to review and acknowledge the platform-wide Immigration Disclaimer, Finance Disclaimer, and Limitation of Liability after **every new authenticated Clerk login session** before accessing protected IMMIFIN pages or APIs.
 
-Public landing pages, SEO content, and public calculators remain accessible without login, and existing public calculator disclaimers (`FinanceDisclaimerGate` for `public_calculator`) remain preserved.
+Public landing pages, SEO content, and public calculators remain accessible without login. Under `IMMIFIN-LEGAL-002`, the separate Finance disclaimer pop-up modal (`FinanceDisclaimerGate`) was retired and relocated to permanent, non-blocking Finance disclosures at the bottom of `/finance`, making the Universal Disclaimer (`V1.2`) the single mandatory legal and Terms of Use acceptance mechanism.
 
 ---
 
-## 2. Approved Legal Copy (`V1.1`)
+## 2. Approved Legal Copy (`V1.2`)
 
 - **Immigration Disclaimer:** Informational and educational purposes only; no legal or immigration advice; independent verification required.
 - **Finance Disclaimer:** Informational and educational purposes only; no financial, tax, or investment advice; independent verification required.
 - **Life Disclaimer (`IMMIFIN-LEGAL-001F`):** Life-related information, lifestyle insights, personal development guidance, astrological interpretations, predictions, and projections for informational, educational, and entertainment purposes only; interpretive in nature with no guarantee of future events/outcomes; no medical, psychological, or other professional advice; independent judgment and qualified professional guidance required.
 - **Limitation of Liability (displayed in bold red text — both heading and paragraph):** Users are solely responsible for decisions/actions; maximum-extent limitation of liability covering financial loss, damages, expenses, adverse immigration, personal, health or lifestyle consequences, or other losses for IMMIFIN and its owners, operators, affiliates, and service providers.
+- **Terms of Use Acknowledgement (`IMMIFIN-LEGAL-002`):** `"By clicking Accept & Continue, you acknowledge that you have read and understood this disclaimer and agree to the IMMIFIN Terms of Use."` — included inside `UNIVERSAL_DISCLAIMER_DOCUMENT.termsAcknowledgement` (with `termsPath: "/terms"` and `termsLastUpdated: "2025-06-22"`) so it is bound directly into `UNIVERSAL_DISCLAIMER_CANONICAL_SHA256`. Rendered immediately above the two action buttons (`Decline & Logout` and `Accept & Continue`) with `"Terms of Use"` linking to `/terms` (`target="_blank" rel="noopener noreferrer"`, accessible prior to acceptance without losing pending `/disclaimer` state).
+  - **Terms of Use audit limitation:** `UNIVERSAL_DISCLAIMER_DOCUMENT.termsAcknowledgement.termsLastUpdated` (`2025-06-22`, matching `app/terms/page.tsx`) is hashed into `V1.2`, establishing which dated Terms page was presented at acceptance time; however, `app/terms/page.tsx` is static JSX without an independent database snapshot or automated SHA-256 check, so future edits to `/terms` must intentionally update `UNIVERSAL_DISCLAIMER_TERMS_LAST_UPDATED` and bump the Universal Disclaimer version.
 
 Any modification to the text or version requires an intentional update to `UNIVERSAL_DISCLAIMER_VERSION` and `UNIVERSAL_DISCLAIMER_CANONICAL_SHA256` (enforced by [universalDisclaimer.test.ts](../lib/legal/universalDisclaimer.test.ts)), which automatically requires a fresh acknowledgement across all active sessions.
 
