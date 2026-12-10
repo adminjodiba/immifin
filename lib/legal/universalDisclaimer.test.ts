@@ -220,16 +220,59 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.equal(middlewareSource.includes("supabase"), false);
   });
 
-  it("enforces bold red Limitation of Liability, clickable Terms of Use link, and exactly two action buttons with no checkbox or close button", () => {
+  it("enforces bold red Limitation of Liability, in-page read-only Terms of Use modal, and exactly two action buttons with no checkbox or close button", () => {
+    const termsModalSource = readFileSync(
+      join(root, "components", "legal", "TermsOfUseModal.tsx"),
+      "utf8",
+    );
+    const termsModalCss = readFileSync(
+      join(root, "components", "legal", "TermsOfUseModal.module.css"),
+      "utf8",
+    );
+    const termsContentSource = readFileSync(
+      join(root, "components", "legal", "TermsOfServiceContent.tsx"),
+      "utf8",
+    );
+    const termsPageSource = readFileSync(
+      join(root, "app", "terms", "page.tsx"),
+      "utf8",
+    );
+    const termsDocSource = readFileSync(
+      join(root, "lib", "legal", "termsOfService.ts"),
+      "utf8",
+    );
+
     assert.match(cssSource, /\.liabilityHeading[\s\S]*font-weight:\s*700;[\s\S]*color:\s*#b91c1c;/);
     assert.match(cssSource, /\.liabilityBody[\s\S]*font-weight:\s*700;[\s\S]*color:\s*#b91c1c;/);
     assert.match(screenSource, /Accept (&|&amp;) Continue/);
     assert.match(screenSource, /Decline & Logout/);
     assert.match(screenSource, /UNIVERSAL_DISCLAIMER_DOCUMENT\.termsAcknowledgement/);
-    assert.match(screenSource, /target="_blank"/);
-    assert.match(screenSource, /rel="noopener noreferrer"/);
+    assert.match(screenSource, /<TermsOfUseModal/);
+    assert.match(screenSource, /aria-haspopup="dialog"/);
+    assert.equal(screenSource.includes('target="_blank"'), false, "Terms of Use inside Universal Disclaimer must open an in-page modal, not a new tab");
     assert.equal(screenSource.includes('type="checkbox"'), false);
     assert.equal(screenSource.includes("window.confirm"), false);
+
+    // Single canonical Terms of Service source shared by /terms and TermsOfUseModal
+    assert.match(termsDocSource, /Last updated: June 22, 2025/);
+    assert.match(termsDocSource, /Acceptance of Terms/);
+    assert.match(termsDocSource, /IMMIFIN Intelligence/);
+    assert.match(termsContentSource, /TERMS_OF_SERVICE_DOCUMENT/);
+    assert.match(termsPageSource, /<TermsOfServiceContent \/>/);
+    assert.match(termsModalSource, /<TermsOfServiceContent/);
+
+    // Read-only modal accessibility, layout, scroll lock, focus trap, Escape, and zero acceptance mutations
+    assert.match(termsModalSource, /role="dialog"/);
+    assert.match(termsModalSource, /aria-modal="true"/);
+    assert.match(termsModalSource, /event\.key === "Escape"/);
+    assert.match(termsModalSource, /event\.key !== "Tab"/);
+    assert.match(termsModalSource, /document\.body\.style\.overflow = "hidden"/);
+    assert.match(termsModalSource, /returnFocusRef/);
+    assert.equal(termsModalSource.includes("fetch("), false, "TermsOfUseModal must be strictly read-only and never record acceptance");
+    assert.equal(termsModalSource.includes("UNIVERSAL_DISCLAIMER_API_PATH"), false);
+    assert.match(termsModalCss, /max-width:\s*850px;/);
+    assert.match(termsModalCss, /max-height:\s*85vh;/);
+    assert.match(termsModalCss, /overflow-y:\s*auto;/);
   });
 
   it("reuses standard Clerk signOut({ redirectUrl: '/' }) with hydration/duplicate-click guards and post-logout cross-tab sync, without redundant custom decline route (IMMIFIN-LEGAL-001J)", () => {

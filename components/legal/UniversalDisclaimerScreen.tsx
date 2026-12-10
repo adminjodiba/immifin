@@ -1,7 +1,8 @@
 "use client";
 
 import { useClerk } from "@clerk/nextjs";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { TermsOfUseModal } from "@/components/legal/TermsOfUseModal";
 import styles from "./UniversalDisclaimerScreen.module.css";
 import {
   UNIVERSAL_DISCLAIMER_API_PATH,
@@ -62,8 +63,11 @@ export function UniversalDisclaimerScreen({
   const { signOut, loaded: clerkLoaded } = useClerk();
   const [busyAction, setBusyAction] = useState<"acknowledge" | "decline" | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [termsModalOpen, setTermsModalOpen] = useState(false);
   const acknowledgeBtnRef = useRef<HTMLButtonElement>(null);
+  const termsTriggerRef = useRef<HTMLButtonElement>(null);
   const submittingRef = useRef(false);
+  const handleCloseTermsModal = useCallback(() => setTermsModalOpen(false), []);
 
   const safeNext = sanitizeDisclaimerNextPath(nextPath);
   const activeVersion = previewHandlers?.versionOverride ?? UNIVERSAL_DISCLAIMER_VERSION;
@@ -282,21 +286,23 @@ export function UniversalDisclaimerScreen({
 
           <p className={styles.termsAcknowledgement}>
             {(() => {
-              const { text, termsPath } = UNIVERSAL_DISCLAIMER_DOCUMENT.termsAcknowledgement;
+              const { text } = UNIVERSAL_DISCLAIMER_DOCUMENT.termsAcknowledgement;
               const label = "Terms of Use";
               const idx = text.indexOf(label);
               if (idx === -1) return text;
               return (
                 <>
                   {text.slice(0, idx)}
-                  <a
-                    href={termsPath}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    ref={termsTriggerRef}
+                    type="button"
                     className={styles.termsLink}
+                    onClick={() => setTermsModalOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={termsModalOpen}
                   >
                     {label}
-                  </a>
+                  </button>
                   {text.slice(idx + label.length)}
                 </>
               );
@@ -353,6 +359,11 @@ export function UniversalDisclaimerScreen({
           </button>
         </footer>
       </section>
+      <TermsOfUseModal
+        open={termsModalOpen}
+        onClose={handleCloseTermsModal}
+        returnFocusRef={termsTriggerRef}
+      />
     </div>
   );
 }
