@@ -67,6 +67,24 @@ type TechnicalApprovalParameters = {
   p_verification_bundle_sha256: string;
   p_verification_bundle_payload: unknown;
 };
+type TechnicalApprovalBatchItemParameter = {
+  jurisdiction: StateOrDistrictCode;
+  supersedesId: string;
+  evidenceArtifactId: string;
+  evidenceArtifactPath: string;
+  evidenceSha256: string;
+};
+type TechnicalApprovalBatchParameters = {
+  p_tax_ruleset_id: string;
+  p_canonical_sha256: string;
+  p_recorded_by_clerk_user_id: string;
+  p_reason: string;
+  p_verified_at: string;
+  p_verification_bundle_reference: string;
+  p_verification_bundle_sha256: string;
+  p_verification_bundle_payload: unknown;
+  p_items: readonly TechnicalApprovalBatchItemParameter[];
+};
 type ReviewRpcResult = {
   data: unknown;
   error: { code?: string; message: string } | null;
@@ -135,6 +153,12 @@ function unwrapReviewResult(result: ReviewRpcResult): unknown {
   if (error.message.includes("JURISDICTION_REVIEW_INVALID_BUNDLE")) {
     throw new AdminTaxRulesJurisdictionReviewError("The technical verification bundle is invalid or does not match exact lineage.", 409, "REVIEW_INVALID_BUNDLE");
   }
+  if (
+    error.message.includes("JURISDICTION_REVIEW_DUPLICATE_JURISDICTION") ||
+    error.message.includes("JURISDICTION_REVIEW_INVALID_REQUEST")
+  ) {
+    throw new AdminTaxRulesJurisdictionReviewError("The technical approval batch contains duplicate or invalid jurisdiction selections.", 400, "INVALID_REQUEST");
+  }
   if (error.message.includes("JURISDICTION_REVIEW_LINEAGE_MISMATCH")) {
     throw new AdminTaxRulesJurisdictionReviewError("The packet does not match retained jurisdiction evidence lineage.", 409, "REVIEW_LINEAGE_MISMATCH");
   }
@@ -153,6 +177,7 @@ type ReviewDependencies = {
   append: (parameters: ReviewAppendParameters) => Promise<ReviewRpcResult>;
   list: (parameters: ReviewListParameters) => Promise<ReviewRpcResult>;
   recordTechnicalApproval?: (parameters: TechnicalApprovalParameters) => Promise<ReviewRpcResult>;
+  recordTechnicalApprovalsBatch?: (parameters: TechnicalApprovalBatchParameters) => Promise<ReviewRpcResult>;
   resolveCommittedBundle?: (reference: string) => unknown | null;
 };
 
@@ -685,37 +710,154 @@ export function createAdminTaxRulesJurisdictionReviewService(dependencies: Revie
           });
         }
 
-        // Pre-validate every jurisdiction against actual bundle contents before attempting any RPC write.
-        const preflight = await this.preflightTechnicalVerificationBundle(rulesetId, async () => ({
-          verificationBundleReference: input.verificationBundleReference,
-          verificationBundleSha256: input.verificationBundleSha256,
-          verificationBundlePayload: input.verificationBundlePayload,
-        }));
-        for (const item of parsedItems) {
-          const check = preflight.byJurisdiction[item.jurisdiction];
-          if (!check?.valid) {
+        // Validate every jurisdiction against committed server-trusted bundle & evidence lineage
+        // before invoking the single-transaction atomic batch RPC.
+        const recorder = await dependencies.authorize();
+        const id = assertAdminTaxRulesetId(rulesetId);
+        if (
+          typeof input.canonicalSha256 !== "string" ||
+          !/^[a-f0-9]{64}$/.test(input.canonicalSha256) ||
+          typeof input.reason !== "string" ||
+          !input.reason.trim() ||
+          input.reason.trim().length > 2000 ||
+          typeof input.verificationBundleReference !== "string" ||
+          !input.verificationBundleReference.trim() ||
+          typeof input.verificationBundleSha256 !== "string" ||
+          !/^[a-f0-9]{64}$/.test(input.verificationBundleSha256)
+        ) {
+          throw new AdminTaxRulesJurisdictionReviewError(
+            "The bulk technical approval request has invalid or missing fields.",
+            400,
+            "INVALID_REQUEST",
+          );
+        }
+
+        const ruleset = await dependencies.getRuleset(id);
+        if (!ruleset) {
+          throw new AdminTaxRulesJurisdictionReviewError("Tax ruleset not found.", 404, "RULESET_NOT_FOUND");
+        }
+
+        const canonical = validateCanonicalTaxRuleset(ruleset.canonicalPayload);
+        if (
+          !canonical.ok ||
+          canonical.value.schemaVersion !== 2 ||
+          ruleset.schemaVersion !== 2 ||
+          canonical.value.taxYear !== ruleset.taxYear ||
+          canonical.value.id !== ruleset.canonicalRulesetId ||
+          canonical.value.version !== ruleset.version ||
+          canonical.value.rulesetKey !== ruleset.rulesetKey ||
+          ruleset.canonicalSha256 !== input.canonicalSha256 ||
+          hashCanonicalTaxRuleset(canonical.value) !== ruleset.canonicalSha256
+        ) {
+          throw new AdminTaxRulesJurisdictionReviewError(
+            "The immutable V2 ruleset does not match this request.",
+            409,
+            "REVIEW_LINEAGE_MISMATCH",
+          );
+        }
+
+        const bundleReference = input.verificationBundleReference.trim();
+        const resolveCommitted =
+          dependencies.resolveCommittedBundle ?? getCommittedTechnicalVerificationBundle;
+        const committedArtifact = resolveCommitted(bundleReference);
+        if (!committedArtifact) {
+          throw new AdminTaxRulesJurisdictionReviewError(
+            "Technical verification bundle reference is not a committed server-trusted artifact. Caller-constructed JSON and self-calculated hashes are rejected.",
+            409,
+            "REVIEW_INVALID_BUNDLE",
+          );
+        }
+
+        const parsedCommitted = parseTechnicalVerificationBundle(committedArtifact);
+        if (!parsedCommitted) {
+          throw new AdminTaxRulesJurisdictionReviewError(
+            "Committed technical verification bundle artifact failed schema validation.",
+            409,
+            "REVIEW_INVALID_BUNDLE",
+          );
+        }
+        if (input.verificationBundlePayload !== undefined) {
+          const parsedCaller = parseTechnicalVerificationBundle(input.verificationBundlePayload);
+          if (
+            !parsedCaller ||
+            serializeCanonicalTechnicalVerificationBundle(parsedCaller) !==
+              serializeCanonicalTechnicalVerificationBundle(parsedCommitted)
+          ) {
             throw new AdminTaxRulesJurisdictionReviewError(
-              check?.errorMessage ??
-                `Bulk technical approval blocked: ${item.jurisdiction} failed bundle or evidence validation.`,
+              "Submitted bundle payload does not match the committed server-trusted Technical Verification Bundle artifact.",
               409,
               "REVIEW_INVALID_BUNDLE",
             );
           }
         }
 
-        const events: unknown[] = [];
+        const batchItems: TechnicalApprovalBatchItemParameter[] = [];
+        let validatedBundleSha256: string | null = null;
         for (const item of parsedItems) {
-          const event = await this.recordTechnicalApproval(rulesetId, {
-            jurisdiction: item.jurisdiction,
-            canonicalSha256: input.canonicalSha256,
-            supersedesId: item.supersedesId,
-            reason: input.reason,
-            verificationBundleReference: input.verificationBundleReference,
-            verificationBundleSha256: input.verificationBundleSha256,
-            verificationBundlePayload: input.verificationBundlePayload,
+          const packet = canonical.value.stateIncomeTaxRulesets.find(
+            (entry) => entry.stateCode === item.jurisdiction,
+          );
+          const artifact = resolveEvidence(
+            item.jurisdiction,
+            ruleset.taxYear,
+            packet?.evidencePacketSha256 ?? null,
+          );
+          const bundleValidation = validateTechnicalVerificationBundleForJurisdiction({
+            rawBundle: parsedCommitted,
+            expectedBundleSha256: input.verificationBundleSha256,
+            expectedRuleset: {
+              taxYear: ruleset.taxYear,
+              canonicalRulesetId: ruleset.canonicalRulesetId,
+              rulesetKey: ruleset.rulesetKey,
+              version: ruleset.version,
+              canonicalSha256: ruleset.canonicalSha256,
+            },
+            expectedJurisdiction: item.jurisdiction,
+            expectedEvidence: {
+              artifactId: artifact.id,
+              artifactPath: artifact.path,
+              sha256: artifact.sha256,
+            },
           });
-          events.push(event);
+          if (!bundleValidation.ok) {
+            throw new AdminTaxRulesJurisdictionReviewError(
+              bundleValidation.message,
+              409,
+              "REVIEW_INVALID_BUNDLE",
+            );
+          }
+          validatedBundleSha256 = bundleValidation.bundleSha256;
+          batchItems.push({
+            jurisdiction: item.jurisdiction,
+            supersedesId: item.supersedesId,
+            evidenceArtifactId: artifact.id,
+            evidenceArtifactPath: artifact.path,
+            evidenceSha256: artifact.sha256,
+          });
         }
+
+        if (!dependencies.recordTechnicalApprovalsBatch) {
+          throw new AdminTaxRulesJurisdictionReviewError(
+            "Atomic batch technical verification approval contract is unavailable.",
+            503,
+            "REVIEW_VERIFIER_UNAVAILABLE",
+          );
+        }
+
+        const rawEvents = unwrapReviewResult(
+          await dependencies.recordTechnicalApprovalsBatch({
+            p_tax_ruleset_id: id,
+            p_canonical_sha256: ruleset.canonicalSha256,
+            p_recorded_by_clerk_user_id: recorder,
+            p_reason: input.reason.trim(),
+            p_verified_at: parsedCommitted.verifiedAt,
+            p_verification_bundle_reference: bundleReference,
+            p_verification_bundle_sha256: validatedBundleSha256!,
+            p_verification_bundle_payload: parsedCommitted,
+            p_items: batchItems,
+          }),
+        );
+        const events = Array.isArray(rawEvents) ? rawEvents : rawEvents ? [rawEvents] : [];
         return { events, approvedCount: events.length };
       }
 
@@ -760,5 +902,7 @@ export const adminTaxRulesJurisdictionReviews = createAdminTaxRulesJurisdictionR
   list: async (parameters) => getSupabaseAdminClient().rpc("list_finance_jurisdiction_reviews", parameters),
   recordTechnicalApproval: async (parameters) =>
     getSupabaseAdminClient().rpc("record_technical_finance_jurisdiction_approval", parameters).single(),
+  recordTechnicalApprovalsBatch: async (parameters) =>
+    getSupabaseAdminClient().rpc("record_technical_finance_jurisdiction_approvals_batch", parameters),
   resolveCommittedBundle: getCommittedTechnicalVerificationBundle,
 });

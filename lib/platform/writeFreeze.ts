@@ -17,6 +17,7 @@ export const MUTATING_SUPABASE_RPCS = [
   "record_finance_tax_ruleset_source_verification",
   "append_finance_jurisdiction_review",
   "record_technical_finance_jurisdiction_approval",
+  "record_technical_finance_jurisdiction_approvals_batch",
   "publish_finance_tax_ruleset",
   "create_calculator_saved_scenario",
   "replace_calculator_saved_scenario",

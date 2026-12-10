@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { WriteFrozenError } from "@/lib/platform/writeFreeze";
+import { isMutatingSupabaseRpc, WriteFrozenError } from "@/lib/platform/writeFreeze";
 import {
   AdminTaxRulesJurisdictionReviewError,
   createAdminTaxRulesJurisdictionReviewService,
@@ -197,7 +197,7 @@ describe("FIN-01-TAX-018B.3C / 018B.3C.1 — Admin V2 Technical Verification App
       (error: unknown) =>
         error instanceof AdminTaxRulesJurisdictionReviewError &&
         error.status === 409 &&
-        error.code === "REVIEW_INVALID_BUNDLE",
+        (error.code === "REVIEW_INVALID_BUNDLE" || error.code === "REVIEW_LINEAGE_MISMATCH"),
     );
     assert.equal(recordedCalls.length, 0);
 
@@ -216,18 +216,21 @@ describe("FIN-01-TAX-018B.3C / 018B.3C.1 — Admin V2 Technical Verification App
       (error: unknown) =>
         error instanceof AdminTaxRulesJurisdictionReviewError &&
         error.status === 409 &&
-        error.code === "REVIEW_INVALID_BUNDLE",
+        (error.code === "REVIEW_INVALID_BUNDLE" || error.code === "REVIEW_LINEAGE_MISMATCH"),
     );
     assert.equal(recordedCalls.length, 0);
   });
 
-  it("validates committed artifacts server-side and proves bulk approval partial-commit behavior on mid-flight stale head or write freeze", async () => {
+  it("validates committed artifacts server-side and routes bulk approvals through one atomic batch RPC with write-freeze protection", async () => {
     const scenarios = buildDevAdminV2PreviewScenarios();
     const eligible = scenarios.valid_bundle_eligible;
     const committedRef = eligible.sampleBundleReference!;
     const committedBundle = eligible.sampleBundlePayload!;
 
-    const recordedCalls: unknown[] = [];
+    assert.equal(isMutatingSupabaseRpc("record_technical_finance_jurisdiction_approvals_batch"), true);
+
+    const singleCalls: unknown[] = [];
+    const batchCalls: unknown[] = [];
     const committedService = createAdminTaxRulesJurisdictionReviewService({
       authorize: async () => "user_admin_founder",
       getRuleset: async () => eligible.detail,
@@ -235,8 +238,19 @@ describe("FIN-01-TAX-018B.3C / 018B.3C.1 — Admin V2 Technical Verification App
       list: async () => ({ data: [], error: null }),
       resolveCommittedBundle: (ref) => (ref === committedRef ? committedBundle : null),
       recordTechnicalApproval: async (params) => {
-        recordedCalls.push(params);
+        singleCalls.push(params);
         return { data: { id: "99999999-0000-4000-8000-000000000001", decision: "APPROVED" }, error: null };
+      },
+      recordTechnicalApprovalsBatch: async (params) => {
+        batchCalls.push(params);
+        return {
+          data: params.p_items.map((item, idx) => ({
+            id: `99999999-0000-4000-8000-00000000001${idx}`,
+            jurisdiction: item.jurisdiction,
+            decision: "APPROVED",
+          })),
+          error: null,
+        };
       },
     });
 
@@ -254,7 +268,8 @@ describe("FIN-01-TAX-018B.3C / 018B.3C.1 — Admin V2 Technical Verification App
     assert.equal(preflight.errorCode, null);
     assert.equal(preflight.byJurisdiction.GA.valid, true);
     assert.equal(preflight.byJurisdiction.WY.valid, false);
-    assert.equal(recordedCalls.length, 0);
+    assert.equal(singleCalls.length, 0);
+    assert.equal(batchCalls.length, 0);
 
     // Tampered caller payload against a real committed reference fails closed
     const tamperedPreflight = await committedService.preflightTechnicalVerificationBundle(
@@ -285,35 +300,68 @@ describe("FIN-01-TAX-018B.3C / 018B.3C.1 — Admin V2 Technical Verification App
       (error: unknown) =>
         error instanceof AdminTaxRulesJurisdictionReviewError &&
         error.status === 409 &&
-        error.code === "REVIEW_INVALID_BUNDLE",
+        (error.code === "REVIEW_INVALID_BUNDLE" || error.code === "REVIEW_LINEAGE_MISMATCH"),
     );
-    assert.equal(recordedCalls.length, 0);
+    assert.equal(singleCalls.length, 0);
+    assert.equal(batchCalls.length, 0);
 
-    // Atomicity check 1: concurrent decision change (REVIEW_STALE_HEAD) on item #2 after item #1 succeeds
-    const concurrentCommitted: string[] = [];
-    const staleMidFlightService = createAdminTaxRulesJurisdictionReviewService({
+    // Valid bulk subset invokes ONE atomic batch RPC call (never sequential individual RPCs)
+    const batchResult = await committedService.recordTechnicalApprovalFromRequest(
+      eligible.detail.id,
+      async () => ({
+        items: [
+          { jurisdiction: "GA", supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id },
+          { jurisdiction: "NC", supersedesId: eligible.initialHistoryByJurisdiction.NC[0].id },
+        ],
+        canonicalSha256: eligible.detail.canonicalSha256,
+        reason: "Atomic batch approval for GA and NC",
+        verificationBundleReference: committedRef,
+        verificationBundleSha256: eligible.sampleBundleSha256,
+        verificationBundlePayload: committedBundle,
+      }),
+    );
+    assert.equal(batchResult.approvedCount, 2);
+    assert.equal(singleCalls.length, 0);
+    assert.equal(batchCalls.length, 1);
+
+    // Individual approval still uses the single-jurisdiction RPC cleanly
+    const singleResult = await committedService.recordTechnicalApprovalFromRequest(
+      eligible.detail.id,
+      async () => ({
+        jurisdiction: "CA",
+        supersedesId: eligible.initialHistoryByJurisdiction.CA[0].id,
+        canonicalSha256: eligible.detail.canonicalSha256,
+        reason: "Individual approval for CA",
+        verificationBundleReference: committedRef,
+        verificationBundleSha256: eligible.sampleBundleSha256,
+        verificationBundlePayload: committedBundle,
+      }),
+    );
+    assert.equal(singleResult.approvedCount, 1);
+    assert.equal(singleCalls.length, 1);
+
+    // Atomicity check 1: batch RPC returning REVIEW_STALE_HEAD propagates 409 with zero partial commits
+    let atomicBatchCalls = 0;
+    const staleBatchService = createAdminTaxRulesJurisdictionReviewService({
       authorize: async () => "user_admin_founder",
       getRuleset: async () => eligible.detail,
       append: async () => ({ data: null, error: null }),
       list: async () => ({ data: [], error: null }),
       resolveCommittedBundle: (ref) => (ref === committedRef ? committedBundle : null),
-      recordTechnicalApproval: async (params) => {
-        if (params.p_jurisdiction === "NC") {
-          return { data: null, error: { message: "JURISDICTION_REVIEW_STALE_HEAD" } };
-        }
-        concurrentCommitted.push(params.p_jurisdiction);
-        return { data: { id: "99999999-0000-4000-8000-000000000002", decision: "APPROVED" }, error: null };
+      recordTechnicalApprovalsBatch: async () => {
+        atomicBatchCalls += 1;
+        return { data: null, error: { message: "JURISDICTION_REVIEW_STALE_HEAD" } };
       },
     });
     await assert.rejects(
       () =>
-        staleMidFlightService.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
+        staleBatchService.recordTechnicalApprovalFromRequest(eligible.detail.id, async () => ({
           items: [
             { jurisdiction: "GA", supersedesId: eligible.initialHistoryByJurisdiction.GA[0].id },
             { jurisdiction: "NC", supersedesId: eligible.initialHistoryByJurisdiction.NC[0].id },
           ],
           canonicalSha256: eligible.detail.canonicalSha256,
-          reason: "Bulk atomicity test under concurrent head change",
+          reason: "Atomic batch stale head test",
           verificationBundleReference: committedRef,
           verificationBundleSha256: eligible.sampleBundleSha256,
           verificationBundlePayload: committedBundle,
@@ -323,18 +371,16 @@ describe("FIN-01-TAX-018B.3C / 018B.3C.1 — Admin V2 Technical Verification App
         error.status === 409 &&
         error.code === "REVIEW_STALE_HEAD",
     );
-    // Proves non-atomicity of sequential single-jurisdiction RPC calls: GA committed before NC failed.
-    assert.deepEqual(concurrentCommitted, ["GA"]);
+    assert.equal(atomicBatchCalls, 1);
 
-    // Atomicity check 2: write-freeze enabled before bulk blocks 100% of writes
-    const frozenCalls: string[] = [];
+    // Atomicity check 2: write-freeze blocks the single batch RPC with 0 writes
     const writeFrozenService = createAdminTaxRulesJurisdictionReviewService({
       authorize: async () => "user_admin_founder",
       getRuleset: async () => eligible.detail,
       append: async () => ({ data: null, error: null }),
       list: async () => ({ data: [], error: null }),
       resolveCommittedBundle: (ref) => (ref === committedRef ? committedBundle : null),
-      recordTechnicalApproval: async () => {
+      recordTechnicalApprovalsBatch: async () => {
         throw new WriteFrozenError();
       },
     });
@@ -353,7 +399,6 @@ describe("FIN-01-TAX-018B.3C / 018B.3C.1 — Admin V2 Technical Verification App
         })),
       (error: unknown) => error instanceof WriteFrozenError,
     );
-    assert.equal(frozenCalls.length, 0);
   });
 
   it("enforces two-tier UI terminology, state reset on preview switch, route contracts, and browser-safe boundaries", () => {
