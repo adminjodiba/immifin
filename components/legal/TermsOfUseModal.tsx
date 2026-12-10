@@ -97,7 +97,7 @@ export function TermsOfUseModal({ open, onClose, returnFocusRef }: TermsOfUseMod
 
       const targetToFocus = explicitReturnTarget ?? previousActiveElementRef.current;
       if (targetToFocus && typeof targetToFocus.focus === "function") {
-        targetToFocus.focus();
+        targetToFocus.focus({ preventScroll: true });
       }
     };
   }, [open, onClose, returnFocusRef]);

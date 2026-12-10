@@ -61,10 +61,16 @@
 }
 
 .termsLink {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   color: #146fea;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .termsLink:hover {

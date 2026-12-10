@@ -85,9 +85,21 @@ describe("IMMIFIN-LEGAL-002 — Relocated Passive Finance Disclosures, Retired M
     assert.match(financeLayoutSource, /requireUniversalDisclaimerForPage\("\/finance"\)/);
 
     assert.match(disclosureSectionSource, /FINANCE_PASSIVE_DISCLOSURES/);
-    assert.match(disclosureSectionSource, /<Link href=\{termsPath\}/);
+    assert.equal(disclosureSectionSource.includes('"use client"'), false, "FinanceDisclosuresSection must remain a Server Component");
+    assert.match(disclosureSectionSource, /<TermsOfUseModalTrigger/);
     assert.equal(disclosureSectionSource.includes('type="checkbox"'), false);
-    assert.equal(disclosureSectionSource.includes("<button"), false);
     assert.equal(disclosureSectionSource.includes("createPortal"), false);
+
+    const modalTriggerSource = readFileSync(
+      join(root, "components", "legal", "TermsOfUseModalTrigger.tsx"),
+      "utf8",
+    );
+    const modalSource = readFileSync(
+      join(root, "components", "legal", "TermsOfUseModal.tsx"),
+      "utf8",
+    );
+    assert.match(modalTriggerSource, /"use client"/);
+    assert.match(modalTriggerSource, /<TermsOfUseModal/);
+    assert.match(modalSource, /preventScroll:\s*true/);
   });
 });
