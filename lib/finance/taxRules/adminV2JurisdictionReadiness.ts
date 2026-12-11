@@ -10,6 +10,7 @@ import {
   type TechnicalVerificationBundle,
   type TechnicalVerificationBundlePreflightSummary,
 } from "./technicalVerificationBundleTypes";
+import { resolveJurisdictionEvidenceLineage } from "./jurisdictionEvidenceLineage";
 import { validateCanonicalTaxRuleset } from "./validate";
 
 export type JurisdictionReviewDecisionStatus = "APPROVED" | "PENDING" | "REJECTED" | "REVOKED" | "NONE";
@@ -174,26 +175,7 @@ function asDecision(value: unknown): JurisdictionReviewDecisionStatus {
 }
 
 function resolveRegistryEvidence(jurisdiction: StateOrDistrictCode, taxYear: number) {
-  const researchRecords = evidenceRegistry.records.filter((record) => record.jurisdiction === jurisdiction);
-  const evidenceRules = evidenceRegistry.stateIncomeTaxEvidence.filter((rule) => rule.jurisdiction === jurisdiction);
-  const record = researchRecords[0];
-  const artifact = evidenceRules[0]?.evidenceArtifact;
-  if (
-    evidenceRegistry.taxYear !== taxYear ||
-    researchRecords.length !== 1 ||
-    evidenceRules.length !== 1 ||
-    record?.effectiveTaxYear !== taxYear ||
-    !artifact
-  ) {
-    return null;
-  }
-  return {
-    artifactId: artifact.id,
-    artifactPath: artifact.path,
-    sha256: artifact.sha256,
-    recordPacketId: record.evidencePacket?.id ?? null,
-    recordPacketSha256: record.evidencePacket?.sha256 ?? null,
-  };
+  return resolveJurisdictionEvidenceLineage(jurisdiction, taxYear);
 }
 
 function isHeadApprovalBindingValid(
@@ -333,6 +315,11 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
 
     const runtimeAuthorizationRequested = packet.runtimeAuthorization === "AUTHORIZED";
     const packetReviewerAttested = packet.reviewerAttested === true;
+    const isTechnicalAuthorizationPacket =
+      packet.authorizationMode === "TECHNICAL_FOUNDER_VERIFIED";
+    const packetAttestationModeValid = isTechnicalAuthorizationPacket
+      ? packet.reviewerAttested === false
+      : packetReviewerAttested;
     if (runtimeAuthorizationRequested) requestedAuthorizationCount += 1;
 
     const approvalBindingValid =
@@ -346,7 +333,7 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
       contractStatus === "available" &&
       verifierReady &&
       runtimeAuthorizationRequested &&
-      packetReviewerAttested &&
+      packetAttestationModeValid &&
       evidenceStatus === "MATCHED" &&
       approvalBindingValid;
 
@@ -364,8 +351,12 @@ export function buildAdminV2JurisdictionReadiness(input: Readonly<{
           "Both jurisdiction authorization modes (Technical Verification — Founder Authorized and Independent Professional Attested) are disabled.",
         );
       }
-      if (!packetReviewerAttested) {
-        rowBlockers.push("Packet reviewerAttested flag is false.");
+      if (!packetAttestationModeValid) {
+        rowBlockers.push(
+          isTechnicalAuthorizationPacket
+            ? "Technical-mode packet must keep reviewerAttested=false."
+            : "Packet reviewerAttested flag is false.",
+        );
       }
       if (evidenceStatus !== "MATCHED") {
         rowBlockers.push("Packet evidence hash does not match retained jurisdiction evidence lineage.");

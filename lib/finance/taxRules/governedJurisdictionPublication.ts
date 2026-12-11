@@ -83,7 +83,7 @@ export function evaluateGovernedJurisdictionSnapshot(binding: RulesetBinding, sn
   const approved = snapshot?.decisions.filter((row) => row.decision === "APPROVED") ?? [];
   const validDigest = hashCanonicalTaxRuleset(ruleset) === canonicalSha256;
   const decisions = selected.flatMap((packet) => {
-    if (!validDigest || !snapshot?.verifierReady || packet.taxYear !== ruleset.taxYear || packet.reviewerAttested !== true ||
+    if (!validDigest || !snapshot?.verifierReady || packet.taxYear !== ruleset.taxYear ||
         ruleset.stateIncomeTaxRulesets.filter((entry) => entry.stateCode === packet.stateCode).length !== 1) return [];
     const jurisdiction = US_STATE_AND_DC_CODES.find((code) => code === packet.stateCode);
     if (!jurisdiction) return [];
@@ -102,6 +102,11 @@ export function evaluateGovernedJurisdictionSnapshot(binding: RulesetBinding, sn
     const approvalMode = row.approval_mode;
     if (approvalMode === TECHNICAL_APPROVAL_MODE) {
       if (snapshot.technicalVerifierReady !== true) return [];
+      const technicalPacketFlagValid =
+        packet.authorizationMode === TECHNICAL_APPROVAL_MODE
+          ? packet.reviewerAttested === false
+          : packet.reviewerAttested === true;
+      if (!technicalPacketFlagValid) return [];
       // Technical approvals must never populate independent professional reviewer credentials.
       if (row.independent_reviewer_id != null || row.reviewer_proof_reference != null || row.reviewer_proof_sha256 != null) {
         return [];
@@ -140,6 +145,9 @@ export function evaluateGovernedJurisdictionSnapshot(binding: RulesetBinding, sn
       return [];
     }
     if (snapshot.professionalVerifierReady === false) return [];
+    if (packet.reviewerAttested !== true || packet.authorizationMode === TECHNICAL_APPROVAL_MODE) {
+      return [];
+    }
     if (!isNonblank(row.independent_reviewer_id) ||
         row.independent_reviewer_id.trim() === row.recorded_by_clerk_user_id.trim() ||
         !isNonblank(row.reviewer_proof_reference) || typeof row.reviewer_proof_sha256 !== "string" ||

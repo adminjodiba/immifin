@@ -875,7 +875,7 @@ function parseStateIncomeTaxRulesets(
       ],
       entryPath,
       errors,
-      ["requiredInputs", "federalCreditDependencies"],
+      ["requiredInputs", "federalCreditDependencies", "authorizationMode"],
     );
     const stateCode = stringValue(entry.stateCode, `${entryPath}.stateCode`, errors, false, STATE_CODE);
     if (stateCode && seenStates.has(stateCode)) errors.push({ path: `${entryPath}.stateCode`, message: "Duplicate stateCode in stateIncomeTaxRulesets." });
@@ -896,11 +896,31 @@ function parseStateIncomeTaxRulesets(
     if (runtimeAuthorization !== "NOT_AUTHORIZED" && runtimeAuthorization !== "AUTHORIZED") {
       errors.push({ path: `${entryPath}.runtimeAuthorization`, message: "runtimeAuthorization must be 'NOT_AUTHORIZED' or 'AUTHORIZED'." });
     }
+    const authorizationMode = entry.authorizationMode;
+    if (
+      authorizationMode !== undefined &&
+      authorizationMode !== "TECHNICAL_FOUNDER_VERIFIED" &&
+      authorizationMode !== "INDEPENDENT_PROFESSIONAL_ATTESTED"
+    ) {
+      errors.push({
+        path: `${entryPath}.authorizationMode`,
+        message: "authorizationMode must be 'TECHNICAL_FOUNDER_VERIFIED' or 'INDEPENDENT_PROFESSIONAL_ATTESTED' when specified.",
+      });
+    }
     if (typeof entry.reviewerAttested !== "boolean") {
       errors.push({ path: `${entryPath}.reviewerAttested`, message: "reviewerAttested must be a boolean." });
     }
-    if (runtimeAuthorization === "AUTHORIZED" && entry.reviewerAttested !== true) {
-      errors.push({ path: `${entryPath}.runtimeAuthorization`, message: "Unattested state rules cannot be runtime-authorized." });
+    if (runtimeAuthorization === "AUTHORIZED") {
+      if (authorizationMode === "TECHNICAL_FOUNDER_VERIFIED") {
+        if (entry.reviewerAttested !== false) {
+          errors.push({
+            path: `${entryPath}.reviewerAttested`,
+            message: "TECHNICAL_FOUNDER_VERIFIED state rules must keep reviewerAttested=false (not independent professional attestation).",
+          });
+        }
+      } else if (entry.reviewerAttested !== true) {
+        errors.push({ path: `${entryPath}.runtimeAuthorization`, message: "Unattested state rules cannot be runtime-authorized." });
+      }
     }
 
     const evidencePacketSha256 = stringValue(entry.evidencePacketSha256, `${entryPath}.evidencePacketSha256`, errors, true, SHA256_HEX);
@@ -965,6 +985,10 @@ function parseStateIncomeTaxRulesets(
           taxYear,
           authorityStatus: authorityStatus as AnnualStateIncomeTaxAuthorityStatus,
           runtimeAuthorization,
+          ...(authorizationMode === "TECHNICAL_FOUNDER_VERIFIED" ||
+          authorizationMode === "INDEPENDENT_PROFESSIONAL_ATTESTED"
+            ? { authorizationMode }
+            : {}),
           reviewerAttested: entry.reviewerAttested,
           evidencePacketSha256,
           taxBase: taxBase as AnnualStateIncomeTaxBase,

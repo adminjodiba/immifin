@@ -263,7 +263,7 @@ describe("FIN-01-TAX-018B.3B — Technical Verification Bundle & Two-Tier Govern
     assert.match(migration035, /approval_mode = 'TECHNICAL_FOUNDER_VERIFIED'[\s\S]*independent_reviewer_id is null/);
   });
 
-  it("enables only TECHNICAL_FOUNDER_VERIFIED in migration 036 while keeping professional mode disabled and committed registry empty (FIN-01-TAX-018B.3D.2)", async () => {
+  it("enables only TECHNICAL_FOUNDER_VERIFIED in migration 036 while keeping professional mode disabled and committed registry strictly allowlisted (FIN-01-TAX-018B.3D.2 / 018B.3E.1)", async () => {
     const migration036 = readFileSync(
       join(
         root,
@@ -273,9 +273,10 @@ describe("FIN-01-TAX-018B.3B — Technical Verification Bundle & Two-Tier Govern
       ),
       "utf8",
     );
-    const { listCommittedTechnicalVerificationBundleReferences } = await import(
-      "./committedTechnicalVerificationBundles"
-    );
+    const {
+      WAVE1_2026_V4_BUNDLE_REFERENCE,
+      listCommittedTechnicalVerificationBundleReferences,
+    } = await import("./committedTechnicalVerificationBundles");
 
     assert.match(migration036, /finance_jurisdiction_review_technical_verifier_ready\(\)[\s\S]*select true;/);
     assert.match(migration036, /finance_jurisdiction_review_professional_verifier_ready\(\)[\s\S]*select false;/);
@@ -287,10 +288,8 @@ describe("FIN-01-TAX-018B.3B — Technical Verification Bundle & Two-Tier Govern
       migration036,
       /revoke all on function public\.finance_jurisdiction_review_professional_verifier_ready\(\) from public, anon, authenticated, service_role;/,
     );
-    assert.equal(
-      listCommittedTechnicalVerificationBundleReferences().length,
-      0,
-      "Committed technical verification bundle registry must remain empty until Wave 1/Wave 2 bundles are explicitly generated and reviewed",
-    );
+    assert.deepEqual(listCommittedTechnicalVerificationBundleReferences(), [
+      WAVE1_2026_V4_BUNDLE_REFERENCE,
+    ]);
   });
 });

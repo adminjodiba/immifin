@@ -1,10 +1,14 @@
 import "server-only";
 
+import wave1Bundle2026V4 from "@/scripts/research/artifacts/technical-verification-bundles/2026/wave1-no-income-tax-2026.4-technical-verification-bundle.json";
 import type { TechnicalVerificationBundle } from "./technicalVerificationBundleTypes";
+
+export const WAVE1_2026_V4_BUNDLE_REFERENCE =
+  "scripts/research/artifacts/technical-verification-bundles/2026/wave1-no-income-tax-2026.4-technical-verification-bundle.json" as const;
 
 /**
  * Server-only registry of version-controlled, committed Technical Verification
- * Bundle artifacts (ADR-FIN-01-TAX-018A §2).
+ * Bundle artifacts (ADR-FIN-01-TAX-018A §2; FIN-01-TAX-018B.3E.1).
  *
  * Security boundary:
  * - An administrator cannot fabricate benchmark, regression, or second-pass
@@ -13,15 +17,15 @@ import type { TechnicalVerificationBundle } from "./technicalVerificationBundleT
  * - Server-side preflight and approval MUST resolve `verificationBundleReference`
  *   to an immutable artifact committed into this registry and recompute its
  *   canonical SHA-256 on the server.
- * - Currently empty (`0` committed activation bundles) while migration 035 is
- *   unapplied and `0/51` jurisdictions are runtime-authorized. Future Wave 1 /
- *   Wave 2 / 51-jurisdiction bundles are committed via version-controlled
- *   repository review and statically imported here for Cloudflare Workers &
- *   Node.js parity without arbitrary filesystem reads.
+ * - Registered bundles remain inactive until explicitly imported, approved via
+ *   `requireAdmin()`, and published through governed DEV/PROD release gates.
  */
 const COMMITTED_TECHNICAL_VERIFICATION_BUNDLES: Readonly<
   Record<string, TechnicalVerificationBundle>
-> = Object.freeze({});
+> = Object.freeze({
+  [WAVE1_2026_V4_BUNDLE_REFERENCE]:
+    wave1Bundle2026V4 as unknown as TechnicalVerificationBundle,
+});
 
 export function getCommittedTechnicalVerificationBundle(
   reference: string,

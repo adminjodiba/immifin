@@ -112,6 +112,7 @@ export type AnnualStateIncomeTaxParameterPacket = {
   readonly taxYear: number;
   readonly authorityStatus: AnnualStateIncomeTaxAuthorityStatus;
   readonly runtimeAuthorization: "NOT_AUTHORIZED" | "AUTHORIZED";
+  readonly authorizationMode?: "TECHNICAL_FOUNDER_VERIFIED" | "INDEPENDENT_PROFESSIONAL_ATTESTED";
   readonly reviewerAttested: boolean;
   readonly evidencePacketSha256: string | null;
   readonly taxBase: AnnualStateIncomeTaxBase;

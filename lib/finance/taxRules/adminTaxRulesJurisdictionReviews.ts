@@ -2,6 +2,7 @@ import "server-only";
 
 import registry from "@/scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/registry.json";
 import { US_STATE_AND_DC_CODES, type StateOrDistrictCode } from "@/lib/finance/taxEngine2026/contracts";
+import { resolveJurisdictionEvidenceLineage } from "./jurisdictionEvidenceLineage";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { assertAdminTaxRulesetId, getAdminTaxRuleset } from "./adminTaxRules";
 import { hashCanonicalTaxRuleset } from "./canonical";
@@ -122,17 +123,15 @@ function parseReview(body: unknown) {
 }
 
 function resolveEvidence(jurisdiction: StateOrDistrictCode, taxYear: number, packetHash: string | null) {
-  const researchRecords = registry.records.filter((record) => record.jurisdiction === jurisdiction);
-  const evidenceRules = registry.stateIncomeTaxEvidence.filter((rule) => rule.jurisdiction === jurisdiction);
-  const record = researchRecords[0];
-  const artifact = evidenceRules[0]?.evidenceArtifact;
-  if (registry.taxYear !== taxYear || researchRecords.length !== 1 || evidenceRules.length !== 1 ||
-      record.effectiveTaxYear !== taxYear || !packetHash || !artifact ||
-      record.evidencePacket?.id !== artifact.id ||
-      record.evidencePacket.sha256 !== packetHash || artifact.sha256 !== packetHash) {
+  const lineage = resolveJurisdictionEvidenceLineage(jurisdiction, taxYear, packetHash);
+  if (!lineage) {
     throw new AdminTaxRulesJurisdictionReviewError("The packet does not match retained jurisdiction evidence lineage.", 409, "REVIEW_LINEAGE_MISMATCH");
   }
-  return artifact;
+  return {
+    id: lineage.artifactId,
+    path: lineage.artifactPath,
+    sha256: lineage.sha256,
+  };
 }
 
 function unwrapReviewResult(result: ReviewRpcResult): unknown {

@@ -1,6 +1,7 @@
 import reviewerDecisionRegister from "@/scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/reviewer-decision-register.json";
 import evidenceRegistry from "@/scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/registry.json";
 import type { StateOrDistrictCode } from "@/lib/finance/taxEngine2026/contracts";
+import { resolveJurisdictionEvidenceLineage } from "@/lib/finance/taxRules/jurisdictionEvidenceLineage";
 import type { EvidenceArtifactReference } from "@/lib/finance/taxEngine2026/evidenceRegistry";
 import type { PendingJurisdictionRuleAuthorization, PendingJurisdictionRuleComponent } from "@/lib/finance/taxEngine2026/pendingJurisdictionRules";
 import { matchesStateIncomeTaxPublication, type StateIncomeTaxPublicationBinding, type TrustedTaxAuthorizationProvider } from "./trustedRuntimeTaxEngine";
@@ -96,10 +97,16 @@ export function createTrustedPublishedTaxAuthorizationProvider(
           const rules = lineage.stateIncomeTaxEvidence.filter((rule) => rule?.jurisdiction === jurisdiction);
           const record = records[0];
           const evidence = rules[0]?.evidenceArtifact;
-          if (records.length !== 1 || rules.length !== 1 || record.effectiveTaxYear !== publication.taxYear ||
-              record.evidencePacket?.id !== evidenceArtifact.id || record.evidencePacket.sha256 !== evidenceArtifact.sha256 ||
-              evidence?.id !== evidenceArtifact.id || evidence.path !== evidenceArtifact.path ||
-              evidence.sha256 !== evidenceArtifact.sha256) return null;
+          if (records.length !== 1 || rules.length > 1 || record.effectiveTaxYear !== publication.taxYear ||
+              record.evidencePacket?.id !== evidenceArtifact.id || record.evidencePacket.sha256 !== evidenceArtifact.sha256) return null;
+          if (rules.length === 1) {
+            if (evidence?.id !== evidenceArtifact.id || evidence.path !== evidenceArtifact.path ||
+                evidence.sha256 !== evidenceArtifact.sha256) return null;
+          } else {
+            const resolved = resolveJurisdictionEvidenceLineage(jurisdiction, publication.taxYear, evidenceArtifact.sha256);
+            if (!resolved || resolved.artifactId !== evidenceArtifact.id ||
+                resolved.artifactPath !== evidenceArtifact.path || resolved.sha256 !== evidenceArtifact.sha256) return null;
+          }
           if (decision.approvalMode === "TECHNICAL_FOUNDER_VERIFIED") {
             const tv = decision.technicalVerification;
             if (
