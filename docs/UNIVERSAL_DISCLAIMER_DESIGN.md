@@ -1,6 +1,6 @@
 # IMMIFIN-LEGAL-001 — Universal Disclaimer & Mandatory Session Acknowledgement
 
-**Status:** Migration `034` applied and verified in Supabase DEV (`vnhnagsuhisymougtoxs`, remote version `20261208191533`, live session enforcement active in DEV); upgraded to **`V1.2`** with **`IMMIFIN-LEGAL-002`, `002A`, and `002B` formally CLOSED** following Founder localhost functional acceptance (`6/6` primary functional tests passed; commits `8f406c5`, `293a39e`, `35476ed`); Supabase PROD remains untouched pending separate Founder release authorization.  
+**Status:** Migration `034` applied and verified in Supabase DEV (`vnhnagsuhisymougtoxs`, remote version `20261208191533`, live session enforcement active in DEV); upgraded to **`V1.2`** with **`IMMIFIN-LEGAL-002`, `002A`, `002B`, and `002C` formally CLOSED & FROZEN** following Founder localhost acceptance (`002/002A/002B`: `6/6` functional tests; `002C`: visual desktop landscape acceptance at 100% browser zoom; commits `8f406c5`, `293a39e`, `35476ed`, `a520fe6`); Supabase PROD remains untouched pending separate Founder release authorization.  
 **Active Version:** `V1.2` (supersedes `V1.1` and `V1.0`, preserving all historical records)  
 **Canonical SHA-256 (`V1.2`):** `333e6ccd14b43e14cbb364e5e1e60a83647dff865f816e34b6bee263dda89509`  
 **Prior Canonical SHA-256 (`V1.1`, preserved in audit history):** `f69d2a215dbbbb23b62d6f22152cbffebca243c959fca6cd5900a8df6b6a9f3c`  
