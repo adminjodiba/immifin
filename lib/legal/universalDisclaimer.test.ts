@@ -273,6 +273,11 @@ describe("IMMIFIN-LEGAL-001 — Security, Migration 034, Write-Freeze & UI Contr
     assert.match(termsModalCss, /max-width:\s*850px;/);
     assert.match(termsModalCss, /max-height:\s*85vh;/);
     assert.match(termsModalCss, /overflow-y:\s*auto;/);
+
+    // Desktop landscape optimization (IMMIFIN-LEGAL-002C)
+    assert.match(cssSource, /\.card[\s\S]*max-width:\s*1280px;/);
+    assert.match(cssSource, /\.sectionsGrid[\s\S]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/);
+    assert.match(cssSource, /@media\s*\(max-width:\s*960px\)[\s\S]*grid-template-columns:\s*1fr;/);
   });
 
   it("reuses standard Clerk signOut({ redirectUrl: '/' }) with hydration/duplicate-click guards and post-logout cross-tab sync, without redundant custom decline route (IMMIFIN-LEGAL-001J)", () => {

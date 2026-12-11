@@ -263,14 +263,16 @@ export function UniversalDisclaimerScreen({
             review and acknowledge the platform disclaimers below.
           </p>
 
-          {UNIVERSAL_DISCLAIMER_DOCUMENT.sections.map((section) => (
-            <section key={section.id} className={styles.section} aria-labelledby={section.id}>
-              <h2 id={section.id} className={styles.sectionHeading}>
-                {section.heading}
-              </h2>
-              <p className={styles.sectionBody}>{section.body}</p>
-            </section>
-          ))}
+          <div className={styles.sectionsGrid}>
+            {UNIVERSAL_DISCLAIMER_DOCUMENT.sections.map((section) => (
+              <section key={section.id} className={styles.section} aria-labelledby={section.id}>
+                <h2 id={section.id} className={styles.sectionHeading}>
+                  {section.heading}
+                </h2>
+                <p className={styles.sectionBody}>{section.body}</p>
+              </section>
+            ))}
+          </div>
 
           <section
             className={styles.liabilitySection}
