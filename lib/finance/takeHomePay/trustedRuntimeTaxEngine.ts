@@ -13,8 +13,12 @@ export type StateIncomeTaxPublicationBinding = Readonly<{
   rulesetVersion: string;
   rulesetSha256: string;
 }>;
+export type TrustedTaxApprovalMode =
+  | "TECHNICAL_FOUNDER_VERIFIED"
+  | "INDEPENDENT_PROFESSIONAL_ATTESTED";
 type TrustedTaxAuthorization = PendingJurisdictionRuleAuthorization & Readonly<{
   publication?: StateIncomeTaxPublicationBinding;
+  approvalMode?: TrustedTaxApprovalMode;
 }>;
 export type TrustedTaxAuthorizationProvider = Readonly<{
   authorizationFor: (
@@ -42,6 +46,10 @@ export type TrustedRuntimeEvaluationContext = Readonly<{
   federalTaxableIncomeCents?: MoneyCents;
   earnerWagesCents?: readonly MoneyCents[];
 }>;
+
+function isSha256Hex(value: unknown): value is string {
+  return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+}
 
 function resolveStateCode(value: string): StateOrDistrictCode | null {
   const normalized = value.trim().toUpperCase();
@@ -75,10 +83,33 @@ export function evaluateTrustedRuntimeTaxComponents(
   const v2Packet = matchingPackets?.length === 1 ? matchingPackets[0] : undefined;
 
   if (v2Packets) {
-    // Double fail-closed authorization gate for CanonicalTaxRuleset V2:
-    // 1. Server-owned TrustedTaxAuthorizationProvider must attest & authorize this jurisdiction.
-    // 2. The annual V2 parameter packet itself must match taxYear, declare runtimeAuthorization === "AUTHORIZED",
-    //    reviewerAttested === true, and carry an evidencePacketSha256 matching the provider's attestation.
+    // Mode-aware double fail-closed authorization gate for CanonicalTaxRuleset V2:
+    // 1. Server-owned TrustedTaxAuthorizationProvider must authorize this jurisdiction
+    //    (`stateAuthorization.reviewerAttested === true` is strictly an internal runtime
+    //    authorization signal and is never exposed in UI or audit outputs).
+    // 2. The annual V2 parameter packet must match taxYear, declare runtimeAuthorization === "AUTHORIZED",
+    //    match the trusted provider's evidencePacketSha256 and publication binding, and satisfy
+    //    strict per-mode attestation/bundle invariants:
+    //    - TECHNICAL_FOUNDER_VERIFIED: packet.reviewerAttested MUST be false, provider approvalMode
+    //      MUST match TECHNICAL_FOUNDER_VERIFIED, and acceptanceRecordSha256 MUST be a valid 64-hex
+    //      committed verification bundle SHA-256.
+    //    - INDEPENDENT_PROFESSIONAL_ATTESTED (or legacy omitted mode): packet.reviewerAttested MUST
+    //      be true, provider approvalMode MUST be omitted or INDEPENDENT_PROFESSIONAL_ATTESTED, and
+    //      acceptanceRecordSha256 MUST be null.
+    const packetAuthorizationMode = v2Packet?.authorizationMode;
+    const providerApprovalMode = stateAuthorization?.approvalMode;
+    const isTechnicalModeAuthorized =
+      packetAuthorizationMode === "TECHNICAL_FOUNDER_VERIFIED" &&
+      providerApprovalMode === "TECHNICAL_FOUNDER_VERIFIED" &&
+      v2Packet?.reviewerAttested === false &&
+      isSha256Hex(stateAuthorization?.acceptanceRecordSha256);
+    const isProfessionalModeAuthorized =
+      (packetAuthorizationMode === undefined ||
+        packetAuthorizationMode === "INDEPENDENT_PROFESSIONAL_ATTESTED") &&
+      (providerApprovalMode === undefined ||
+        providerApprovalMode === "INDEPENDENT_PROFESSIONAL_ATTESTED") &&
+      v2Packet?.reviewerAttested === true &&
+      stateAuthorization?.acceptanceRecordSha256 === null;
     const isDoubleAuthorized =
       v2Packet !== undefined &&
       stateAuthorization !== null &&
@@ -91,10 +122,9 @@ export function evaluateTrustedRuntimeTaxComponents(
       publication !== undefined &&
       stateAuthorization.publication != null &&
       matchesStateIncomeTaxPublication(stateAuthorization.publication, publication) &&
-      stateAuthorization.acceptanceRecordSha256 === null &&
+      (isTechnicalModeAuthorized || isProfessionalModeAuthorized) &&
       v2Packet.taxYear === input.taxYear &&
       v2Packet.runtimeAuthorization === "AUTHORIZED" &&
-      v2Packet.reviewerAttested === true &&
       v2Packet.evidencePacketSha256 !== null &&
       v2Packet.evidencePacketSha256 === stateAuthorization.evidencePacketSha256;
 

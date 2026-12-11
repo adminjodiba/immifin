@@ -123,8 +123,10 @@ export function createTrustedPublishedTaxAuthorizationProvider(
               return null;
             }
             return {
+              // Internal runtime authorization signal only (never surfaced as external CPA/EA attestation).
               reviewerAttested: true,
               reviewerId: `technical-founder-verified:${tv.bundleSha256.slice(0, 12)}`,
+              approvalMode: "TECHNICAL_FOUNDER_VERIFIED" as const,
               jurisdiction,
               component,
               evidencePacketSha256: evidenceArtifact.sha256,
@@ -132,11 +134,20 @@ export function createTrustedPublishedTaxAuthorizationProvider(
               publication,
             };
           }
+          if (
+            decision.approvalMode !== undefined &&
+            decision.approvalMode !== "INDEPENDENT_PROFESSIONAL_ATTESTED"
+          ) {
+            return null;
+          }
           const reviewerId = authorizedReviewerId(decision);
           if (!reviewerId) return null;
           return {
             reviewerAttested: true,
             reviewerId,
+            ...(decision.approvalMode === "INDEPENDENT_PROFESSIONAL_ATTESTED"
+              ? { approvalMode: "INDEPENDENT_PROFESSIONAL_ATTESTED" as const }
+              : {}),
             jurisdiction,
             component,
             evidencePacketSha256: evidenceArtifact.sha256,
