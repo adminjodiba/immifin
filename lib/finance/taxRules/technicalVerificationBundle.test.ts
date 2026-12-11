@@ -291,5 +291,28 @@ describe("FIN-01-TAX-018B.3B — Technical Verification Bundle & Two-Tier Govern
     assert.deepEqual(listCommittedTechnicalVerificationBundleReferences(), [
       WAVE1_2026_V4_BUNDLE_REFERENCE,
     ]);
+
+    // Migration 037 mode-aware publication trigger contract (FIN-01-TAX-018B.3E.2)
+    const migration037 = readFileSync(
+      join(
+        root,
+        "supabase",
+        "migrations",
+        "20261210100000_037_finance_tax_ruleset_mode_aware_publication.sql",
+      ),
+      "utf8",
+    );
+    assert.match(
+      migration037,
+      /head ->> 'approval_mode' = 'TECHNICAL_FOUNDER_VERIFIED'[\s\S]*packet ->> 'authorizationMode' = 'TECHNICAL_FOUNDER_VERIFIED'[\s\S]*packet -> 'reviewerAttested' = 'false'::jsonb/,
+    );
+    assert.match(
+      migration037,
+      /head ->> 'approval_mode' = 'INDEPENDENT_PROFESSIONAL_ATTESTED'[\s\S]*packet -> 'reviewerAttested' = 'true'::jsonb/,
+    );
+    assert.match(
+      migration037,
+      /revoke all on function public\.enforce_finance_governed_jurisdiction_publication\(\) from public, anon, authenticated, service_role;/,
+    );
   });
 });
