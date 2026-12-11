@@ -140,7 +140,7 @@ describe("FIN-01-UX-001 Active Saved Scenario Indicator lifecycle", () => {
       residenceCounty: "",
       residenceCity: "",
       workStateCode: "",
-      fullYearResidentConfirmed: false,
+      fullYearResidentConfirmed: undefined,
       earner1EmploymentClassification: "OTHER_OR_UNKNOWN",
       earner2EmploymentClassification: "PRIVATE_SECTOR_W2",
       stateSpecificInputs: {

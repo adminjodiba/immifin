@@ -581,11 +581,19 @@ export function inspectSavedScenarioForLoad(
     latestStateSpecificInputs = hasRemainingValues ? rolled.bundle : undefined;
   }
 
-  const { stateSpecificInputs: _originalStateInputs, ...restParsedInput } = parsed.input;
+  const {
+    stateSpecificInputs: _originalStateInputs,
+    fullYearResidentConfirmed: _originalResidency,
+    ...restParsedInput
+  } = parsed.input;
   void _originalStateInputs;
+  void _originalResidency;
   const latestInput: TakeHomePaySavingsScenarioInput = {
     ...restParsedInput,
     taxYear: activeRuleset.year,
+    ...(!isTaxYearChanged && typeof parsed.input.fullYearResidentConfirmed === "boolean"
+      ? { fullYearResidentConfirmed: parsed.input.fullYearResidentConfirmed }
+      : {}),
     ...(latestStateSpecificInputs ? { stateSpecificInputs: latestStateSpecificInputs } : {}),
   };
   const latestCheck = calculateTakeHomePay(

@@ -58,7 +58,7 @@ type CanonicalScenarioInput = Readonly<{
   residenceCounty: string;
   residenceCity: string;
   workStateCode: string;
-  fullYearResidentConfirmed: boolean;
+  fullYearResidentConfirmed: boolean | null;
   earner1EmploymentClassification: NonNullable<
     TakeHomePaySavingsScenarioInput["earner1EmploymentClassification"]
   >;
@@ -151,7 +151,10 @@ export function canonicalizeScenarioInputForComparison(
     residenceCounty: (input.residenceCounty ?? "").trim(),
     residenceCity: (input.residenceCity ?? "").trim(),
     workStateCode: (input.workStateCode ?? "").trim().toUpperCase(),
-    fullYearResidentConfirmed: input.fullYearResidentConfirmed ?? false,
+    fullYearResidentConfirmed:
+      typeof input.fullYearResidentConfirmed === "boolean"
+        ? input.fullYearResidentConfirmed
+        : null,
     earner1EmploymentClassification: input.earner1EmploymentClassification ?? "OTHER_OR_UNKNOWN",
     earner2EmploymentClassification: hasSecondEarner
       ? (input.earner2EmploymentClassification ?? "OTHER_OR_UNKNOWN")
