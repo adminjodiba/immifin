@@ -149,6 +149,7 @@ export function evaluateTrustedRuntimeTaxComponents(
           (input.qualifyingChildrenUnder17 ?? 0) + (input.otherQualifyingDependents ?? 0),
         qualifyingChildCount: input.qualifyingChildrenUnder17 ?? 0,
         fullYearResidentConfirmed: Boolean(input.fullYearResidentConfirmed),
+        workStateCode: engineInput?.geography.workStateCode ?? input.workStateCode ?? null,
         earnerWagesCents: context?.earnerWagesCents,
         federalStandardDeductionCents: context?.ruleset?.standardDeductionByStatus[input.filingStatus],
         ordinaryFederalIncomeTaxCents: context?.ordinaryFederalIncomeTaxCents,

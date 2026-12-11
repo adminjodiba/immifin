@@ -44,6 +44,8 @@ export type EvaluateAnnualStateIncomeTaxInput = Readonly<{
   w2GrossWagesCents: MoneyCents;
   qualifyingDependentCount: number;
   fullYearResidentConfirmed: boolean;
+  /** Optional explicitly declared work state code; a different work state fails closed conservatively. */
+  workStateCode?: string | null;
   /** Optional extended profile inputs used by states with child, dependent-filer, multi-earner, or federal-tax-deduction rules. */
   qualifyingChildCount?: number;
   taxpayerCanBeClaimedAsDependent?: boolean;
@@ -659,6 +661,24 @@ function resolveStateModifiedWagesCents(
   return { wagesCents: grossWagesTotal, reducedBelowGrossWages: false };
 }
 
+function zeroStateIncomeTaxResult(
+  packet: AnnualStateIncomeTaxParameterPacket,
+): EvaluatedAnnualStateIncomeTax {
+  return {
+    stateCode: packet.stateCode,
+    taxYear: packet.taxYear,
+    calculable: true,
+    taxableIncomeCents: ZERO,
+    baseTaxCents: ZERO,
+    surtaxCents: ZERO,
+    taxBeforeCreditsCents: ZERO,
+    nonrefundableCreditsCents: ZERO,
+    estimatedTaxAfterCreditsCents: ZERO,
+    missingFactKeys: [],
+    unsupportedReason: null,
+  };
+}
+
 export function evaluateAnnualStateIncomeTaxFromPacket(
   packet: AnnualStateIncomeTaxParameterPacket,
   input: EvaluateAnnualStateIncomeTaxInput,
@@ -671,11 +691,15 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
     );
   }
 
-  if (!input.fullYearResidentConfirmed) {
+  const normalizedWorkState =
+    typeof input.workStateCode === "string" && input.workStateCode.trim().length > 0
+      ? input.workStateCode.trim().toUpperCase()
+      : null;
+  if (normalizedWorkState !== null && normalizedWorkState !== packet.stateCode) {
     return failClosed(
       packet,
-      "Annual state parameter evaluation supports only explicitly confirmed full-year residents.",
-      [`${packet.stateCode}-${packet.taxYear}-residency`],
+      `Cross-state work (${packet.stateCode} residence with ${normalizedWorkState} work state) requires multi-state nonresident and reciprocity rules not yet modeled.`,
+      [`${packet.stateCode}-${packet.taxYear}-crossStateWork`],
     );
   }
 
@@ -693,6 +717,28 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
       packet,
       "Qualifying child count must be a non-negative whole number.",
       ["qualifyingChildCount"],
+    );
+  }
+
+  const hasNoStateIncomeTaxAuthority = packet.authorityStatus === "NO_STATE_INCOME_TAX";
+  const hasNoStateRateModel = packet.rateModel.kind === "none";
+  const hasNoStateTaxBase = packet.taxBase === "NONE";
+  if (hasNoStateIncomeTaxAuthority && hasNoStateRateModel && hasNoStateTaxBase) {
+    return zeroStateIncomeTaxResult(packet);
+  }
+  if (hasNoStateIncomeTaxAuthority || hasNoStateRateModel || hasNoStateTaxBase) {
+    return failClosed(
+      packet,
+      `State tax parameter packet for ${packet.stateCode} (${packet.taxYear}) has inconsistent no-state-income-tax metadata.`,
+      [`${packet.stateCode}-${packet.taxYear}-packetIntegrity`],
+    );
+  }
+
+  if (!input.fullYearResidentConfirmed) {
+    return failClosed(
+      packet,
+      "Annual state parameter evaluation supports only explicitly confirmed full-year residents.",
+      [`${packet.stateCode}-${packet.taxYear}-residency`],
     );
   }
 
@@ -755,22 +801,6 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
 
   const rawUnderSix = mergedBundle.household?.dependentUnderSixCount;
   const dependentUnderSixCount = typeof rawUnderSix === "number" ? rawUnderSix : 0;
-
-  if (packet.rateModel.kind === "none" || packet.taxBase === "NONE") {
-    return {
-      stateCode: packet.stateCode,
-      taxYear: packet.taxYear,
-      calculable: true,
-      taxableIncomeCents: ZERO,
-      baseTaxCents: ZERO,
-      surtaxCents: ZERO,
-      taxBeforeCreditsCents: ZERO,
-      nonrefundableCreditsCents: ZERO,
-      estimatedTaxAfterCreditsCents: ZERO,
-      missingFactKeys: [],
-      unsupportedReason: null,
-    };
-  }
 
   const status = input.filingStatus;
   const rawDependentFiler = mergedBundle.household?.taxpayerCanBeClaimedAsDependent;

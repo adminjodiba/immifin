@@ -6,6 +6,7 @@ import {
   type BoundTaxRulesetForScenario,
 } from "@/lib/finance/savedScenarios";
 import { US_STATE_AND_DC_CODES, type StateOrDistrictCode } from "@/lib/finance/taxEngine2026/contracts";
+import { evaluateAnnualStateIncomeTaxFromPacket } from "@/lib/finance/taxEngine2026/annualStateTaxEvaluator";
 import { toTakeHomePayTaxRuleset } from "@/lib/finance/taxRules/toTakeHomePayRuleset";
 import {
   WAVE1_NO_INCOME_TAX_JURISDICTIONS,
@@ -471,5 +472,162 @@ describe("FIN-01-TAX-018B.3E.6B — Mode-Aware Runtime Authorization", () => {
       }),
       null,
     );
+  });
+
+  it("FIN-01-TAX-018B.3E.6D: resolves Wave 1 zero state tax across Free/Pro/Power with false/undefined/true residency while enforcing taxing-state, tax-year, packet-integrity, and cross-state fail-closed guards", () => {
+    const candidate = prepareInactive2026V4Wave1CandidateRuleset();
+    const snapshot = buildWave1ApprovedSnapshot(candidate);
+    const evaluated = evaluateGovernedJurisdictionSnapshot(
+      {
+        databaseId: DEV_PUBLISHED_2026_4_DB_ID,
+        canonicalSha256: candidate.canonicalSha256,
+        ruleset: candidate.ruleset,
+      },
+      snapshot,
+    );
+    assert.equal(evaluated.publicationError, null);
+
+    const bound: BoundTaxRulesetForScenario = {
+      databaseId: DEV_PUBLISHED_2026_4_DB_ID,
+      ruleset: toTakeHomePayTaxRuleset(candidate.ruleset),
+      canonicalSha256: candidate.canonicalSha256,
+      authorizationProvider: evaluated.provider,
+    };
+
+    // A. All 9 Wave 1 states across Free, Pro, Power with fullYearResidentConfirmed = false, undefined, true
+    for (const tier of ["free", "pro", "power"] as const) {
+      for (const fullYearResidentConfirmed of [false, undefined, true] as const) {
+        for (const code of WAVE1_NO_INCOME_TAX_JURISDICTIONS) {
+          const input = {
+            ...makeScenarioInput(code),
+            fullYearResidentConfirmed,
+          };
+          const res = validateTakeHomePaySavingsScenarioInput(input, bound, { tier });
+          assert.equal(res.ok, true, `Expected ok for ${code} (${tier}, fyrc=${String(fullYearResidentConfirmed)})`);
+          if (!res.ok) continue;
+          const b = res.result.value;
+          assert.equal(
+            b.taxComponentAvailability.stateIncomeTax.availability,
+            "NOT_APPLICABLE",
+            `${code} (${tier}, fyrc=${String(fullYearResidentConfirmed)}) must resolve NOT_APPLICABLE`,
+          );
+          assert.equal(b.stateIncomeTaxCents, 0);
+          assert.equal(b.taxComponentAvailability.stateEmployeePayrollTax.availability, "UNAVAILABLE");
+          assert.equal(b.taxComponentAvailability.localIncomeTax.availability, "UNAVAILABLE");
+          assert.equal(b.taxComponentAvailability.localEmployeePayrollTax.availability, "UNAVAILABLE");
+          const excludedCount = Object.values(b.taxComponentAvailability).filter(
+            (c) => c.availability === "UNAVAILABLE",
+          ).length;
+          assert.equal(excludedCount, 3);
+        }
+      }
+    }
+
+    // B. Non-Wave-1 unauthorized states remain UNAVAILABLE with default fullYearResidentConfirmed: false
+    for (const code of ["CA", "NY", "GA", "AL", "DC"] as const) {
+      const res = validateTakeHomePaySavingsScenarioInput(
+        { ...makeScenarioInput(code), fullYearResidentConfirmed: false },
+        bound,
+        { tier: "pro" },
+      );
+      assert.equal(res.ok, true);
+      if (!res.ok) continue;
+      assert.equal(res.result.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
+      assert.equal(res.result.value.stateIncomeTaxCents, null);
+    }
+
+    // C. Taxing-state residency guard remains strictly enforced
+    const caPacket = candidate.ruleset.stateIncomeTaxRulesets.find((p) => p.stateCode === "CA")!;
+    const gaPacket = candidate.ruleset.stateIncomeTaxRulesets.find((p) => p.stateCode === "GA")!;
+    for (const taxingPacket of [caPacket, gaPacket]) {
+      const taxingRes = evaluateAnnualStateIncomeTaxFromPacket(taxingPacket, {
+        taxYear: 2026,
+        filingStatus: "single",
+        federalAgiCents: 10_000_000 as MoneyCents,
+        federalTaxableIncomeCents: 8_400_000 as MoneyCents,
+        w2GrossWagesCents: 10_000_000 as MoneyCents,
+        qualifyingDependentCount: 0,
+        fullYearResidentConfirmed: false,
+      });
+      assert.equal(taxingRes.calculable, false);
+      assert.equal(taxingRes.estimatedTaxAfterCreditsCents, null);
+      assert.deepEqual(taxingRes.missingFactKeys, [`${taxingPacket.stateCode}-2026-residency`]);
+    }
+
+    // D. Tax-year mismatch remains fail-closed even for NO_STATE_INCOME_TAX packets
+    const txPacket = candidate.ruleset.stateIncomeTaxRulesets.find((p) => p.stateCode === "TX")!;
+    const wrongYearRes = evaluateAnnualStateIncomeTaxFromPacket(txPacket, {
+      taxYear: 2025,
+      filingStatus: "single",
+      federalAgiCents: 10_000_000 as MoneyCents,
+      federalTaxableIncomeCents: 8_400_000 as MoneyCents,
+      w2GrossWagesCents: 10_000_000 as MoneyCents,
+      qualifyingDependentCount: 0,
+      fullYearResidentConfirmed: false,
+    });
+    assert.equal(wrongYearRes.calculable, false);
+    assert.equal(wrongYearRes.estimatedTaxAfterCreditsCents, null);
+    assert.deepEqual(wrongYearRes.missingFactKeys, ["taxYear"]);
+
+    // E. Inconsistent no-income-tax packets fail closed
+    const inconsistentPackets = [
+      { ...txPacket, authorityStatus: "BOUNDED_FULL_LIABILITY" as const },
+      { ...txPacket, taxBase: "FEDERAL_AGI" as const },
+      { ...txPacket, rateModel: { kind: "flat" as const, ratePpm: 50_000 } },
+    ];
+    for (const badPacket of inconsistentPackets) {
+      const badRes = evaluateAnnualStateIncomeTaxFromPacket(badPacket, {
+        taxYear: 2026,
+        filingStatus: "single",
+        federalAgiCents: 10_000_000 as MoneyCents,
+        federalTaxableIncomeCents: 8_400_000 as MoneyCents,
+        w2GrossWagesCents: 10_000_000 as MoneyCents,
+        qualifyingDependentCount: 0,
+        fullYearResidentConfirmed: true,
+      });
+      assert.equal(badRes.calculable, false);
+      assert.equal(badRes.estimatedTaxAfterCreditsCents, null);
+      assert.deepEqual(badRes.missingFactKeys, ["TX-2026-packetIntegrity"]);
+    }
+
+    // F. Explicit cross-state work scenario (TX residence + CA work state) fails closed conservatively
+    for (const fullYearResidentConfirmed of [false, true] as const) {
+      const crossState = validateTakeHomePaySavingsScenarioInput(
+        {
+          ...makeScenarioInput("TX"),
+          fullYearResidentConfirmed,
+          workStateCode: "CA",
+        },
+        bound,
+        { tier: "pro" },
+      );
+      assert.equal(crossState.ok, true);
+      if (!crossState.ok) continue;
+      assert.equal(
+        crossState.result.value.taxComponentAvailability.stateIncomeTax.availability,
+        "UNAVAILABLE",
+        "Cross-state TX residence + CA work must NOT imply zero overall state income tax",
+      );
+      assert.equal(crossState.result.value.stateIncomeTaxCents, null);
+    }
+
+    // Same-state workStateCode ("TX") still resolves authorized zero state tax
+    const sameStateWork = validateTakeHomePaySavingsScenarioInput(
+      {
+        ...makeScenarioInput("TX"),
+        fullYearResidentConfirmed: false,
+        workStateCode: "TX",
+      },
+      bound,
+      { tier: "pro" },
+    );
+    assert.equal(sameStateWork.ok, true);
+    if (sameStateWork.ok) {
+      assert.equal(
+        sameStateWork.result.value.taxComponentAvailability.stateIncomeTax.availability,
+        "NOT_APPLICABLE",
+      );
+      assert.equal(sameStateWork.result.value.stateIncomeTaxCents, 0);
+    }
   });
 });
