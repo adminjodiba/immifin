@@ -3,6 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AdminAnnualTaxRulesOperatingGuide } from "@/components/admin/AdminAnnualTaxRulesOperatingGuide";
 import { AdminTaxRulesV2JurisdictionReviewPanel } from "@/components/admin/AdminTaxRulesV2JurisdictionReviewPanel";
+import {
+  ADMIN_TAX_RULES_LAYOUT_STORAGE_KEY_COLLAPSED,
+  ADMIN_TAX_RULES_LAYOUT_STORAGE_KEY_WIDTH,
+  clampLeftPaneWidthPx,
+  DEFAULT_LEFT_PANE_WIDTH_PX,
+  getMaxLeftPaneWidthPx,
+  isDefaultWorkspaceLayout,
+  KEYBOARD_RESIZE_STEP_PX,
+  MIN_LEFT_PANE_WIDTH_PX,
+  parseStoredWorkspaceLayout,
+} from "@/components/admin/adminTaxRulesWorkspaceLayout";
 import { ADMIN_DASHBOARD_NAV_LABEL } from "@/lib/admin/admin-dashboard-nav";
 import type { AdminV2JurisdictionReadinessReport } from "@/lib/finance/taxRules/adminV2JurisdictionReadiness";
 import {
@@ -141,6 +152,152 @@ export function AdminTaxRulesManagement() {
   const [publicationState, setPublicationState] = useState<"idle" | "publishing" | "error" | "success">("idle");
   const [publicationMessage, setPublicationMessage] = useState<string | null>(null);
   const [v2Readiness, setV2Readiness] = useState<AdminV2JurisdictionReadinessReport | null>(null);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isDesktopSplit, setIsDesktopSplit] = useState(false);
+  const [splitContainerWidth, setSplitContainerWidth] = useState(0);
+  const [leftPaneWidthPx, setLeftPaneWidthPx] = useState(DEFAULT_LEFT_PANE_WIDTH_PX);
+  const [leftPaneCollapsed, setLeftPaneCollapsed] = useState(false);
+  const [layoutHydrated, setLayoutHydrated] = useState(false);
+  const [isDraggingDivider, setIsDraggingDivider] = useState(false);
+  const dragStateRef = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = parseStoredWorkspaceLayout(
+        window.localStorage.getItem(ADMIN_TAX_RULES_LAYOUT_STORAGE_KEY_WIDTH),
+        window.localStorage.getItem(ADMIN_TAX_RULES_LAYOUT_STORAGE_KEY_COLLAPSED),
+      );
+      setLeftPaneWidthPx(stored.leftPaneWidthPx);
+      setLeftPaneCollapsed(stored.leftPaneCollapsed);
+    } catch {
+      // Ignore storage access errors in restricted browser contexts.
+    } finally {
+      setLayoutHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!layoutHydrated) return;
+    try {
+      window.localStorage.setItem(
+        ADMIN_TAX_RULES_LAYOUT_STORAGE_KEY_WIDTH,
+        String(Math.round(leftPaneWidthPx)),
+      );
+      window.localStorage.setItem(
+        ADMIN_TAX_RULES_LAYOUT_STORAGE_KEY_COLLAPSED,
+        String(leftPaneCollapsed),
+      );
+    } catch {
+      // Ignore storage write errors in restricted browser contexts.
+    }
+  }, [layoutHydrated, leftPaneCollapsed, leftPaneWidthPx]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const updateMatches = () => setIsDesktopSplit(mediaQuery.matches);
+    updateMatches();
+    mediaQuery.addEventListener("change", updateMatches);
+    return () => mediaQuery.removeEventListener("change", updateMatches);
+  }, []);
+
+  useEffect(() => {
+    const node = splitContainerRef.current;
+    if (!node) return;
+    const measure = () => {
+      setSplitContainerWidth(node.clientWidth);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [state]);
+
+  const effectiveLeftPaneWidthPx = clampLeftPaneWidthPx(leftPaneWidthPx, splitContainerWidth);
+  const maxLeftPaneWidthPx = getMaxLeftPaneWidthPx(splitContainerWidth);
+  const isLayoutDefault = isDefaultWorkspaceLayout({
+    leftPaneWidthPx: effectiveLeftPaneWidthPx,
+    leftPaneCollapsed,
+  });
+
+  useEffect(() => {
+    if (!isDraggingDivider) return;
+    const handlePointerMove = (event: PointerEvent) => {
+      const drag = dragStateRef.current;
+      if (!drag) return;
+      const containerWidth = splitContainerRef.current?.clientWidth ?? splitContainerWidth;
+      const nextWidth = clampLeftPaneWidthPx(
+        drag.startWidth + (event.clientX - drag.startX),
+        containerWidth,
+      );
+      setLeftPaneWidthPx(nextWidth);
+    };
+    const stopDragging = () => {
+      dragStateRef.current = null;
+      setIsDraggingDivider(false);
+    };
+    const previousCursor = document.body.style.cursor;
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", stopDragging);
+    window.addEventListener("pointercancel", stopDragging);
+    return () => {
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousUserSelect;
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", stopDragging);
+      window.removeEventListener("pointercancel", stopDragging);
+    };
+  }, [isDraggingDivider, splitContainerWidth]);
+
+  const startDividerDrag = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (!isDesktopSplit || leftPaneCollapsed) return;
+      event.preventDefault();
+      dragStateRef.current = {
+        startX: event.clientX,
+        startWidth: effectiveLeftPaneWidthPx,
+      };
+      setIsDraggingDivider(true);
+    },
+    [effectiveLeftPaneWidthPx, isDesktopSplit, leftPaneCollapsed],
+  );
+
+  const handleDividerKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (!isDesktopSplit || leftPaneCollapsed) return;
+      const containerWidth = splitContainerRef.current?.clientWidth ?? splitContainerWidth;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setLeftPaneWidthPx(
+          clampLeftPaneWidthPx(effectiveLeftPaneWidthPx - KEYBOARD_RESIZE_STEP_PX, containerWidth),
+        );
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setLeftPaneWidthPx(
+          clampLeftPaneWidthPx(effectiveLeftPaneWidthPx + KEYBOARD_RESIZE_STEP_PX, containerWidth),
+        );
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        setLeftPaneWidthPx(MIN_LEFT_PANE_WIDTH_PX);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        setLeftPaneWidthPx(getMaxLeftPaneWidthPx(containerWidth));
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setLeftPaneWidthPx(clampLeftPaneWidthPx(DEFAULT_LEFT_PANE_WIDTH_PX, containerWidth));
+      }
+    },
+    [effectiveLeftPaneWidthPx, isDesktopSplit, leftPaneCollapsed, splitContainerWidth],
+  );
+
+  const resetWorkspaceLayout = useCallback(() => {
+    setLeftPaneCollapsed(false);
+    setLeftPaneWidthPx(DEFAULT_LEFT_PANE_WIDTH_PX);
+  }, []);
 
   const loadList = useCallback(async () => {
     setState("loading");
@@ -464,61 +621,163 @@ export function AdminTaxRulesManagement() {
       {state === "empty" ? <section className="ds2-admin-overview-card"><p className="ds2-admin-overview-empty">No tax rulesets are available for the selected filters.</p></section> : null}
 
       {state === "ready" ? (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-          <div className="space-y-6">
-            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-200 px-5 py-4"><h2 className="font-semibold text-slate-950">Tax years and rulesets</h2></div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Year</th><th className="px-4 py-3">Ruleset</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Verification</th></tr></thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {items.map((item) => (
-                      <tr key={item.id} className={selectedId === item.id ? "bg-brand-50/40" : "hover:bg-slate-50"}>
-                        <td className="px-4 py-3 font-semibold text-slate-900">{item.taxYear}</td>
-                        <td className="px-4 py-3"><button type="button" className="text-left font-medium text-brand-800 hover:underline" onClick={() => setSelectedId(item.id)}>{item.rulesetKey}<span className="block text-xs font-normal text-slate-500">v{item.version}</span></button></td>
-                        <td className="px-4 py-3"><StatusBadge status={item.status} /></td>
-                        <td className="px-4 py-3">{item.currentVerification ? <StatusBadge status={item.currentVerification.verificationStatus} /> : <span className="text-xs text-slate-500">No current evidence</span>}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-            <AdminAnnualTaxRulesOperatingGuide />
+        <div className="space-y-3">
+          {/* Desktop Workspace Layout Controls */}
+          <div
+            className="hidden items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600 lg:flex"
+            data-testid="tax-rules-workspace-layout-bar"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-slate-800">Workspace layout</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {leftPaneCollapsed
+                  ? "Ruleset list collapsed (details panel expanded to full width)"
+                  : `Ruleset list ${effectiveLeftPaneWidthPx}px — drag divider or use ← / → keys to resize`}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                aria-expanded={!leftPaneCollapsed}
+                data-testid="tax-rules-toggle-left-pane"
+                onClick={() => setLeftPaneCollapsed((current) => !current)}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                {leftPaneCollapsed ? "Restore Ruleset List" : "Collapse Ruleset List"}
+              </button>
+              <button
+                type="button"
+                disabled={isLayoutDefault}
+                data-testid="tax-rules-reset-layout"
+                onClick={resetWorkspaceLayout}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Reset Default Layout
+              </button>
+            </div>
           </div>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5">
-            {detailState === "loading" ? <p className="text-sm text-slate-600">Loading immutable ruleset detail…</p> : null}
-            {detailState === "unavailable" ? <p className="text-sm text-amber-800">Database read contract not deployed.</p> : null}
-            {detailState === "error" ? <p className="text-sm text-red-800">Unable to load the selected immutable ruleset.</p> : null}
-            {detail && detailState === "idle" ? (
-              <div className="space-y-6">
-                <header className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-950">{detail.rulesetKey} · {detail.taxYear}</h2><p className="mt-1 text-sm text-slate-600">Immutable ruleset {detail.canonicalRulesetId} · version {detail.version}</p></div><StatusBadge status={detail.status} /></header>
-                <dl className="grid gap-4 sm:grid-cols-2">
-                  <ReadOnlyValue label="Schema version">{detail.schemaVersion}</ReadOnlyValue>
-                  <ReadOnlyValue label="Source filename">{detail.sourceFilename}</ReadOnlyValue>
-                  <ReadOnlyValue label="Imported">{formatTimestamp(detail.importedAt)}</ReadOnlyValue>
-                  <ReadOnlyValue label="Published">{formatTimestamp(detail.publishedAt)}</ReadOnlyValue>
-                  <ReadOnlyValue label="Archived">{formatTimestamp(detail.archivedAt)}</ReadOnlyValue>
-                  <ReadOnlyValue label="Superseded by">{detail.supersededByRulesetId ?? "—"}</ReadOnlyValue>
-                </dl>
-                <div className="space-y-3"><div><h3 className="text-sm font-semibold text-slate-900">Canonical SHA-256</h3><HashValue value={detail.canonicalSha256} /></div><div><h3 className="text-sm font-semibold text-slate-900">Source SHA-256</h3><HashValue value={detail.sourceSha256} /></div></div>
-                <section><h3 className="text-sm font-semibold text-slate-900">Official-source references</h3><pre className="mt-2 max-h-64 overflow-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(detail.sourceReferences, null, 2)}</pre></section>
-                <section><h3 className="text-sm font-semibold text-slate-900">Structural validation</h3><p className="mt-1 text-sm text-slate-600">This immutable candidate passed structural validation when imported. That does not establish official-source verification or publication eligibility.</p><pre className="mt-2 max-h-48 overflow-auto rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{JSON.stringify(detail.validationReport, null, 2)}</pre></section>
-                <section><h3 className="text-sm font-semibold text-slate-900">Current official-source verification</h3>{currentVerification ? <div className="mt-2 rounded-xl border border-slate-200 p-3 text-sm"><div className="flex items-center justify-between gap-3"><StatusBadge status={currentVerification.verificationStatus} /><span className="text-slate-600">{formatTimestamp(currentVerification.verifiedAt)}</span></div><p className="mt-2 text-slate-700">Evidence SHA-256</p><HashValue value={currentVerification.evidenceSha256} /></div> : <p className="mt-2 text-sm text-slate-600">No current official-source verification is recorded.</p>}</section>
-                <section><h3 className="text-sm font-semibold text-slate-900">Verification history</h3>{history.length === 0 ? <p className="mt-2 text-sm text-slate-600">No verification history is available. If the migration-028 Admin read contract is not deployed, history is unavailable rather than inferred.</p> : <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">{history.map((verification) => <li key={verification.id} className="p-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><StatusBadge status={verification.verificationStatus} /><span className="text-slate-600">{formatTimestamp(verification.verifiedAt)}</span></div><p className="mt-2 text-slate-700">Scope: {verification.verificationScope}{verification.isCurrent ? " · Current" : ""}</p><p className="mt-1 text-xs text-slate-500">Evidence SHA-256</p><HashValue value={verification.evidenceSha256} /><details className="mt-3"><summary className="cursor-pointer font-semibold text-slate-700">Evidence report</summary><pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{JSON.stringify(verification.evidenceReport, null, 2)}</pre></details></li>)}</ul>}</section>
-                <section className="rounded-xl border border-brand-200 bg-brand-50/30 p-4"><h3 className="text-sm font-semibold text-slate-900">Record official-source verification</h3><p className="mt-1 text-sm text-slate-700">The server derives passed or failed from findings: no findings records passed; one or more adverse/blocking findings records failed. Recording evidence never publishes or archives this candidate.</p>{detail.status !== "imported" ? <p className="mt-3 text-sm font-medium text-amber-800">Only an imported, unpublished candidate is eligible for a new verification record.</p> : <div className="mt-4 space-y-3"><label className="block text-sm font-medium text-slate-800">Summary<textarea value={verificationSummary} onChange={(event) => setVerificationSummary(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2" rows={3} /></label><label className="block text-sm font-medium text-slate-800">Review methodology<textarea value={verificationMethodology} onChange={(event) => setVerificationMethodology(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2" rows={3} /></label><label className="block text-sm font-medium text-slate-800">Reviewed sources JSON<textarea value={reviewedSourcesJson} onChange={(event) => setReviewedSourcesJson(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-mono text-xs" rows={7} aria-describedby="reviewed-sources-help" /></label><p id="reviewed-sources-help" className="text-xs text-slate-600">Array entries must contain exactly authority, title, citation, url, and publishedDate. URL and publishedDate may be null.</p><label className="block text-sm font-medium text-slate-800">Findings JSON<textarea value={findingsJson} onChange={(event) => setFindingsJson(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-mono text-xs" rows={6} aria-describedby="findings-help" /></label><p id="findings-help" className="text-xs text-slate-600">Use [] only when there are no findings. Each finding must contain exactly code, severity (adverse or blocking), and summary.</p><label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-800"><input type="checkbox" checked={reviewerAttested} onChange={(event) => setReviewerAttested(event.target.checked)} className="mt-1 h-4 w-4" /><span>I confirm that I reviewed the cited official government sources, checked the tax-rule values against those sources, and documented all identified discrepancies.</span></label>{verificationMessage ? <p className={`rounded-lg p-3 text-sm ${verificationState === "error" ? "border border-red-200 bg-red-50 text-red-800" : "border border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{verificationMessage}</p> : null}<button type="button" className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={!reviewerAttested} onClick={openVerificationConfirmation}>Review & Record Evidence</button></div>}</section>
-                {detail.schemaVersion === 2 ? (
-                  <AdminTaxRulesV2JurisdictionReviewPanel
-                    detail={detail}
-                    currentVerification={currentVerification}
-                    onReadinessChange={setV2Readiness}
-                  />
-                ) : null}
-                <section className="rounded-xl border border-amber-300 bg-amber-50 p-4"><h3 className="text-sm font-semibold text-slate-900">Publish ruleset</h3><p className="mt-1 text-sm text-slate-700">Publication is a controlled operation. It changes the active Finance calculator rules for this ruleset key and tax year. The database contract archives any existing published ruleset for the same key and year while preserving its historical ID and Saved Scenario provenance.</p><dl className="mt-3 grid gap-3 sm:grid-cols-2"><ReadOnlyValue label="Effective date">{effectiveDateFromCanonicalPayload(detail.canonicalPayload)}</ReadOnlyValue><ReadOnlyValue label="Official-source verification">{currentVerification ? <StatusBadge status={currentVerification.verificationStatus} /> : "No current verification"}</ReadOnlyValue>{detail.schemaVersion === 2 ? <ReadOnlyValue label="Jurisdiction authorization">{v2Readiness ? v2Readiness.independentReviewerApproval.label : "Checking V2 readiness…"}</ReadOnlyValue> : null}</dl>{detail.schemaVersion === 2 && v2Readiness && !v2Readiness.publicationReadiness.eligible ? (<div className="mt-3 rounded-lg border border-amber-300 bg-white/80 p-3 text-xs text-amber-950"><p className="font-semibold">V2 publication is blocked:</p><ul className="mt-1 list-disc space-y-1 pl-4">{v2Readiness.publicationReadiness.blockers.map((blocker, idx) => <li key={idx}>{blocker}</li>)}</ul></div>) : detail.status === "imported" && currentVerification?.verificationStatus === "passed" && (detail.schemaVersion !== 2 || v2Readiness?.publicationReadiness.eligible) ? <button type="button" className="mt-4 rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800" onClick={() => { setPublicationMessage(null); setPublicationConfirmationOpen(true); }}>Publish Ruleset</button> : <p className="mt-3 text-sm font-medium text-amber-900">Publication is unavailable until this remains an imported candidate with a current passed official-source verification{detail.schemaVersion === 2 ? " and satisfied V2 jurisdiction review readiness" : ""}. The server rechecks current verification, exact hashes, findings, and lifecycle state before publication.</p>}{publicationMessage ? <p className={`mt-3 rounded-lg p-3 text-sm ${publicationState === "error" ? "border border-red-200 bg-red-50 text-red-800" : "border border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{publicationMessage}</p> : null}</section>
+          <div
+            ref={splitContainerRef}
+            className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-0"
+          >
+            {!isDesktopSplit || !leftPaneCollapsed ? (
+              <div
+                className="min-w-0 space-y-6"
+                style={
+                  isDesktopSplit
+                    ? { width: `${effectiveLeftPaneWidthPx}px`, flexShrink: 0 }
+                    : undefined
+                }
+                data-testid="tax-rules-left-pane"
+              >
+                <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
+                    <h2 className="font-semibold text-slate-950">Tax years and rulesets</h2>
+                    <button
+                      type="button"
+                      onClick={() => setLeftPaneCollapsed(true)}
+                      aria-label="Collapse ruleset list panel"
+                      className="hidden rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 lg:inline-flex"
+                    >
+                      Collapse
+                    </button>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-left text-sm">
+                      <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Year</th><th className="px-4 py-3">Ruleset</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Verification</th></tr></thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {items.map((item) => (
+                          <tr key={item.id} className={selectedId === item.id ? "bg-brand-50/40" : "hover:bg-slate-50"}>
+                            <td className="px-4 py-3 font-semibold text-slate-900">{item.taxYear}</td>
+                            <td className="px-4 py-3"><button type="button" className="text-left font-medium text-brand-800 hover:underline" onClick={() => setSelectedId(item.id)}>{item.rulesetKey}<span className="block text-xs font-normal text-slate-500">v{item.version}</span></button></td>
+                            <td className="px-4 py-3"><StatusBadge status={item.status} /></td>
+                            <td className="px-4 py-3">{item.currentVerification ? <StatusBadge status={item.currentVerification.verificationStatus} /> : <span className="text-xs text-slate-500">No current evidence</span>}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+                <AdminAnnualTaxRulesOperatingGuide />
               </div>
             ) : null}
-          </section>
+
+            {isDesktopSplit && !leftPaneCollapsed ? (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize ruleset list and ruleset details panels"
+                aria-valuemin={MIN_LEFT_PANE_WIDTH_PX}
+                aria-valuemax={maxLeftPaneWidthPx}
+                aria-valuenow={effectiveLeftPaneWidthPx}
+                tabIndex={0}
+                title="Drag to resize panels (double-click to reset default width)"
+                data-testid="tax-rules-split-divider"
+                onPointerDown={startDividerDrag}
+                onKeyDown={handleDividerKeyDown}
+                onDoubleClick={resetWorkspaceLayout}
+                className="group hidden w-3 shrink-0 cursor-col-resize select-none items-center justify-center self-stretch focus:outline-none lg:flex"
+              >
+                <div
+                  className={`h-full min-h-[240px] w-1 rounded-full transition-colors ${
+                    isDraggingDivider
+                      ? "bg-brand-600"
+                      : "bg-slate-200 group-hover:bg-brand-400 group-focus-visible:bg-brand-600"
+                  }`}
+                />
+              </div>
+            ) : null}
+
+            <section
+              className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white p-5"
+              data-testid="tax-rules-right-pane"
+            >
+              {isDesktopSplit && leftPaneCollapsed ? (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50/40 px-3 py-2 text-xs text-slate-700">
+                  <span>Ruleset list panel is collapsed for full-width review.</span>
+                  <button
+                    type="button"
+                    onClick={() => setLeftPaneCollapsed(false)}
+                    className="rounded-lg border border-brand-300 bg-white px-2.5 py-1 font-semibold text-brand-800 hover:bg-brand-50"
+                  >
+                    Show Ruleset List
+                  </button>
+                </div>
+              ) : null}
+              {detailState === "loading" ? <p className="text-sm text-slate-600">Loading immutable ruleset detail…</p> : null}
+              {detailState === "unavailable" ? <p className="text-sm text-amber-800">Database read contract not deployed.</p> : null}
+              {detailState === "error" ? <p className="text-sm text-red-800">Unable to load the selected immutable ruleset.</p> : null}
+              {detail && detailState === "idle" ? (
+                <div className="min-w-0 space-y-6">
+                  <header className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-950">{detail.rulesetKey} · {detail.taxYear}</h2><p className="mt-1 text-sm text-slate-600">Immutable ruleset {detail.canonicalRulesetId} · version {detail.version}</p></div><StatusBadge status={detail.status} /></header>
+                  <dl className="grid gap-4 sm:grid-cols-2">
+                    <ReadOnlyValue label="Schema version">{detail.schemaVersion}</ReadOnlyValue>
+                    <ReadOnlyValue label="Source filename">{detail.sourceFilename}</ReadOnlyValue>
+                    <ReadOnlyValue label="Imported">{formatTimestamp(detail.importedAt)}</ReadOnlyValue>
+                    <ReadOnlyValue label="Published">{formatTimestamp(detail.publishedAt)}</ReadOnlyValue>
+                    <ReadOnlyValue label="Archived">{formatTimestamp(detail.archivedAt)}</ReadOnlyValue>
+                    <ReadOnlyValue label="Superseded by">{detail.supersededByRulesetId ?? "—"}</ReadOnlyValue>
+                  </dl>
+                  <div className="space-y-3"><div><h3 className="text-sm font-semibold text-slate-900">Canonical SHA-256</h3><HashValue value={detail.canonicalSha256} /></div><div><h3 className="text-sm font-semibold text-slate-900">Source SHA-256</h3><HashValue value={detail.sourceSha256} /></div></div>
+                  <section><h3 className="text-sm font-semibold text-slate-900">Official-source references</h3><pre className="mt-2 max-h-64 overflow-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(detail.sourceReferences, null, 2)}</pre></section>
+                  <section><h3 className="text-sm font-semibold text-slate-900">Structural validation</h3><p className="mt-1 text-sm text-slate-600">This immutable candidate passed structural validation when imported. That does not establish official-source verification or publication eligibility.</p><pre className="mt-2 max-h-48 overflow-auto rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{JSON.stringify(detail.validationReport, null, 2)}</pre></section>
+                  <section><h3 className="text-sm font-semibold text-slate-900">Current official-source verification</h3>{currentVerification ? <div className="mt-2 rounded-xl border border-slate-200 p-3 text-sm"><div className="flex items-center justify-between gap-3"><StatusBadge status={currentVerification.verificationStatus} /><span className="text-slate-600">{formatTimestamp(currentVerification.verifiedAt)}</span></div><p className="mt-2 text-slate-700">Evidence SHA-256</p><HashValue value={currentVerification.evidenceSha256} /></div> : <p className="mt-2 text-sm text-slate-600">No current official-source verification is recorded.</p>}</section>
+                  <section><h3 className="text-sm font-semibold text-slate-900">Verification history</h3>{history.length === 0 ? <p className="mt-2 text-sm text-slate-600">No verification history is available. If the migration-028 Admin read contract is not deployed, history is unavailable rather than inferred.</p> : <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">{history.map((verification) => <li key={verification.id} className="p-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><StatusBadge status={verification.verificationStatus} /><span className="text-slate-600">{formatTimestamp(verification.verifiedAt)}</span></div><p className="mt-2 text-slate-700">Scope: {verification.verificationScope}{verification.isCurrent ? " · Current" : ""}</p><p className="mt-1 text-xs text-slate-500">Evidence SHA-256</p><HashValue value={verification.evidenceSha256} /><details className="mt-3"><summary className="cursor-pointer font-semibold text-slate-700">Evidence report</summary><pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{JSON.stringify(verification.evidenceReport, null, 2)}</pre></details></li>)}</ul>}</section>
+                  <section className="rounded-xl border border-brand-200 bg-brand-50/30 p-4"><h3 className="text-sm font-semibold text-slate-900">Record official-source verification</h3><p className="mt-1 text-sm text-slate-700">The server derives passed or failed from findings: no findings records passed; one or more adverse/blocking findings records failed. Recording evidence never publishes or archives this candidate.</p>{detail.status !== "imported" ? <p className="mt-3 text-sm font-medium text-amber-800">Only an imported, unpublished candidate is eligible for a new verification record.</p> : <div className="mt-4 space-y-3"><label className="block text-sm font-medium text-slate-800">Summary<textarea value={verificationSummary} onChange={(event) => setVerificationSummary(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2" rows={3} /></label><label className="block text-sm font-medium text-slate-800">Review methodology<textarea value={verificationMethodology} onChange={(event) => setVerificationMethodology(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2" rows={3} /></label><label className="block text-sm font-medium text-slate-800">Reviewed sources JSON<textarea value={reviewedSourcesJson} onChange={(event) => setReviewedSourcesJson(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-mono text-xs" rows={7} aria-describedby="reviewed-sources-help" /></label><p id="reviewed-sources-help" className="text-xs text-slate-600">Array entries must contain exactly authority, title, citation, url, and publishedDate. URL and publishedDate may be null.</p><label className="block text-sm font-medium text-slate-800">Findings JSON<textarea value={findingsJson} onChange={(event) => setFindingsJson(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-mono text-xs" rows={6} aria-describedby="findings-help" /></label><p id="findings-help" className="text-xs text-slate-600">Use [] only when there are no findings. Each finding must contain exactly code, severity (adverse or blocking), and summary.</p><label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-800"><input type="checkbox" checked={reviewerAttested} onChange={(event) => setReviewerAttested(event.target.checked)} className="mt-1 h-4 w-4" /><span>I confirm that I reviewed the cited official government sources, checked the tax-rule values against those sources, and documented all identified discrepancies.</span></label>{verificationMessage ? <p className={`rounded-lg p-3 text-sm ${verificationState === "error" ? "border border-red-200 bg-red-50 text-red-800" : "border border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{verificationMessage}</p> : null}<button type="button" className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={!reviewerAttested} onClick={openVerificationConfirmation}>Review & Record Evidence</button></div>}</section>
+                  {detail.schemaVersion === 2 ? (
+                    <AdminTaxRulesV2JurisdictionReviewPanel
+                      detail={detail}
+                      currentVerification={currentVerification}
+                      onReadinessChange={setV2Readiness}
+                    />
+                  ) : null}
+                  <section className="rounded-xl border border-amber-300 bg-amber-50 p-4"><h3 className="text-sm font-semibold text-slate-900">Publish ruleset</h3><p className="mt-1 text-sm text-slate-700">Publication is a controlled operation. It changes the active Finance calculator rules for this ruleset key and tax year. The database contract archives any existing published ruleset for the same key and year while preserving its historical ID and Saved Scenario provenance.</p><dl className="mt-3 grid gap-3 sm:grid-cols-2"><ReadOnlyValue label="Effective date">{effectiveDateFromCanonicalPayload(detail.canonicalPayload)}</ReadOnlyValue><ReadOnlyValue label="Official-source verification">{currentVerification ? <StatusBadge status={currentVerification.verificationStatus} /> : "No current verification"}</ReadOnlyValue>{detail.schemaVersion === 2 ? <ReadOnlyValue label="Jurisdiction authorization">{v2Readiness ? v2Readiness.independentReviewerApproval.label : "Checking V2 readiness…"}</ReadOnlyValue> : null}</dl>{detail.schemaVersion === 2 && v2Readiness && !v2Readiness.publicationReadiness.eligible ? (<div className="mt-3 rounded-lg border border-amber-300 bg-white/80 p-3 text-xs text-amber-950"><p className="font-semibold">V2 publication is blocked:</p><ul className="mt-1 list-disc space-y-1 pl-4">{v2Readiness.publicationReadiness.blockers.map((blocker, idx) => <li key={idx}>{blocker}</li>)}</ul></div>) : detail.status === "imported" && currentVerification?.verificationStatus === "passed" && (detail.schemaVersion !== 2 || v2Readiness?.publicationReadiness.eligible) ? <button type="button" className="mt-4 rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800" onClick={() => { setPublicationMessage(null); setPublicationConfirmationOpen(true); }}>Publish Ruleset</button> : <p className="mt-3 text-sm font-medium text-amber-900">Publication is unavailable until this remains an imported candidate with a current passed official-source verification{detail.schemaVersion === 2 ? " and satisfied V2 jurisdiction review readiness" : ""}. The server rechecks current verification, exact hashes, findings, and lifecycle state before publication.</p>}{publicationMessage ? <p className={`mt-3 rounded-lg p-3 text-sm ${publicationState === "error" ? "border border-red-200 bg-red-50 text-red-800" : "border border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{publicationMessage}</p> : null}</section>
+                </div>
+              ) : null}
+            </section>
+          </div>
         </div>
       ) : null}
 

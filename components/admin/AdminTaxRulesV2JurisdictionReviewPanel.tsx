@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   AdminTaxRulesetDetail,
   AdminTaxRulesetVerificationSummary,
@@ -229,8 +229,24 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
     submitting: boolean;
     error: string | null;
   } | null>(null);
+  const tableScrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [tableViewportWidth, setTableViewportWidth] = useState<number | null>(null);
 
   const readiness = previewMode ? previewMode.readiness : liveReadiness;
+
+  useEffect(() => {
+    const node = tableScrollContainerRef.current;
+    if (!node) return;
+    const measure = () => {
+      const nextWidth = node.clientWidth;
+      setTableViewportWidth(nextWidth > 0 ? nextWidth : null);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [loadState, readiness]);
 
   const fetchReadiness = useCallback(async () => {
     if (previewMode || detail.schemaVersion !== 2) return;
@@ -1246,7 +1262,11 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
           </div>
 
           {/* Jurisdiction Table */}
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div
+            ref={tableScrollContainerRef}
+            className="overflow-x-auto rounded-xl border border-slate-200 bg-white"
+            data-testid="v2-jurisdiction-table-scroll"
+          >
             <table className="min-w-full text-left text-xs">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
@@ -1260,7 +1280,9 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
                   <th className="px-3 py-2.5">Auth Requested</th>
                   <th className="px-3 py-2.5">Actual Runtime</th>
                   <th className="px-3 py-2.5">Blockers</th>
-                  <th className="px-3 py-2.5 text-right">Details</th>
+                  <th className="sticky right-0 z-10 border-l border-slate-200 bg-slate-50 px-3 py-2.5 text-right shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">
+                    Details
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1294,7 +1316,11 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
                     return (
                       <Fragment key={row.jurisdiction}>
                         <tr
-                          className={isExpanded ? "bg-brand-50/30" : "hover:bg-slate-50"}
+                          className={
+                            isExpanded
+                              ? "group bg-brand-50/40"
+                              : "group hover:bg-slate-50"
+                          }
                           data-testid={`v2-jurisdiction-row-${row.jurisdiction}`}
                         >
                           <td className="px-2 py-2.5 text-center">
@@ -1320,8 +1346,36 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
                             />
                           </td>
                           <td className="px-3 py-2.5 font-semibold text-slate-900">
-                            {row.jurisdiction}
-                            <span className="block font-normal text-slate-500">{row.stateName}</span>
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              onClick={() => toggleExpand(row.jurisdiction)}
+                              data-testid={`v2-jurisdiction-toggle-${row.jurisdiction}`}
+                              className="group/name flex w-full items-start gap-1.5 rounded-md text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
+                            >
+                              <svg
+                                viewBox="0 0 16 16"
+                                fill="currentColor"
+                                aria-hidden="true"
+                                className={`mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover/name:text-brand-700 ${
+                                  isExpanded ? "rotate-90 text-brand-700" : ""
+                                }`}
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                              <span className="min-w-0">
+                                <span className="block font-semibold text-brand-900 group-hover/name:underline">
+                                  {row.jurisdiction}
+                                </span>
+                                <span className="block font-normal text-slate-600 group-hover/name:text-brand-800">
+                                  {row.stateName}
+                                </span>
+                              </span>
+                            </button>
                           </td>
                           <td className="px-3 py-2.5">
                             <Pill status={row.evidenceStatus} />
@@ -1397,11 +1451,18 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
                               </span>
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-right">
+                          <td
+                            className={`sticky right-0 z-10 border-l border-slate-200 px-3 py-2.5 text-right shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)] ${
+                              isExpanded
+                                ? "bg-brand-50"
+                                : "bg-white group-hover:bg-slate-50"
+                            }`}
+                          >
                             <button
                               type="button"
                               aria-expanded={isExpanded}
                               onClick={() => toggleExpand(row.jurisdiction)}
+                              data-testid={`v2-jurisdiction-inspect-${row.jurisdiction}`}
                               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-brand-800 hover:bg-slate-50"
                             >
                               {isExpanded ? "Hide" : "Inspect"}
@@ -1411,67 +1472,77 @@ export function AdminTaxRulesV2JurisdictionReviewPanel({
 
                         {isExpanded ? (
                           <tr className="bg-slate-50/70">
-                            <td colSpan={9} className="px-4 py-4">
-                              <JurisdictionExpandedDetails
-                                row={row}
-                                readiness={readiness}
-                                bundlePreflight={bundlePreflight}
-                                techEligibility={techEligibility}
-                                contractStatus={readiness.contractStatus}
-                                historyState={historyState}
-                                activeIntake={
-                                  activeIntake?.jurisdiction === row.jurisdiction
-                                    ? activeIntake
-                                    : null
+                            <td colSpan={9} className="p-0">
+                              <div
+                                className="sticky left-0 box-border px-4 py-4"
+                                style={
+                                  tableViewportWidth !== null
+                                    ? { width: `${tableViewportWidth}px`, maxWidth: "100%" }
+                                    : { maxWidth: "100%" }
                                 }
-                                activeSingleTechnicalApproval={
-                                  activeTechnicalApproval &&
-                                  activeTechnicalApproval.items.length === 1 &&
-                                  activeTechnicalApproval.items[0].jurisdiction === row.jurisdiction
-                                    ? activeTechnicalApproval
-                                    : null
-                                }
-                                onStartIntake={(decision) => {
-                                  setActiveTechnicalApproval(null);
-                                  setActiveIntake({
-                                    jurisdiction: row.jurisdiction,
-                                    decision,
-                                    supersedesId: row.currentEventId,
-                                    reason: "",
-                                    submitting: false,
-                                    error: null,
-                                  });
-                                }}
-                                onStartTechnicalApproval={() => {
-                                  if (!techEligibility.eligible || !row.currentEventId) return;
-                                  setActiveIntake(null);
-                                  setActiveTechnicalApproval({
-                                    items: [
-                                      {
-                                        jurisdiction: row.jurisdiction,
-                                        supersedesId: row.currentEventId,
-                                      },
-                                    ],
-                                    reason: "",
-                                    submitting: false,
-                                    error: null,
-                                  });
-                                }}
-                                onTechnicalReasonChange={(reason) =>
-                                  setActiveTechnicalApproval((current) =>
-                                    current ? { ...current, reason, error: null } : null,
-                                  )
-                                }
-                                onCancelTechnicalApproval={() => setActiveTechnicalApproval(null)}
-                                onSubmitTechnicalApproval={() => void submitTechnicalApproval()}
-                                onReasonChange={(reason) =>
-                                  setActiveIntake((current) =>
-                                    current ? { ...current, reason, error: null } : null,
-                                  )
-                                }
-                                onCancelIntake={() => setActiveIntake(null)}
-                                onSubmitIntake={() => void submitIntake()}
-                              />
+                                data-testid={`v2-jurisdiction-expanded-viewport-${row.jurisdiction}`}
+                              >
+                                <JurisdictionExpandedDetails
+                                  row={row}
+                                  readiness={readiness}
+                                  bundlePreflight={bundlePreflight}
+                                  techEligibility={techEligibility}
+                                  contractStatus={readiness.contractStatus}
+                                  historyState={historyState}
+                                  activeIntake={
+                                    activeIntake?.jurisdiction === row.jurisdiction
+                                      ? activeIntake
+                                      : null
+                                  }
+                                  activeSingleTechnicalApproval={
+                                    activeTechnicalApproval &&
+                                    activeTechnicalApproval.items.length === 1 &&
+                                    activeTechnicalApproval.items[0].jurisdiction === row.jurisdiction
+                                      ? activeTechnicalApproval
+                                      : null
+                                  }
+                                  onStartIntake={(decision) => {
+                                    setActiveTechnicalApproval(null);
+                                    setActiveIntake({
+                                      jurisdiction: row.jurisdiction,
+                                      decision,
+                                      supersedesId: row.currentEventId,
+                                      reason: "",
+                                      submitting: false,
+                                      error: null,
+                                    });
+                                  }}
+                                  onStartTechnicalApproval={() => {
+                                    if (!techEligibility.eligible || !row.currentEventId) return;
+                                    setActiveIntake(null);
+                                    setActiveTechnicalApproval({
+                                      items: [
+                                        {
+                                          jurisdiction: row.jurisdiction,
+                                          supersedesId: row.currentEventId,
+                                        },
+                                      ],
+                                      reason: "",
+                                      submitting: false,
+                                      error: null,
+                                    });
+                                  }}
+                                  onTechnicalReasonChange={(reason) =>
+                                    setActiveTechnicalApproval((current) =>
+                                      current ? { ...current, reason, error: null } : null,
+                                    )
+                                  }
+                                  onCancelTechnicalApproval={() => setActiveTechnicalApproval(null)}
+                                  onSubmitTechnicalApproval={() => void submitTechnicalApproval()}
+                                  onReasonChange={(reason) =>
+                                    setActiveIntake((current) =>
+                                      current ? { ...current, reason, error: null } : null,
+                                    )
+                                  }
+                                  onCancelIntake={() => setActiveIntake(null)}
+                                  onSubmitIntake={() => void submitIntake()}
+                                />
+                              </div>
                             </td>
                           </tr>
                         ) : null}
@@ -1563,7 +1634,7 @@ function JurisdictionExpandedDetails({
       : row.limitations;
 
   return (
-    <div className="space-y-4" data-testid={`v2-jurisdiction-expanded-${row.jurisdiction}`}>
+    <div className="min-w-0 space-y-4" data-testid={`v2-jurisdiction-expanded-${row.jurisdiction}`}>
       {/* Blockers */}
       {row.blockers.length > 0 ? (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
@@ -1681,8 +1752,8 @@ function JurisdictionExpandedDetails({
       </div>
 
       {/* Evidence Lineage & Reviewer Provenance */}
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
+      <div className="grid min-w-0 gap-3 md:grid-cols-2">
+        <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
           <h5 className="text-xs font-semibold text-slate-900">Evidence Lineage</h5>
           <dl className="mt-2 space-y-1.5 text-xs">
             <div>
@@ -1710,7 +1781,7 @@ function JurisdictionExpandedDetails({
           </dl>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
+        <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
           <h5 className="text-xs font-semibold text-slate-900">Current Authorization Provenance</h5>
           {row.reviewerProvenance ? (
             <dl className="mt-2 space-y-1.5 text-xs">
@@ -1781,7 +1852,7 @@ function JurisdictionExpandedDetails({
       </div>
 
       {/* Secure Approval, Intake & Revocation Controls */}
-      <div className="rounded-lg border border-slate-200 bg-white p-3">
+      <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h5 className="text-xs font-semibold text-slate-900">
             Secure Approval, Intake &amp; Revocation
@@ -1896,7 +1967,7 @@ function JurisdictionExpandedDetails({
                 {activeSingleTechnicalApproval.error}
               </p>
             ) : null}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={activeSingleTechnicalApproval.submitting}
@@ -1939,7 +2010,7 @@ function JurisdictionExpandedDetails({
                 {activeIntake.error}
               </p>
             ) : null}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={activeIntake.submitting}
