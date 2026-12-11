@@ -257,8 +257,40 @@ describe("FIN-01-TAX-018B.3B — Technical Verification Bundle & Two-Tier Govern
       "utf8",
     );
     assert.equal(isMutatingSupabaseRpc("record_technical_finance_jurisdiction_approval"), true);
+    assert.equal(isMutatingSupabaseRpc("record_technical_finance_jurisdiction_approvals_batch"), true);
     assert.match(migration035, /finance_jurisdiction_review_technical_verifier_ready\(\)[\s\S]*select false;/);
     assert.match(migration035, /finance_jurisdiction_review_professional_verifier_ready\(\)[\s\S]*select false;/);
     assert.match(migration035, /approval_mode = 'TECHNICAL_FOUNDER_VERIFIED'[\s\S]*independent_reviewer_id is null/);
+  });
+
+  it("enables only TECHNICAL_FOUNDER_VERIFIED in migration 036 while keeping professional mode disabled and committed registry empty (FIN-01-TAX-018B.3D.2)", async () => {
+    const migration036 = readFileSync(
+      join(
+        root,
+        "supabase",
+        "migrations",
+        "20261210090000_036_finance_tax_ruleset_activate_technical_verifier.sql",
+      ),
+      "utf8",
+    );
+    const { listCommittedTechnicalVerificationBundleReferences } = await import(
+      "./committedTechnicalVerificationBundles"
+    );
+
+    assert.match(migration036, /finance_jurisdiction_review_technical_verifier_ready\(\)[\s\S]*select true;/);
+    assert.match(migration036, /finance_jurisdiction_review_professional_verifier_ready\(\)[\s\S]*select false;/);
+    assert.match(
+      migration036,
+      /revoke all on function public\.finance_jurisdiction_review_technical_verifier_ready\(\) from public, anon, authenticated, service_role;/,
+    );
+    assert.match(
+      migration036,
+      /revoke all on function public\.finance_jurisdiction_review_professional_verifier_ready\(\) from public, anon, authenticated, service_role;/,
+    );
+    assert.equal(
+      listCommittedTechnicalVerificationBundleReferences().length,
+      0,
+      "Committed technical verification bundle registry must remain empty until Wave 1/Wave 2 bundles are explicitly generated and reviewed",
+    );
   });
 });
