@@ -1,0 +1,98 @@
+{
+  "summary": "Official primary-source verification confirmed that every modeled value and jurisdiction treatment in immutable candidate us-federal-w2-2026-v4-wave1-candidate (tax year 2026, version 2026.4, schemaVersion 2, DEV ID dc923d74-6200-48d2-af28-231624332df7, canonicalSha256 284f0abde303df8c8afce4762c0d8ab546fc1b38cd61fb42e4853376c8dc6d65, sourceSha256 42ab577cee2dfddb04041eb2fce7777ae5120e28c721632d9379c47b264d5dd0) matches the cited federal and state authorities. The candidate models 2026 federal ordinary-income brackets, basic standard deductions, and federal EITC completed phaseout thresholds for Single, MFJ, MFS, and HOH; employee Social Security, Medicare, and Additional Medicare parameters; and TECHNICAL_FOUNDER_VERIFIED (reviewerAttested: false) no-wage-income-tax treatment exclusively for the nine Wave 1 jurisdictions (AK, FL, NH, NV, SD, TN, TX, WA, WY) backed by committed Technical Verification Bundle SHA-256 4bc78486001f6b99fa3de693635e0e222a3f1c64d3a7801273f9500a17a2c391 (162/162 W-2 benchmarks passed). All remaining 42 jurisdictions stay NOT_AUTHORIZED (reviewerAttested: false); local/municipal income taxes, state employee payroll programs (including AK SUI and WA PFML/WA Cares), property taxes, non-wage capital gains, and employer taxes are excluded and never coerced to zero.",
+  "methodology": "Reconciled immutable candidate us-federal-w2-2026-v4-wave1-candidate (version 2026.4, canonicalSha256 284f0abde303df8c8afce4762c0d8ab546fc1b38cd61fb42e4853376c8dc6d65, sourceSha256 42ab577cee2dfddb04041eb2fce7777ae5120e28c721632d9379c47b264d5dd0) against retained official primary sources and the committed Wave 1 Technical Verification Bundle (scripts/research/artifacts/technical-verification-bundles/2026/wave1-no-income-tax-2026.4-technical-verification-bundle.json, SHA-256 4bc78486001f6b99fa3de693635e0e222a3f1c64d3a7801273f9500a17a2c391). Verified 2026 federal ordinary-income brackets, basic standard deductions, and EITC completed phaseout amounts against IRS Rev. Proc. 2025-32 / IRB 2025-45 (retained irs-rp-25-32.pdf SHA-256 e9ada115fb43a4af5ea326ca91edd40ab0bf29b9be01d2c13d7b8fa96214635b); verified 2026 OASDI wage base ($184,500), employee FICA rates (6.2% / 1.45%), and Additional Medicare Tax liability thresholds (0.9%) against SSA, IRS Topic No. 751 (correcting the legacy Topic No. 560 provenance note without modifying the immutable candidate), and Form 8959 instructions (preserving the distinction between filing-status taxpayer liability thresholds and the $200,000 employer withholding rule). Verified all nine Wave 1 no-wage-income-tax treatments (AK, FL, NH, NV, SD, TN, TX, WA, WY) against their retained evidence packets and official state authorities, confirming all remaining 42 jurisdictions remain NOT_AUTHORIZED and no unmodeled local or state payroll tax is substituted as zero.",
+  "reviewedSources": [
+    {
+      "authority": "Internal Revenue Service",
+      "title": "Internal Revenue Bulletin 2025-45, Rev. Proc. 2025-32",
+      "citation": "2026 federal ordinary-income tax rate tables (Section 4.01), basic standard deductions (Section 4.14), and Earned Income Credit completed phaseout amounts (Section 4.06(1), pp. 14-15; retained irs-rp-25-32.pdf SHA-256 e9ada115fb43a4af5ea326ca91edd40ab0bf29b9be01d2c13d7b8fa96214635b)",
+      "url": "https://www.irs.gov/irb/2025-45_IRB",
+      "publishedDate": "2025-11-03"
+    },
+    {
+      "authority": "Social Security Administration",
+      "title": "Contribution and Benefit Base",
+      "citation": "2026 OASDI taxable wage base of $184,500",
+      "url": "https://www.ssa.gov/oact/cola/cbb.html",
+      "publishedDate": null
+    },
+    {
+      "authority": "Internal Revenue Service",
+      "title": "Topic No. 751, Social Security and Medicare withholding rates",
+      "citation": "Employee Social Security rate of 6.2%, employee Medicare rate of 1.45%, 2026 Social Security wage base, and Additional Medicare employer withholding rule (corrects legacy Topic No. 560 provenance note)",
+      "url": "https://www.irs.gov/taxtopics/tc751",
+      "publishedDate": null
+    },
+    {
+      "authority": "Internal Revenue Service",
+      "title": "Instructions for Form 8959",
+      "citation": "Additional Medicare Tax rate of 0.9% and filing-status taxpayer liability thresholds ($200,000 Single/HOH, $250,000 MFJ, $125,000 MFS)",
+      "url": "https://www.irs.gov/pub/irs-pdf/i8959.pdf",
+      "publishedDate": "2025-08-07"
+    },
+    {
+      "authority": "State of Alaska, Department of Commerce, Community, and Economic Development, Division of Community and Regional Affairs, Office of the State Assessor",
+      "title": "Alaska Tax Facts",
+      "citation": "Alaska has no personal state income tax (retained packet FIN-01-TAX-005C-AK-2026-v2, SHA-256 25bda5d0b977c1b672e697cfefe18872816f4ba5a2e48d154c50216402abb13e; Alaska employee SUI tracked separately as unavailable)",
+      "url": "https://www.commerce.alaska.gov/web/dcra/officeofthestateassessor/alaskataxfacts.aspx",
+      "publishedDate": "2026-11-04"
+    },
+    {
+      "authority": "Florida Department of Revenue",
+      "title": "Personal Income Tax FAQ",
+      "citation": "Florida does not impose a personal income tax (retained packet FIN-01-TAX-005A-FL-2026-v1, SHA-256 2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de)",
+      "url": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+      "publishedDate": null
+    },
+    {
+      "authority": "New Hampshire General Court",
+      "title": "RSA Chapter 77 - Taxation of Incomes",
+      "citation": "New Hampshire imposes no state individual income tax on W-2 wages and repealed RSA Chapter 77 effective January 1, 2025 (retained packet FIN-01-TAX-005B-NH-2026-v2, SHA-256 0d0e2e08ee3362771019cc46695b48670aff0345d8ee1ecf3fe8306ff5e0d4e7)",
+      "url": "https://www.gencourt.state.nh.us/rsa/html/V/77/77-mrg.htm",
+      "publishedDate": null
+    },
+    {
+      "authority": "Nevada Department of Taxation",
+      "title": "Income Tax in Nevada",
+      "citation": "Nevada residents do not pay state income tax on salaries, wages, or similar compensation (retained packet FIN-01-TAX-005A-NV-2026-v1, SHA-256 2a2acc1a485a5e367254b0a676391becdce5b01c92fb359068e4d68524c5ef3a)",
+      "url": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada/",
+      "publishedDate": null
+    },
+    {
+      "authority": "South Dakota Department of Revenue",
+      "title": "Taxes",
+      "citation": "South Dakota does not impose a state individual income tax (retained packet FIN-01-TAX-005A-SD-2026-v1, SHA-256 18784bd153bba85d4f54ccfb4c4b8d2e66d0631ffda42947aa3214090401d566)",
+      "url": "https://dor.sd.gov/individuals/taxes/",
+      "publishedDate": null
+    },
+    {
+      "authority": "Tennessee Department of Revenue",
+      "title": "GEN-34 - Income Tax Withholding",
+      "citation": "Tennessee has no state income tax on earned W-2 wages and repealed the Hall income tax effective January 1, 2021 (retained packet FIN-01-TAX-005A-TN-2026-v1, SHA-256 6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f)",
+      "url": "https://revenue.support.tn.gov/hc/en-us/articles/360057595051-GEN-34-Income-Tax-Withholding",
+      "publishedDate": null
+    },
+    {
+      "authority": "Texas Constitution and Statutes",
+      "title": "The Texas Constitution, Article VIII - Taxation and Revenue",
+      "citation": "Article VIII, Section 24-a prohibits imposing a state tax on the net incomes of individuals (retained packet FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2, SHA-256 5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b)",
+      "url": "https://statutes.capitol.texas.gov/Docs/CN/htm/CN.8.htm",
+      "publishedDate": null
+    },
+    {
+      "authority": "Washington State Legislature",
+      "title": "RCW 1.90.100 Personal income tax prohibition",
+      "citation": "Washington has no individual W-2 wage income tax for tax year 2026 and RCW 1.90.100 prohibits state and local personal income taxation subject to stated statutory exceptions (retained packet FIN-01-TAX-005A-WA-2026-v1, SHA-256 064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2; WA PFML and WA Cares tracked separately as unavailable)",
+      "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=1.90.100",
+      "publishedDate": null
+    },
+    {
+      "authority": "State of Wyoming, State Auditor",
+      "title": "2025 Annual Comprehensive Financial Report",
+      "citation": "Wyoming imposes no state individual wage income tax (Wyo. Stat. Section 39-12-101 reserves income-tax field to the state; retained packet FIN-01-TAX-005B-WY-2026-v2, SHA-256 2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27)",
+      "url": "https://sao.wyo.gov/wp-content/uploads/2026/01/2025-ACFR-12.22.25.pdf",
+      "publishedDate": "2025-12-22"
+    }
+  ],
+  "findings": []
+}
