@@ -1406,6 +1406,35 @@ export function evaluateAnnualStateIncomeTaxFromPacket(
     );
   }
 
+  // 12B. Declared AGI-threshold low-income credit fail-closed guard (e.g., GA low-income credit < $20,000 AGI).
+  const lowIncomeCreditBelowAgi = optionalNumberParam(
+    params,
+    "lowIncomeCreditFailClosedBelowAgiCents",
+  );
+  if (lowIncomeCreditBelowAgi !== null) {
+    const lowIncomeMissingKey =
+      optionalStringParam(params, "lowIncomeCreditFailClosedMissingFactKey") ??
+      `${packet.stateCode}-${packet.taxYear}-lowIncomeCreditEligibilityAndAmount`;
+    const lowIncomeReason =
+      optionalStringParam(params, "lowIncomeCreditFailClosedReason") ??
+      `${packet.stateCode} (${packet.taxYear}) low-income credit eligibility below the statutory AGI threshold is not modeled; tax before credits is retained and final liability fails closed.`;
+    if (
+      input.federalIncomeBasisComplete === false ||
+      !Number.isSafeInteger(input.federalAgiCents) ||
+      input.federalAgiCents < lowIncomeCreditBelowAgi
+    ) {
+      return beforeCreditFailClosed(
+        packet,
+        taxableIncomeCents,
+        baseTaxCents,
+        surtaxCents,
+        taxBeforeCreditsCents,
+        lowIncomeReason,
+        [lowIncomeMissingKey],
+      );
+    }
+  }
+
   // 13. Declared unresolved post-dependency state credits (e.g., MI non-EITC credit exclusions).
   const unresolvedCreditsKey = optionalStringParam(params, "unresolvedCreditsMissingFactKey");
   const unresolvedCreditsReason = optionalStringParam(params, "unresolvedCreditsReason");
