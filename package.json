@@ -9,7 +9,7 @@
     "start": "next start",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test:finance-tax-rules": "npx tsx --conditions=react-server --test lib/finance/taxRules/adminTaxRules.test.ts lib/finance/taxRules/adminTaxRulesUploadPreview.test.ts lib/finance/taxRules/adminTaxRulesPreviewRoute.test.ts lib/finance/taxRules/adminTaxRulesCandidateImport.test.ts lib/finance/taxRules/adminTaxRulesImportRoute.test.ts lib/finance/taxRules/adminTaxRulesSourceVerification.test.ts lib/finance/taxRules/adminTaxRulesSourceVerificationRoute.test.ts lib/finance/taxRules/adminTaxRulesPublication.test.ts lib/finance/taxRules/adminTaxRulesPublicationRoute.test.ts lib/platform/writeFreeze.test.ts lib/supabase/writeFreezeGuard.test.ts",
     "oflc:import:dry-run": "npx tsx scripts/oflc-wage-import/dry-run.ts",
     "oflc:load:dry-run": "npx tsx scripts/oflc-wage-import/loadOflcDev.ts --target dev",
@@ -26,7 +26,7 @@
     "@react-email/render": "^2.1.0",
     "@supabase/supabase-js": "^2.108.2",
     "leaflet": "^1.9.4",
-    "next": "^15.1.0",
+    "next": "^16.5.1",
     "openai": "^6.49.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -37,19 +37,19 @@
     "swr": "^2.4.2"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.1",
+    "@opennextjs/cloudflare": "^1.21.0",
     "@types/leaflet": "^1.9.21",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.16.0",
-    "eslint-config-next": "^15.1.0",
+    "eslint-config-next": "^16.5.1",
     "playwright": "^1.61.1",
     "postcss": "^8.4.49",
     "supabase": "2.122.1",
     "tailwindcss": "^3.4.16",
     "tsx": "4.23.15",
     "typescript": "^5.7.2",
-    "wrangler": "^4.105.0"
+    "wrangler": "^4.160.1"
   }
 }

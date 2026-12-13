@@ -13,7 +13,7 @@ import {
 const PUBLIC_STAMPING_PATHS = ["/api/visa-stamping-wait-times", "/immigration/visa-stamping-wait-map"] as const;
 
 function invalidateVisaStampingCaches(): void {
-  revalidateTag(VISA_STAMPING_CACHE_TAG);
+  revalidateTag(VISA_STAMPING_CACHE_TAG, { expire: 0 });
   for (const path of PUBLIC_STAMPING_PATHS) {
     revalidatePath(path);
   }

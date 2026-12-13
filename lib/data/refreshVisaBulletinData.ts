@@ -35,8 +35,8 @@ export function listVisaBulletinRevalidatePaths(): string[] {
 }
 
 function invalidateVisaBulletinCaches(): void {
-  revalidateTag(VISA_BULLETIN_SHEETS_CACHE_TAG);
-  revalidateTag(VISA_BULLETIN_HISTORY_CACHE_TAG);
+  revalidateTag(VISA_BULLETIN_SHEETS_CACHE_TAG, { expire: 0 });
+  revalidateTag(VISA_BULLETIN_HISTORY_CACHE_TAG, { expire: 0 });
   for (const path of listVisaBulletinRevalidatePaths()) {
     revalidatePath(path);
   }

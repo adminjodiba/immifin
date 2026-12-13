@@ -22,7 +22,9 @@ export function reviewed2026TaxRulesetImport(): Readonly<{
   const ruleset = approved2026Packet();
   const canonicalSha256 = hashCanonicalTaxRuleset(ruleset);
   const sourceFilename = "lib/finance/taxRules/packets/us-w2-income-payroll-2026.json";
-  const packetBytes = readFileSync(join(process.cwd(), ...sourceFilename.split("/")));
+  const packetBytes = readFileSync(
+    join(process.cwd(), "lib", "finance", "taxRules", "packets", "us-w2-income-payroll-2026.json"),
+  );
   return {
     ruleset,
     canonicalSha256,
