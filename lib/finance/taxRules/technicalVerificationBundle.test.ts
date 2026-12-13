@@ -274,6 +274,7 @@ describe("FIN-01-TAX-018B.3B — Technical Verification Bundle & Two-Tier Govern
       "utf8",
     );
     const {
+      RELEASE_2026_V5_BUNDLE_REFERENCE,
       WAVE1_2026_V4_BUNDLE_REFERENCE,
       listCommittedTechnicalVerificationBundleReferences,
     } = await import("./committedTechnicalVerificationBundles");
@@ -290,6 +291,7 @@ describe("FIN-01-TAX-018B.3B — Technical Verification Bundle & Two-Tier Govern
     );
     assert.deepEqual(listCommittedTechnicalVerificationBundleReferences(), [
       WAVE1_2026_V4_BUNDLE_REFERENCE,
+      RELEASE_2026_V5_BUNDLE_REFERENCE,
     ]);
 
     // Migration 037 mode-aware publication trigger contract (FIN-01-TAX-018B.3E.2)

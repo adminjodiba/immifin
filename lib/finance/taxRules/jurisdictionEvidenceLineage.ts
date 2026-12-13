@@ -61,6 +61,23 @@ const RETAINED_NO_INCOME_TAX_PACKET_PATHS: Readonly<
   }),
 });
 
+/**
+ * Explicit, version-controlled retained evidence artifact paths for taxing
+ * jurisdictions whose canonical SHA-256-verified packets live in
+ * `registry.records[].evidencePacket` rather than `registry.stateIncomeTaxEvidence`.
+ *
+ * Security boundary:
+ * - Only maps retained, on-disk canonical-SHA-256-verified evidence bundles.
+ * - Superseded `007A` records (CO, IN, KY, MI, UT) and missing packets (WI)
+ *   intentionally remain unmapped and fail closed (`null`).
+ */
+const RETAINED_TAXING_STATE_BUNDLE_PATHS: Readonly<Record<string, string>> = Object.freeze({
+  "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2":
+    "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+  "FIN-01-TAX-017B-state-income-tax-evidence-v9":
+    "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+});
+
 const SHA256_RE = /^[a-f0-9]{64}$/;
 
 /**
@@ -132,9 +149,15 @@ export function resolveJurisdictionEvidenceLineage(
     };
   }
 
-  // Path 2: No-income-tax states in `registry.records[].evidencePacket`
+  // Path 2: Retained packets in `registry.records[].evidencePacket`
+  // (Wave 1 no-income-tax states + retained canonical-SHA-256-verified taxing-state bundles)
   const retained = RETAINED_NO_INCOME_TAX_PACKET_PATHS[jurisdiction];
-  if (!retained || retained.id !== recordPacket.id) {
+  const retainedTaxingBundlePath = RETAINED_TAXING_STATE_BUNDLE_PATHS[recordPacket.id];
+  const resolvedPath =
+    retained && retained.id === recordPacket.id
+      ? retained.path
+      : retainedTaxingBundlePath ?? null;
+  if (!resolvedPath) {
     return null;
   }
 
@@ -150,7 +173,7 @@ export function resolveJurisdictionEvidenceLineage(
   if (
     priorPacket &&
     (priorPacket.id !== recordPacket.id ||
-      priorPacket.path !== retained.path ||
+      priorPacket.path !== resolvedPath ||
       priorPacket.sha256 !== recordPacket.sha256)
   ) {
     return null;
@@ -158,7 +181,7 @@ export function resolveJurisdictionEvidenceLineage(
 
   return {
     artifactId: recordPacket.id,
-    artifactPath: retained.path,
+    artifactPath: resolvedPath,
     sha256: recordPacket.sha256,
     recordPacketId: recordPacket.id,
     recordPacketSha256: recordPacket.sha256,
