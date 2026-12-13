@@ -4,7 +4,7 @@
 **Release Scope:** IMMIFIN Finance Calculator #1 (`Take-Home Pay & Savings`) + Admin Tax Rules Management / Data Refresh Center + Universal Disclaimer V1.2  
 **Branch:** `feature/finance-calculator-1-tax-engine-2026` (canonical repo `C:\Projects\immifin`)  
 **Policy Standard:** Founder-approved educational financial estimation standard (`AGENTS.md` v2.3 / `FIN-01-RELEASE-002`)  
-**Status:** Phase A (DEV `2026.5`) Published & Founder Accepted (`3/3 PASS`: `AZ`, `TX`, `WI`); Phase B (PROD) Blocked on PROD Restore, Pre-Migration Backup & Explicit Authorization (`FIN-01-RELEASE-005`)
+**Status:** Phase A (DEV `2026.5`) Founder Accepted (`3/3 PASS`); Phase B PROD Backup & Migrations `024–037` Applied & Verified (`2026-12-13`); Ready for Founder Merge/Push to `origin/main` (`FIN-01-RELEASE-013`)
 
 ---
 
@@ -59,15 +59,12 @@ Supabase DEV (`vnhnagsuhisymougtoxs`) already has migrations `024–037` applied
 
 ## 3. Phase B — Exact PROD Migration Plan (Requires Explicit Founder PROD Authorization)
 
-### Pre-Flight Operational Blocker Check (`FIN-01-RELEASE-005`, verified 2026-12-13)
-- **Blocker 1 — PROD Availability:** Supabase PROD (`pmkxbxrejvybagqcysdv`, `immifin production`, PostgreSQL `17.6.1.155`) is currently **`INACTIVE` (paused)**.
-- **Blocker 2 — PROD Backup:** Supabase organization (`xduqugtlycdcqodboihs`) is on the **`free` plan (`tier_free`)**, which does **not** include automated daily backups or PITR.
-- Before any PROD migration or deploy:
-  1. **Restore/unpause Supabase PROD (`pmkxbxrejvybagqcysdv`)** in Supabase Dashboard and verify status `ACTIVE_HEALTHY`.
-  2. **Take a manual pre-migration logical backup** (`pg_dump` / SQL export) of Supabase PROD (or upgrade/enable backups) before applying migrations `024–037`.
-  3. Verify PROD `supabase_migrations.schema_migrations` highest applied migration is `023` (`20261005130000_023_notification_original_delivery_attempt_claim.sql`).
-  4. Confirm Cloudflare Workers production environment secrets (`CLERK_*`, `SUPABASE_*`, `STRIPE_*`, `RESEND_*`) are intact and `IMMIFIN_WRITE_FREEZE` is NOT set in PROD.
-  5. **Git Merge Readiness (Verified):** `origin/main` (`e48ee1a`) and local `main` (`f47497f`) are strict ancestors of `feature/finance-calculator-1-tax-engine-2026` (fast-forward mergeable; `wrangler.jsonc` intact).
+### Pre-Flight Operational Check — COMPLETE (`FIN-01-RELEASE-010` / `012` / `013`, verified 2026-12-13)
+- **PROD Availability:** `immifin production` (`pmkxbxrejvybagqcysdv`) confirmed `ACTIVE_HEALTHY`.
+- **PROD Backup:** Verified pre-migration backup created at `C:\IMMIFIN-Recovery\prod-backup-20261213-170314` (`8,558,566` bytes, SHA-256 & inventory verified).
+- **PROD Migrations (`024–037`):** All `14` forward-only additive migrations verified exact SHA-256, applied atomically over baseline `023`, and registered in `supabase_migrations.schema_migrations`.
+  - Post-migration verification: `technical_verifier_ready = true`, `professional_verifier_ready = false`, `verifier_ready = true`; `existing_profiles = 5`, `existing_subscriptions = 5`; all `7` new Finance/Legal tables exist (`0` rows).
+- **Git Merge Readiness:** `origin/main` (`e48ee1a`) and local `main` (`f47497f`) are strict ancestors of `feature/finance-calculator-1-tax-engine-2026` (fast-forward mergeable; `wrangler.jsonc`, `open-next.config.ts`, `cloudflare/custom-worker.ts` unchanged).
 
 ### Exact Ordered PROD Database Migrations (`14` Forward-Only Additive Migrations)
 All 14 migrations are additive to Finance & Legal tables/functions and **do not alter or drop any existing Immigration, Billing, Profile, or Notification tables**:
