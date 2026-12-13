@@ -4,7 +4,7 @@
 **Release Scope:** IMMIFIN Finance Calculator #1 (`Take-Home Pay & Savings`) + Admin Tax Rules Management / Data Refresh Center + Universal Disclaimer V1.2  
 **Branch:** `feature/finance-calculator-1-tax-engine-2026` (canonical repo `C:\Projects\immifin`)  
 **Policy Standard:** Founder-approved educational financial estimation standard (`AGENTS.md` v2.3 / `FIN-01-RELEASE-002`)  
-**Status:** Prepared — Pending DEV Publication Approval (`2026.5`) and Explicit PROD Release Authorization
+**Status:** Phase A (DEV `2026.5`) Published & Founder Accepted (`3/3 PASS`: `AZ`, `TX`, `WI`); Phase B (PROD) Blocked on PROD Restore, Pre-Migration Backup & Explicit Authorization (`FIN-01-RELEASE-005`)
 
 ---
 
@@ -33,7 +33,12 @@
 
 ---
 
-## 2. Phase A — DEV Publication Gate (Requires Founder DEV Approval)
+## 2. Phase A — DEV Publication Gate (COMPLETE — Founder Accepted 2026-12-13)
+
+- **Supabase DEV (`vnhnagsuhisymougtoxs`):** `2026.5` (`5730d7e6-c6e5-4f97-97f2-1d1490784cee`) **published** at `2026-12-13T22:03:17.295492+00:00`; official-source verification `8548a440-903c-47b3-8350-867b44c72d9c` (`passed`); `45/51` jurisdictions approved (`90` review events total); `6/51` unsupported jurisdictions (`CO, IN, KY, MI, UT, WI`) untouched (`UNAVAILABLE`); prior `2026.4` atomically `archived`.
+- **Founder DEV Acceptance:** **3/3 PASS (`AZ`, `TX`, `WI`)**; Admin verification, 45 approvals, and publication **PASS**.
+
+Original DEV gate checklist (completed):
 
 Supabase DEV (`vnhnagsuhisymougtoxs`) already has migrations `024–037` applied and `2026.4` (`9/51` Wave 1) published.
 
@@ -54,12 +59,15 @@ Supabase DEV (`vnhnagsuhisymougtoxs`) already has migrations `024–037` applied
 
 ## 3. Phase B — Exact PROD Migration Plan (Requires Explicit Founder PROD Authorization)
 
-### Pre-Flight Operational Blocker Check
-- **Supabase PROD (`pmkxbxrejvybagqcysdv`, `immifin production`) is currently `INACTIVE` (paused).**
+### Pre-Flight Operational Blocker Check (`FIN-01-RELEASE-005`, verified 2026-12-13)
+- **Blocker 1 — PROD Availability:** Supabase PROD (`pmkxbxrejvybagqcysdv`, `immifin production`, PostgreSQL `17.6.1.155`) is currently **`INACTIVE` (paused)**.
+- **Blocker 2 — PROD Backup:** Supabase organization (`xduqugtlycdcqodboihs`) is on the **`free` plan (`tier_free`)**, which does **not** include automated daily backups or PITR.
 - Before any PROD migration or deploy:
   1. **Restore/unpause Supabase PROD (`pmkxbxrejvybagqcysdv`)** in Supabase Dashboard and verify status `ACTIVE_HEALTHY`.
-  2. Verify PROD `supabase_migrations.schema_migrations` highest applied migration is `023` (`20261005130000_023_notification_original_delivery_attempt_claim.sql`).
-  3. Confirm Cloudflare Workers production environment secrets (`CLERK_*`, `SUPABASE_*`, `STRIPE_*`, `RESEND_*`) are intact and `IMMIFIN_WRITE_FREEZE` is NOT set in PROD.
+  2. **Take a manual pre-migration logical backup** (`pg_dump` / SQL export) of Supabase PROD (or upgrade/enable backups) before applying migrations `024–037`.
+  3. Verify PROD `supabase_migrations.schema_migrations` highest applied migration is `023` (`20261005130000_023_notification_original_delivery_attempt_claim.sql`).
+  4. Confirm Cloudflare Workers production environment secrets (`CLERK_*`, `SUPABASE_*`, `STRIPE_*`, `RESEND_*`) are intact and `IMMIFIN_WRITE_FREEZE` is NOT set in PROD.
+  5. **Git Merge Readiness (Verified):** `origin/main` (`e48ee1a`) and local `main` (`f47497f`) are strict ancestors of `feature/finance-calculator-1-tax-engine-2026` (fast-forward mergeable; `wrangler.jsonc` intact).
 
 ### Exact Ordered PROD Database Migrations (`14` Forward-Only Additive Migrations)
 All 14 migrations are additive to Finance & Legal tables/functions and **do not alter or drop any existing Immigration, Billing, Profile, or Notification tables**:
@@ -100,8 +108,8 @@ All 14 migrations are additive to Finance & Legal tables/functions and **do not 
 - **Impact:** Immediate (< 1 min), zero downtime, zero code deploy required; fail-closed engine guarantees unaffected components remain accurate and revoked states immediately display `UNAVAILABLE` (never `$0`).
 
 ### Scenario 2 — Application / UI / Worker Runtime Defect
-- **Action:** Roll back Cloudflare Workers production deployment to the immediately preceding production version (`6f1df7e`) via Cloudflare Dashboard **Workers & Pages → Deployments → Rollback** (or revert the merge commit on `main` and push).
-- **Impact:** Immediate (< 2 min). Because migrations `024–037` are strictly additive to new Finance/Legal tables, the previous production application (`6f1df7e`) continues operating normally against Supabase PROD with zero schema incompatibility and zero Immigration impact.
+- **Action:** Roll back Cloudflare Workers production deployment to the immediately preceding production version (`origin/main` `e48ee1a`) via Cloudflare Dashboard **Workers & Pages → Deployments → Rollback** (or revert the merge commit on `main` and push).
+- **Impact:** Immediate (< 2 min). Because migrations `024–037` are strictly additive to new Finance/Legal tables, the previous production application (`e48ee1a`) continues operating normally against Supabase PROD with zero schema incompatibility and zero Immigration impact.
 
 ### Scenario 3 — Database Migration Failure Mid-Apply
 - **Action:** Stop immediately before merging/deploying application code to `main`. Because migrations `024–037` are applied before switching production traffic and do not modify existing Immigration/Billing/Notification tables, production remains unaffected. Diagnose the failing migration on a disposable Postgres instance or Supabase branch before retrying; never run destructive `DROP TABLE` commands on production without explicit Founder sign-off.
