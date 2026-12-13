@@ -1,6 +1,6 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-11  
+**Last updated:** 2026-12-13  
 **Version:** v0.4.2 + Notification Platform v1.0 on production; Sprint 7 commercial + UX polish in repo  
 **Latest production commit:** `6f1df7e` — Notification Platform v1.0  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
@@ -13,7 +13,13 @@
 
 ---
 
-## Finance Calculator #1 - Georgia & Illinois Wave 2A Tax Safeguards (FIN-01-TAX-018C.2C — Implemented & Validated Locally)
+## Finance Calculator #1 - Release Policy Correction & 018C.2C Acceptance (FIN-01-RELEASE-002 — Recorded)
+
+**Founder-approved release policy correction recorded (`AGENTS.md` v2.3 §16, [CHANGELOG.md](./CHANGELOG.md)):** IMMIFIN Finance is an educational estimator, not CPA-grade tax preparation software. Nationwide authorization and exhaustive tax coverage are no longer mandatory production release gates; unsupported components must remain clearly disclosed and never coerced to zero. Existing verified models, annual tax ruleset governance, security, data integrity, and explicit Founder production approval remain binding. **Founder runtime acceptance of `FIN-01-TAX-018C.2C`:** **`3/3 PASS`**, with the **transient `TX` display issue retained** as an open tracked item (not claimed resolved). Documentation-only local commit; no code, database, or production changes performed.
+
+---
+
+## Finance Calculator #1 - Georgia & Illinois Wave 2A Tax Safeguards (FIN-01-TAX-018C.2C — Founder Runtime Accepted: 3/3 PASS; Transient TX Display Issue Retained)
 
 **`FIN-01-TAX-018C.2C` implemented and validated locally — resolved the Georgia (`GA`) `< $20,000` AGI low-income credit and Illinois (`IL`) EITC / Expanded EIC V2 fail-closed safeguard gaps while preserving immutable published ruleset `2026.4` (`284f0abd...`) and Wave 1 behavior strictly untouched.** Extended [annualStateTaxEvaluator.ts](../lib/finance/taxEngine2026/annualStateTaxEvaluator.ts) with a reusable parameterized AGI-threshold low-income credit fail-closed guard (`lowIncomeCreditFailClosedBelowAgiCents`, failing closed whenever `federalIncomeBasisComplete === false` or `federalAgiCents < threshold` while retaining `taxBeforeCreditsCents`). Authored non-mutating, non-authorizing Wave 2A safeguarded packet overlay [wave2aSafeguardedPackets2026.ts](../lib/finance/taxEngine2026/wave2aSafeguardedPackets2026.ts) (`runtimeAuthorization: "NOT_AUTHORIZED"`, `reviewerAttested: false`, preserving `PROVISIONAL_2026_STATE_PARAMETER_PACKETS`, `2026.3`, and published `2026.4` hashes unchanged): (1) **`GA`** fails closed below `$20,000` federal AGI (`GA-2026-lowIncomeCreditEligibilityAndAmount`) and calculates cleanly at `≥ $20,000` AGI with confirmed full-year residency; (2) **`IL`** declares existing `FEDERAL_EITC` dependency (`IL-2026-federalAndExpandedEitcEligibilityAndAmount`), conservatively failing closed for both standard IL 20% EIC and Expanded EIC below 2026 federal EITC completed-phaseout ceilings (`$62,974` non-MFJ / `$70,244` MFJ) and calculating cleanly at/above ceiling while preserving the `$250k/$500k` exemption cliff. **Validation:** targeted tests `13/13` PASS (including new [wave2aGeorgiaIllinoisSafeguards.test.ts](../lib/finance/taxEngine2026/wave2aGeorgiaIllinoisSafeguards.test.ts)), full Finance + write-freeze regression **`412/412` PASS** (`62` files / `67` suites, `0` failures), `npx tsc --noEmit` `0` errors, scoped `next lint` `0` warnings/errors, localhost `http://localhost:3000` HTTP `200`. **Remaining blockers (preserved):** `GA` Act 465 overtime/cash-tip relief (`≤ $1,750`) remains outside aggregate W-2 base scope and enrolled Act 465 text remains an open `017C` evidence item; `IL` final non-vendor-draft 2026 Schedule IL-E/EIC instructions remain unissued by agency; Wave 2A bundle & `2026.5` candidate not yet created; DEV published `2026.4` (`9/51` Wave 1) and PROD untouched.
 

@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates u
 
 ### Changed - Engineering Governance
 
+- **FIN-01-RELEASE-002 & AGENTS.md v2.3 (2026-12-13)** - Founder-approved Finance release policy correction updates `AGENTS.md` §16 to state that IMMIFIN Finance is an educational estimator (not CPA-grade tax preparation software), removes mandatory nationwide authorization and exhaustive tax coverage as production release gates while requiring clear disclosure of unsupported components, and preserves existing verified models, governance, security, data integrity, and explicit Founder production approval. Also records Founder runtime acceptance of `FIN-01-TAX-018C.2C` (`3/3 PASS`, transient `TX` display issue retained). Documentation-only local commit; not pushed or deployed.
+
 - **Single-Repository Consolidation & AGENTS.md v2.1 (2026-11-29)** - Founder-approved Phase 2 & Phase 3 consolidation restores `C:\Projects\immifin` as the single canonical repository with Git feature-branch development (`feature/finance-calculator-1-tax-engine-2026`), reconciles `main` with `origin/main` while preserving unrelated MAIN work on local `preservation/*` refs, selectively integrates Finance Calculator #1 / 2026 tax engine / Admin Tax Rules / migrations 024–028, pins `tsx` and `supabase` devDependencies, and documents the validated Antigravity Windows Request Review + `PreToolUse` guard workflow. Local consolidation only; not pushed or deployed.
 
 - **ENG-STD-002 (2026-11-28)** - Founder-approved

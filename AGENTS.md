@@ -1,8 +1,8 @@
 # IMMIFIN - Permanent Development Constitution
 
-Version: 2.2
-Date: 2026-12-02
-Task ID: ENG-STD-002 / Phase 2-3 Single-Repository Consolidation / Autonomous Execution Standard
+Version: 2.3
+Date: 2026-12-13
+Task ID: ENG-STD-002 / FIN-01-RELEASE-002
 Status: Founder Approved
 Applies to: All AI coding agents
 Owner: Technical Architecture / Founder
@@ -411,17 +411,22 @@ Original navigation rule:
 
 Applies when working on the Finance module.
 
+- IMMIFIN Finance is an educational estimator,
+  not CPA-grade tax preparation software.
+- Nationwide authorization and exhaustive tax coverage
+  are not mandatory production release gates.
+- Unsupported components must be clearly disclosed.
 - Preserve approved calculator UI and tier entitlements.
 - Distinguish estimated tax liability from withholding.
 - Never represent unavailable tax values as zero.
 - Preserve partial-estimate disclosures.
+- Reuse existing verified models and governance.
 - Preserve evidence and reviewer authorization gates.
 - Do not fabricate tax authority or reviewer acceptance.
 - Do not activate unapproved tax rules.
-- All 50 states plus Washington DC must be supported
-  for the approved standard W-2 estimation profile
-  before Finance Calculator 1 production release.
 - Preserve annual tax ruleset versioning.
+- Preserve security, data integrity and explicit Founder
+  production approval.
 - Complete mandatory architecture and legal gates
   before production release.
 - Follow approved Finance product design and current
@@ -562,3 +567,13 @@ Founder-approved permanent autonomous execution policy
 within approved scope with consolidated completion reporting,
 while preserving all existing security, migration, permission,
 remote-push, production and destructive-operation gates.
+
+v2.3 - 2026-12-13 - FIN-01-RELEASE-002
+Founder-approved Finance release policy correction (Section 16):
+clarifies that IMMIFIN Finance is an educational estimator rather
+than CPA-grade tax preparation software, removes mandatory
+nationwide 50-state+DC authorization and exhaustive tax coverage
+as production release gates, requires clear disclosure of
+unsupported components, and preserves existing verified models,
+governance, security, data integrity and explicit Founder
+production approval.
