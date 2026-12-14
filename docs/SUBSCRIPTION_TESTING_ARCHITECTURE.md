@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | **Document** | Canonical Subscription Testing Architecture & Operations Runbook |
-| **Task ID** | `SUB-01-001`–`005` (CLOSED — Founder PROD UAT `6/6 PASS`) · `SUB-01-006` (Paid Test Subscription Transition Prepared) |
+| **Task ID** | `SUB-01-001`–`005` (CLOSED) · `SUB-01-006A` (PROD Deployed & Founder Accepted) · `SUB-01-006` (Cancellation Scheduled Dec 24, 2026) |
 | **Workstream** | Subscription Management |
-| **Status** | **Production LIVE & Founder Accepted (`ba783ad`, Worker `a91705ee` at `100%`) — Awaiting Founder Stripe Reconciliation & Cancellation Authorization (`SUB-01-006`)** |
+| **Status** | **Production LIVE & Founder Accepted (`e6e3df9`, Worker `b32e5e7d` at `100%`) — Customer Cancellation Scheduled for `2026-12-24`; Ready for Re-Enablement & Period-End Verification** |
 | **Date** | 2026-12-14 |
 | **Risk Classification** | High — Subscription authorization and billing isolation |
 | **Owner** | Technical Architecture / Founder |
