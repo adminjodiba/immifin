@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | **Document** | Canonical Subscription Testing Architecture & Operations Runbook |
-| **Task ID** | `SUB-01-001` |
+| **Task ID** | `SUB-01-001` (DEV Closed — Founder UAT `13/13 PASS`) · `SUB-01-002` (Production Release Prepared) |
 | **Workstream** | Subscription Management |
-| **Status** | **DEV Migration `038` Applied & Validated (`vnhnagsuhisymougtoxs`) — Ready for Founder Localhost Acceptance; PROD Untouched** |
-| **Date** | 2026-12-13 |
+| **Status** | **DEV Implementation CLOSED (`db315cb`, Founder UAT `13/13 PASS`) — Production Release Ready (Pending Founder Authorization)** |
+| **Date** | 2026-12-14 |
 | **Risk Classification** | High — Subscription authorization and billing isolation |
 | **Owner** | Technical Architecture / Founder |
 
@@ -107,25 +107,62 @@ Prepared additive migration: `supabase/migrations/20261214090000_038_internal_su
 
 ---
 
-## 7. Production Activation Procedure (Execute Only After Founder Authorization)
+## 7. Production Release Execution Plan (`SUB-01-002` — Pending Founder Authorization)
 
-1. **Pre-migration backup:** Capture a fresh manual logical backup of Supabase PROD (`pmkxbxrejvybagqcysdv`) before applying migration `038`.
-2. **Apply migration `038` to Supabase PROD:** Execute `supabase/migrations/20261214090000_038_internal_subscription_testing.sql` via the approved migration workflow and verify both tables, RLS, trigger, and `5` RPCs exist with `0` rows.
-3. **Deploy application code:** Merge the Founder-approved branch into `main` and push to `origin/main` to trigger Cloudflare Workers auto-deployment; verify active Worker version and unauthenticated smoke checks.
-4. **Verify unauthorized baseline:** Confirm a normal user does not see `Subscription Testing` in My Immifin and receives HTTP `403` from `GET/PATCH /api/account/subscription-testing` and `GET /api/admin/subscription-test-accounts`.
+**Release Baseline:**
+- **Production baseline (`origin/main` / `main`):** `8181cdb` (`FIN-01-RELEASE-016` / `020`), active Cloudflare Worker `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` (`100%`), PROD Supabase `pmkxbxrejvybagqcysdv` at migration baseline `037`.
+- **Release candidate branch:** `feature/sub-01-001-internal-subscription-testing` (strict fast-forward descendant of `8181cdb` preserving `ccda859`, `eb31a76`, `8419d9c`, `c2ccd45`, `db315cb`; zero diff on `wrangler.jsonc`, `open-next.config.ts`, `cloudflare/custom-worker.ts`).
+- **DEV UAT Closure:** All `13/13` Founder UAT checkpoints **PASS** on `http://localhost:3000` with `IMMIFIN_ENABLE_DEVELOPMENT_SUBSCRIPTION_MODE=false`, including Pricing page integration and the application-native Revoke/Disable/Cancel confirmation modal (`db315cb`).
+- **Legacy Development Subscription Mode:** Hard-disabled in Production (`NODE_ENV === "production"` guard in `devSubscriptionMode.ts` and `devSubscriptionAccess.ts`) and kept disabled on localhost; underlying code preserved untouched.
+
+### Step-by-Step Production Execution Sequence (Do NOT execute without Founder authorization)
+
+1. **Pre-Migration PROD Database Backup (Mandatory — Free Tier):**
+   - Confirm Supabase PROD (`pmkxbxrejvybagqcysdv`) is active (`ACTIVE_HEALTHY`).
+   - Capture a fresh manual logical backup (`pg_dump` / recovery archive under `C:\IMMIFIN-Recovery\prod-backup-<timestamp>`, verifying byte size & SHA-256) since the Supabase org is on `free` tier without automated daily backups/PITR.
+2. **Apply & Verify Migration `038` in Supabase PROD (Founder-Executed Atomic `psql`):**
+   - Verify exact SHA-256 of `supabase/migrations/20261214090000_038_internal_subscription_testing.sql` (`41006c305f769f2f194f80a7fb9b6d857b7af138babc38f73836fff835486190`).
+   - Execute migration `038` atomically in a single transaction against PROD `pmkxbxrejvybagqcysdv` and register `20261214090000` / `038_internal_subscription_testing` in `supabase_migrations.schema_migrations` (following `FIN-01-RELEASE-012/012A` precedent; agent MCP access to PROD is intentionally blocked by `IMMIFIN-GUARD`).
+   - Post-migration read-only verification: confirm both tables (`internal_subscription_test_accounts`, `internal_subscription_test_audit_logs`) exist with `0` rows, `rls_enabled = true`, direct privileges revoked from `anon/authenticated/service_role`, all `5` `SECURITY DEFINER` (`search_path = ""`) RPCs granted strictly to `service_role`, trigger `internal_subscription_test_audit_logs_append_only` enabled (`O`), and existing `profiles`/`subscriptions` counts intact.
+3. **Git Fast-Forward Merge, Remote Push & Cloudflare Deployment:**
+   - Fast-forward merge `feature/sub-01-001-internal-subscription-testing` into local `main` and push `main` to `origin/main` (preserving `ccda859`, `eb31a76`, and all `SUB-01-001` commits).
+   - Monitor Cloudflare Git Auto-Build to `success` and verify the new Production Worker version is active at `100%`.
+   - Run unauthenticated Production route smoke checks (`/`, `/pricing`, `/calculators/take-home-pay-savings`, `/admin/subscription-test-accounts` protected, `/account/subscription-testing` protected).
+4. **Production Security, Billing Isolation & Unauthorized Baseline Verification:**
+   - Confirm a normal non-test account does **not** see `Subscription Testing` in My Immifin, receives HTTP `403` from `GET/PATCH /api/account/subscription-testing` and `GET /api/admin/subscription-test-accounts`, and retains normal Stripe billing behavior.
+   - Confirm `devSubscriptionMode: false` in `GET /api/account/subscription` (legacy Development Subscription Mode hard-disabled in Production).
+5. **Authorize Production Test Account (`immifin.free.test+prod@gmail.com`) & PROD UAT:**
+   - Sign in to Production as an authorized Administrator → **Admin Dashboard → Subscription Test Accounts** (`/admin/subscription-test-accounts`).
+   - Search for `immifin.free.test+prod@gmail.com`, verify its immutable Clerk user ID and actual billing tier (`Power`), and click **Authorize for Subscription Testing** (defaults to `Free`).
+   - Sign in as `immifin.free.test+prod@gmail.com`, verify **Subscription Testing** appears in My Immifin, and validate `Free`, `Pro`, and `Power` switching across Immigration (`/dashboard`, Visa Bulletin History/Movement), Finance Calculator #1 (`/finance/take-home-pay-savings`, saved scenario quotas `0/5/20`), `/pricing`, and `/account/billing` (confirming amber isolation banner, accurate actual `Power` billing display, and blocked Stripe actions).
+   - Confirm audit history in `/admin/subscription-test-accounts` records all admin and tester transitions.
+6. **Outstanding Authenticated Immigration & Billing PROD Smoke Checks (Carried from `FIN-01-RELEASE-020`):**
+   - While validating authenticated Production sessions, complete the outstanding authenticated Immigration Dashboard, Visa Bulletin private views, Saved Profile, and Billing Center read/display smoke checks so they can be closed alongside `SUB-01-002`.
 
 ---
 
-## 8. Production Test Account Transition Procedure (Post-Deployment, Founder-Executed)
+## 8. Safe Transition Procedure for Existing Paid `$19` Recurring Production Test Subscription
 
-1. Sign in to Production as an authorized IMMIFIN Administrator and navigate to **Admin Dashboard → Subscription Test Accounts** (`/admin/subscription-test-accounts`).
-2. Search for the dedicated production test account, verify its immutable Clerk user ID and actual billing tier (`Power`), and click **Authorize for Subscription Testing**.
-3. Sign in as the dedicated production test account, verify **Subscription Testing** appears in My Immifin, and validate `Free`, `Pro`, and `Power` transitions across Immigration, Finance Calculator #1 (including saved scenario quotas), `/pricing`, and `/account/billing` (confirming billing isolation).
-4. **Only after** validating internal subscription testing end-to-end in Production: if the Founder decides to stop the recurring `$19` Stripe subscription on that test account, temporarily **Disable** testing authorization (or cancel directly in the Stripe Dashboard so Stripe's webhook syncs the actual subscription to `Free` at period end), then re-enable testing authorization. Never delete payment history or Stripe customer records.
+> **Important Billing Isolation Constraint:** While internal subscription testing authorization is `enabled` on `immifin.free.test+prod@gmail.com`, IMMIFIN's Billing Center disables Stripe actions and `POST /api/stripe/subscription/change` rejects cancellation with HTTP `409 Conflict` by design. Do **not** cancel the paid subscription until Step 5 above (PROD internal testing validation) passes.
+
+1. **Prerequisite:** Complete Step 5 above and confirm `Free` / `Pro` / `Power` internal testing and billing isolation work cleanly in Production on `immifin.free.test+prod@gmail.com`.
+2. **Cancel the Existing `$19` Recurring Stripe Subscription (Choose One Authorized Path):**
+   - **Recommended — Option A (Direct Stripe Dashboard Cancellation, Zero Testing Interruption):**
+     1. In the live **Stripe Dashboard**, locate the active `$19` Power subscription for `immifin.free.test+prod@gmail.com`.
+     2. Choose **Cancel subscription → At end of current billing period** (do not issue an automatic refund; do not delete the customer or payment records).
+     3. Stripe delivers `customer.subscription.updated` (`cancel_at_period_end = true`) to IMMIFIN's webhook endpoint immediately, and `customer.subscription.deleted` (`stripe_status = "canceled"`) at period end — syncing IMMIFIN's actual subscription record cleanly while internal subscription testing remains enabled and uninterrupted.
+   - **Alternative — Option B (In-App Billing Center Cancellation):**
+     1. As Admin in PROD `/admin/subscription-test-accounts`, click **Disable** on `immifin.free.test+prod@gmail.com` (confirms via in-app modal; retains stored testing tier).
+     2. Sign in as `immifin.free.test+prod@gmail.com` → `/account/billing` → schedule cancellation to Free at period end (normal Stripe cancel-at-period-end flow).
+     3. Immediately return to PROD `/admin/subscription-test-accounts` as Admin and click **Enable** on `immifin.free.test+prod@gmail.com` (restores internal testing and billing isolation).
+3. **Post-Cancellation Verification:**
+   - **Stripe Dashboard:** Confirm subscription shows `Cancels at period end` (and `Canceled` once period ends) with no further recurring charges scheduled.
+   - **Actual Subscription in IMMIFIN:** Confirm `/account/billing` shows `Ends` / `Auto-renew: Off` immediately, and transitions to **Actual Subscription Tier: `Free`** once the period-end `customer.subscription.deleted` webhook is processed.
+   - **Internal Subscription Testing Continuity:** Confirm `immifin.free.test+prod@gmail.com` remains `Enabled` in `/admin/subscription-test-accounts` and continues switching freely between `Free`, `Pro`, and `Power` in `/account/subscription-testing` with `Actual Subscription Tier = Free` and zero Stripe transactions.
 
 ---
 
 ## 9. Rollback Procedure
 
-- **Immediate operational rollback (no deploy required):** In **Admin Dashboard → Subscription Test Accounts**, click **Disable** or **Revoke** on the test account. Effective entitlements immediately revert to the actual billing-managed subscription and normal Stripe behavior is restored.
+- **Immediate operational rollback (no deploy required):** In PROD **Admin Dashboard → Subscription Test Accounts**, click **Disable** or **Revoke** on `immifin.free.test+prod@gmail.com` (confirmed via in-app modal). Effective entitlements immediately revert to the actual billing-managed subscription and normal Stripe behavior is restored.
 - **Application rollback:** Roll back the Cloudflare Worker to the previous known-good production version (`34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` / commit `8181cdb`). Because migration `038` is strictly additive and does not alter existing tables, the prior Worker version continues operating normally with zero data loss.
