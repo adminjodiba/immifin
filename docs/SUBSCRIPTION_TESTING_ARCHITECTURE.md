@@ -5,7 +5,7 @@
 | **Document** | Canonical Subscription Testing Architecture & Operations Runbook |
 | **Task ID** | `SUB-01-001` |
 | **Workstream** | Subscription Management |
-| **Status** | **DEV Implemented — Pending Founder Acceptance & Migration 038 Authorization** |
+| **Status** | **DEV Migration `038` Applied & Validated (`vnhnagsuhisymougtoxs`) — Ready for Founder Localhost Acceptance; PROD Untouched** |
 | **Date** | 2026-12-13 |
 | **Risk Classification** | High — Subscription authorization and billing isolation |
 | **Owner** | Technical Architecture / Founder |
@@ -96,7 +96,7 @@ Testing tier switches NEVER invoke Stripe. In addition, while `internalSubscript
 
 ## 6. Database Schema & Security Controls (Migration `038`)
 
-Prepared additive migration: `supabase/migrations/20261214090000_038_internal_subscription_testing.sql` (NOT applied automatically).
+Prepared additive migration: `supabase/migrations/20261214090000_038_internal_subscription_testing.sql` (SHA-256 `41006c305f769f2f194f80a7fb9b6d857b7af138babc38f73836fff835486190`). **Applied & verified in Supabase DEV (`vnhnagsuhisymougtoxs`, version `20261214032622`, `36` total DEV migrations); NOT applied in Production (`pmkxbxrejvybagqcysdv`).**
 
 - **Tables:**
   - `public.internal_subscription_test_accounts` — unique `profile_id` and `clerk_user_id`, constrained `authorization_status` (`enabled` \| `disabled` \| `revoked`) and `testing_tier` (`free` \| `pro` \| `power`).
