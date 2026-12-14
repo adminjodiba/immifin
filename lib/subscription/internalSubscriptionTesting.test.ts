@@ -410,4 +410,22 @@ describe("SUB-01-001 — Migration, Route, Write-Freeze & UI Security Contracts"
     assert.doesNotMatch(panel, /Reset to Actual Subscription/i);
     assert.doesNotMatch(panel, /Exit Testing Mode/i);
   });
+
+  it("uses application-native confirmation modals instead of browser dialogs in AdminSubscriptionTestAccounts", () => {
+    const adminUi = readFileSync(
+      join(process.cwd(), "components/admin/AdminSubscriptionTestAccounts.tsx"),
+      "utf8",
+    );
+    const modalUi = readFileSync(
+      join(process.cwd(), "components/admin/AdminSubscriptionTestConfirmModal.tsx"),
+      "utf8",
+    );
+    assert.doesNotMatch(adminUi, /window\.(confirm|alert|prompt)/);
+    assert.match(adminUi, /AdminSubscriptionTestConfirmModal/);
+    assert.match(modalUi, /Revoke Subscription Testing/);
+    assert.match(modalUi, /Revoke Authorization/);
+    assert.match(modalUi, /Disable Subscription Testing/);
+    assert.match(modalUi, /role="dialog"/);
+    assert.match(modalUi, /aria-modal="true"/);
+  });
 });

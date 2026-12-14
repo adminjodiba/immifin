@@ -1,6 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  AdminSubscriptionTestConfirmModal,
+  type AdminSubscriptionTestConfirmAction,
+} from "@/components/admin/AdminSubscriptionTestConfirmModal";
 import { readJsonResponseBody } from "@/lib/http/readJsonResponse";
 import { formatSubscriptionPlanLabel } from "@/lib/subscription/plan";
 import type {
@@ -77,6 +81,10 @@ export function AdminSubscriptionTestAccounts() {
   const [selectedCandidate, setSelectedCandidate] =
     useState<AdminUserSearchCandidate | null>(null);
   const [actionBusyKey, setActionBusyKey] = useState<string | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    account: AdminManagedTestAccountView;
+    action: AdminSubscriptionTestConfirmAction;
+  } | null>(null);
 
   const loadDashboard = useCallback(async (query?: string) => {
     setErrorMessage(null);
@@ -201,16 +209,11 @@ export function AdminSubscriptionTestAccounts() {
     }
   }
 
-  async function handleAccountAction(
+  async function executeAccountAction(
     account: AdminManagedTestAccountView,
     action: Exclude<AdminSubscriptionTestAction, "authorize">,
   ) {
-    if (
-      action === "revoke" &&
-      !window.confirm(
-        `Revoke internal subscription testing authorization for ${account.email}? Their effective access will immediately revert to their actual billing-managed tier (${formatSubscriptionPlanLabel(account.actualTier)}) and their testing tier will reset to Free.`,
-      )
-    ) {
+    if (actionBusyKey !== null) {
       return;
     }
 
@@ -246,15 +249,36 @@ export function AdminSubscriptionTestAccounts() {
             ? "Disabled"
             : "Revoked";
       setSuccessMessage(`${verb} internal subscription testing for ${account.email}.`);
+      setPendingConfirm(null);
       await loadDashboard(hasSearched ? searchQuery.trim() : undefined);
     } catch (error: unknown) {
       setErrorMessage(
         error instanceof Error ? error.message : `Failed to ${action} test account.`,
       );
+      setPendingConfirm(null);
     } finally {
       setActionBusyKey(null);
     }
   }
+
+  function handleAccountAction(
+    account: AdminManagedTestAccountView,
+    action: Exclude<AdminSubscriptionTestAction, "authorize">,
+  ) {
+    if (action === "disable" || action === "revoke") {
+      setPendingConfirm({ account, action });
+      return;
+    }
+
+    void executeAccountAction(account, action);
+  }
+
+  const handleCancelConfirm = useCallback(() => {
+    if (actionBusyKey !== null) {
+      return;
+    }
+    setPendingConfirm(null);
+  }, [actionBusyKey]);
 
   return (
     <div className="space-y-6">
@@ -625,6 +649,19 @@ export function AdminSubscriptionTestAccounts() {
           </div>
         )}
       </section>
+
+      <AdminSubscriptionTestConfirmModal
+        isOpen={pendingConfirm !== null}
+        action={pendingConfirm?.action ?? "revoke"}
+        account={pendingConfirm?.account ?? null}
+        isSubmitting={actionBusyKey !== null}
+        onCancel={handleCancelConfirm}
+        onConfirm={() => {
+          if (pendingConfirm) {
+            void executeAccountAction(pendingConfirm.account, pendingConfirm.action);
+          }
+        }}
+      />
     </div>
   );
 }
