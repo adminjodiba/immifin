@@ -1,8 +1,8 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-13  
-**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.5`) & Admin Tax Rules Management on production (Next.js `16.5.1` / OpenNext `1.21.0`)  
-**Latest production commit:** `8181cdb` — Finance Calculator #1, Admin Tax Rules, Universal Disclaimer V1.2, Next.js `16.5.1` / OpenNext `1.21.0` (`FIN-01-RELEASE-017` / `020`)  
+**Last updated:** 2026-12-14  
+**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.5`) & Admin Tax Rules + Internal Production Subscription Testing (`SUB-01-004`, Next.js `16.5.1` / OpenNext `1.21.0`)  
+**Latest production commit:** `ba783ad` — Internal Production Subscription Testing (`SUB-01-001`–`004`, Worker `a91705ee-8e86-4f48-97a3-b280b62ab52c` at `100%`)  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
 
 > **Authoritative status:** [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md) supersedes this document for current production state.  
@@ -13,12 +13,12 @@
 
 ---
 
-## Subscription Management — Internal Production Subscription Testing (SUB-01-001/002/003 CLOSED · SUB-01-004 Production Deployment Authorized)
+## Subscription Management — Internal Production Subscription Testing (SUB-01-001/002/003/004 CLOSED · SUB-01-005 PROD Activation & Acceptance In Progress)
 
-**`SUB-01-001` (DEV CLOSED — Founder UAT `13/13 PASS`), `SUB-01-002` (Release Plan Approved), and `SUB-01-003` (PROD Backup & Migration `038` CLOSED, `2026-12-14`):**
-- **PROD Database Backup & Migration `038` (`SUB-01-003` — Founder-Executed & Verified PASS on `pmkxbxrejvybagqcysdv`):** Fresh pre-migration manual logical PROD backup verified under `C:\IMMIFIN-Recovery`; unmodified [20261214090000_038_internal_subscription_testing.sql](../supabase/migrations/20261214090000_038_internal_subscription_testing.sql) (`SHA-256 = 41006c305f769f2f...`) applied and registered atomically over verified baseline `037`. Post-migration PROD verification **PASS**: migration `038` registered, both new tables created with `rls_enabled = true` and direct `anon/authenticated/service_role` privileges revoked, all `5` `SECURITY DEFINER` RPCs (`search_path = ""`) executable exclusively by `service_role`, audit mutation-prevention function revoked from all roles, append-only audit trigger enabled, `0` initial test accounts, `0` initial audit records, and existing PROD data preserved (`5` profiles, `5` subscriptions, published Finance tax ruleset `2026.5`).
-- **DEV Implementation & UAT (`SUB-01-001` — CLOSED, commits `8419d9c` / `c2ccd45` / `db315cb` / `515def7`, preserving `ccda859` and `eb31a76`):** Verified DEV migration `038` (`vnhnagsuhisymougtoxs`, version `20261214032622`), bidirectional `Free`/`Pro`/`Power` overrides, Finance saved scenario quotas (`0/5/20`), HTTP `409` Stripe billing isolation, application-native Revoke/Disable/Cancel confirmation modal ([AdminSubscriptionTestConfirmModal.tsx](../components/admin/AdminSubscriptionTestConfirmModal.tsx)), and legacy Development Subscription Mode disabled on localhost and hard-disabled in Production.
-- **Next Authorized Step (`SUB-01-004`):** Fast-forward merge `feature/sub-01-001-internal-subscription-testing` → `main` → `origin/main`, verify Cloudflare Workers auto-deployment (`100%`), and execute unauthenticated production smoke checks. See [SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md).
+**`SUB-01-004` Production Application Deployment CLOSED & Founder-Accepted (`2026-12-14`):**
+- **Production Deployment (`SUB-01-004` — CLOSED):** Fast-forward merged `8181cdb..ba783ad` (`ba783ad246ea8d806aaa670d86f60ff63183901f`) into `main` and pushed to `origin/main` (preserving `ccda859` & `eb31a76`); Cloudflare Git Build `829ae47a-3d55-448c-8c98-8031d8eece97` **`success`** (`2026-12-14T16:00:44Z` → `16:03:10Z`); deployment `ffdff3ec-8e03-4ac9-bb39-d0144ba3017e`; Production Worker `immifin` version **`a91705ee-8e86-4f48-97a3-b280b62ab52c`** active at **`100%`**; targeted unauthenticated production smoke checks **`13/13 PASS`** (`7/7` public HTTP `200`, `6/6` protected/admin/testing routes fail-closed HTTP `404`, legacy Development Subscription Mode confirmed disabled in Production).
+- **PROD Database Backup & Migration `038` (`SUB-01-003` — CLOSED on `pmkxbxrejvybagqcysdv`):** Fresh pre-migration manual logical PROD backup verified under `C:\IMMIFIN-Recovery`; unmodified [20261214090000_038_internal_subscription_testing.sql](../supabase/migrations/20261214090000_038_internal_subscription_testing.sql) (`SHA-256 = 41006c305f769f2f...`) applied and registered atomically over verified baseline `037` (`0` initial test accounts/audit rows, RLS enabled, direct privileges revoked, `5` `SECURITY DEFINER` RPCs granted strictly to `service_role`, audit trigger enabled, existing `5` profiles / `5` subscriptions / `2026.5` published tax ruleset intact).
+- **Active Step (`SUB-01-005`):** Executing unauthorized PROD baseline verification, authorized activation of `immifin.free.test+prod@gmail.com`, guided Founder PROD UAT, and outstanding authenticated Immigration & Billing PROD smoke checks. No Stripe cancellation yet. See [SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md).
 
 ---
 

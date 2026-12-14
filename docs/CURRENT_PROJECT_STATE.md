@@ -1,8 +1,8 @@
 # IMMIFIN Current Project State
 
-**Last Updated:** 2026-12-14 (SUB-01-003 PROD Migration `038` CLOSED on `pmkxbxrejvybagqcysdv`; SUB-01-004 Production Application Deployment authorized)
+**Last Updated:** 2026-12-14 (SUB-01-004 Production Application Deployment CLOSED — Worker `a91705ee` at `100%`, `13/13` unauthenticated smoke PASS; SUB-01-005 PROD Activation & Acceptance In Progress)
 
-**Production baseline:** `origin/main` `8181cdb6b8312235e8833ecdf320b37b645dfcfa` · Worker `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` (100%) · Next.js `16.5.1` / OpenNext `1.21.0`
+**Production baseline:** `origin/main` `ba783ad246ea8d806aaa670d86f60ff63183901f` · Worker `a91705ee-8e86-4f48-97a3-b280b62ab52c` (100%) · Next.js `16.5.1` / OpenNext `1.21.0`
 
 
 **Document role:** Operational single source of truth — where the project is today  
@@ -19,7 +19,7 @@ IMMIFIN is a production immigration/finance web application on Cloudflare Worker
 
 The project has transitioned from sprint-based feature development into the **IMMIFIN Beta Launch Program (BLP)** — coordinating invite-only beta, billing validation, operations, support, feedback, and controlled Intelligence enablement before any public launch.
 
-**SUB-01-001/002/003 (CLOSED) / SUB-01-004 (Production Application Deployment Authorized):** Internal Production Subscription Testing DEV implementation closed (`13/13` Founder UAT PASS), and Founder-executed Supabase PROD (`pmkxbxrejvybagqcysdv`) pre-migration backup + atomic migration `038` verified PASS (`0` initial test accounts/audit rows, RLS enabled, direct privileges revoked, `5` `SECURITY DEFINER` RPCs granted strictly to `service_role`, audit trigger enabled, existing `5` profiles / `5` subscriptions / `2026.5` published tax ruleset intact). Proceeding to fast-forward merge `main` → `origin/main` and Cloudflare Workers deployment (`SUB-01-004`). See [SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md).
+**SUB-01-001/002/003/004 (CLOSED) / SUB-01-005 (Production Activation & Founder Acceptance In Progress):** Internal Production Subscription Testing is **Production LIVE** on Worker `a91705ee-8e86-4f48-97a3-b280b62ab52c` (`100%`, `origin/main` `ba783ad`, Cloudflare build `829ae47a-3d55-448c-8c98-8031d8eece97` `success`, `13/13` unauthenticated PROD smoke PASS, legacy Dev Subscription Mode confirmed disabled). Supabase PROD (`pmkxbxrejvybagqcysdv`) has migration `038` applied & verified over manual backup (`0/0` initial rows, existing `5` profiles / `5` subscriptions / `2026.5` published ruleset intact). Currently executing `SUB-01-005` unauthorized PROD baseline, `immifin.free.test+prod@gmail.com` activation, Founder PROD UAT, and outstanding authenticated Immigration/Billing smoke checks. See [SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md).
 
 **FIN-01-RELEASE-020 (Production LIVE & CLOSED):** Finance Calculator #1 (`Take-Home Pay & Savings`), Admin Tax Rules Management, Universal Disclaimer V1.2, and Next.js `16.5.1` / `@opennextjs/cloudflare@1.21.0` are **Production LIVE** on Worker `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` (`origin/main` `8181cdb`, Cloudflare build `42102c9a`). Supabase PROD (`pmkx...ysdv`) has migrations `024–037` applied & verified over pre-migration backup (`C:\IMMIFIN-Recovery\prod-backup-20261213-170314`). Ruleset **`2026.5`** (`a18894d6-bd3f-4823-be70-0aea2b59bb15`, verification `a2418eb8-59bc-49f8-abe2-5b99b49c51a9`) is **published in Production** (`45/51` verified jurisdictions under `TECHNICAL_FOUNDER_VERIFIED`; `6/51` isolated `CO, IN, KY, MI, UT, WI` fail-closed `UNAVAILABLE`). **Founder PROD Finance acceptance: `3/3 PASS`** (`AZ` `$77,082.50`, `TX` `$79,180`, `WI` `$79,180` with state/local unavailable). Public/unauthenticated route smoke **`16/16 PASS`**; **authenticated Immigration & Billing PROD checks remain outstanding (`NOT RUN`)** until separately verified.
 

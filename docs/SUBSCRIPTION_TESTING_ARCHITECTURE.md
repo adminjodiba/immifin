@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | **Document** | Canonical Subscription Testing Architecture & Operations Runbook |
-| **Task ID** | `SUB-01-001` (DEV Closed) · `SUB-01-002` (Release Plan) · `SUB-01-003` (PROD Migration `038` Closed) · `SUB-01-004` (PROD Deployment In Progress) |
+| **Task ID** | `SUB-01-001`–`004` (CLOSED) · `SUB-01-005` (PROD Activation & Founder Acceptance In Progress) |
 | **Workstream** | Subscription Management |
-| **Status** | **PROD Migration `038` CLOSED (`pmkxbxrejvybagqcysdv`, Founder-Verified) — Proceeding to PROD Application Deployment (`SUB-01-004`)** |
+| **Status** | **Production DEPLOYED (`ba783ad`, Worker `a91705ee` at `100%`, `13/13` unauthenticated smoke PASS) — Executing Founder PROD UAT (`SUB-01-005`)** |
 | **Date** | 2026-12-14 |
 | **Risk Classification** | High — Subscription authorization and billing isolation |
 | **Owner** | Technical Architecture / Founder |
