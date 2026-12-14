@@ -17,6 +17,7 @@ export async function IntelligenceBetaServerGate() {
     profile: profileWithRelations.profile,
     subscription: profileWithRelations.subscription,
     clerkUserId: profileWithRelations.profile.clerk_user_id,
+    internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
   });
 
   // Defense in depth if this server gate is ever rendered without the client Power gate.

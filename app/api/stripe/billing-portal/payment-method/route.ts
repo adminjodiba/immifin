@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/requireUser";
+import { assertStripeSubscriptionMutationAllowedForAccount } from "@/lib/subscription/billingIsolation";
 import { createPaymentMethodPortalSession } from "@/lib/stripe/billing-portal-payment-method";
 import { stripeErrorResponse } from "@/lib/stripe/http";
 
@@ -13,6 +14,7 @@ export const runtime = "nodejs";
 export async function POST() {
   try {
     const profileWithRelations = await requireUser();
+    assertStripeSubscriptionMutationAllowedForAccount(profileWithRelations);
 
     const result = await createPaymentMethodPortalSession({
       profile: profileWithRelations.profile,

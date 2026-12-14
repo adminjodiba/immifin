@@ -1,4 +1,5 @@
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { getInternalSubscriptionTestAccountByClerkId } from "@/lib/subscription/internalSubscriptionTestingService";
 import type {
   AppPlan,
   ImmigrationProfile,
@@ -68,11 +69,15 @@ export async function getProfileByEmail(email: string): Promise<Profile | null> 
 async function loadProfileRelations(profile: Profile): Promise<ProfileWithRelations> {
   const supabase = getSupabaseAdminClient();
 
-  const [{ data: immigrationProfile, error: immigrationError }, { data: subscription, error: subscriptionError }] =
-    await Promise.all([
-      supabase.from("immigration_profiles").select("*").eq("profile_id", profile.id).maybeSingle(),
-      supabase.from("subscriptions").select("*").eq("profile_id", profile.id).maybeSingle(),
-    ]);
+  const [
+    { data: immigrationProfile, error: immigrationError },
+    { data: subscription, error: subscriptionError },
+    internalSubscriptionTestAccount,
+  ] = await Promise.all([
+    supabase.from("immigration_profiles").select("*").eq("profile_id", profile.id).maybeSingle(),
+    supabase.from("subscriptions").select("*").eq("profile_id", profile.id).maybeSingle(),
+    getInternalSubscriptionTestAccountByClerkId(profile.clerk_user_id),
+  ]);
 
   if (immigrationError) {
     throw new Error(`Failed to load immigration profile: ${immigrationError.message}`);
@@ -86,6 +91,7 @@ async function loadProfileRelations(profile: Profile): Promise<ProfileWithRelati
     profile,
     immigrationProfile: immigrationProfile ? mapImmigrationProfile(immigrationProfile) : null,
     subscription: subscription ? mapSubscription(subscription) : null,
+    internalSubscriptionTestAccount,
   };
 }
 

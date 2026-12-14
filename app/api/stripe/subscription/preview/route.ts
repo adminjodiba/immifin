@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/requireUser";
+import { assertStripeSubscriptionMutationAllowedForAccount } from "@/lib/subscription/billingIsolation";
 import { previewPaidSubscriptionChange } from "@/lib/stripe/subscription-change-preview";
 import { parseSubscriptionChangeRequest } from "@/lib/stripe/subscription-change-request";
 import { stripeErrorResponse } from "@/lib/stripe/http";
@@ -14,6 +15,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     const profileWithRelations = await requireUser();
+    assertStripeSubscriptionMutationAllowedForAccount(profileWithRelations);
 
     let body: unknown;
 

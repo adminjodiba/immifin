@@ -265,8 +265,62 @@ export type NotificationRecoveryRunCompleteResult = {
   recovery_run?: NotificationRecoveryRun;
 };
 
+export type InternalSubscriptionTestAuthorizationStatus =
+  | "enabled"
+  | "disabled"
+  | "revoked";
+
+export type InternalSubscriptionTestTier = "free" | "pro" | "power";
+
+export type InternalSubscriptionTestAuditAction =
+  | "authorized"
+  | "enabled"
+  | "disabled"
+  | "revoked"
+  | "tier_changed";
+
+export type InternalSubscriptionTestAccount = {
+  id: string;
+  profile_id: string;
+  clerk_user_id: string;
+  authorization_status: InternalSubscriptionTestAuthorizationStatus;
+  testing_tier: InternalSubscriptionTestTier;
+  authorized_by_profile_id: string | null;
+  authorized_by_clerk_user_id: string;
+  authorized_at: string;
+  status_updated_by_profile_id: string | null;
+  status_updated_by_clerk_user_id: string;
+  status_updated_at: string;
+  tier_updated_by_profile_id: string | null;
+  tier_updated_by_clerk_user_id: string | null;
+  tier_updated_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type InternalSubscriptionTestAuditLog = {
+  id: string;
+  test_account_id: string | null;
+  target_profile_id: string;
+  target_clerk_user_id: string;
+  target_email: string;
+  action: InternalSubscriptionTestAuditAction;
+  actor_type: "admin" | "tester";
+  actor_profile_id: string | null;
+  actor_clerk_user_id: string;
+  actor_email: string;
+  previous_status: InternalSubscriptionTestAuthorizationStatus | null;
+  new_status: InternalSubscriptionTestAuthorizationStatus | null;
+  previous_testing_tier: InternalSubscriptionTestTier | null;
+  new_testing_tier: InternalSubscriptionTestTier | null;
+  actual_plan_at_event: string | null;
+  note: string | null;
+  created_at: string;
+};
+
 export type ProfileWithRelations = {
   profile: Profile;
   immigrationProfile: ImmigrationProfile | null;
   subscription: Subscription | null;
+  internalSubscriptionTestAccount?: InternalSubscriptionTestAccount | null;
 };

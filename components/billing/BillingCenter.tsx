@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BillingManagement } from "@/components/billing/BillingManagement";
@@ -64,6 +65,13 @@ import {
 type BillingApiResponse = {
   tier: SubscriptionTier;
   plan: string;
+  actualTier?: SubscriptionTier;
+  actualPlan?: string;
+  internalSubscriptionTesting?: {
+    active: boolean;
+    authorized: boolean;
+    testingTier: SubscriptionTier | null;
+  } | null;
   billing: BillingSummary;
   devSubscriptionMode?: boolean;
 };
@@ -74,6 +82,8 @@ type LoadState =
   | {
       status: "ready";
       tier: SubscriptionTier;
+      actualTier: SubscriptionTier;
+      internalTestingActive: boolean;
       billing: BillingSummary;
       devSubscriptionMode: boolean;
     };
@@ -354,6 +364,8 @@ export function BillingCenter() {
       setLoadState({
         status: "ready",
         tier: body.data.tier,
+        actualTier: body.data.actualTier ?? body.data.tier,
+        internalTestingActive: Boolean(body.data.internalSubscriptionTesting?.active),
         billing: body.data.billing,
         devSubscriptionMode: Boolean(body.data.devSubscriptionMode),
       });
@@ -722,6 +734,13 @@ export function BillingCenter() {
   }
 
   async function handleAction(action: BillingCenterAction) {
+    if (loadState.status === "ready" && loadState.internalTestingActive) {
+      setActionError(
+        "Billing actions are disabled while internal subscription testing is active. Use Subscription Testing to switch tiers without Stripe billing.",
+      );
+      return;
+    }
+
     setActionError(null);
     setActionMessage(null);
 
@@ -746,7 +765,7 @@ export function BillingCenter() {
   }
 
   async function handleKeepMySubscription() {
-    if (loadState.status !== "ready" || isSubmitting) {
+    if (loadState.status !== "ready" || isSubmitting || loadState.internalTestingActive) {
       return;
     }
 
@@ -806,21 +825,24 @@ export function BillingCenter() {
     );
   }
 
-  const { tier, billing, devSubscriptionMode } = loadState;
-  const planLabel = formatPlanLabel(tier);
+  const { tier, actualTier, internalTestingActive, billing, devSubscriptionMode } = loadState;
+  const displayedBillingTier = internalTestingActive ? actualTier : tier;
+  const planLabel = formatPlanLabel(displayedBillingTier);
   const intervalLabel = formatAbsentBillingValue(
     formatBillingIntervalLabel(billing.billingInterval),
   );
-  const amountLabel = formatCurrentSubscriptionAmount(tier, billing);
+  const amountLabel = formatCurrentSubscriptionAmount(displayedBillingTier, billing);
   const renewalField = presentRenewalField(billing.currentPeriodEnd, billing.cancelAtPeriodEnd);
   const actionBusy = isSubmitting || isOpeningPaymentMethod || pendingReview !== null;
-  const simulatedPaidEntitlement = isEntitlementWithoutStripeBilling(tier, billing);
+  const simulatedPaidEntitlement = isEntitlementWithoutStripeBilling(displayedBillingTier, billing);
   const showDevelopmentOverride =
-    devSubscriptionMode && simulatedPaidEntitlement;
-  const welcomeCopy = getPlanWelcomeCopy(tier);
+    !internalTestingActive && devSubscriptionMode && simulatedPaidEntitlement;
+  const welcomeCopy = getPlanWelcomeCopy(displayedBillingTier);
   const statusLabel = formatSubscriptionStatusLabel(billing.status);
   const statusIsActive = isActiveSubscriptionStatus(billing.status);
-  const availableActions = getBillingCenterActions({ tier, billing });
+  const availableActions = internalTestingActive
+    ? []
+    : getBillingCenterActions({ tier: displayedBillingTier, billing });
 
   const detailRows = [
     { icon: "amount" as const, label: "Current amount", value: amountLabel },
@@ -831,17 +853,43 @@ export function BillingCenter() {
       value: formatAbsentBillingValue(formatBillingDate(billing.currentPeriodStart)),
     },
     { icon: "renewal" as const, label: renewalField.label, value: renewalField.value },
-    { icon: "autorenew" as const, label: "Auto-renew", value: formatAutoRenewLabel(tier, billing) },
+    { icon: "autorenew" as const, label: "Auto-renew", value: formatAutoRenewLabel(displayedBillingTier, billing) },
   ];
 
   return (
     <div className="ds2-billing-stack">
+      {internalTestingActive ? (
+        <div
+          role="status"
+          className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold">
+                Internal Subscription Testing Active · Billing Isolated
+              </p>
+              <p className="mt-1 text-xs text-amber-900">
+                Actual billing-managed subscription:{" "}
+                <strong>{formatPlanLabel(actualTier)}</strong> · Effective testing tier:{" "}
+                <strong>{formatPlanLabel(tier)}</strong>. Stripe checkout, plan changes, and
+                cancellations are disabled while testing authorization is enabled.
+              </p>
+            </div>
+            <Link
+              href="/account/subscription-testing"
+              className="btn-secondary shrink-0 px-3.5 py-2 text-xs"
+            >
+              Open Subscription Testing
+            </Link>
+          </div>
+        </div>
+      ) : null}
       <div className="ds2-billing-summary">
         <section
           className={
-            tier === "power"
+            displayedBillingTier === "power"
               ? "ds2-billing-plan-card ds2-billing-plan-card-power"
-              : tier === "pro"
+              : displayedBillingTier === "pro"
                 ? "ds2-billing-plan-card ds2-billing-plan-card-pro"
                 : "ds2-billing-plan-card ds2-billing-plan-card-free"
           }
@@ -871,7 +919,7 @@ export function BillingCenter() {
               <path d="M0 108C100 88 200 128 400 108C500 88 600 128 800 108C900 88 1000 128 1200 108C1300 88 1400 128 1600 108C1700 88 1800 128 2000 108C2100 88 2200 128 2400 108V160H0Z" />
             </svg>
           </div>
-          <PlanCardEmblem tier={tier} />
+          <PlanCardEmblem tier={displayedBillingTier} />
           <div className="ds2-billing-plan-card-content">
             <p className="ds2-billing-plan-card-kicker">Current Plan</p>
             <h2 id="current-plan-heading" className="ds2-billing-plan-card-name">
@@ -939,7 +987,7 @@ export function BillingCenter() {
       {actionError ? <p className="ds2-billing-status-error">{actionError}</p> : null}
 
       <BillingManagement
-        tier={tier}
+        tier={displayedBillingTier}
         billing={billing}
         actions={availableActions}
         actionBusy={actionBusy}
@@ -948,7 +996,7 @@ export function BillingCenter() {
         onKeepSubscription={() => void handleKeepMySubscription()}
       />
 
-      <PlanIdentityCards currentTier={tier} />
+      <PlanIdentityCards currentTier={displayedBillingTier} />
 
       {pendingReview ? (
         <PlanChangeConfirmationDialog

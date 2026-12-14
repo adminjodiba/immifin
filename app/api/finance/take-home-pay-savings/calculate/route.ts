@@ -11,8 +11,14 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const { profile, subscription } = await requireUser();
-    const { tier } = resolveSubscriptionEntitlement({ profile, subscription, clerkUserId: profile.clerk_user_id });
+    const profileWithRelations = await requireUser();
+    const { profile, subscription } = profileWithRelations;
+    const { tier } = resolveSubscriptionEntitlement({
+      profile,
+      subscription,
+      clerkUserId: profile.clerk_user_id,
+      internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
+    });
     const maxBodyLength = 20_000;
     if (Number(request.headers.get("content-length")) > maxBodyLength) throw new AuthError("Calculation request is too large.", 400);
     const raw = await request.text();

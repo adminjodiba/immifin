@@ -125,6 +125,10 @@ export type IntelligenceContextSources = {
    * Defaults to false (normal Stripe-aware effective plan).
    */
   developmentSimulationActive?: boolean;
+  /**
+   * Optional active internal subscription testing override tier (`free` | `pro` | `power`).
+   */
+  internalSubscriptionTestingTier?: SubscriptionTier | null;
   /** Injectable for deterministic tests; defaults to `new Date().toISOString()`. */
   generatedAt?: string;
 };

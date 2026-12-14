@@ -26,6 +26,7 @@ import {
   IntelligenceContextError,
 } from "@/lib/intelligence/context/intelligence-context.types";
 import { canUseDevSubscriptionTools } from "@/lib/subscription/devSubscriptionAccess";
+import { resolveActiveInternalSubscriptionTestingTier } from "@/lib/subscription/internalSubscriptionTesting";
 import type { ImmigrationProfile } from "@/lib/supabase/types";
 import { comparePriorityToBulletin } from "@/lib/visaBulletinData";
 import { getLatestVisaBulletinMonth } from "@/lib/visaBulletinHistory";
@@ -180,5 +181,9 @@ export async function buildIntelligenceContext(): Promise<IntelligenceContext> {
     subscription,
     visaBulletin,
     developmentSimulationActive: canUseDevSubscriptionTools(profile.clerk_user_id),
+    internalSubscriptionTestingTier: resolveActiveInternalSubscriptionTestingTier({
+      profile,
+      internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
+    }),
   });
 }

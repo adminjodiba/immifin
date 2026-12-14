@@ -7,6 +7,7 @@ import { ProBadge } from "@/components/common/ProBadge";
 import { PremiumNavPreviewDialog } from "@/components/common/PremiumNavPreviewDialog";
 import { BILLING_CENTER_PATH } from "@/lib/billing/billing-center";
 import { canAccessPersonalDashboard } from "@/lib/subscription/capabilities";
+import { useSubscriptionTierContext } from "@/lib/hooks/SubscriptionTierProvider";
 import { useEffectiveSubscriptionTier } from "@/lib/hooks/useEffectiveSubscriptionTier";
 import { useIsAdminRole } from "@/lib/hooks/useIsAdminRole";
 import {
@@ -23,6 +24,7 @@ type MyImmifinWorkspaceActive =
   | "profile"
   | "personalization"
   | "billing"
+  | "subscription-testing"
   | "settings"
   | "admin"
   | "help";
@@ -32,6 +34,7 @@ type WorkspaceNavIcon =
   | "profile"
   | "personalization"
   | "billing"
+  | "subscription-testing"
   | "settings"
   | "admin"
   | "help";
@@ -62,6 +65,12 @@ const NAV_ITEMS: WorkspaceNavItem[] = [
     premiumBadge: true,
   },
   { id: "billing", href: BILLING_CENTER_PATH, label: "Plan & Billing", icon: "billing" },
+  {
+    id: "subscription-testing",
+    href: "/account/subscription-testing",
+    label: "Subscription Testing",
+    icon: "subscription-testing",
+  },
   { id: "settings", href: "/account", label: "Account Settings", icon: "settings" },
   { id: "admin", href: ADMIN_DASHBOARD_OVERVIEW_PATH, label: ADMIN_DASHBOARD_NAV_LABEL, icon: "admin" },
   { id: "help", href: "/contact", label: "Help & Support", icon: "help" },
@@ -103,6 +112,15 @@ function NavIcon({ name }: { name: WorkspaceNavIcon }) {
         <rect x="3.5" y="6" width="17" height="12" rx="2" />
         <path d="M3.5 10h17" />
         <path d="M7 15h4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (name === "subscription-testing") {
+    return (
+      <svg className={common} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <path d="M9 3h6" strokeLinecap="round" />
+        <path d="M10 3v5.2L5.6 17.4A2 2 0 0 0 7.4 20h9.2a2 2 0 0 0 1.8-2.6L14 8.2V3" strokeLinejoin="round" />
+        <path d="M8.5 14h7" strokeLinecap="round" />
       </svg>
     );
   }
@@ -173,11 +191,15 @@ function NavLink({
 export function Ds2MyImmifinWorkspaceNav() {
   const pathname = usePathname();
   const { tier } = useEffectiveSubscriptionTier();
+  const subscriptionContext = useSubscriptionTierContext();
   const { isAdmin, isLoading: isAdminLoading } = useIsAdminRole();
   const [previewKey, setPreviewKey] = useState<PremiumNavPreviewKey | null>(null);
   const [adminExpanded, setAdminExpanded] = useState(true);
   const [dataRefreshExpanded, setDataRefreshExpanded] = useState(true);
   const showAdminDashboard = !isAdminLoading && isAdmin;
+  const showSubscriptionTesting =
+    !subscriptionContext?.isLoading &&
+    Boolean(subscriptionContext?.internalSubscriptionTesting.active);
   const adminSection = ADMIN_DASHBOARD_SECTIONS.find((section) => section.href === pathname)?.id;
   const isDataRefreshSection = adminSection === "data-refresh" || adminSection === "tax-rules";
 
@@ -195,7 +217,9 @@ export function Ds2MyImmifinWorkspaceNav() {
           ? "profile"
           : pathname === BILLING_CENTER_PATH
             ? "billing"
-            : pathname === "/account"
+            : pathname === "/account/subscription-testing"
+              ? "subscription-testing"
+              : pathname === "/account"
               ? "settings"
               : pathname === "/contact"
                 ? "help"
@@ -203,7 +227,15 @@ export function Ds2MyImmifinWorkspaceNav() {
                   ? "admin"
                   : null;
 
-  const items = NAV_ITEMS.filter((item) => item.id !== "admin" || showAdminDashboard).map((item) => {
+  const items = NAV_ITEMS.filter((item) => {
+    if (item.id === "admin") {
+      return showAdminDashboard;
+    }
+    if (item.id === "subscription-testing") {
+      return showSubscriptionTesting;
+    }
+    return true;
+  }).map((item) => {
     if (item.id !== "dashboard") {
       return item;
     }

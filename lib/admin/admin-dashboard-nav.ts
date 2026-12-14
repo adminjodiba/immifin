@@ -20,6 +20,12 @@ export const ADMIN_DASHBOARD_SECTIONS = [
     description: "View, edit, and manage user accounts.",
   },
   {
+    id: "subscription-test-accounts",
+    href: "/admin/subscription-test-accounts",
+    label: "Subscription Test Accounts",
+    description: "Authorize and manage internal accounts for billing-isolated subscription tier testing.",
+  },
+  {
     id: "feedback",
     href: "/admin/feedback",
     label: "User Feedback",
@@ -72,6 +78,7 @@ export type AdminDashboardSectionId = (typeof ADMIN_DASHBOARD_SECTIONS)[number][
 export const ADMIN_DASHBOARD_NAVIGATION = [
   { type: "section", sectionId: "overview" },
   { type: "section", sectionId: "users" },
+  { type: "section", sectionId: "subscription-test-accounts" },
   {
     type: "group",
     id: "data-refresh-center",

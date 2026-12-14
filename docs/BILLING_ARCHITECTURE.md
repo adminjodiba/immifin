@@ -131,6 +131,15 @@ Dev plan simulation is limited to **one** configured local Clerk user:
 
 All other users (including the same Clerk account in production) use normal Stripe/subscription authority. See [STRIPE_OPERATIONS.md](./STRIPE_OPERATIONS.md).
 
+### Internal Production Subscription Testing (`SUB-01-001`)
+
+For production-safe internal tier testing without Stripe billing transactions, IMMIFIN provides an administrator-authorized **Internal Subscription Testing** override separate from Development Subscription Mode:
+
+- **Authority:** Managed per immutable `clerk_user_id` in `public.internal_subscription_test_accounts` with append-only audit logs (`migration 038`, prepared — pending Founder migration authorization).
+- **Resolution priority:** Active, enabled internal testing tier (`free` | `pro` | `power`) overrides actual billing-managed subscription in both directions; disabling or revoking immediately reverts to actual subscription resolution.
+- **Billing isolation:** All Stripe checkout, subscription change, invoice preview, and payment-method portal routes (`app/api/stripe/*`) reject requests with HTTP `409` while internal testing is active; `/account/billing` displays actual billing-managed details separately and disables Stripe actions.
+- **Full architecture & runbook:** [SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md).
+
 ---
 
 ## Customer Portal Strategy
@@ -300,3 +309,4 @@ Reserved for future releases:
 | 1.6 | 2026-08-24 | S7-BILLING-UX-006 | Transparent immediate-upgrade confirmation (not Production-deployed) |
 | 1.7 | 2026-08-24 | S7-BILLING-UX-007 | Scheduled downgrade transparency (not Production-deployed) |
 | 1.8 | 2026-08-25 | S7-BILLING-UX-008E | Full Stripe TEST E2E PASS — Power now / Free at period end (not Production-deployed) |
+| 1.9 | 2026-12-13 | SUB-01-001 | Added Internal Production Subscription Testing architecture & Stripe billing isolation ([SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md); DEV implemented, migration 038 prepared) |

@@ -23,6 +23,7 @@ export async function GET() {
       profile: profileWithRelations.profile,
       subscription: profileWithRelations.subscription,
       clerkUserId: profileWithRelations.profile.clerk_user_id,
+      internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
     });
     const preferences = profileWithRelations.immigrationProfile?.preferences ?? {};
     const favorites = readFavorites(preferences);

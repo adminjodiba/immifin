@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/requireUser";
+import { assertStripeCheckoutAllowedForAccount } from "@/lib/subscription/billingIsolation";
 import { createNewSubscriptionCheckoutSession } from "@/lib/stripe/checkout";
 import { parseCheckoutRequest } from "@/lib/stripe/checkout-request";
 import { logStripeCheckoutDiag } from "@/lib/stripe/customer";
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
     const profileWithRelations = await requireUser();
     logStripeCheckoutDiag("AUTH_COMPLETE", diag);
     logStripeCheckoutDiag("PROFILE_SUBSCRIPTION_READY", diag);
+
+    assertStripeCheckoutAllowedForAccount(profileWithRelations);
 
     let body: unknown;
 

@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
         profile: profileWithRelations.profile,
         subscription: profileWithRelations.subscription,
         clerkUserId: profileWithRelations.profile.clerk_user_id,
+        internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
       });
       const context = buildStartPageAccessContext({
         tier,

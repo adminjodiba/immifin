@@ -186,6 +186,10 @@ export function PricingPlans({
     : developmentSubscriptionModeEnabled;
   const subscriptionContext = useSubscriptionTierContext();
   const { tier: currentTier } = useEffectiveSubscriptionTier();
+  const actualTier = subscriptionContext?.actualTier ?? currentTier;
+  const internalTestingActive = Boolean(
+    isSignedIn && subscriptionContext?.internalSubscriptionTesting.active,
+  );
   const currentBillingInterval = subscriptionContext?.billingInterval ?? null;
   const hasPaidStripeSubscription = subscriptionContext?.hasPaidStripeSubscription ?? false;
   const simulatedPaidEntitlement = isSimulatedPaidEntitlement(
@@ -410,6 +414,13 @@ export function PricingPlans({
       return;
     }
 
+    if (internalTestingActive) {
+      setErrorMessage(
+        "Billing checkout is disabled while internal subscription testing is active. Use Subscription Testing to switch tiers without payment.",
+      );
+      return;
+    }
+
     if (currentTier !== "free") {
       return;
     }
@@ -513,7 +524,28 @@ export function PricingPlans({
           ) : (
             <>
               <BillingIntervalToggle value={billingInterval} onChange={setBillingInterval} />
-              {isSignedIn && developmentSubscriptionOverrideActive ? (
+              {internalTestingActive ? (
+                <div
+                  role="status"
+                  className="mx-auto mb-8 -mt-4 max-w-2xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm text-amber-950"
+                >
+                  <p className="font-semibold">
+                    Internal Subscription Testing Active · Billing Isolated
+                  </p>
+                  <p className="mt-1 text-xs text-amber-900">
+                    Effective testing tier: <strong>{formatPlanLabel(currentTier)}</strong> · Actual
+                    billing tier: <strong>{formatPlanLabel(actualTier)}</strong>. Stripe checkout
+                    and billing changes are disabled while testing is active.{" "}
+                    <Link
+                      href="/account/subscription-testing"
+                      className="font-semibold underline underline-offset-2"
+                    >
+                      Switch tiers in Subscription Testing
+                    </Link>
+                    .
+                  </p>
+                </div>
+              ) : isSignedIn && developmentSubscriptionOverrideActive ? (
                 <p className="mx-auto mb-8 -mt-4 max-w-2xl text-center text-sm text-[var(--immifin-ds2-text-muted)]">
                   Current entitlement:{" "}
                   <span className="font-semibold text-[var(--immifin-ds2-text-primary)]">
@@ -636,7 +668,30 @@ export function PricingPlans({
                     </ul>
 
                     <div className="ds2-pricing-plan-cta">
-                      {devMode ? (
+                      {internalTestingActive ? (
+                        <>
+                          {plan.id === currentTier ? (
+                            <button
+                              type="button"
+                              className={getCurrentPlanButtonClass(plan)}
+                              disabled
+                              aria-disabled="true"
+                            >
+                              Current Testing Tier
+                            </button>
+                          ) : (
+                            <Link
+                              href="/account/subscription-testing"
+                              className={`${plan.ctaStyle} w-full`}
+                            >
+                              Switch in Subscription Testing
+                            </Link>
+                          )}
+                          <p className="ds2-pricing-plan-cta-helper">
+                            Stripe billing disabled during internal testing
+                          </p>
+                        </>
+                      ) : devMode ? (
                         <>
                           <button
                             type="button"

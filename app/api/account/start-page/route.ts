@@ -22,6 +22,7 @@ function startPagePayload(profileWithRelations: Awaited<ReturnType<typeof requir
     profile: profileWithRelations.profile,
     subscription: profileWithRelations.subscription,
     clerkUserId: profileWithRelations.profile.clerk_user_id,
+    internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
   });
   const context = buildStartPageAccessContext({
     tier,
@@ -54,6 +55,7 @@ export async function PATCH(request: Request) {
       profile: profileWithRelations.profile,
       subscription: profileWithRelations.subscription,
       clerkUserId: profileWithRelations.profile.clerk_user_id,
+      internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
     });
 
     if (!canCustomizeStartPage(tier)) {

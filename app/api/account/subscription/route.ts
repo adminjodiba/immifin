@@ -4,7 +4,10 @@ import { authErrorResponse } from "@/lib/auth/http";
 import { requireUser } from "@/lib/auth/requireUser";
 import { canUseDevSubscriptionTools } from "@/lib/subscription/devSubscriptionAccess";
 import { subscriptionTierToAppPlan } from "@/lib/subscription/plan";
-import { resolveSubscriptionEntitlement } from "@/lib/subscription/resolveSubscriptionEntitlement";
+import {
+  resolveProfileSubscriptionEntitlement,
+  resolveSubscriptionEntitlement,
+} from "@/lib/subscription/resolveSubscriptionEntitlement";
 import { isSubscriptionTier, type SubscriptionTier } from "@/lib/subscription/tiers";
 import { resolveLiveScheduledBillingStateFromStripe } from "@/lib/stripe/scheduled-plan-change-read";
 import { updateSubscriptionPlan } from "@/lib/supabase/profiles";
@@ -21,29 +24,34 @@ export async function GET() {
     const subscription = profileWithRelations.subscription;
     const clerkUserId = profileWithRelations.profile.clerk_user_id;
 
-    const entitlement = resolveSubscriptionEntitlement({
-      profile: profileWithRelations.profile,
-      subscription,
-      clerkUserId,
-    });
+    const entitlement = resolveProfileSubscriptionEntitlement(profileWithRelations);
 
     const hasPaidStripeSubscription = entitlement.developmentSimulationActive
       ? false
       : Boolean(subscription?.stripe_subscription_id?.trim());
 
-    const liveScheduled = hasPaidStripeSubscription
-      ? await resolveLiveScheduledBillingStateFromStripe(subscription?.stripe_subscription_id)
-      : { scheduledPlanChange: null, stripeCancelAtPeriodEnd: null };
+    // Skip live Stripe schedule retrieval while internal subscription testing is active
+    // so testing refreshes never initiate Stripe API traffic; DB-synced billing fields remain accurate.
+    const liveScheduled =
+      hasPaidStripeSubscription && !entitlement.internalSubscriptionTestingActive
+        ? await resolveLiveScheduledBillingStateFromStripe(subscription?.stripe_subscription_id)
+        : { scheduledPlanChange: null, stripeCancelAtPeriodEnd: null };
     const scheduledPlanChange = liveScheduled.scheduledPlanChange;
     const cancelAtPeriodEnd =
       liveScheduled.stripeCancelAtPeriodEnd ?? subscription?.cancel_at_period_end ?? false;
 
-    // S7-BILLING-UX-008A: entitlement must not be served from a stale HTTP cache during
-    // post-Checkout activation polling (narrow — this route only).
+    // S7-BILLING-UX-008A & SUB-01-001: entitlement must not be served from a stale HTTP cache.
     return NextResponse.json(
       {
         tier: entitlement.tier,
         plan: entitlement.plan,
+        actualTier: entitlement.actualTier,
+        actualPlan: entitlement.actualPlan,
+        internalSubscriptionTesting: {
+          active: entitlement.internalSubscriptionTestingActive,
+          authorized: entitlement.internalSubscriptionTestingActive,
+          testingTier: entitlement.internalSubscriptionTestingTier,
+        },
         // Boolean eligibility only — never expose configured test-user ID or reason.
         devSubscriptionMode: canUseDevSubscriptionTools(clerkUserId),
         billing: {
@@ -101,11 +109,19 @@ export async function PATCH(request: Request) {
       profile,
       subscription,
       clerkUserId,
+      internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
     });
 
     return NextResponse.json({
       tier: entitlement.tier,
       plan: entitlement.plan,
+      actualTier: entitlement.actualTier,
+      actualPlan: entitlement.actualPlan,
+      internalSubscriptionTesting: {
+        active: entitlement.internalSubscriptionTestingActive,
+        authorized: entitlement.internalSubscriptionTestingActive,
+        testingTier: entitlement.internalSubscriptionTestingTier,
+      },
       profile,
       subscription,
       devSubscriptionMode: canUseDevSubscriptionTools(clerkUserId),

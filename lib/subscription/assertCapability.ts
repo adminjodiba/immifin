@@ -31,6 +31,7 @@ export function assertCapability(
     profile: profileWithRelations.profile,
     subscription: profileWithRelations.subscription,
     clerkUserId: profileWithRelations.profile.clerk_user_id,
+    internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
   });
 
   if (!hasCapability(tier, capability)) {

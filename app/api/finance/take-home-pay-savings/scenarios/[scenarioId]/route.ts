@@ -30,6 +30,7 @@ async function requireScenarioUser() {
     profile: profileWithRelations.profile,
     subscription: profileWithRelations.subscription,
     clerkUserId: profileWithRelations.profile.clerk_user_id,
+    internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
   });
   if (entitlement.tier !== "pro" && entitlement.tier !== "power") {
     throw new AuthError("Saved scenarios require Pro.", 403);

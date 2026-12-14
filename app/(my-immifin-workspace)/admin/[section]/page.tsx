@@ -5,6 +5,7 @@ import { AdminDashboardOverviewMock } from "@/components/admin/AdminDashboardOve
 import { AdminDashboardPlaceholder } from "@/components/admin/AdminDashboardPlaceholder";
 import { AdminFeedbackReviewQueue } from "@/components/admin/AdminFeedbackReviewQueue";
 import { AdminDashboardWorkspaceLayout } from "@/components/admin/AdminSettingWorkspaceLayout";
+import { AdminSubscriptionTestAccounts } from "@/components/admin/AdminSubscriptionTestAccounts";
 import { AdminTaxRulesManagement } from "@/components/admin/AdminTaxRulesManagement";
 import {
   getAdminDashboardSection,
@@ -55,6 +56,8 @@ export default async function AdminDashboardSectionPage({ params }: AdminSection
         <AdminTaxRulesManagement />
       ) : section === "notifications" ? (
         <AdminDashboardNotificationsPane />
+      ) : section === "subscription-test-accounts" ? (
+        <AdminSubscriptionTestAccounts />
       ) : (
         <AdminDashboardPlaceholder sectionId={section} />
       )}

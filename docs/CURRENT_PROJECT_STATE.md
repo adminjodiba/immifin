@@ -1,6 +1,6 @@
 # IMMIFIN Current Project State
 
-**Last Updated:** 2026-12-13 (FIN-01-RELEASE-020 — Finance Calculator #1, Admin Tax Rules Management & `2026.5` Production Release Closure)
+**Last Updated:** 2026-12-13 (SUB-01-001 — Internal Production Subscription Testing DEV implemented on feature branch; PROD remains at FIN-01-RELEASE-020 `8181cdb`)
 
 **Production baseline:** `origin/main` `8181cdb6b8312235e8833ecdf320b37b645dfcfa` · Worker `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` (100%) · Next.js `16.5.1` / OpenNext `1.21.0`
 
@@ -18,6 +18,8 @@
 IMMIFIN is a production immigration/finance web application on Cloudflare Workers (OpenNext) with Clerk auth, Supabase data, and a Free / Pro / Power capability model.
 
 The project has transitioned from sprint-based feature development into the **IMMIFIN Beta Launch Program (BLP)** — coordinating invite-only beta, billing validation, operations, support, feedback, and controlled Intelligence enablement before any public launch.
+
+**SUB-01-001 (DEV Implemented on `feature/sub-01-001-internal-subscription-testing` — Pending Migration 038 & Founder Acceptance):** Internal Production Subscription Testing implemented with prepared additive migration `038`, centralized bidirectional entitlement resolution, Admin Portal `Subscription Test Accounts` (`/admin/subscription-test-accounts`), tester-only `Subscription Testing` (`/account/subscription-testing`), and full server/client Stripe billing isolation. See [SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md). **PROD untouched** (no migration applied, no push/deploy, no live Stripe changes).
 
 **FIN-01-RELEASE-020 (Production LIVE & CLOSED):** Finance Calculator #1 (`Take-Home Pay & Savings`), Admin Tax Rules Management, Universal Disclaimer V1.2, and Next.js `16.5.1` / `@opennextjs/cloudflare@1.21.0` are **Production LIVE** on Worker `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` (`origin/main` `8181cdb`, Cloudflare build `42102c9a`). Supabase PROD (`pmkx...ysdv`) has migrations `024–037` applied & verified over pre-migration backup (`C:\IMMIFIN-Recovery\prod-backup-20261213-170314`). Ruleset **`2026.5`** (`a18894d6-bd3f-4823-be70-0aea2b59bb15`, verification `a2418eb8-59bc-49f8-abe2-5b99b49c51a9`) is **published in Production** (`45/51` verified jurisdictions under `TECHNICAL_FOUNDER_VERIFIED`; `6/51` isolated `CO, IN, KY, MI, UT, WI` fail-closed `UNAVAILABLE`). **Founder PROD Finance acceptance: `3/3 PASS`** (`AZ` `$77,082.50`, `TX` `$79,180`, `WI` `$79,180` with state/local unavailable). Public/unauthenticated route smoke **`16/16 PASS`**; **authenticated Immigration & Billing PROD checks remain outstanding (`NOT RUN`)** until separately verified.
 

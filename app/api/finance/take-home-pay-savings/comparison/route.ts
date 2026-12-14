@@ -51,6 +51,7 @@ export async function POST(request: Request) {
       profile: profileWithRelations.profile,
       subscription: profileWithRelations.subscription,
       clerkUserId: profileWithRelations.profile.clerk_user_id,
+      internalSubscriptionTestAccount: profileWithRelations.internalSubscriptionTestAccount,
     });
     const leftInput = parseTakeHomePaySavingsScenarioInputStructure(record.left);
     const rightInput = parseTakeHomePaySavingsScenarioInputStructure(record.right);

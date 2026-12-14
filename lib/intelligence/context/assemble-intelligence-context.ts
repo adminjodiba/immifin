@@ -73,14 +73,16 @@ export function assembleIntelligenceContext(
   const greenCardIssueDate = immigrationProfile?.green_card_issue_date?.trim() || null;
 
   // Effective subscription plan authority (same as assertCapability / account API):
-  // resolveEntitlementPlan → appPlanToSubscriptionTier
-  const plan = appPlanToSubscriptionTier(
-    resolveEntitlementPlan({
-      profile: sources.profile,
-      subscription: sources.subscription,
-      developmentSimulationActive: Boolean(sources.developmentSimulationActive),
-    }),
-  );
+  // active internal testing tier → resolveEntitlementPlan → appPlanToSubscriptionTier
+  const plan =
+    sources.internalSubscriptionTestingTier ??
+    appPlanToSubscriptionTier(
+      resolveEntitlementPlan({
+        profile: sources.profile,
+        subscription: sources.subscription,
+        developmentSimulationActive: Boolean(sources.developmentSimulationActive),
+      }),
+    );
 
   const warnings: string[] = [
     INTELLIGENCE_WARNING.CURRENT_IMMIGRATION_STATUS_UNAVAILABLE,

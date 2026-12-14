@@ -2,8 +2,7 @@ export const runtime = "nodejs";
 
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { resolveEntitlementPlan } from "@/lib/account/plan";
-import { canUseDevSubscriptionTools } from "@/lib/subscription/devSubscriptionAccess";
+import { resolveProfileSubscriptionEntitlement } from "@/lib/subscription/resolveSubscriptionEntitlement";
 import {
   CONTACT_LIMITS,
   type ContactEmailAttachment,
@@ -77,13 +76,7 @@ async function resolveTrustedIdentity(): Promise<{
   try {
     const profileWithRelations = await getProfileWithRelationsByClerkId(userId);
     if (profileWithRelations) {
-      plan = resolveEntitlementPlan({
-        profile: profileWithRelations.profile,
-        subscription: profileWithRelations.subscription,
-        developmentSimulationActive: canUseDevSubscriptionTools(
-          profileWithRelations.profile.clerk_user_id,
-        ),
-      });
+      plan = resolveProfileSubscriptionEntitlement(profileWithRelations).plan;
     }
   } catch (error) {
     console.error("[contact] failed to load account plan for contact submission");
