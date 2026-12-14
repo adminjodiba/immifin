@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | **Document** | Canonical Subscription Testing Architecture & Operations Runbook |
-| **Task ID** | `SUB-01-001` (DEV Closed — Founder UAT `13/13 PASS`) · `SUB-01-002` (Production Release Prepared) |
+| **Task ID** | `SUB-01-001` (DEV Closed) · `SUB-01-002` (Release Plan) · `SUB-01-003` (PROD Migration `038` Closed) · `SUB-01-004` (PROD Deployment In Progress) |
 | **Workstream** | Subscription Management |
-| **Status** | **DEV Implementation CLOSED (`db315cb`, Founder UAT `13/13 PASS`) — Production Release Ready (Pending Founder Authorization)** |
+| **Status** | **PROD Migration `038` CLOSED (`pmkxbxrejvybagqcysdv`, Founder-Verified) — Proceeding to PROD Application Deployment (`SUB-01-004`)** |
 | **Date** | 2026-12-14 |
 | **Risk Classification** | High — Subscription authorization and billing isolation |
 | **Owner** | Technical Architecture / Founder |
@@ -96,7 +96,7 @@ Testing tier switches NEVER invoke Stripe. In addition, while `internalSubscript
 
 ## 6. Database Schema & Security Controls (Migration `038`)
 
-Prepared additive migration: `supabase/migrations/20261214090000_038_internal_subscription_testing.sql` (SHA-256 `41006c305f769f2f194f80a7fb9b6d857b7af138babc38f73836fff835486190`). **Applied & verified in Supabase DEV (`vnhnagsuhisymougtoxs`, version `20261214032622`, `36` total DEV migrations); NOT applied in Production (`pmkxbxrejvybagqcysdv`).**
+Prepared additive migration: `supabase/migrations/20261214090000_038_internal_subscription_testing.sql` (SHA-256 `41006c305f769f2f194f80a7fb9b6d857b7af138babc38f73836fff835486190`). **Applied & verified in Supabase DEV (`vnhnagsuhisymougtoxs`, version `20261214032622`, `36` total DEV migrations) AND Founder-executed & verified in Supabase PROD (`pmkxbxrejvybagqcysdv`, `SUB-01-003` CLOSED: pre-migration manual backup verified, migration `038` registered atomically, RLS enabled, direct table privileges revoked, all `5` `SECURITY DEFINER` RPCs with `search_path = ""` granted strictly to `service_role`, audit trigger enabled, `0/0` initial rows, existing `5` profiles / `5` subscriptions / `2026.5` published tax ruleset preserved intact).**
 
 - **Tables:**
   - `public.internal_subscription_test_accounts` — unique `profile_id` and `clerk_user_id`, constrained `authorization_status` (`enabled` \| `disabled` \| `revoked`) and `testing_tier` (`free` \| `pro` \| `power`).
