@@ -1,8 +1,8 @@
 # Immifin — Project Status
 
 **Last updated:** 2026-12-13  
-**Version:** v0.4.2 + Notification Platform v1.0 on production; Sprint 7 commercial + UX polish in repo  
-**Latest production commit:** `6f1df7e` — Notification Platform v1.0  
+**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.5`) & Admin Tax Rules Management on production (Next.js `16.5.1` / OpenNext `1.21.0`)  
+**Latest production commit:** `8181cdb` — Finance Calculator #1, Admin Tax Rules, Universal Disclaimer V1.2, Next.js `16.5.1` / OpenNext `1.21.0` (`FIN-01-RELEASE-017` / `020`)  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
 
 > **Authoritative status:** [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md) supersedes this document for current production state.  
@@ -13,7 +13,32 @@
 
 ---
 
-## Platform Infrastructure — Next.js 16.5.1 & OpenNext 1.21.0 Compatibility Upgrade (FIN-01-RELEASE-016 — Validated Locally; Ready for Merge/Push)
+## Finance Calculator #1 & Admin Tax Rules Management — Production Release Closure (FIN-01-RELEASE-020 — CLOSED IN PRODUCTION)
+
+**IMMIFIN Finance Calculator #1 (`Take-Home Pay & Savings`) and Admin Tax Rules Management implementation and production release scope are formally CLOSED (`2026-12-13`, `AGENTS.md` v2.3 educational financial estimator standard).**
+
+- **Production Application Deployment (`FIN-01-RELEASE-017`):** Fast-forward merged & pushed `8181cdb` (`8181cdb6b8312235e8833ecdf320b37b645dfcfa`) to `origin/main` (Next.js `16.5.1` + `@opennextjs/cloudflare@1.21.0`, zero `--dangerouslyUseUnsupportedNextVersion` flag); Cloudflare Git Build `42102c9a-2b9d-47b8-8fdf-c2f7b4c0bdd1` **`success`**; Production Worker `immifin` version **`34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e`** active at `100%` (`2026-12-14T00:23:14Z`); unauthenticated production route smoke checks **`16/16 PASS`** (Public, Immigration, Finance, Auth, Admin protection).
+- **Production Database Migrations (`FIN-01-RELEASE-010/012/012A/013`):** Pre-migration backup verified (`C:\IMMIFIN-Recovery\prod-backup-20261213-170314`, `8,558,566` bytes, SHA-256 + inventory verified); all `14` forward-only additive migrations (`024–037`) applied atomically over baseline `023` and registered in `supabase_migrations.schema_migrations`; `technical_verifier_ready = true`, `professional_verifier_ready = false`, `existing_profiles = 5`, `existing_subscriptions = 5`.
+- **Production Ruleset `2026.5` Publication (`FIN-01-RELEASE-018/019/020`):**
+  - Immutable PROD candidate: **`a18894d6-bd3f-4823-be70-0aea2b59bb15`** (`us-federal-w2-2026-v5-release-candidate`, `canonicalSha256 = ad401796312d4d5f...`, `sourceSha256 = 12e05a64f0f64623...`).
+  - Official-source verification: **`a2418eb8-59bc-49f8-abe2-5b99b49c51a9`** (`passed`, canonical Postgres `evidence_sha256 = 4aa51e0cbfe85fb8...`, `16` reviewed sources, `0` findings).
+  - Technical Verification Bundle: `release-2026.5-45-jurisdictions-technical-verification-bundle.json` (`bundleSha256 = 21981eae6d1682bd...`, `540/540` W-2 benchmarks passed).
+  - Governed approvals & publication: **`45/51` jurisdictions** moved to `PENDING` via governed RPC, atomically bulk-approved under `TECHNICAL_FOUNDER_VERIFIED` (`reviewerAttested: false`), and **published in Production**; **`6/51` unsupported jurisdictions (`CO, IN, KY, MI, UT, WI`)** preserved untouched as `NOT_AUTHORIZED` / `UNAVAILABLE`.
+- **Founder Production Finance Acceptance (`3/3 PASS`):**
+  - **`AZ`:** `$77,082.50` known take-home (verified taxing state calculation).
+  - **`TX`:** `$79,180` known take-home (`NOT_APPLICABLE` / `$0` state wage income tax).
+  - **`WI`:** `$79,180` known take-home, state/local `UNAVAILABLE` even with full-year residency confirmed (never coerced to `$0`).
+- **Retained Known Limitations, Deferred Items & Outstanding Operational Checks (NOT claimed resolved):**
+  - **Authenticated Immigration & Billing PROD checks:** **OUTSTANDING (`NOT RUN`)** — public/unauthenticated Immigration routes passed (`4/4` HTTP `200`), while authenticated Immigration Dashboard, Visa Bulletin private views, Saved Profile, and live Billing/Stripe lifecycle checks remain outstanding until separately verified.
+  - **Isolated jurisdictions (`6/51`):** `CO, IN, KY, MI, UT, WI` remain fail-closed `UNAVAILABLE` pending refreshed evidence packets in a future ruleset wave.
+  - **Unmodeled tax components (disclosed):** Local/municipal wage income taxes, unmodeled state employee payroll programs (e.g., AK SUI, WA PFML/WA Cares), non-wage income, itemized deductions, and specialized credits (including `GA` Act 465 overtime/cash-tip relief and `IL` final non-draft Schedule IL-E/EIC instructions).
+  - **Independent professional attestation:** `professional_verifier_ready = false` (all `45` states are strictly `TECHNICAL_FOUNDER_VERIFIED`, not CPA/EA/attorney-attested).
+  - **Retained UI/UX & legal follow-ups:** Transient `TX` display / intermittent recalculation watch item, manual mobile/keyboard accessibility sweep, cross-year rollover live UI walkthrough, Admin bulk-`PENDING` UI enhancement (currently single-jurisdiction in UI), Terms of Service modernization / independent content-hash snapshot, and qualified legal review when feasible.
+  - **PROD DB backups (`free` tier):** Supabase org remains on `free` tier without automated daily backups/PITR; pre-migration manual backup retained at `C:\IMMIFIN-Recovery\prod-backup-20261213-170314`.
+
+---
+
+## Platform Infrastructure — Next.js 16.5.1 & OpenNext 1.21.0 Compatibility Upgrade (FIN-01-RELEASE-016 — Deployed in Production at `8181cdb`)
 
 **Implemented minimum supported Next.js upgrade required by Cloudflare OpenNext without `--dangerouslyUseUnsupportedNextVersion` (`AGENTS.md` v2.3):** Upgraded `next` (`16.5.1`), `eslint-config-next` (`16.5.1`), `@opennextjs/cloudflare` (`1.21.0`), and `wrangler` (`^4.160.1`) in [package.json](../package.json) / `package-lock.json` (`react@^19.0.0` & `@clerk/nextjs@^7.5.9` preserved unchanged). Addressed only required breaking changes: (1) updated the `3` `revalidateTag(...)` calls in [refreshVisaBulletinData.ts](../lib/data/refreshVisaBulletinData.ts) and [refreshVisaStampingData.ts](../lib/data/refreshVisaStampingData.ts) to `revalidateTag(tag, { expire: 0 })` preserving immediate cache expiration; (2) switched `"lint"` from removed `next lint` to ESLint 9 flat config ([eslint.config.mjs](../eslint.config.mjs)) matching the Next.js 15 baseline; (3) scoped `readFileSync(join(process.cwd(), ...))` in [reviewed2026Seed.ts](../lib/finance/taxRules/reviewed2026Seed.ts) to static path segments to eliminate Turbopack whole-project bundle tracing (`taxRules.test.ts` `7/7 PASS`); (4) accepted standard Next.js 16 `tsconfig.json` update (`jsx: "react-jsx"`, `.next/dev/types/**/*.ts`). **Validation:** `tsc --noEmit --incremental false` **PASS** (`0` errors), `npm run lint` **PASS** (`0` errors, `2` pre-existing warnings), automated regression **`443/443` PASS** (`434/434` Finance/legal/write-freeze under `--conditions=react-server` + `9/9` `AdminMonthlyUpdateCampaignDeliveryDetails.test.ts`), `npx @opennextjs/cloudflare build` (no unsupported flag): **Next.js `16.5.1` accepted by OpenNext `1.21.0`, `next build` PASS (`100/100` static pages, `0` errors, `0` Turbopack warnings)**, middleware/static/cache bundles PASS, server-function `copyTracedFiles` symlink step **BLOCKED on Windows host (`EPERM: symlink` without Developer Mode — Linux Cloudflare Builds supports symlinks)**. Localhost restarted on `http://localhost:3000`. No DB changes, guard changes, or remote push.
 

@@ -1,8 +1,8 @@
 # IMMIFIN Current Project State
 
-**Last Updated:** 2026-10-17 (NOTIF-DS2-CLOSE-039 — Notification Delivery Details documentation closure)
+**Last Updated:** 2026-12-13 (FIN-01-RELEASE-020 — Finance Calculator #1, Admin Tax Rules Management & `2026.5` Production Release Closure)
 
-**Production baseline:** `origin/main` `4028d0a2f9e5c45a244e3b8abcc0010e19b9e996` · Worker `1e9782c6-695c-41a7-8afa-a28803470e1a` (100%)
+**Production baseline:** `origin/main` `8181cdb6b8312235e8833ecdf320b37b645dfcfa` · Worker `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` (100%) · Next.js `16.5.1` / OpenNext `1.21.0`
 
 
 **Document role:** Operational single source of truth — where the project is today  
@@ -17,6 +17,8 @@
 IMMIFIN is a production immigration/finance web application on Cloudflare Workers (OpenNext) with Clerk auth, Supabase data, and a Free / Pro / Power capability model.
 
 The project has transitioned from sprint-based feature development into the **IMMIFIN Beta Launch Program (BLP)** — coordinating invite-only beta, billing validation, operations, support, feedback, and controlled Intelligence enablement before any public launch.
+
+**FIN-01-RELEASE-020 (Production LIVE & CLOSED):** Finance Calculator #1 (`Take-Home Pay & Savings`), Admin Tax Rules Management, Universal Disclaimer V1.2, and Next.js `16.5.1` / `@opennextjs/cloudflare@1.21.0` are **Production LIVE** on Worker `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` (`origin/main` `8181cdb`, Cloudflare build `42102c9a`). Supabase PROD (`pmkx...ysdv`) has migrations `024–037` applied & verified over pre-migration backup (`C:\IMMIFIN-Recovery\prod-backup-20261213-170314`). Ruleset **`2026.5`** (`a18894d6-bd3f-4823-be70-0aea2b59bb15`, verification `a2418eb8-59bc-49f8-abe2-5b99b49c51a9`) is **published in Production** (`45/51` verified jurisdictions under `TECHNICAL_FOUNDER_VERIFIED`; `6/51` isolated `CO, IN, KY, MI, UT, WI` fail-closed `UNAVAILABLE`). **Founder PROD Finance acceptance: `3/3 PASS`** (`AZ` `$77,082.50`, `TX` `$79,180`, `WI` `$79,180` with state/local unavailable). Public/unauthenticated route smoke **`16/16 PASS`**; **authenticated Immigration & Billing PROD checks remain outstanding (`NOT RUN`)** until separately verified.
 
 **SEC-IP-PROD-011/012:** H-1B Official Wage Platform is **Production LIVE**. HUD-USPS 2026 Q2 and OFLC All Industries 2026-27 are **ACTIVE**. Official H-1B APIs and server-side estimator protection are live. AbuseGate (DO migration **v2**) is live. That platform shipped on Worker `25c7449e-a287-4c0a-ac41-d319d40499ba` / commit `6b7bf1dafa3ca20d19981c7af8030bed74a34e07`. Current Production is Worker `0911cbb3-bae8-463a-99cd-a547f12b67f5` (100%) from `origin/main` `1105bfc2ec29f7bcf42d1aaec2767c9f41d4f0b9`. Safe rollback is **post-v2 only**. Premium Visa Bulletin server-side capability enforcement is **DEPLOYED**; Production account-level entitlement smoke is **PENDING**.
 
@@ -560,7 +562,8 @@ Intentionally deferred: Customer Portal payment-method/invoice sessions; multi-t
 | Prior | 2026-07-25 | S8-IIP-012 | Sprint 8 FROZEN; S8-IIP-011 COMPLETE WITH OPEN PRE-ENABLE ACTIONS; handoff |
 | Prior | 2026-07-25 | BLP-001 | IMMIFIN Beta Launch Program Phase 1; Controlled Beta recommendation; Public Launch Not Approved |
 | Prior | 2026-08-10 | BLP-BILL-FIX-001 | Billing Center entitlement vs Stripe billing action alignment |
-| Current | 2026-10-17 | NOTIF-DS2-CLOSE-039 | Notification Delivery Details and recovery documentation closure; Production baseline/Worker updated; real tracked-campaign operational validation retained as follow-up. |
+| Current | 2026-12-13 | FIN-01-RELEASE-020 | Finance Calculator #1 (`2026.5`, `45/51` jurisdictions), Admin Tax Rules Management, Universal Disclaimer V1.2, migrations `024–037`, and Next.js `16.5.1` / OpenNext `1.21.0` closed in Production (`8181cdb` / Worker `34bec3c8`); Founder PROD Finance acceptance `3/3 PASS` (`AZ`, `TX`, `WI`); authenticated Immigration/Billing PROD checks retained as outstanding. |
+| Prior | 2026-10-17 | NOTIF-DS2-CLOSE-039 | Notification Delivery Details and recovery documentation closure; Production baseline/Worker updated; real tracked-campaign operational validation retained as follow-up. |
 | Prior | 2026-08-10 | BLP-BILL-FIX-001-REV1 | Pricing Current Plan + Dev override aligned with Billing Center |
 | Prior | 2026-08-10 | BLP-BILL-DEV-001 | Dev Subscription Mode restricted to dedicated local test user |
 | Prior | 2026-08-10 | BLP-BILL-DEV-FIX-002 | Dev entitlement overrides historical canceled Stripe for designated test user |

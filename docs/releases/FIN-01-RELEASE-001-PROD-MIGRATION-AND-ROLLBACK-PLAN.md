@@ -4,7 +4,7 @@
 **Release Scope:** IMMIFIN Finance Calculator #1 (`Take-Home Pay & Savings`) + Admin Tax Rules Management / Data Refresh Center + Universal Disclaimer V1.2  
 **Branch:** `feature/finance-calculator-1-tax-engine-2026` (canonical repo `C:\Projects\immifin`)  
 **Policy Standard:** Founder-approved educational financial estimation standard (`AGENTS.md` v2.3 / `FIN-01-RELEASE-002`)  
-**Status:** Phase A (DEV `2026.5`) Founder Accepted (`3/3 PASS`); Phase B PROD Backup & Migrations `024–037` Applied & Verified (`2026-12-13`); Ready for Founder Merge/Push to `origin/main` (`FIN-01-RELEASE-013`)
+**Status:** **CLOSED — PRODUCTION DEPLOYED, PUBLISHED & FOUNDER ACCEPTED (`FIN-01-RELEASE-020`, 2026-12-13)**
 
 ---
 
@@ -84,7 +84,16 @@ All 14 migrations are additive to Finance & Legal tables/functions and **do not 
 13. `20261210090000_036_finance_tax_ruleset_activate_technical_verifier.sql`
 14. `20261210100000_037_finance_tax_ruleset_mode_aware_publication.sql`
 
-### PROD Application Deployment & Governed Ruleset Activation
+### PROD Application Deployment & Governed Ruleset Activation — COMPLETE (`FIN-01-RELEASE-017/018/019/020`, 2026-12-13)
+- **Git & Cloudflare Build:** Fast-forward merged & pushed `8181cdb` (`Next.js 16.5.1` + `@opennextjs/cloudflare@1.21.0`) to `origin/main`; Cloudflare Git Build `42102c9a-2b9d-47b8-8fdf-c2f7b4c0bdd1` **SUCCESS**; Production Worker `immifin` version `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` active at `100%`; public/unauthenticated route smoke **`16/16 PASS`**.
+- **PROD `2026.5` Publication:**
+  - Candidate ID: `a18894d6-bd3f-4823-be70-0aea2b59bb15` (`canonicalSha256 = ad401796…`, `sourceSha256 = 12e05a64…`)
+  - Official-source verification ID: `a2418eb8-59bc-49f8-abe2-5b99b49c51a9` (`passed`, canonical Postgres `evidence_sha256 = 4aa51e0c…`)
+  - `45/51` eligible jurisdictions moved to `PENDING` via governed RPC, atomically bulk-approved under `TECHNICAL_FOUNDER_VERIFIED` (`bundleSha256 = 21981eae…`), and **published in Production** (`CO, IN, KY, MI, UT, WI` untouched / `UNAVAILABLE`).
+- **Founder PROD Finance Acceptance (`3/3 PASS`):** `AZ` `$77,082.50`, `TX` `$79,180`, `WI` `$79,180` (state/local unavailable even with full-year residency confirmed).
+- **Outstanding / Retained Items:** Authenticated Immigration & Billing PROD checks remain **NOT RUN / outstanding** unless separately verified; `6/51` isolated states, unmodeled local/payroll components, `professional_verifier_ready = false`, transient `TX` display watch item, mobile/keyboard accessibility sweep, Terms modernization/hash audit, and Supabase `free`-tier backup limitation remain documented and deferred.
+
+Original deployment checklist (completed for Finance release):
 1. **Commit & Merge to `main` (Founder-authorized Git gate):** Merge `feature/finance-calculator-1-tax-engine-2026` into `main` and push to GitHub (`origin/main`), triggering the approved GitHub `main` → Cloudflare Workers production deployment.
 2. **Verify Cloudflare Deployment:** Confirm build green and live production HTTP 200 on `/`, `/calculators`, `/calculators/citizenship-eligibility`, `/calculators/green-card-wait-time`, `/calculators/take-home-pay-savings`, and `/terms`.
 3. **Governed PROD Ruleset Publication (`2026.5`):** Sign in to Production Admin → Data Refresh Center → Tax Rules Management and execute the identical governed sequence as Phase A:
