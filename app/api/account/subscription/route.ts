@@ -53,13 +53,33 @@ export async function GET() {
       ? liveScheduled.stripeCanceledAt
       : (subscription?.canceled_at ?? null);
 
+    // Prevent stale local DB records from retaining paid actual/effective entitlements
+    // when live Stripe already reports a terminal canceled subscription (read-only; no DB writes).
+    const liveStripeTerminalCanceled =
+      liveScheduled.liveStripeAvailable &&
+      liveScheduled.stripeStatus?.trim().toLowerCase() === "canceled";
+    const resolvedActualPlan = liveStripeTerminalCanceled ? "free" : entitlement.actualPlan;
+    const resolvedActualTier = liveStripeTerminalCanceled ? "free" : entitlement.actualTier;
+    const resolvedEffectivePlan =
+      liveStripeTerminalCanceled &&
+      !entitlement.internalSubscriptionTestingActive &&
+      !entitlement.developmentSimulationActive
+        ? "free"
+        : entitlement.plan;
+    const resolvedEffectiveTier =
+      liveStripeTerminalCanceled &&
+      !entitlement.internalSubscriptionTestingActive &&
+      !entitlement.developmentSimulationActive
+        ? "free"
+        : entitlement.tier;
+
     // S7-BILLING-UX-008A & SUB-01-001: entitlement must not be served from a stale HTTP cache.
     return NextResponse.json(
       {
-        tier: entitlement.tier,
-        plan: entitlement.plan,
-        actualTier: entitlement.actualTier,
-        actualPlan: entitlement.actualPlan,
+        tier: resolvedEffectiveTier,
+        plan: resolvedEffectivePlan,
+        actualTier: resolvedActualTier,
+        actualPlan: resolvedActualPlan,
         internalSubscriptionTesting: {
           active: entitlement.internalSubscriptionTestingActive,
           authorized: entitlement.internalSubscriptionTestingActive,

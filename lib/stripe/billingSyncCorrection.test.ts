@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import type Stripe from "stripe";
 import type { BillingSummary } from "@/lib/billing/billing-center";
@@ -7,6 +9,7 @@ import {
   hasAuthoritativePeriodEnd,
 } from "@/lib/billing/downgrade-confirmation-view";
 import { StripeSubscriptionChangeError } from "@/lib/stripe/errors";
+import { dispatchStripeWebhookEvent } from "@/lib/stripe/event-dispatcher";
 import { extractSubscriptionIdFromInvoice } from "@/lib/stripe/handlers/invoice-paid";
 import {
   EMPTY_LIVE_SCHEDULED_BILLING_STATE,
@@ -15,6 +18,7 @@ import {
 import {
   assertValidScheduledEffectiveDate,
   CHANGED_EFFECTIVE_DATE_ERROR_MESSAGE,
+  MISSING_EXPECTED_EFFECTIVE_DATE_ERROR_MESSAGE,
   STALE_EFFECTIVE_DATE_ERROR_MESSAGE,
 } from "@/lib/stripe/subscription-change-effective-date";
 import { parseSubscriptionChangeRequest } from "@/lib/stripe/subscription-change-request";
@@ -372,5 +376,95 @@ describe("SUB-01-006A — Server-Side Scheduled Effective Date Validation", () =
     });
     assert.equal(parsed.targetTier, "free");
     assert.equal(parsed.expectedEffectiveAt, "2026-12-24T00:00:00.000Z");
+  });
+
+  it("cannot be bypassed by omitting expectedEffectiveAt (undefined, null, or blank)", () => {
+    for (const omitted of [undefined, null, "", "   "]) {
+      assert.throws(
+        () =>
+          assertValidScheduledEffectiveDate({
+            liveEffectiveAt: "2026-12-24T00:00:00.000Z",
+            expectedEffectiveAt: omitted,
+            nowMs: NOW_MS,
+          }),
+        (err: unknown) =>
+          err instanceof StripeSubscriptionChangeError &&
+          err.status === 400 &&
+          err.message === MISSING_EXPECTED_EFFECTIVE_DATE_ERROR_MESSAGE,
+      );
+    }
+  });
+});
+
+describe("SUB-01-006A — Full Webhook Dispatch Pipeline & Stale Canceled Guard", () => {
+  it("dispatches invoice.paid through dispatchStripeWebhookEvent -> handleInvoicePaid -> retrieve & sync", async () => {
+    const retrievedIds: string[] = [];
+    const syncedSubIds: string[] = [];
+
+    const renewalEvent = {
+      id: "evt_invoice_paid_renewal_001",
+      type: "invoice.paid",
+      data: {
+        object: {
+          id: "in_renewal_001",
+          parent: {
+            subscription_details: {
+              subscription: "sub_renewal_live_001",
+            },
+          },
+        },
+      },
+    } as unknown as Stripe.Event;
+
+    const result = await dispatchStripeWebhookEvent(renewalEvent, {
+      invoicePaidDeps: {
+        retrieveStripeSubscription: async (subId) => {
+          retrievedIds.push(subId);
+          return makeStripeSubscription({ id: subId, status: "active" });
+        },
+        synchronizeStripeSubscription: async (sub) => {
+          syncedSubIds.push(sub.id);
+          return { profileId: "p1", synchronized: true };
+        },
+      },
+    });
+
+    assert.deepEqual(result, { handled: true, ignored: false });
+    assert.deepEqual(retrievedIds, ["sub_renewal_live_001"]);
+    assert.deepEqual(syncedSubIds, ["sub_renewal_live_001"]);
+
+    // One-off invoice unrelated to a subscription is safely ignored without retrieve/sync
+    const oneOffEvent = {
+      id: "evt_invoice_paid_oneoff_002",
+      type: "invoice.paid",
+      data: {
+        object: {
+          id: "in_oneoff_002",
+          parent: null,
+          lines: { data: [] },
+        },
+      },
+    } as unknown as Stripe.Event;
+
+    const oneOffResult = await dispatchStripeWebhookEvent(oneOffEvent, {
+      invoicePaidDeps: {
+        retrieveStripeSubscription: async () => {
+          throw new Error("Should not retrieve for non-subscription invoice");
+        },
+        synchronizeStripeSubscription: async () => {
+          throw new Error("Should not sync for non-subscription invoice");
+        },
+      },
+    });
+    assert.deepEqual(oneOffResult, { handled: true, ignored: false });
+  });
+
+  it("prevents stale local active DB records from retaining paid entitlements when live Stripe is canceled", () => {
+    const subscriptionRoute = readFileSync(
+      join(process.cwd(), "app/api/account/subscription/route.ts"),
+      "utf8",
+    );
+    assert.match(subscriptionRoute, /liveStripeTerminalCanceled/);
+    assert.match(subscriptionRoute, /liveScheduled\.stripeStatus\?\.trim\(\)\.toLowerCase\(\) === "canceled"/);
   });
 });

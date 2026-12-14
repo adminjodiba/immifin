@@ -11,6 +11,16 @@ type InvoiceSubscriptionCompat = Stripe.Invoice & {
   subscription?: string | { id: string } | null;
 };
 
+export type HandleInvoicePaidDeps = {
+  retrieveStripeSubscription: (subscriptionId: string) => Promise<Stripe.Subscription>;
+  synchronizeStripeSubscription: (subscription: Stripe.Subscription) => Promise<unknown>;
+};
+
+const DEFAULT_INVOICE_PAID_DEPS: HandleInvoicePaidDeps = {
+  retrieveStripeSubscription,
+  synchronizeStripeSubscription,
+};
+
 /**
  * Extracts the associated Stripe Subscription ID from an Invoice payload.
  *
@@ -62,15 +72,19 @@ export function extractSubscriptionIdFromInvoice(invoice: Stripe.Invoice): strin
  * Retrieving the live subscription prevents delayed invoice events from regressing
  * newer subscription state.
  */
-export async function handleInvoicePaid(event: Stripe.Event): Promise<void> {
+export async function handleInvoicePaid(
+  event: Stripe.Event,
+  deps: HandleInvoicePaidDeps = DEFAULT_INVOICE_PAID_DEPS,
+): Promise<{ synchronized: boolean; subscriptionId: string | null }> {
   const invoice = event.data.object as Stripe.Invoice;
   const subscriptionId = extractSubscriptionIdFromInvoice(invoice);
 
   if (!subscriptionId) {
     console.log("[stripe-webhook] invoice.paid ignored: not tied to a subscription");
-    return;
+    return { synchronized: false, subscriptionId: null };
   }
 
-  const subscription = await retrieveStripeSubscription(subscriptionId);
-  await synchronizeStripeSubscription(subscription);
+  const subscription = await deps.retrieveStripeSubscription(subscriptionId);
+  await deps.synchronizeStripeSubscription(subscription);
+  return { synchronized: true, subscriptionId };
 }
