@@ -9,7 +9,10 @@ import {
   resolveSubscriptionEntitlement,
 } from "@/lib/subscription/resolveSubscriptionEntitlement";
 import { isSubscriptionTier, type SubscriptionTier } from "@/lib/subscription/tiers";
-import { resolveLiveScheduledBillingStateFromStripe } from "@/lib/stripe/scheduled-plan-change-read";
+import {
+  EMPTY_LIVE_SCHEDULED_BILLING_STATE,
+  resolveLiveScheduledBillingStateFromStripe,
+} from "@/lib/stripe/scheduled-plan-change-read";
 import { updateSubscriptionPlan } from "@/lib/supabase/profiles";
 
 export const runtime = "nodejs";
@@ -30,15 +33,25 @@ export async function GET() {
       ? false
       : Boolean(subscription?.stripe_subscription_id?.trim());
 
-    // Skip live Stripe schedule retrieval while internal subscription testing is active
+    // Skip live Stripe subscription retrieval while internal subscription testing is active
     // so testing refreshes never initiate Stripe API traffic; DB-synced billing fields remain accurate.
+    // Never writes to Supabase on GET.
     const liveScheduled =
       hasPaidStripeSubscription && !entitlement.internalSubscriptionTestingActive
         ? await resolveLiveScheduledBillingStateFromStripe(subscription?.stripe_subscription_id)
-        : { scheduledPlanChange: null, stripeCancelAtPeriodEnd: null };
+        : { ...EMPTY_LIVE_SCHEDULED_BILLING_STATE };
     const scheduledPlanChange = liveScheduled.scheduledPlanChange;
     const cancelAtPeriodEnd =
       liveScheduled.stripeCancelAtPeriodEnd ?? subscription?.cancel_at_period_end ?? false;
+    const billingStatus = liveScheduled.normalizedStatus ?? subscription?.status ?? "inactive";
+    const stripeStatus = liveScheduled.stripeStatus ?? subscription?.stripe_status ?? null;
+    const currentPeriodStart =
+      liveScheduled.stripeCurrentPeriodStart ?? subscription?.current_period_start ?? null;
+    const currentPeriodEnd =
+      liveScheduled.stripeCurrentPeriodEnd ?? subscription?.current_period_end ?? null;
+    const canceledAt = liveScheduled.liveStripeAvailable
+      ? liveScheduled.stripeCanceledAt
+      : (subscription?.canceled_at ?? null);
 
     // S7-BILLING-UX-008A & SUB-01-001: entitlement must not be served from a stale HTTP cache.
     return NextResponse.json(
@@ -55,13 +68,13 @@ export async function GET() {
         // Boolean eligibility only — never expose configured test-user ID or reason.
         devSubscriptionMode: canUseDevSubscriptionTools(clerkUserId),
         billing: {
-          status: subscription?.status ?? "inactive",
-          stripeStatus: subscription?.stripe_status ?? null,
+          status: billingStatus,
+          stripeStatus,
           billingInterval: subscription?.billing_interval ?? null,
-          currentPeriodStart: subscription?.current_period_start ?? null,
-          currentPeriodEnd: subscription?.current_period_end ?? null,
+          currentPeriodStart,
+          currentPeriodEnd,
           cancelAtPeriodEnd,
-          canceledAt: subscription?.canceled_at ?? null,
+          canceledAt,
           lastSynchronizedAt: subscription?.last_synchronized_at ?? null,
           hasPaidStripeSubscription,
           scheduledPlanChange,

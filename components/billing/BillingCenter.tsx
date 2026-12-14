@@ -656,11 +656,18 @@ export function BillingCenter() {
 
     try {
       const previewAuthorization = pendingReview.previewAuthorization;
+      const expectedEffectiveAt =
+        actionRequiresScheduledDowngradeConfirm(pendingReview.action) &&
+        loadState.status === "ready" &&
+        loadState.billing.currentPeriodEnd
+          ? loadState.billing.currentPeriodEnd
+          : undefined;
 
       const result = await requestPaidSubscriptionChange({
         targetTier: pendingReview.action.targetTier,
         targetInterval: pendingReview.action.targetInterval,
         ...(previewAuthorization ? { previewAuthorization } : {}),
+        ...(expectedEffectiveAt ? { expectedEffectiveAt } : {}),
       });
 
       if (

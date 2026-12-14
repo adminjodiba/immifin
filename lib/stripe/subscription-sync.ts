@@ -15,7 +15,70 @@ import {
   getSubscriptionByStripeSubscriptionId,
   syncSubscriptionBillingState,
 } from "@/lib/supabase/subscription-billing";
-import type { ProfileWithRelations } from "@/lib/supabase/types";
+import type { ProfileWithRelations, Subscription } from "@/lib/supabase/types";
+
+/**
+ * Prevents delayed or out-of-order Stripe webhook events from regressing
+ * already-synchronized billing state for the same Stripe subscription:
+ * 1. A non-canceled event cannot resurrect an already-canceled subscription.
+ * 2. A non-canceled event with an older billing period end cannot overwrite
+ *    a newer synchronized period end.
+ */
+export function shouldSkipStaleSubscriptionSync(input: {
+  existing: Pick<
+    Subscription,
+    "stripe_subscription_id" | "stripe_status" | "status" | "current_period_end"
+  > | null;
+  incoming: {
+    stripeSubscriptionId: string;
+    stripeStatus: string | null;
+    currentPeriodEnd: string | null;
+  };
+}): boolean {
+  const { existing, incoming } = input;
+  if (!existing) {
+    return false;
+  }
+
+  const existingSubId = existing.stripe_subscription_id?.trim() ?? "";
+  const incomingSubId = incoming.stripeSubscriptionId.trim();
+  if (!existingSubId || existingSubId !== incomingSubId) {
+    return false;
+  }
+
+  const existingStripeStatus = existing.stripe_status?.trim().toLowerCase() ?? "";
+  const existingStatus = existing.status?.trim().toLowerCase() ?? "";
+  const incomingStripeStatus = incoming.stripeStatus?.trim().toLowerCase() ?? "";
+
+  const existingIsTerminalCanceled =
+    existingStripeStatus === "canceled" || existingStatus === "canceled";
+  const incomingIsTerminalCanceled = incomingStripeStatus === "canceled";
+
+  if (existingIsTerminalCanceled && !incomingIsTerminalCanceled) {
+    return true;
+  }
+
+  if (incomingIsTerminalCanceled) {
+    return false;
+  }
+
+  const existingEndMs = existing.current_period_end
+    ? Date.parse(existing.current_period_end)
+    : Number.NaN;
+  const incomingEndMs = incoming.currentPeriodEnd
+    ? Date.parse(incoming.currentPeriodEnd)
+    : Number.NaN;
+
+  if (
+    Number.isFinite(existingEndMs) &&
+    Number.isFinite(incomingEndMs) &&
+    incomingEndMs < existingEndMs
+  ) {
+    return true;
+  }
+
+  return false;
+}
 
 export type SubscriptionSyncContext = {
   profileId?: string | null;
@@ -121,6 +184,27 @@ export async function synchronizeStripeSubscription(
   const normalizedStatus = normalizeStripeSubscriptionStatus(stripeStatus);
   const synchronizedAt = new Date().toISOString();
   const { currentPeriodStart, currentPeriodEnd } = getSubscriptionPeriodBounds(subscription);
+
+  if (
+    shouldSkipStaleSubscriptionSync({
+      existing: profileWithRelations.subscription,
+      incoming: {
+        stripeSubscriptionId: subscription.id,
+        stripeStatus,
+        currentPeriodEnd,
+      },
+    })
+  ) {
+    console.log(
+      "[stripe-sync] skipping stale/out-of-order subscription event for:",
+      subscription.id,
+    );
+    return {
+      profileId: profileWithRelations.profile.id,
+      synchronized: true,
+    };
+  }
+
   const plan = resolvePlanForStripeBillingSync({
     stripeStatus,
     catalogTier: catalogEntry.tier,

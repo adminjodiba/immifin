@@ -8,6 +8,8 @@ export type SubscriptionChangeRequest = {
   targetInterval: SubscriptionChangeInterval;
   /** Required for immediate upgrades — from POST /api/stripe/subscription/preview. */
   previewAuthorization?: string;
+  /** Customer-confirmed effective period end ISO for scheduled downgrades/cancellations. */
+  expectedEffectiveAt?: string;
 };
 
 export type SubscriptionChangePaymentInfo = {

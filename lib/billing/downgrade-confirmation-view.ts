@@ -24,13 +24,24 @@ export function actionRequiresScheduledDowngradeConfirm(
   );
 }
 
-/** Authoritative period end from Stripe-synced billing — never invent dates. */
-export function hasAuthoritativePeriodEnd(billing: BillingSummary): boolean {
+/**
+ * Authoritative future period end from Stripe-synced billing — never invent dates
+ * and never present an expired/past billing period end as an authoritative effective date.
+ */
+export function hasAuthoritativePeriodEnd(
+  billing: BillingSummary,
+  nowMs: number = Date.now(),
+): boolean {
   if (!billing.currentPeriodEnd) {
     return false;
   }
 
-  return formatBillingDate(billing.currentPeriodEnd) !== "—";
+  if (formatBillingDate(billing.currentPeriodEnd) === "—") {
+    return false;
+  }
+
+  const parsedMs = Date.parse(billing.currentPeriodEnd);
+  return Number.isFinite(parsedMs) && parsedMs > nowMs;
 }
 
 export function formatPlanIntervalDisplay(

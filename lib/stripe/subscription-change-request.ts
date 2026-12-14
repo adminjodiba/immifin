@@ -12,7 +12,12 @@ function subscriptionChangeIntervalToBillingInterval(
   return interval === "monthly" ? "month" : "year";
 }
 
-const ALLOWED_BODY_KEYS = new Set(["targetTier", "targetInterval", "previewAuthorization"]);
+const ALLOWED_BODY_KEYS = new Set([
+  "targetTier",
+  "targetInterval",
+  "previewAuthorization",
+  "expectedEffectiveAt",
+]);
 
 const FORBIDDEN_BODY_KEYS = [
   "priceId",
@@ -51,6 +56,8 @@ export type ParsedSubscriptionChangeRequest = {
   targetBillingInterval: BillingInterval | null;
   /** Signed preview authorization — required for immediate upgrades. */
   previewAuthorization: string | null;
+  /** Customer-confirmed effective period end ISO — validated against live Stripe for scheduled changes. */
+  expectedEffectiveAt: string | null;
 };
 
 function isSubscriptionChangeInterval(value: unknown): value is SubscriptionChangeInterval {
@@ -112,6 +119,19 @@ export function parseSubscriptionChangeRequest(body: unknown): ParsedSubscriptio
     }
   }
 
+  let expectedEffectiveAt: string | null = null;
+
+  if ("expectedEffectiveAt" in record) {
+    if (record.expectedEffectiveAt === null) {
+      expectedEffectiveAt = null;
+    } else if (typeof record.expectedEffectiveAt !== "string") {
+      throw new StripeSubscriptionChangeError("expectedEffectiveAt must be a string.");
+    } else {
+      const trimmed = record.expectedEffectiveAt.trim();
+      expectedEffectiveAt = trimmed.length > 0 ? trimmed : null;
+    }
+  }
+
   if (record.targetInterval === null) {
     if (targetTier !== "free") {
       throw new StripeSubscriptionChangeError(
@@ -124,6 +144,7 @@ export function parseSubscriptionChangeRequest(body: unknown): ParsedSubscriptio
       targetInterval: null,
       targetBillingInterval: null,
       previewAuthorization,
+      expectedEffectiveAt,
     };
   }
 
@@ -146,5 +167,6 @@ export function parseSubscriptionChangeRequest(body: unknown): ParsedSubscriptio
     targetInterval,
     targetBillingInterval: subscriptionChangeIntervalToBillingInterval(targetInterval),
     previewAuthorization,
+    expectedEffectiveAt,
   };
 }

@@ -20,6 +20,7 @@ import {
   classifyImmediateUpgradeOutcome,
   type ImmediateUpgradeOutcome,
 } from "@/lib/stripe/subscription-change-outcome";
+import { assertValidScheduledEffectiveDate } from "@/lib/stripe/subscription-change-effective-date";
 import { getStripeClient } from "@/lib/stripe/server";
 import type { BillingInterval } from "@/lib/stripe/types";
 import type { Profile, Subscription } from "@/lib/supabase/types";
@@ -293,6 +294,10 @@ export async function executePaidSubscriptionChange(
   }
 
   if (policy.changeType === "cancel_at_period_end") {
+    assertValidScheduledEffectiveDate({
+      liveEffectiveAt: getSubscriptionEffectiveAtIso(stripeSubscription),
+      expectedEffectiveAt: input.request.expectedEffectiveAt,
+    });
     return executeCancelAtPeriodEnd(stripeSubscription);
   }
 
@@ -344,6 +349,11 @@ export async function executePaidSubscriptionChange(
     policy.changeType === "scheduled_downgrade" ||
     policy.changeType === "scheduled_interval_change"
   ) {
+    const validatedEffectiveAt = assertValidScheduledEffectiveDate({
+      liveEffectiveAt: effectiveAt,
+      expectedEffectiveAt: input.request.expectedEffectiveAt,
+    });
+
     await scheduleSubscriptionPriceChangeAtPeriodEnd({
       subscription: stripeSubscription,
       currentPriceId: currentCatalogEntry.priceId,
@@ -353,7 +363,7 @@ export async function executePaidSubscriptionChange(
     return {
       status: "scheduled",
       changeType: policy.changeType,
-      effectiveAt,
+      effectiveAt: validatedEffectiveAt,
     };
   }
 
