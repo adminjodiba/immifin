@@ -13,12 +13,18 @@
 
 ---
 
-## Subscription Management — Internal Production Subscription Testing (SUB-01-001/002/003/004 CLOSED · SUB-01-005 PROD Activation & Acceptance In Progress)
+## Subscription Management — Internal Production Subscription Testing (SUB-01-001/002/003/004/005 CLOSED · SUB-01-006 Paid Subscription Transition Prepared)
 
-**`SUB-01-004` Production Application Deployment CLOSED & Founder-Accepted (`2026-12-14`):**
-- **Production Deployment (`SUB-01-004` — CLOSED):** Fast-forward merged `8181cdb..ba783ad` (`ba783ad246ea8d806aaa670d86f60ff63183901f`) into `main` and pushed to `origin/main` (preserving `ccda859` & `eb31a76`); Cloudflare Git Build `829ae47a-3d55-448c-8c98-8031d8eece97` **`success`** (`2026-12-14T16:00:44Z` → `16:03:10Z`); deployment `ffdff3ec-8e03-4ac9-bb39-d0144ba3017e`; Production Worker `immifin` version **`a91705ee-8e86-4f48-97a3-b280b62ab52c`** active at **`100%`**; targeted unauthenticated production smoke checks **`13/13 PASS`** (`7/7` public HTTP `200`, `6/6` protected/admin/testing routes fail-closed HTTP `404`, legacy Development Subscription Mode confirmed disabled in Production).
-- **PROD Database Backup & Migration `038` (`SUB-01-003` — CLOSED on `pmkxbxrejvybagqcysdv`):** Fresh pre-migration manual logical PROD backup verified under `C:\IMMIFIN-Recovery`; unmodified [20261214090000_038_internal_subscription_testing.sql](../supabase/migrations/20261214090000_038_internal_subscription_testing.sql) (`SHA-256 = 41006c305f769f2f...`) applied and registered atomically over verified baseline `037` (`0` initial test accounts/audit rows, RLS enabled, direct privileges revoked, `5` `SECURITY DEFINER` RPCs granted strictly to `service_role`, audit trigger enabled, existing `5` profiles / `5` subscriptions / `2026.5` published tax ruleset intact).
-- **Active Step (`SUB-01-005`):** Executing unauthorized PROD baseline verification, authorized activation of `immifin.free.test+prod@gmail.com`, guided Founder PROD UAT, and outstanding authenticated Immigration & Billing PROD smoke checks. No Stripe cancellation yet. See [SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md).
+**`SUB-01-005` Production Activation & Founder Functional Acceptance CLOSED (`2026-12-14`, `6/6` PROD UAT Checkpoints PASS on `https://immifin.com`):**
+- **Founder PROD UAT (`6/6 PASS` on Worker `a91705ee-8e86-4f48-97a3-b280b62ab52c`, `origin/main` `ba783ad`):**
+  1. Unauthorized baseline verified: sidebar hidden, direct `/account/subscription-testing` redirect, both `/api/account/subscription-testing` and `/api/admin/subscription-test-accounts` returned `HTTP 403`, `devSubscriptionMode: false`, normal paid `Power` Billing Center displayed.
+  2. Authorized `immifin.free.test+prod@gmail.com` in PROD Admin (`/admin/subscription-test-accounts`) by immutable Clerk user ID (`Actual: Power / Effective: Free / Enabled`).
+  3. Independent `Free` / `Pro` / `Power` tier switching verified across Immigration entitlements and Finance Calculator #1 saved scenario quotas (`0` / `5` / `20`).
+  4. Billing Center correctly separates actual (`Power`) vs effective testing tier, displays billing isolation banner, and disables subscription actions.
+  5. Selected testing tier persists across logout and login.
+  6. Admin Audit History verified (`6` accurate events: `1` authorization + `5` tier switches); final state `Actual Power / Effective Power / Enabled`.
+- **Authenticated `FIN-01-RELEASE-020` PROD Smoke Follow-ups Updated:** Authenticated Immigration entitlement views and Billing Center display exercised during `SUB-01-005`; Saved Profile edit/save smoke, authenticated PROD `/pricing` visual check, and direct PROD `POST /api/stripe/*` `HTTP 409` probe remain tracked non-blocking technical items.
+- **`SUB-01-006` Paid Subscription Transition (Prepared — Awaiting Founder Stripe Reconciliation & Authorization):** Recorded Billing Center observation on `immifin.free.test+prod@gmail.com` showing an expired billing period ending `November 24, 2026` despite `Active` / `Auto-renew: On` (likely missed `customer.subscription.updated` webhook while Supabase PROD was paused prior to `2026-12-13`, or non-subscribed `invoice.paid` renewal event). Founder to reconcile live Stripe Dashboard status/period/next charge and authorize direct Stripe Dashboard cancellation (preserving internal testing authorization, customer/payment history, and saved scenarios). No Stripe changes executed yet. See [SUBSCRIPTION_TESTING_ARCHITECTURE.md](./SUBSCRIPTION_TESTING_ARCHITECTURE.md).
 
 ---
 

@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | **Document** | Canonical Subscription Testing Architecture & Operations Runbook |
-| **Task ID** | `SUB-01-001`–`004` (CLOSED) · `SUB-01-005` (PROD Activation & Founder Acceptance In Progress) |
+| **Task ID** | `SUB-01-001`–`005` (CLOSED — Founder PROD UAT `6/6 PASS`) · `SUB-01-006` (Paid Test Subscription Transition Prepared) |
 | **Workstream** | Subscription Management |
-| **Status** | **Production DEPLOYED (`ba783ad`, Worker `a91705ee` at `100%`, `13/13` unauthenticated smoke PASS) — Executing Founder PROD UAT (`SUB-01-005`)** |
+| **Status** | **Production LIVE & Founder Accepted (`ba783ad`, Worker `a91705ee` at `100%`) — Awaiting Founder Stripe Reconciliation & Cancellation Authorization (`SUB-01-006`)** |
 | **Date** | 2026-12-14 |
 | **Risk Classification** | High — Subscription authorization and billing isolation |
 | **Owner** | Technical Architecture / Founder |
