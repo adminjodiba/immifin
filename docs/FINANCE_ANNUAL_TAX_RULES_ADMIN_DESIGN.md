@@ -1,5 +1,7 @@
 # IMMIFIN Annual Tax Rules Administration Design
 
+> **Supersession Notice (`FIN-ARCH-002`, 2026-12-13):** This V1 (`025–027`) operating design is preserved as historical baseline documentation. For the implemented **V2 schema, two-tier jurisdiction governance (`032–037`), committed technical verification bundles, and Production `2026.5` (`45/51`) baseline**, see [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md), [FIN-01-ARCH-001](./Architecture/FIN-01-ARCH-001-ANNUAL-TAX-RULES-ARCHITECTURE-REVIEW.md), and [ADR-FIN-01-TAX-018A](./Architecture/ADR-FIN-01-TAX-018A-STATE-INCOME-TAX-RUNTIME-AUTHORIZATION.md).
+
 | Field | Value |
 |---|---|
 | **Document** | Annual Tax Rules Administration Design |

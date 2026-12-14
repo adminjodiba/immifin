@@ -9,16 +9,14 @@
 | **Task ID** | FIN-DESIGN-001 |
 | **Task Name** | Create Canonical Finance Product & Calculator Design Specification |
 | **Task Type** | Documentation only |
-| **Version** | v0.1 |
-| **Status** | **Approved product/UX definition — implementation NOT STARTED** |
+| **Version** | v0.2 (Calculator #1 Production As-Built Sync) |
+| **Status** | **Calculator #1 Production LIVE & Closed (`2026.5`, `45/51` jurisdictions, `FIN-01-RELEASE-020`); Calculator #2+ remain planned** |
 | **Created** | 2026-09-18 |
-| **Last Updated** | 2026-09-18 |
+| **Last Updated** | 2026-12-13 |
 | **Owner** | Product / Design |
-| **Authority** | Canonical product/design source of truth for the IMMIFIN Finance pillar until superseded by an explicitly approved later document |
+| **Authority** | Canonical product/UX vision and catalog for the IMMIFIN Finance pillar. For as-built engineering architecture and Calculator #1 implementation, see [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) and [FINANCE_CALCULATOR_01_DESIGN.md](./FINANCE_CALCULATOR_01_DESIGN.md). |
 
-> **Purpose:** Preserve the approved Finance product definition **before** architecture or implementation begins.
->
-> **This document does not authorize implementation.** Architecture, database design, API design, calculation-engine architecture, entitlements implementation, and billing changes are **not approved**.
+> **As-Built Engineering Authority (`FIN-ARCH-002`, 2026-12-13):** Calculator #1 (**Take-Home Pay & Savings**) and Admin Tax Rules Management are **Production LIVE** under `AGENTS.md` v2.3 (educational financial estimator standard). Future Finance calculators (Calculator #2+) MUST reference [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) and maintain their own calculator-specific design document (`docs/FINANCE_CALCULATOR_0X_DESIGN.md`). Historical product sections below remain preserved for Calculator #2+ planning.
 
 **Related documentation (not modified by this task):** [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md) · [SYSTEM_ARCHITECTURE.md](./SYSTEM_ARCHITECTURE.md) · [PRODUCT_VISION.md](./PRODUCT_VISION.md) · [BUSINESS_MODEL.md](./BUSINESS_MODEL.md) · [PUBLIC_VISITOR_ACCESS_ARCHITECTURE.md](./PUBLIC_VISITOR_ACCESS_ARCHITECTURE.md) · [CALCULATORS.md](./CALCULATORS.md) · [ROADMAP_v2.md](./ROADMAP_v2.md) · [design-system/README.md](./design-system/README.md)
 

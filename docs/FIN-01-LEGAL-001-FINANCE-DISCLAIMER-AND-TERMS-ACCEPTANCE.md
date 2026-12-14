@@ -1,5 +1,7 @@
 # FIN-01-LEGAL-001 — Mandatory Finance Disclaimer & Terms of Use Acceptance
 
+> **Retirement & Supersession Notice (`IMMIFIN-LEGAL-002` / `FIN-ARCH-002`, 2026-12-13):** The separate Finance pop-up disclaimer modal (`FinanceDisclaimerGate`) described below has been **retired** (`POST /api/finance/legal/disclaimer` returns HTTP `410`). Authenticated legal acceptance is now enforced by **Universal Disclaimer `V1.2`** (migration `034`), and Finance disclosures render permanently via `FinanceDisclosuresSection` + shared `TermsOfUseModal`. Historical `finance_legal_acceptances` records (`030`) remain preserved read-only. See [UNIVERSAL_DISCLAIMER_DESIGN.md](./UNIVERSAL_DISCLAIMER_DESIGN.md) and [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md).
+
 **Task ID:** `FIN-01-LEGAL-001`  
 **Date:** 2026-12-01  
 **Status:** Approved for DEV Implementation (`FINANCE_DISCLAIMER_RELEASE_GATE === "APPROVED_FOR_DEV_IMPLEMENTATION"`, `isFinanceDisclaimerActive() === true`, Canonical SHA-256 `df7388c5ea0f5a483764efa234fa3f11f31ddd688404fbbebb7a2d37eff79e96` Preserved); Migration `030` Applied & Validated in DEV (`vnhnagsuhisymougtoxs`); **Public Production Release & PROD Migration Remain Separately Gated**  

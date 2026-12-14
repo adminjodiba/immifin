@@ -1,6 +1,8 @@
 # FIN-01-006 — Take-Home Pay & Savings Calculator
 ## Proposed Implementation-Ready Specification Addendum
 
+> **Historical Notice (`FIN-ARCH-002`, 2026-12-13):** This document is preserved as a historical pre-implementation addendum. Calculator #1 is now **Production LIVE**; for the authoritative as-built specification, see [FINANCE_CALCULATOR_01_DESIGN.md](./FINANCE_CALCULATOR_01_DESIGN.md) and [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md).
+
 | Field | Value |
 |---|---|
 | **Document** | FIN-01-006 Take-Home Pay & Savings Calculator — Proposed Addendum |

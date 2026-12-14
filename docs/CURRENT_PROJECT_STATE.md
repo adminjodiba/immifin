@@ -6,6 +6,7 @@
 
 
 **Document role:** Operational single source of truth — where the project is today  
+**Finance canonical architecture:** [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) · [FINANCE_CALCULATOR_01_DESIGN.md](./FINANCE_CALCULATOR_01_DESIGN.md)  
 **Program:** [BETA_LAUNCH_PROGRAM.md](./BETA_LAUNCH_PROGRAM.md)  
 **Sprint history:** [SPRINT_5_HANDOFF.md](./SPRINT_5_HANDOFF.md) · [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) · [SPRINT_8_HANDOFF.md](./SPRINT_8_HANDOFF.md)  
 **Persistent-cache ops:** [deployment/CLOUDFLARE_DEPLOYMENT.md](./deployment/CLOUDFLARE_DEPLOYMENT.md)
@@ -562,7 +563,8 @@ Intentionally deferred: Customer Portal payment-method/invoice sessions; multi-t
 | Prior | 2026-07-25 | S8-IIP-012 | Sprint 8 FROZEN; S8-IIP-011 COMPLETE WITH OPEN PRE-ENABLE ACTIONS; handoff |
 | Prior | 2026-07-25 | BLP-001 | IMMIFIN Beta Launch Program Phase 1; Controlled Beta recommendation; Public Launch Not Approved |
 | Prior | 2026-08-10 | BLP-BILL-FIX-001 | Billing Center entitlement vs Stripe billing action alignment |
-| Current | 2026-12-13 | FIN-01-RELEASE-020 | Finance Calculator #1 (`2026.5`, `45/51` jurisdictions), Admin Tax Rules Management, Universal Disclaimer V1.2, migrations `024–037`, and Next.js `16.5.1` / OpenNext `1.21.0` closed in Production (`8181cdb` / Worker `34bec3c8`); Founder PROD Finance acceptance `3/3 PASS` (`AZ`, `TX`, `WI`); authenticated Immigration/Billing PROD checks retained as outstanding. |
+| Current | 2026-12-13 | FIN-ARCH-002 | Established canonical `FINANCE_PLATFORM_ARCHITECTURE.md` (reusable Finance foundation & Calculator #2+ integration playbook) and `FINANCE_CALCULATOR_01_DESIGN.md` (Production `2026.5` as-built spec); synchronized `FINANCE_PRODUCT_DESIGN.md` and added supersession/closure banners to legacy docs. |
+| Prior | 2026-12-13 | FIN-01-RELEASE-020 | Finance Calculator #1 (`2026.5`, `45/51` jurisdictions), Admin Tax Rules Management, Universal Disclaimer V1.2, migrations `024–037`, and Next.js `16.5.1` / OpenNext `1.21.0` closed in Production (`8181cdb` / Worker `34bec3c8`); Founder PROD Finance acceptance `3/3 PASS` (`AZ`, `TX`, `WI`); authenticated Immigration/Billing PROD checks retained as outstanding. |
 | Prior | 2026-10-17 | NOTIF-DS2-CLOSE-039 | Notification Delivery Details and recovery documentation closure; Production baseline/Worker updated; real tracked-campaign operational validation retained as follow-up. |
 | Prior | 2026-08-10 | BLP-BILL-FIX-001-REV1 | Pricing Current Plan + Dev override aligned with Billing Center |
 | Prior | 2026-08-10 | BLP-BILL-DEV-001 | Dev Subscription Mode restricted to dedicated local test user |

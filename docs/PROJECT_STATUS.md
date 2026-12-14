@@ -13,6 +13,12 @@
 
 ---
 
+## Finance Platform Documentation Consolidation (FIN-ARCH-001 / FIN-ARCH-002 — CLOSED)
+
+**Canonical Finance engineering & Calculator #1 as-built documentation established (`2026-12-13`, documentation-only):** Created [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) (shared Finance foundation, module map, reusable calculation/tax/input/legal/security/testing frameworks, and mandatory Calculator #2+ integration playbook) and [FINANCE_CALCULATOR_01_DESIGN.md](./FINANCE_CALCULATOR_01_DESIGN.md) (complete Production `2026.5` as-built specification for Take-Home Pay & Savings). Updated [FINANCE_PRODUCT_DESIGN.md](./FINANCE_PRODUCT_DESIGN.md) to reflect Calculator #1 production status and cross-links, appended `2026.5` PROD closure to [ADR-FIN-01-TAX-018A](./Architecture/ADR-FIN-01-TAX-018A-STATE-INCOME-TAX-RUNTIME-AUTHORIZATION.md), and added non-destructive supersession/historical notices to [FINANCE_ANNUAL_TAX_RULES_ADMIN_DESIGN.md](./FINANCE_ANNUAL_TAX_RULES_ADMIN_DESIGN.md), [FIN-01-LEGAL-001](./FIN-01-LEGAL-001-FINANCE-DISCLAIMER-AND-TERMS-ACCEPTANCE.md), and [FIN-01-006](./FIN-01-006_TAKE_HOME_PAY_SAVINGS_PROPOSED_ADDENDUM.md). All future Finance calculators must reference `FINANCE_PLATFORM_ARCHITECTURE.md` and maintain their own `FINANCE_CALCULATOR_0X_DESIGN.md`.
+
+---
+
 ## Finance Calculator #1 & Admin Tax Rules Management — Production Release Closure (FIN-01-RELEASE-020 — CLOSED IN PRODUCTION)
 
 **IMMIFIN Finance Calculator #1 (`Take-Home Pay & Savings`) and Admin Tax Rules Management implementation and production release scope are formally CLOSED (`2026-12-13`, `AGENTS.md` v2.3 educational financial estimator standard).**
