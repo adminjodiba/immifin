@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | **Document** | Canonical Subscription Testing Architecture & Operations Runbook |
-| **Task ID** | `SUB-01-001`–`005` (CLOSED) · `SUB-01-006A` (PROD Deployed & Founder Accepted) · `SUB-01-006` (Cancellation Scheduled Dec 24, 2026) |
-| **Workstream** | Subscription Management |
-| **Status** | **Production LIVE & Founder Accepted (`e6e3df9`, Worker `b32e5e7d` at `100%`) — Customer Cancellation Scheduled for `2026-12-24`; Ready for Re-Enablement & Period-End Verification** |
+| **Task ID** | `SUB-01-001`–`007` (**CLOSED — DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED**) |
+| **Workstream** | Subscription Management (Formally Closed) |
+| **Status** | **DEVELOPMENT COMPLETE — PRODUCTION ACCEPTED (`e6e3df9`, Worker `b32e5e7d-e63b-450c-8297-bc9986cb99f4` at `100%`)** |
 | **Date** | 2026-12-14 |
 | **Risk Classification** | High — Subscription authorization and billing isolation |
 | **Owner** | Technical Architecture / Founder |
@@ -165,4 +165,20 @@ Prepared additive migration: `supabase/migrations/20261214090000_038_internal_su
 ## 9. Rollback Procedure
 
 - **Immediate operational rollback (no deploy required):** In PROD **Admin Dashboard → Subscription Test Accounts**, click **Disable** or **Revoke** on `immifin.free.test+prod@gmail.com` (confirmed via in-app modal). Effective entitlements immediately revert to the actual billing-managed subscription and normal Stripe behavior is restored.
-- **Application rollback:** Roll back the Cloudflare Worker to the previous known-good production version (`34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` / commit `8181cdb`). Because migration `038` is strictly additive and does not alter existing tables, the prior Worker version continues operating normally with zero data loss.
+- **Application rollback:** Roll back the Cloudflare Worker to the previous known-good production version (`a91705ee-8e86-4f48-97a3-b280b62ab52c` / commit `ba783ad`, or `34bec3c8-6fa1-4ca9-8ef1-ed99f973a21e` / commit `8181cdb`). Because migration `038` is strictly additive and does not alter existing tables, prior Worker versions continue operating normally with zero data loss.
+
+---
+
+## 10. Formal Workstream Closure & Remaining Operational Verification (`SUB-01-007`)
+
+**Status: DEVELOPMENT COMPLETE — PRODUCTION ACCEPTED (`2026-12-14`).**
+
+- **Production Baseline:** `origin/main` `e6e3df9` · Cloudflare Worker `b32e5e7d-e63b-450c-8297-bc9986cb99f4` (`100%`) · Supabase PROD `pmkxbxrejvybagqcysdv` migration `038` active · DEV & PROD Stripe `/api/webhooks/stripe` endpoints configured with all `5` events including `invoice.paid`.
+- **Founder Production Acceptance (`immifin.free.test+prod@gmail.com`):** Verified reauthorization, `Power → Free → Pro → Power` switching with unchanged actual `Power` subscription, scheduled Stripe cancellation for `2026-12-24` with no next invoice, unchanged Stripe payment history (`4` transactions, `0` additional charges), `customer.subscription.updated` completion on first attempt, Supabase PROD sync, and `SUB-01-006A` billing period synchronization.
+- **As-Built Behavioral & Evidence Notes:**
+  - **`canceled_at` timestamp:** In scheduled cancellations (`cancel_at_period_end = true`), Stripe populates `canceled_at` with the cancellation *request* timestamp. Code evidence (`isTerminalCanceledSubscription` / `resolvePlanForStripeBillingSync` / `getEffectivePlan` in `lib/account/plan.ts`, and `liveStripeTerminalCanceled` in `app/api/account/subscription/route.ts`) confirms paid access terminates strictly on `stripe_status === "canceled"` / `status === "canceled"` — never on `canceled_at` alone.
+  - **PROD saved scenarios baseline:** Production saved-scenario count on `immifin.free.test+prod@gmail.com` was `0`; non-destructive scenario retention was verified in DEV (`5` retained scenarios on `immifin.free.test@gmail.com`) and cannot be independently established in PROD without a prior non-zero baseline.
+  - **`invoice.paid` live delivery:** Handler passed automated pipeline validation (`32/32 PASS`) and both DEV & PROD endpoints now listen for `invoice.paid`; live renewal-event delivery remains unverified until an actual paid renewal executes.
+- **Outstanding Operational Lifecycle Verification (Not a Development Blocker):**
+  - **Scheduled Window:** **December 24, 2026, after 9:47:27 AM Houston time (`America/Chicago`)**.
+  - **Verify:** (1) Stripe subscription automatically transitions to `canceled`; (2) `customer.subscription.deleted` webhook processes cleanly; (3) actual subscription tier transitions to `Free`; (4) Internal Subscription Testing remains `Enabled`; (5) `Free`, `Pro`, and `Power` switching continues with zero billing transactions; (6) no additional recurring charge occurs.
