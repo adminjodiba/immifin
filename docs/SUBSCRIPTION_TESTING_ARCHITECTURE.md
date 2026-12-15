@@ -31,6 +31,8 @@ Unlike non-production Development Subscription Mode (`ADR-007`), Internal Produc
 
 All server-side and client-side entitlement consumers continue to use IMMIFIN's single centralized entitlement engine (`lib/subscription/resolveSubscriptionEntitlement.ts` + `lib/subscription/capabilities.ts`). No parallel entitlement engine exists.
 
+> **Monthly Notification Integration Note (`IMM-VB-TEST-001`, 2026-12-15 — does not reopen `SUB-01`):** Monthly Immigration Update audience resolution (`lib/notifications/monthly-update-audience.ts`) reuses `public.internal_subscription_test_accounts` via `list_internal_subscription_test_accounts` / `get_internal_subscription_test_account_by_clerk_id` and `resolveActiveInternalSubscriptionTestingTier()` so active authorized internal Pro/Power test accounts receive monthly updates without a paid Stripe subscription. Actual paid subscriptions take precedence for dual-qualified accounts, and internal test accounts are reported under a separate **Internal Test** count (never inflating Actual Pro/Power subscriber counts or altering Stripe/billing records).
+
 ### Three-Layer Model
 
 | Layer | Source of Truth | Purpose |

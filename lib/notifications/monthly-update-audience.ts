@@ -19,11 +19,15 @@ import {
   MONTHLY_UPDATE_ASSEMBLY_ERROR,
 } from "@/lib/notifications/build-monthly-immigration-report-dashboard-source";
 import { canAccessEmailAlerts } from "@/lib/subscription/capabilities";
+import {
+  isMissingInternalSubscriptionTestingSchemaError,
+  resolveActiveInternalSubscriptionTestingTier,
+} from "@/lib/subscription/internalSubscriptionTesting";
 import { getStoredSubscriptionTier } from "@/lib/subscription/service";
-import type { SubscriptionTier } from "@/lib/subscription/tiers";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import type {
   ImmigrationProfile,
+  InternalSubscriptionTestAccount,
   Profile,
   ProfileWithRelations,
   Subscription,
@@ -49,9 +53,12 @@ export type MonthlyUpdateExclusionBreakdown = {
   unsupportedProfile: number;
 };
 
+export type MonthlyUpdateEligibilitySource = "actual" | "internal_test";
+
 export type MonthlyUpdateAudienceCandidate = {
   profileWithRelations: ProfileWithRelations;
   tier: "pro" | "power";
+  source?: MonthlyUpdateEligibilitySource;
 };
 
 export type MonthlyUpdateAudienceEvaluation = {
@@ -65,8 +72,12 @@ export type MonthlyUpdateAudienceResolution = {
   evaluated: MonthlyUpdateAudienceEvaluation[];
   /** Active profiles considered for this campaign (eligible + excluded). */
   activeUserCount: number;
+  /** Eligible recipients qualifying via actual paid Pro subscription. */
   proCount: number;
+  /** Eligible recipients qualifying via actual paid Power subscription. */
   powerCount: number;
+  /** Eligible recipients qualifying via active internal Pro/Power subscription testing only. */
+  internalTestCount: number;
   totalRecipients: number;
   skippedCount: number;
   skippedByReason: Partial<Record<MonthlyUpdateSkipReason, number>>;
@@ -125,7 +136,7 @@ export function buildMonthlyUpdateExclusionBreakdown(
 }
 
 export type MonthlyUpdateSummaryEligibility =
-  | { kind: "eligible"; tier: "pro" | "power" }
+  | { kind: "eligible"; tier: "pro" | "power"; source: MonthlyUpdateEligibilitySource }
   | { kind: "skip"; reason: MonthlyUpdateSkipReason };
 
 /** Map send-time assembly errors onto the same skip buckets Summary uses. */
@@ -164,19 +175,45 @@ function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
 }
 
 /**
- * Load active profiles with subscription + immigration relations (admin/service role).
+ * Load active profiles with subscription, immigration, and internal subscription
+ * testing relations (admin/service role).
  */
 export async function listActiveProfilesWithRelations(): Promise<
   ProfileWithRelations[]
 > {
   const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*, subscriptions(*), immigration_profiles(*)")
-    .eq("status", "active");
+  const [
+    { data, error },
+    { data: internalTestAccountsData, error: internalTestAccountsError },
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("*, subscriptions(*), immigration_profiles(*)")
+      .eq("status", "active"),
+    supabase.rpc("list_internal_subscription_test_accounts"),
+  ]);
 
   if (error) {
     throw new Error(`Failed to list active profiles: ${error.message}`);
+  }
+
+  if (
+    internalTestAccountsError &&
+    !isMissingInternalSubscriptionTestingSchemaError(internalTestAccountsError)
+  ) {
+    throw new Error(
+      `Failed to list internal subscription test accounts: ${internalTestAccountsError.message}`
+    );
+  }
+
+  const internalTestAccountByProfileId = new Map<
+    string,
+    InternalSubscriptionTestAccount
+  >();
+  if (Array.isArray(internalTestAccountsData)) {
+    for (const account of internalTestAccountsData as InternalSubscriptionTestAccount[]) {
+      internalTestAccountByProfileId.set(account.profile_id, account);
+    }
   }
 
   return ((data ?? []) as ProfileListRow[]).map((row) => {
@@ -187,9 +224,10 @@ export async function listActiveProfilesWithRelations(): Promise<
       immigration_profiles: _immigrationProfiles,
       ...profileFields
     } = row;
+    const profile = mapProfile(profileFields as unknown as Record<string, unknown>);
 
     return {
-      profile: mapProfile(profileFields as unknown as Record<string, unknown>),
+      profile,
       subscription: subscription
         ? mapSubscription(subscription as unknown as Record<string, unknown>)
         : null,
@@ -198,23 +236,39 @@ export async function listActiveProfilesWithRelations(): Promise<
             immigrationProfile as unknown as Record<string, unknown>
           )
         : null,
+      internalSubscriptionTestAccount:
+        internalTestAccountByProfileId.get(profile.id) ?? null,
     };
   });
 }
 
-function resolvePaidAlertTier(
+function resolvePaidAlertEligibility(
   profileWithRelations: ProfileWithRelations
-): SubscriptionTier | null {
-  const tier = getStoredSubscriptionTier({
+): { tier: "pro" | "power"; source: MonthlyUpdateEligibilitySource } | null {
+  const actualTier = getStoredSubscriptionTier({
     profile: profileWithRelations.profile,
     subscription: profileWithRelations.subscription,
   });
 
-  if (!canAccessEmailAlerts(tier)) {
-    return null;
+  if (canAccessEmailAlerts(actualTier) && (actualTier === "pro" || actualTier === "power")) {
+    return { tier: actualTier, source: "actual" };
   }
 
-  return tier;
+  const internalTestingTier = resolveActiveInternalSubscriptionTestingTier({
+    profile: profileWithRelations.profile,
+    internalSubscriptionTestAccount:
+      profileWithRelations.internalSubscriptionTestAccount ?? null,
+  });
+
+  if (
+    internalTestingTier &&
+    canAccessEmailAlerts(internalTestingTier) &&
+    (internalTestingTier === "pro" || internalTestingTier === "power")
+  ) {
+    return { tier: internalTestingTier, source: "internal_test" };
+  }
+
+  return null;
 }
 
 /**
@@ -234,8 +288,8 @@ export function evaluateMonthlyUpdateSummaryEligibility(
     return { kind: "skip", reason: "unsupported_profile" };
   }
 
-  const tier = resolvePaidAlertTier(profileWithRelations);
-  if (!tier || (tier !== "pro" && tier !== "power")) {
+  const paidEligibility = resolvePaidAlertEligibility(profileWithRelations);
+  if (!paidEligibility) {
     return { kind: "skip", reason: "free_plan" };
   }
 
@@ -274,7 +328,7 @@ export function evaluateMonthlyUpdateSummaryEligibility(
     return { kind: "skip", reason: "unsupported_profile" };
   }
 
-  return { kind: "eligible", tier };
+  return { kind: "eligible", tier: paidEligibility.tier, source: paidEligibility.source };
 }
 
 /**
@@ -282,8 +336,9 @@ export function evaluateMonthlyUpdateSummaryEligibility(
  * Does not assemble Monthly Update emails. Send must still run full personalized
  * assembly per candidate before Resend.
  */
-export async function resolveMonthlyUpdateAudience(): Promise<MonthlyUpdateAudienceResolution> {
-  const profiles = await listActiveProfilesWithRelations();
+export function classifyMonthlyUpdateAudience(
+  profiles: ProfileWithRelations[]
+): MonthlyUpdateAudienceResolution {
   const sendable: MonthlyUpdateAudienceCandidate[] = [];
   const evaluated: MonthlyUpdateAudienceEvaluation[] = [];
   const skippedByReason: Partial<Record<MonthlyUpdateSkipReason, number>> = {};
@@ -301,11 +356,19 @@ export async function resolveMonthlyUpdateAudience(): Promise<MonthlyUpdateAudie
     sendable.push({
       profileWithRelations,
       tier: eligibility.tier,
+      source: eligibility.source,
     });
   }
 
-  const proCount = sendable.filter((item) => item.tier === "pro").length;
-  const powerCount = sendable.filter((item) => item.tier === "power").length;
+  const proCount = sendable.filter(
+    (item) => item.source === "actual" && item.tier === "pro"
+  ).length;
+  const powerCount = sendable.filter(
+    (item) => item.source === "actual" && item.tier === "power"
+  ).length;
+  const internalTestCount = sendable.filter(
+    (item) => item.source === "internal_test"
+  ).length;
   const exclusionBreakdown = buildMonthlyUpdateExclusionBreakdown(skippedByReason);
 
   return {
@@ -314,9 +377,15 @@ export async function resolveMonthlyUpdateAudience(): Promise<MonthlyUpdateAudie
     activeUserCount: profiles.length,
     proCount,
     powerCount,
+    internalTestCount,
     totalRecipients: sendable.length,
     skippedCount,
     skippedByReason,
     exclusionBreakdown,
   };
+}
+
+export async function resolveMonthlyUpdateAudience(): Promise<MonthlyUpdateAudienceResolution> {
+  const profiles = await listActiveProfilesWithRelations();
+  return classifyMonthlyUpdateAudience(profiles);
 }

@@ -14,6 +14,7 @@ export type MonthlyUpdateAudienceSummary = {
   activeUserCount: number;
   proCount: number;
   powerCount: number;
+  internalTestCount?: number;
   totalRecipients: number;
   skippedCount: number;
   exclusionBreakdown: MonthlyUpdateExclusionBreakdown;
@@ -40,6 +41,7 @@ export type MonthlyUpdateBulkSendResult = {
   skippedCount: number;
   proCount: number;
   powerCount: number;
+  internalTestCount?: number;
   completedAt: string | null;
   provider: string;
   campaignId: string;

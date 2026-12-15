@@ -63,6 +63,7 @@ export async function POST(request: Request) {
           bulletinMonthLabel: result.bulletinMonthLabel,
           proCount: result.proCount,
           powerCount: result.powerCount,
+          internalTestCount: result.internalTestCount,
           totalCount: result.totalRecipients,
           successCount: result.successCount,
           failureCount: result.failureCount,

@@ -6,9 +6,12 @@ type AdminMonthlyUpdateConfirmModalProps = {
   isOpen: boolean;
   bulletinMonthLabel: string;
   totalRecipients: number;
-  proCount: number;
-  powerCount: number;
+  proCount?: number;
+  powerCount?: number;
+  internalTestCount?: number;
   campaignStatus?: string | null;
+  recipientEmail?: string | null;
+  notificationTypeLabel?: string;
   confirmLabel?: string;
   isSubmitting: boolean;
   onCancel: () => void;
@@ -16,16 +19,19 @@ type AdminMonthlyUpdateConfirmModalProps = {
 };
 
 /**
- * In-app confirmation for Admin Monthly Immigration Update bulk send.
- * Reuses FavoritesDialog accessibility patterns (Escape, focus, body scroll lock).
+ * In-app confirmation for Admin Monthly Immigration Update bulk and individual sends.
+ * Reuses FavoritesDialog accessibility patterns (Escape, focus restore, body scroll lock).
  */
 export function AdminMonthlyUpdateConfirmModal({
   isOpen,
   bulletinMonthLabel,
   totalRecipients,
-  proCount,
-  powerCount,
+  proCount = 0,
+  powerCount = 0,
+  internalTestCount = 0,
   campaignStatus,
+  recipientEmail,
+  notificationTypeLabel,
   confirmLabel,
   isSubmitting,
   onCancel,
@@ -40,6 +46,7 @@ export function AdminMonthlyUpdateConfirmModal({
       return;
     }
 
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     cancelButtonRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -55,6 +62,7 @@ export function AdminMonthlyUpdateConfirmModal({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
     };
   }, [isOpen, isSubmitting, onCancel]);
 
@@ -63,6 +71,10 @@ export function AdminMonthlyUpdateConfirmModal({
   }
 
   const monthLabel = bulletinMonthLabel.trim() || "current";
+  const normalizedRecipientEmail = recipientEmail?.trim() || null;
+  const isIndividual = Boolean(normalizedRecipientEmail);
+  const resolvedNotificationType =
+    notificationTypeLabel?.trim() || "Individual Monthly Immigration Update";
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
@@ -79,61 +91,116 @@ export function AdminMonthlyUpdateConfirmModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/10"
+        className="relative z-10 max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/10"
       >
         <h2 id={titleId} className="text-lg font-semibold text-slate-900">
-          Send Monthly Immigration Updates?
+          {isIndividual
+            ? "Send Monthly Immigration Update?"
+            : "Send Monthly Immigration Updates?"}
         </h2>
 
         <div id={descriptionId} className="mt-3 space-y-4 text-sm leading-relaxed text-slate-600">
-          <p>
-            You are about to send the personalized{" "}
-            <span className="font-semibold text-slate-800">{monthLabel}</span>{" "}
-            Immigration Update to{" "}
-            <span className="font-semibold text-slate-800">{totalRecipients}</span>{" "}
-            eligible Pro and Power subscribers.
-          </p>
+          {isIndividual ? (
+            <>
+              <p>
+                You are about to send the personalized{" "}
+                <span className="font-semibold text-slate-800">{monthLabel}</span>{" "}
+                Immigration Update to{" "}
+                <span className="break-all font-semibold text-slate-800">
+                  {normalizedRecipientEmail}
+                </span>
+                .
+              </p>
 
-          <dl className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
-              <dt className="text-slate-600">Bulletin month</dt>
-              <dd className="font-semibold tabular-nums text-slate-900">
-                {monthLabel}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
-              <dt className="text-slate-600">Total eligible recipients</dt>
-              <dd className="font-semibold tabular-nums text-slate-900">
-                {totalRecipients}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
-              <dt className="text-slate-600">Pro</dt>
-              <dd className="font-semibold tabular-nums text-slate-900">
-                {proCount}
-              </dd>
-            </div>
-            <div
-              className={`flex items-baseline justify-between gap-4 py-1.5${
-                campaignStatus ? " border-b border-slate-200/80" : ""
-              }`}
-            >
-              <dt className="text-slate-600">Power</dt>
-              <dd className="font-semibold tabular-nums text-slate-900">
-                {powerCount}
-              </dd>
-            </div>
-            {campaignStatus ? (
-              <div className="flex items-baseline justify-between gap-4 py-1.5">
-                <dt className="text-slate-600">Campaign status</dt>
-                <dd className="font-semibold text-slate-900">{campaignStatus}</dd>
-              </div>
-            ) : null}
-          </dl>
+              <dl className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
+                  <dt className="shrink-0 text-slate-600">Recipient</dt>
+                  <dd className="break-all text-right font-semibold text-slate-900">
+                    {normalizedRecipientEmail}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
+                  <dt className="shrink-0 text-slate-600">Bulletin month</dt>
+                  <dd className="text-right font-semibold tabular-nums text-slate-900">
+                    {monthLabel}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
+                  <dt className="shrink-0 text-slate-600">Notification type</dt>
+                  <dd className="text-right font-semibold text-slate-900">
+                    {resolvedNotificationType}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-1.5">
+                  <dt className="shrink-0 text-slate-600">Total recipients</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">
+                    {totalRecipients}
+                  </dd>
+                </div>
+              </dl>
 
-          <p className="font-medium text-amber-800">
-            This action will send real emails and cannot be undone.
-          </p>
+              <p className="font-medium text-amber-800">
+                This action will send a real email and cannot be undone.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                You are about to send the personalized{" "}
+                <span className="font-semibold text-slate-800">{monthLabel}</span>{" "}
+                Immigration Update to{" "}
+                <span className="font-semibold text-slate-800">{totalRecipients}</span>{" "}
+                eligible {totalRecipients === 1 ? "recipient" : "recipients"}.
+              </p>
+
+              <dl className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
+                  <dt className="text-slate-600">Bulletin month</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">
+                    {monthLabel}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
+                  <dt className="text-slate-600">Total eligible recipients</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">
+                    {totalRecipients}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
+                  <dt className="text-slate-600">Actual Pro</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">
+                    {proCount}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 border-b border-slate-200/80 py-1.5">
+                  <dt className="text-slate-600">Actual Power</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">
+                    {powerCount}
+                  </dd>
+                </div>
+                <div
+                  className={`flex items-baseline justify-between gap-4 py-1.5${
+                    campaignStatus ? " border-b border-slate-200/80" : ""
+                  }`}
+                >
+                  <dt className="text-slate-600">Internal Test</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">
+                    {internalTestCount}
+                  </dd>
+                </div>
+                {campaignStatus ? (
+                  <div className="flex items-baseline justify-between gap-4 py-1.5">
+                    <dt className="text-slate-600">Campaign status</dt>
+                    <dd className="font-semibold text-slate-900">{campaignStatus}</dd>
+                  </div>
+                ) : null}
+              </dl>
+
+              <p className="font-medium text-amber-800">
+                This action will send real emails and cannot be undone.
+              </p>
+            </>
+          )}
         </div>
 
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -154,7 +221,7 @@ export function AdminMonthlyUpdateConfirmModal({
           >
             {isSubmitting
               ? "Sending…"
-              : confirmLabel || "Send Updates"}
+              : confirmLabel || (isIndividual ? "Send Update" : "Send Updates")}
           </button>
         </div>
       </div>

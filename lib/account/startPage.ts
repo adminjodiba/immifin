@@ -28,7 +28,7 @@ export const START_PAGE_CATALOG = [
   },
   {
     id: "admin-dashboard",
-    href: "/admin",
+    href: "/admin/overview",
     label: "Admin Dashboard",
     description: "Open IMMIFIN administration and operations after sign in.",
     icon: "admin-dashboard",

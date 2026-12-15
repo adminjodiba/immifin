@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
+import { AdminMonthlyUpdateConfirmModal } from "@/components/admin/AdminMonthlyUpdateConfirmModal";
 
 type PreviewSummary = {
   recipientEmail: string;
@@ -38,8 +39,10 @@ type Status = "idle" | "loadingPreview" | "loadingSend" | "success" | "error";
 export function AdminSendMonthlyImmigrationUpdateForm() {
   const [email, setEmail] = useState("");
   const [preview, setPreview] = useState<PreviewSummary | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [feedback, setFeedback] = useState<string | null>(null);
+  const sendInFlightRef = useRef(false);
 
   const busy = status === "loadingPreview" || status === "loadingSend";
 
@@ -89,20 +92,27 @@ export function AdminSendMonthlyImmigrationUpdateForm() {
     }
   }
 
-  async function handleSend() {
+  function handleRequestSend() {
     if (!preview) {
       setStatus("error");
       setFeedback("Load and preview the user before sending.");
       return;
     }
 
-    const confirmed = window.confirm(
-      `You are about to send the personalized ${preview.updateMonth} Immigration Update to ${preview.recipientEmail}.\n\nThis action will send one real email.\n\nContinue?`
-    );
-    if (!confirmed) {
+    setConfirmOpen(true);
+  }
+
+  async function handleConfirmedSend() {
+    if (sendInFlightRef.current || status === "loadingSend") {
       return;
     }
 
+    if (!preview) {
+      setConfirmOpen(false);
+      return;
+    }
+
+    sendInFlightRef.current = true;
     setStatus("loadingSend");
     setFeedback(null);
 
@@ -130,6 +140,9 @@ export function AdminSendMonthlyImmigrationUpdateForm() {
           ? error.message
           : "Failed to send Monthly Immigration Update."
       );
+    } finally {
+      sendInFlightRef.current = false;
+      setConfirmOpen(false);
     }
   }
 
@@ -161,6 +174,7 @@ export function AdminSendMonthlyImmigrationUpdateForm() {
             onChange={(event) => {
               setEmail(event.target.value);
               setPreview(null);
+              setConfirmOpen(false);
               setFeedback(null);
               setStatus("idle");
             }}
@@ -182,7 +196,7 @@ export function AdminSendMonthlyImmigrationUpdateForm() {
             type="button"
             className="btn-primary disabled:cursor-not-allowed disabled:opacity-60"
             disabled={busy || !preview}
-            onClick={handleSend}
+            onClick={handleRequestSend}
           >
             {status === "loadingSend" ? "Sending…" : "Send Monthly Update"}
           </button>
@@ -290,6 +304,21 @@ export function AdminSendMonthlyImmigrationUpdateForm() {
           {feedback}
         </p>
       ) : null}
+      <AdminMonthlyUpdateConfirmModal
+        isOpen={confirmOpen && Boolean(preview)}
+        bulletinMonthLabel={preview?.updateMonth ?? ""}
+        recipientEmail={preview?.recipientEmail ?? null}
+        notificationTypeLabel="Individual Monthly Immigration Update"
+        totalRecipients={1}
+        confirmLabel="Send Update"
+        isSubmitting={status === "loadingSend"}
+        onCancel={() => {
+          if (status !== "loadingSend") {
+            setConfirmOpen(false);
+          }
+        }}
+        onConfirm={() => void handleConfirmedSend()}
+      />
     </section>
   );
 }

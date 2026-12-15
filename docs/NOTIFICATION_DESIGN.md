@@ -5,11 +5,11 @@
 | **Project** | IMMIFIN |
 | **Version** | v0.5.x |
 | **Sprint** | Sprint 6 |
-| **Task ID** | S6-DOC-001 · S6-DOC-003 · S6-DOC-004 · S6-DOC-005 · S6-DOC-006 · S6-DOC-007 · S6-NOTIFICATION-RETRY-002 · S6-NOTIFICATION-RETRY-003 |
+| **Task ID** | S6-DOC-001 · S6-DOC-003 · S6-DOC-004 · S6-DOC-005 · S6-DOC-006 · S6-DOC-007 · S6-NOTIFICATION-RETRY-002 · S6-NOTIFICATION-RETRY-003 · IMM-VB-TEST-001 · IMM-VB-UI-001 · IMM-ADMIN-001 |
 | **Task Name** | Notification Design Document |
 | **Feature Area** | Documentation |
-| **Status** | Notification Platform v1.0 implemented and Production-validated; recipient-level delivery tracking, Admin Campaign Delivery Details, guarded manual failed-recipient recovery, and clickable latest-status filters are Production-released. Future real-campaign end-to-end operational validation remains pending. |
-| **Last updated** | 2026-10-17 |
+| **Status** | Notification Platform v1.0 implemented and Production-validated (including December 2026 tracked campaign); DS2 `/admin/notifications` is canonical with 6-category Excluded Recipients Breakdown, shared centered `AdminMonthlyUpdateConfirmModal` for individual & bulk sends, and separate **Actual Pro**, **Actual Power**, and **Internal Test** recipient classifications (`IMM-VB-TEST-001`, `IMM-VB-UI-001`, `IMM-ADMIN-001`). |
+| **Last updated** | 2026-12-15 |
 | **Owner** | Technical Architecture (CTO) |
 
 **Related:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) · [BUSINESS_MODEL.md](./BUSINESS_MODEL.md) · [ADMIN_DASHBOARD.md](./ADMIN_DASHBOARD.md) · [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md) · [SYSTEM_ARCHITECTURE.md](./SYSTEM_ARCHITECTURE.md) · [NOTIFICATION_DELIVERY_TRACKING_AND_RECOVERY.md](./NOTIFICATION_DELIVERY_TRACKING_AND_RECOVERY.md)
@@ -69,7 +69,9 @@ IMMIFIN notifications should feel like a **Life Operating System for Immigrants*
 | `accessEmailAlerts` | ❌ | ✅ | ✅ |
 | `accessNotifications` | ❌ | ✅ | ✅ |
 
-Source of truth: [BUSINESS_MODEL.md](./BUSINESS_MODEL.md). Preference fields already exist in `lib/account/notificationPreferences.ts` (UI only today).
+Source of truth: [BUSINESS_MODEL.md](./BUSINESS_MODEL.md). Preference fields already exist in `lib/account/notificationPreferences.ts`.
+
+> **Internal Subscription Testing Eligibility (`IMM-VB-TEST-001`, 2026-12-15):** Monthly Immigration Update audience resolution (`lib/notifications/monthly-update-audience.ts`) evaluates actual paid Pro/Power subscriptions first (`source: "actual"`), then active authorized internal Pro/Power subscription test accounts (`resolveActiveInternalSubscriptionTestingTier`, `source: "internal_test"`). Dual-qualified users count once under their actual paid tier. Campaign summaries and bulk confirmation modals report **Actual Pro**, **Actual Power**, and **Internal Test** separately (`Total Eligible = Actual Pro + Actual Power + Internal Test`) so internal test accounts never inflate paid subscriber counts. *Known campaign limitation:* completing an internal-only bulk campaign for a bulletin month marks that month sent and blocks a second bulk campaign for the same month; individual notifications remain available.
 
 ---
 

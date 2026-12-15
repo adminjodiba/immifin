@@ -1,6 +1,6 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-14  
+**Last updated:** 2026-12-15 (`IMM-VB-TEST-001` · `IMM-VB-UI-001` · `IMM-ADMIN-001` — DEV Accepted & Production Release Promoted)  
 **Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.5`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`, Next.js `16.5.1` / OpenNext `1.21.0`)  
 **Latest production commit:** `e6e3df9` — Durable Billing Synchronization Correction (`SUB-01-006A`, Worker `b32e5e7d-e63b-450c-8297-bc9986cb99f4` at `100%`)  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
@@ -10,6 +10,16 @@
 > **Sprint 6 handoff:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) — planned vs completed  
 > **Sprint 7 handoff:** [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) — **Stripe Subscription Platform (current)** — includes shared My Immifin menu, guest login modal over Home, menu-sweep label fix  
 > **Notification Platform v1.0:** [NOTIFICATION_PLATFORM_SIGNOFF.md](./NOTIFICATION_PLATFORM_SIGNOFF.md) — **Production Validated**
+
+---
+
+## Coordinated Admin & Notification Improvements (IMM-VB-TEST-001 · IMM-VB-UI-001 · IMM-ADMIN-001 — DEV ACCEPTED · PRODUCTION RELEASE)
+
+Coordinated pre-commercial release package (`110/110` automated tests PASS, Founder DEV functional & visual acceptance PASS, zero DB migrations, zero Stripe changes):
+
+- **`IMM-VB-TEST-001` (Internal Subscription Testing Notification Eligibility & Separate Classification):** Extended [monthly-update-audience.ts](../lib/notifications/monthly-update-audience.ts) to include active authorized internal Pro/Power test users (via existing `list_internal_subscription_test_accounts` RPC and `resolveActiveInternalSubscriptionTestingTier`) as a separate **Internal Test** recipient classification alongside **Actual Pro** and **Actual Power** subscribers (`Total Eligible = Actual Pro + Actual Power + Internal Test`, with actual paid precedence for dual-qualified users so internal test accounts never inflate actual paid counts), enforced consistently across preflight Summary, bulk confirmation modal, send-time revalidation, and failed-recipient recovery. *Known monthly campaign limitation:* completing an internal-only bulk campaign blocks another bulk campaign for the same bulletin month; individual notifications remain available.
+- **`IMM-VB-UI-001` (Centered Notification Confirmation Modal):** Replaced native `window.confirm` with viewport-centered IMMIFIN `AdminMonthlyUpdateConfirmModal` (with duplicate-click guards, recipient/month summary, separate Actual Pro/Actual Power/Internal Test counts in bulk mode, and accessibility controls) for individual and bulk Monthly Update sends.
+- **`IMM-ADMIN-001` (Legacy Admin Retirement & DS2 Consolidation):** Added collapsible 6-category Excluded Recipients Breakdown (`summary.exclusionBreakdown`) to DS2 `/admin/notifications` (`AdminNotifyUserGroup.tsx`), retired legacy `/admin` to an authenticated `requireAdminPage()` server-side redirect to `/admin/overview`, removed obsolete `"Go to current admin tools"` link from `AdminDashboardOverviewMock.tsx`, updated Admin start-page destination (`lib/account/startPage.ts`) to `/admin/overview`, and retained legacy component files as eligible for post-acceptance cleanup. See [ADMIN_DASHBOARD.md](./ADMIN_DASHBOARD.md).
 
 ---
 

@@ -61,6 +61,7 @@ export type MonthlyUpdateAudienceSummary = {
   activeUserCount: number;
   proCount: number;
   powerCount: number;
+  internalTestCount: number;
   totalRecipients: number;
   skippedCount: number;
   skippedByReason: Partial<
@@ -110,6 +111,7 @@ export type MonthlyUpdateBulkSendResult = {
   skippedCount: number;
   proCount: number;
   powerCount: number;
+  internalTestCount: number;
   completedAt: string | null;
   provider: string;
   campaignId: string;
@@ -183,6 +185,7 @@ export async function buildMonthlyUpdateAudienceSummary(): Promise<MonthlyUpdate
         activeUserCount: 0,
         proCount: 0,
         powerCount: 0,
+        internalTestCount: 0,
         totalRecipients: 0,
         skippedCount: 0,
         skippedByReason: {},
@@ -237,6 +240,7 @@ export async function buildMonthlyUpdateAudienceSummary(): Promise<MonthlyUpdate
     activeUserCount: audience.activeUserCount,
     proCount: audience.proCount,
     powerCount: audience.powerCount,
+    internalTestCount: audience.internalTestCount,
     totalRecipients: audience.totalRecipients,
     skippedCount: audience.skippedCount,
     skippedByReason: audience.skippedByReason,
@@ -390,6 +394,7 @@ export async function sendMonthlyImmigrationUpdatesBulk(input: {
       skippedCount,
       proCount: audience.proCount,
       powerCount: audience.powerCount,
+      internalTestCount: audience.internalTestCount,
       completedAt: completed.completed_at,
       provider: "Resend",
       campaignId: campaign.id,

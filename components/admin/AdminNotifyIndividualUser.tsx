@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
+import { AdminMonthlyUpdateConfirmModal } from "@/components/admin/AdminMonthlyUpdateConfirmModal";
 import type { MonthlyUpdatePreviewSummary } from "@/components/admin/admin-notifications-ui";
 
 type ApiResponse = {
@@ -30,8 +31,10 @@ export function AdminNotifyIndividualUser({
   const [email, setEmail] = useState("");
   const [member, setMember] = useState<MonthlyUpdatePreviewSummary | null>(null);
   const [previewVisible, setPreviewVisible] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [feedback, setFeedback] = useState<string | null>(null);
+  const sendInFlightRef = useRef(false);
 
   const busy =
     status === "loadingMember" || status === "loadingPreview" || status === "loadingSend";
@@ -96,7 +99,7 @@ export function AdminNotifyIndividualUser({
     setFeedback("Review the generated monthly update before sending.");
   }
 
-  async function handleSend() {
+  function handleRequestSend() {
     if (sendLockedReason) {
       setStatus("error");
       setFeedback(sendLockedReason);
@@ -109,13 +112,20 @@ export function AdminNotifyIndividualUser({
       return;
     }
 
-    const confirmed = window.confirm(
-      `You are about to send the personalized ${member.updateMonth} Immigration Update to ${member.recipientEmail}.\n\nThis action will send one real email.\n\nContinue?`,
-    );
-    if (!confirmed) {
+    setConfirmOpen(true);
+  }
+
+  async function handleConfirmedSend() {
+    if (sendInFlightRef.current || status === "loadingSend") {
       return;
     }
 
+    if (sendLockedReason || !member || !previewVisible) {
+      setConfirmOpen(false);
+      return;
+    }
+
+    sendInFlightRef.current = true;
     setStatus("loadingSend");
     setFeedback(null);
 
@@ -143,6 +153,9 @@ export function AdminNotifyIndividualUser({
           ? error.message
           : "Failed to send Monthly Immigration Update.",
       );
+    } finally {
+      sendInFlightRef.current = false;
+      setConfirmOpen(false);
     }
   }
 
@@ -187,6 +200,7 @@ export function AdminNotifyIndividualUser({
               setEmail(event.target.value);
               setMember(null);
               setPreviewVisible(false);
+              setConfirmOpen(false);
               setFeedback(null);
               setStatus("idle");
             }}
@@ -259,7 +273,7 @@ export function AdminNotifyIndividualUser({
                 type="button"
                 className="ds2-admin-notify-secondary"
                 disabled={busy}
-                onClick={() => void handleSend()}
+                onClick={handleRequestSend}
               >
                 {status === "loadingSend" ? "Sending…" : "Send Monthly Update"}
               </button>
@@ -341,6 +355,21 @@ export function AdminNotifyIndividualUser({
           {feedback}
         </p>
       ) : null}
+      <AdminMonthlyUpdateConfirmModal
+        isOpen={confirmOpen && Boolean(member)}
+        bulletinMonthLabel={member?.updateMonth ?? ""}
+        recipientEmail={member?.recipientEmail ?? null}
+        notificationTypeLabel="Individual Monthly Immigration Update"
+        totalRecipients={1}
+        confirmLabel="Send Update"
+        isSubmitting={status === "loadingSend"}
+        onCancel={() => {
+          if (status !== "loadingSend") {
+            setConfirmOpen(false);
+          }
+        }}
+        onConfirm={() => void handleConfirmedSend()}
+      />
     </section>
   );
 }

@@ -119,9 +119,6 @@ export function AdminDashboardOverviewMock() {
             </h2>
             <p className="ds2-admin-overview-card-copy">Common administrative tasks.</p>
           </div>
-          <Link href="/admin" className="ds2-admin-overview-card-link">
-            Go to current admin tools
-          </Link>
         </div>
         <div className="ds2-admin-overview-actions">
           {QUICK_ACTIONS.map((action) => {

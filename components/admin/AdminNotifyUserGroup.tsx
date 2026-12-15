@@ -374,9 +374,9 @@ export function AdminNotifyUserGroup({
               </tr>
               <tr>
                 <th scope="col">Total Members</th>
-                <th scope="col">Pro</th>
-                <th scope="col">Power</th>
-                <th scope="col">Excluded</th>
+                <th scope="col">Actual Pro</th>
+                <th scope="col">Actual Power</th>
+                <th scope="col">Internal Test</th>
               </tr>
               <tr>
                 <td>
@@ -384,17 +384,25 @@ export function AdminNotifyUserGroup({
                 </td>
                 <td>{summary ? summary.proCount.toLocaleString("en-US") : "—"}</td>
                 <td>{summary ? summary.powerCount.toLocaleString("en-US") : "—"}</td>
-                <td>{summary ? summary.skippedCount.toLocaleString("en-US") : "—"}</td>
+                <td>
+                  {summary
+                    ? (summary.internalTestCount ?? 0).toLocaleString("en-US")
+                    : "—"}
+                </td>
               </tr>
               <tr>
+                <th scope="col">Total Eligible</th>
+                <th scope="col">Excluded</th>
                 <th scope="col">Provider</th>
-                <th scope="col" colSpan={3}>
-                  Duplicate Send
-                </th>
+                <th scope="col">Duplicate Send</th>
               </tr>
               <tr>
+                <td>
+                  {summary ? summary.totalRecipients.toLocaleString("en-US") : "—"}
+                </td>
+                <td>{summary ? summary.skippedCount.toLocaleString("en-US") : "—"}</td>
                 <td>{displayAdminNotifyValue(summary?.provider)}</td>
-                <td colSpan={3}>
+                <td>
                   {summary
                     ? summary.canSend
                       ? "Not blocked"
@@ -405,6 +413,51 @@ export function AdminNotifyUserGroup({
             </tbody>
           </table>
         </div>
+        {summary ? (
+          <details className="mt-3 rounded-xl border border-slate-200/90 bg-white/80 px-3.5 py-2.5 text-sm text-slate-700">
+            <summary className="cursor-pointer select-none font-medium text-slate-700 hover:text-slate-900">
+              Excluded recipients breakdown ({summary.skippedCount.toLocaleString("en-US")})
+            </summary>
+            <dl className="mt-2.5 grid gap-x-6 gap-y-1.5 border-t border-slate-200/80 pt-2.5 sm:grid-cols-2">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-slate-600">Free Plan</dt>
+                <dd className="font-semibold tabular-nums text-slate-900">
+                  {summary.exclusionBreakdown.freePlan.toLocaleString("en-US")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-slate-600">Missing Immigration Profile</dt>
+                <dd className="font-semibold tabular-nums text-slate-900">
+                  {summary.exclusionBreakdown.missingImmigrationProfile.toLocaleString("en-US")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-slate-600">Missing Required Data</dt>
+                <dd className="font-semibold tabular-nums text-slate-900">
+                  {summary.exclusionBreakdown.missingRequiredData.toLocaleString("en-US")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-slate-600">Notification Opt-Out</dt>
+                <dd className="font-semibold tabular-nums text-slate-900">
+                  {summary.exclusionBreakdown.notificationOptOut.toLocaleString("en-US")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-slate-600">Invalid Email</dt>
+                <dd className="font-semibold tabular-nums text-slate-900">
+                  {summary.exclusionBreakdown.invalidEmail.toLocaleString("en-US")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-slate-600">Unsupported Profile</dt>
+                <dd className="font-semibold tabular-nums text-slate-900">
+                  {summary.exclusionBreakdown.unsupportedProfile.toLocaleString("en-US")}
+                </dd>
+              </div>
+            </dl>
+          </details>
+        ) : null}
       </div>
 
       <ol className="ds2-admin-notify-steps">
@@ -683,6 +736,7 @@ export function AdminNotifyUserGroup({
           totalRecipients={summary.totalRecipients}
           proCount={summary.proCount}
           powerCount={summary.powerCount}
+          internalTestCount={summary.internalTestCount ?? 0}
           campaignStatus={summary.controlStatus}
           confirmLabel={`Confirm & Send to ${summary.totalRecipients.toLocaleString("en-US")} Members`}
           isSubmitting={status === "sending"}
