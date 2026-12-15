@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Last updated** | 2026-12-15 (`IMM-ADMIN-001` — Legacy `/admin` retired to authenticated redirect; DS2 is the sole canonical Admin interface) |
+| **Last updated** | 2026-12-15 (`IMM-ADMIN-001` CLOSED — `DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED` on `0f5f048` / Worker `#213`; DS2 is the sole canonical Admin interface) |
 | **Canonical landing route** | `/admin/overview` (`ADMIN_DASHBOARD_OVERVIEW_PATH`) |
 | **Compatibility redirect** | `/admin` — authenticated server-side redirect (`requireAdminPage()`) → `/admin/overview` (preserves bookmarks & direct URLs) |
 | **DS2 Data Refresh Center** | `/admin/data-refresh` — shared `AdminDataRefreshCenter` |

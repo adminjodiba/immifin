@@ -1,8 +1,8 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-15 (`IMM-VB-TEST-001` · `IMM-VB-UI-001` · `IMM-ADMIN-001` — DEV Accepted & Production Release Promoted)  
-**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.5`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`, Next.js `16.5.1` / OpenNext `1.21.0`)  
-**Latest production commit:** `e6e3df9` — Durable Billing Synchronization Correction (`SUB-01-006A`, Worker `b32e5e7d-e63b-450c-8297-bc9986cb99f4` at `100%`)  
+**Last updated:** 2026-12-15 (`IMM-VB-RECOVERY-001` · `IMM-VB-INV-001` · `IMM-VB-TEST-001` · `IMM-VB-UI-001` · `IMM-ADMIN-001` — FORMALLY CLOSED: DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED)  
+**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.5`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`) + DS2 Admin Consolidation & Internal Test Notification Eligibility (`0f5f048`, Next.js `16.5.1` / OpenNext `1.21.0`)  
+**Latest production commit:** `0f5f048` — Coordinated Admin DS2 Consolidation & Notification Improvements (Worker `#213` `49d6e5b2-c359-459c-91d4-25f15c8918ab` at `100%`)  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
 
 > **Authoritative status:** [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md) supersedes this document for current production state.  
@@ -13,9 +13,19 @@
 
 ---
 
-## Coordinated Admin & Notification Improvements (IMM-VB-TEST-001 · IMM-VB-UI-001 · IMM-ADMIN-001 — DEV ACCEPTED · PRODUCTION RELEASE)
+## Visa Bulletin Operational Recovery, Notification Improvements & DS2 Admin Consolidation — Formal Workstream Closure (IMM-VB-RECOVERY-001 · IMM-VB-INV-001 · IMM-VB-TEST-001 · IMM-VB-UI-001 · IMM-ADMIN-001 — DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED)
 
-Coordinated pre-commercial release package (`110/110` automated tests PASS, Founder DEV functional & visual acceptance PASS, zero DB migrations, zero Stripe changes):
+**All five workstreams (`IMM-VB-RECOVERY-001`, `IMM-VB-INV-001`, `IMM-VB-TEST-001`, `IMM-VB-UI-001`, `IMM-ADMIN-001`) are formally CLOSED (`2026-12-15`, Status: `DEVELOPMENT COMPLETE — PRODUCTION ACCEPTED`).**
+
+- **Production Baseline:** `origin/main` `0f5f048` · Cloudflare Worker Version **`#213`** (`49d6e5b2-c359-459c-91d4-25f15c8918ab`, deployment `3043d362-0e90-4678-a4e8-5813dbea442b` at `100%`) · Automated validation **`110/110 PASS`** · Zero DB migrations · Zero Stripe changes.
+- **Founder Authenticated Production Verification (PASS):**
+  - Legacy `/admin` → `/admin/overview` redirect operational; canonical DS2 Admin navigation operational; Data Refresh Center (`/admin/data-refresh`) accessible.
+  - Separate **Actual Pro / Actual Power / Internal Test / Total Eligible / Excluded** classifications and collapsible 6-category Excluded Recipients Breakdown operational on `/admin/notifications`.
+  - December 2026 campaign remains completed with duplicate-send protection active and delivery history preserved intact (`Provider Accepted: 1`; `Failed/Skipped/Unknown/Retryable: 0`; `Original audience: 1 eligible, 4 excluded`).
+- **January 2027 Operational Follow-Up (Non-Blocking):**
+  - Activate the authorized Production internal `Power` testing entitlement after the actual paid subscription expires (`2026-12-24`).
+  - Validate **Internal Test** recipient classification during the next monthly campaign.
+  - Verify actual email receipt without requiring a paid Stripe subscription.
 
 - **`IMM-VB-TEST-001` (Internal Subscription Testing Notification Eligibility & Separate Classification):** Extended [monthly-update-audience.ts](../lib/notifications/monthly-update-audience.ts) to include active authorized internal Pro/Power test users (via existing `list_internal_subscription_test_accounts` RPC and `resolveActiveInternalSubscriptionTestingTier`) as a separate **Internal Test** recipient classification alongside **Actual Pro** and **Actual Power** subscribers (`Total Eligible = Actual Pro + Actual Power + Internal Test`, with actual paid precedence for dual-qualified users so internal test accounts never inflate actual paid counts), enforced consistently across preflight Summary, bulk confirmation modal, send-time revalidation, and failed-recipient recovery. *Known monthly campaign limitation:* completing an internal-only bulk campaign blocks another bulk campaign for the same bulletin month; individual notifications remain available.
 - **`IMM-VB-UI-001` (Centered Notification Confirmation Modal):** Replaced native `window.confirm` with viewport-centered IMMIFIN `AdminMonthlyUpdateConfirmModal` (with duplicate-click guards, recipient/month summary, separate Actual Pro/Actual Power/Internal Test counts in bulk mode, and accessibility controls) for individual and bulk Monthly Update sends.
