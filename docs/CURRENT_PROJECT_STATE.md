@@ -1,6 +1,6 @@
 # IMMIFIN Current Project State
 
-**Last Updated:** 2026-12-17 (`FIN-CALC-02-001` through `FIN-CALC-02-008-A` — DEV COMPLETE · FOUNDER UAT ACCEPTED · FROZEN PENDING PROD RELEASE; Production baseline unchanged on `0f5f048` / Worker `#213`)
+**Last Updated:** 2026-12-18 (`FIN-CALC-02-001` through `FIN-CALC-02-008-A` — DEV COMPLETE · FOUNDER UAT ACCEPTED · PROD MIGRATIONS `039–041` APPLIED (`2026-12-17`) · PROD SALT DATASET INGESTION & PARITY VERIFIED PASS (`2026-12-18`, PostgreSQL/`psql`) · READY FOR MERGE/DEPLOY AUTHORIZATION; Production application baseline unchanged on `0f5f048` / Worker `#213`)
 
 **Production baseline:** `origin/main` `0f5f048eb1944cb7d9916042525c4ec2062c5683` · Worker `49d6e5b2-c359-459c-91d4-25f15c8918ab` (`#213`, `100%`) · Next.js `16.5.1` / OpenNext `1.21.0`
 
