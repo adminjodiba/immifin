@@ -9,10 +9,10 @@
 | **Task ID** | FIN-DESIGN-001 |
 | **Task Name** | Create Canonical Finance Product & Calculator Design Specification |
 | **Task Type** | Documentation only |
-| **Version** | v0.2 (Calculator #1 Production As-Built Sync) |
-| **Status** | **Calculator #1 Production LIVE & Closed (`2026.5`, `45/51` jurisdictions, `FIN-01-RELEASE-020`); Calculator #2+ remain planned** |
+| **Version** | v0.4 (Calculator #2 Functional & Technical Architecture Design Complete — `FIN-CALC-02-003`) |
+| **Status** | **Calculator #1 Production LIVE & Closed (`2026.5`, `45/51` jurisdictions, `FIN-01-RELEASE-020`); Calculator #2 Business Requirements & Technical Architecture Design Complete (`FIN-CALC-02-003`, awaiting Founder design approval); Calculator #3+ remain planned** |
 | **Created** | 2026-09-18 |
-| **Last Updated** | 2026-12-13 |
+| **Last Updated** | 2026-12-15 |
 | **Owner** | Product / Design |
 | **Authority** | Canonical product/UX vision and catalog for the IMMIFIN Finance pillar. For as-built engineering architecture and Calculator #1 implementation, see [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) and [FINANCE_CALCULATOR_01_DESIGN.md](./FINANCE_CALCULATOR_01_DESIGN.md). |
 
@@ -559,13 +559,43 @@ Exact field labels, default values, tax methodology, and expense-assumption defa
 | Benchmark | Approved value | Terminology |
 |-----------|----------------|-------------|
 | Income-tax benchmark | $100,000 gross annual income | Standardized IMMIFIN reference income |
-| Property-tax benchmark | $500,000 assessed / taxable home value | **IMMIFIN $500K Reference Home** |
+| Property-tax benchmark | $500,000 market value *(updated per Founder Decision H1, `FIN-CALC-02-002-B`)* | **IMMIFIN $500K Reference Home** |
 
 Do **NOT** describe the $500,000 benchmark as “median home value.”
 
-The property-tax benchmark represents **assessed / taxable value**, not purchase price.
+Per **Founder Decision H1 (`FIN-CALC-02-002-B`)**, V1 adopts a **$500,000 market-value reference home** paired with **US Census ACS 5-year county effective property-tax rates (`B25090 / B25082`)** and must clearly disclose that the output is an **estimated effective property tax on market value**, not a statutory property-tax bill on taxable assessed value. Statutory assessed-value millage calculations are deferred until future revenue-supported commercial assessor data is introduced.
 
 Sales tax initially shows **percentage / rate**. No fixed spending benchmark has yet been approved.
+
+### Approved V1 Free-First Business Requirements & Data Coverage (`FIN-CALC-02-002-B`)
+
+The Founder approved the **Free-First Data Strategy** (zero additional recurring tax-data licensing costs for V1; authoritative free government datasets; manual bulk acquisition + existing Admin Data Refresh Center / governed Tax Rules Management; future commercial providers deferred without redesigning calculator contracts) and **Decisions H1–H5** (with **H3** and **H5** expanded to maximize reliable free nationwide coverage without exhaustive manual municipality-by-municipality maintenance):
+
+1. **Income & Payroll Tax Engine Reuse:** Reuse Calculator #1’s governed deterministic engine (`lib/finance/taxEngine2026/*`, `calculationFoundation.ts`, `taxInputs/*`, published ruleset `2026.5` covering federal income + FICA nationwide and `45/51` authorized state income-tax jurisdictions; preserving the `6/51` isolated states `CO, IN, KY, MI, UT, WI` as fail-closed `UNAVAILABLE`). Never coerce `UNAVAILABLE` components to `$0`.
+2. **Property Tax (Decision H1 & H2):**
+   - Nationwide county-level effective property-tax rates (~3,143+ U.S. counties/equivalents) via public-domain **US Census ACS 5-year table-based summary files (`B25090 / B25082`)**, applied to the **$500,000 Market-Value Reference Home** (annual + monthly equivalent), plus 3–5 historical ACS 5-year vintages for Pro/Power historical trends. Suppressed/missing Census sentinel rows (`-666666666`, etc.) fail closed to `UNAVAILABLE`.
+   - **Deferred in V1 (Decision H2):** Detailed property-tax jurisdictions (school districts, special taxing districts) and property-tax exemptions / special rules remain in the long-term Pro/Power product matrix but are formally deferred in V1 and explicitly disclosed as `UNAVAILABLE` with educational context.
+3. **Sales Tax — Maximized Free Nationwide Coverage (Decision H3 Expanded & H4):**
+   - All **51/51** state base sales-tax rates (including 5 states at `0%`: `AK, DE, MT, NH, OR`).
+   - All **24 Streamlined Sales Tax (SST)** member states (quarterly bulk rate & boundary files), all confirmed **single-rate / no-local-sales-tax states** (`NOT_APPLICABLE` / `0%` local), **Texas** (Comptroller bulk/Open Data), **plus major non-SST states** publishing reliable free bulk DOR datasets (e.g., `CA, FL, NY, IL, CO` and any additional non-SST states with verified free bulk machine-readable DOR files without exhaustive manual per-municipality maintenance).
+   - Remaining non-SST/home-rule jurisdictions without reliable free bulk data fail closed to `UNAVAILABLE`. Free commercial ZIP tables with restrictive commercial/redistribution terms (e.g., Avalara free ZIP CSVs) are excluded.
+   - **Multi-Jurisdiction 5-Digit ZIP Display Rule (Decision H4):** When a 5-digit ZIP spans multiple cities or special taxing districts with different combined sales-tax rates, display the **exact min–max combined rate range** with an explicit multi-jurisdiction disclosure (and optional county/city refinement where available) — never fabricate a single average or primary-city rate.
+4. **Local Income Tax — Maximized Free Nationwide Coverage (Decision H5 Expanded):**
+   - Confirmed absence (`NOT_APPLICABLE` / `$0`) across all **~34–35 no-local-income-tax states**.
+   - Consolidated state DOR bulk/schedule coverage across county-level and state-maintained local income-tax jurisdictions (`MD` counties, `NY` [NYC/Yonkers], `OR` [Metro/Multnomah], `DE` [Wilmington], `MO` [St. Louis/Kansas City], `IA` [school district surtax where bulk-mappable], `IN`/`MI` where state-maintained while preserving Calculator #1’s isolated state boundary untouched, plus bulk state registers such as `PA` DCED PSD and `OH` ODT Finder where reliably ingestible without manual per-municipality maintenance).
+   - Fragmented local-only jurisdictions without reliable free state bulk data—or 5-digit ZIPs that cannot unambiguously identify a municipal/PSD boundary—fail closed to `UNAVAILABLE` (never `$0`).
+5. **Geographic Resolution:** Reuse IMMIFIN’s existing **HUD-USPS ZIP-to-County** crosswalk (`zip_county_crosswalk`) with deterministic multi-county disambiguation (`CHOICE_REQUIRED`) and public-domain **US Census Gazetteer** county/place reference data (decoupled from H-1B OFLC pairing).
+
+### Final Founder-Approved Product & Functional Decisions (`FIN-CALC-02-003`)
+
+Canonical technical & functional architecture specification: [FINANCE_CALCULATOR_02_DESIGN.md](./FINANCE_CALCULATOR_02_DESIGN.md).
+
+1. **Filing Status (`$100,000` Reference Income):** **`Single` by default** across all tiers; **`Married Filing Jointly (MFJ)`** toggle available to **Free, Pro, and Power** (SEO Public remains `Single` only; no gross income input).
+2. **Residency Assumption:** **Automatic full-year resident assumption** with explicit disclosure (`"Assumes full-year resident, W-2 wage income, standard deduction"`), without requiring an additional residency-confirmation gate.
+3. **Power AI Enablement:** Governed by the existing platform **Intelligence enablement flag** (`accessAI` + Intelligence service gate); **not a V1 release dependency**.
+4. **Canonical Routes:** Public SEO: `/calculators/state-local-tax` · Authenticated Finance Workspace: `/finance/state-local-tax`.
+
+---
 
 ### Two-location tax comparison (Pro / Power)
 
@@ -667,8 +697,8 @@ Exact tax calculation methodology is **NOT YET DECIDED**.
 | Monthly equivalent of reference property tax | No | Yes | Yes | Yes |
 | City / ZIP-level location | No | No | Yes | Yes |
 | Combined state + local sales-tax rate | No | No | Yes | Yes |
-| Detailed property-tax jurisdiction/rate | No | No | Yes | Yes |
-| Property-tax exemptions / special rules | No | No | Yes | Yes |
+| Detailed property-tax jurisdiction/rate | No | No | Yes *(V1: `UNAVAILABLE` / deferred — H2)* | Yes *(V1: `UNAVAILABLE` / deferred — H2)* |
+| Property-tax exemptions / special rules | No | No | Yes *(V1: `UNAVAILABLE` / deferred — H2)* | Yes *(V1: `UNAVAILABLE` / deferred — H2)* |
 | More precise local tax information | No | No | Yes | Yes |
 | Historical tax-rate information | No | No | Yes | Yes |
 | Save locations / tax lookup | No | No | Yes | Yes |
@@ -1243,3 +1273,6 @@ No existing canonical document was modified to force alignment.
 | v0.1 | 2026-09-18 | FIN-DESIGN-001 | Initial canonical Finance product/UX design specification. Documentation only. Implementation not started. |
 | v0.1 | 2026-09-18 | FIN-DESIGN-001A | Added source-of-truth clarification: this document is authoritative for approved Finance V1 catalog, tier, and UX decisions; §29 broader platform conflicts remain unresolved. |
 | v0.1 | 2026-09-18 | FIN-DESIGN-002A | Calculator #2: Pro/Power may compare taxes between exactly two locations using standardized IMMIFIN benchmarks. Public/Free have no location comparison. |
+| v0.2 | 2026-12-13 | FIN-ARCH-002 | Calculator #1 Production as-built sync (`2026.5`, `45/51` jurisdictions) and cross-links to `FINANCE_PLATFORM_ARCHITECTURE.md` and `FINANCE_CALCULATOR_01_DESIGN.md`. |
+| v0.3 | 2026-12-15 | FIN-CALC-02-002-B | Calculator #2 business requirements finalized under Founder-Approved Free-First Data Strategy and Decisions H1–H5 (H1 `$500K` Market-Value Reference Home via Census ACS `B25090/B25082`; H2 V1 deferral of detailed property-tax districts/exemptions with `UNAVAILABLE` disclosure; H3/H5 expanded free nationwide sales & local income-tax coverage; H4 multi-jurisdiction ZIP min–max sales-tax range disclosure). |
+| v0.4 | 2026-12-15 | FIN-CALC-02-003 | Recorded the 4 final Founder-approved Calculator #2 decisions (Single default + MFJ for Free/Pro/Power, automatic full-year residency assumption with disclosure, Power AI gated by existing Intelligence enablement flag / non-blocking for V1, canonical routes `/calculators/state-local-tax` & `/finance/state-local-tax`) and cross-linked `docs/FINANCE_CALCULATOR_02_DESIGN.md`. |

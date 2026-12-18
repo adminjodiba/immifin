@@ -17,6 +17,8 @@ const CAPABILITY_DENIED_MESSAGES: Record<SubscriptionCapability, string> = {
   accessFavorites: "Favorites are available in Pro.",
   accessFinanceTakeHomePayDetails: "Detailed Take-Home Pay inputs require Pro.",
   accessFinanceTakeHomePayScenarioPlanning: "Take-Home Pay scenario planning requires Pro.",
+  accessFinanceStateLocalTaxPrecision: "ZIP-level lookup, historical trends, and saved locations require Pro.",
+  accessFinanceStateLocalTaxComparison: "Two-location State & Local Tax comparison requires Pro.",
 };
 
 /**

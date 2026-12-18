@@ -150,6 +150,91 @@ function buildDatasetCatalog(referenceDate: Date): ImmifinDataset[] {
         endpoint: "/api/admin/refresh-visa-bulletin",
       },
     },
+    {
+      id: "census-gazetteer-counties",
+      name: "US Census Gazetteer Counties (Finance)",
+      version: "2025 Gazetteer (3,144 counties)",
+      lastUpdated: "2026-12-15",
+      refreshFrequency: "Annually (Fall)",
+      nextRecommendedRefresh: "2027-10-01",
+      urgency: "Low",
+      refreshHint:
+        "Download the official annual Census Gazetteer national counties ZIP from www2.census.gov and bulk-import via import_census_gazetteer_counties RPC.",
+      refreshSteps: [
+        "Download latest YYYY_Gaz_counties_national.zip from www2.census.gov",
+        "Parse with lib/finance/saltImport/censusGazetteer.ts",
+        "Import via governed import_census_gazetteer_counties RPC (service_role)",
+        "Verify county dropdowns in Finance Calculator #2",
+      ],
+    },
+    {
+      id: "finance-salt-property-tax-acs",
+      name: "Finance Property Tax — Census ACS 5-Year (County)",
+      version: "acs-5yr-2024 (2020–2024 ACS 5-Year · 3,136 verified / 6 suppressed)",
+      lastUpdated: "2026-12-15",
+      refreshFrequency: "Annually (December)",
+      nextRecommendedRefresh: "2027-12-15",
+      urgency: "Low",
+      refreshHint:
+        "Download keyless bulk B25090 and B25082 .dat files from www2.census.gov after each December ACS 5-Year release and publish a new immutable version.",
+      refreshSteps: [
+        "Download acsdt5yYYYY-b25090.dat and acsdt5yYYYY-b25082.dat from www2.census.gov",
+        "Normalize with buildAcsPropertyTaxPayload() preserving suppressed counties as UNAVAILABLE",
+        "Import and atomically publish via import_finance_salt_dataset + publish_finance_salt_dataset",
+        "Confirm prior vintage automatically archives for Pro/Power historical trends",
+      ],
+    },
+    {
+      id: "finance-salt-property-tax-acs-zcta",
+      name: "Finance Property Tax — Census ACS 5-Year ZCTA (ZIP Area)",
+      version: "acs-zcta-5yr-2024 (2020–2024 ACS 5-Year · 20,512 verified / 10,606 county-fallback)",
+      lastUpdated: "2026-12-17",
+      refreshFrequency: "Annually (December)",
+      nextRecommendedRefresh: "2027-12-15",
+      urgency: "Low",
+      refreshHint:
+        "Reuse the same annual keyless bulk B25090 and B25082 .dat files from www2.census.gov to publish nationwide ZCTA ZIP-area property-tax benchmarks with fail-closed MOE and sample gates.",
+      refreshSteps: [
+        "Reuse annual acsdt5yYYYY-b25090.dat and acsdt5yYYYY-b25082.dat from www2.census.gov",
+        "Normalize with buildAcsZctaPropertyTaxPayload() enforcing 35% MOE, sample, and rate bounds",
+        "Batch-import via import_finance_salt_zcta_batch and publish via publish_finance_salt_dataset",
+        "Confirm prior vintages archive for Pro/Power 3-year ZIP-area historical trends and verify representative ZIPs (e.g. 77433)",
+      ],
+    },
+    {
+      id: "finance-salt-sales-tax",
+      name: "Finance Sales Tax (State Base + SST / DOR)",
+      version: "sales-2026-q4-expanded (51 states + metro county schedules)",
+      lastUpdated: "2026-12-15",
+      refreshFrequency: "Quarterly",
+      nextRecommendedRefresh: "2027-01-01",
+      urgency: "High",
+      refreshHint:
+        "Acquire quarterly Streamlined Sales Tax (24 states) and State DOR bulk files, normalize ZIP/county min–max ranges, and atomically publish a new quarterly snapshot.",
+      refreshSteps: [
+        "Download quarterly SST Rate & Boundary CSVs and updated State DOR tables",
+        "Normalize with lib/finance/saltImport/salesTaxNormalizer.ts (never fabricate averages)",
+        "Import and publish via import_finance_salt_dataset + publish_finance_salt_dataset",
+        "Verify state base rates and multi-jurisdiction ZIP ranges in Calculator #2",
+      ],
+    },
+    {
+      id: "finance-salt-local-income-tax",
+      name: "Finance Local Income Tax Schedules",
+      version: "local-income-2026.2 (34 no-local states + consolidated DOR schedules)",
+      lastUpdated: "2026-12-15",
+      refreshFrequency: "Annually (January)",
+      nextRecommendedRefresh: "2027-01-15",
+      urgency: "High",
+      refreshHint:
+        "Review annual state DOR local income-tax schedules (MD, NYC/Yonkers, OR Metro, PA/MI/DE/MO) and publish a new annual version while keeping unverified jurisdictions UNAVAILABLE.",
+      refreshSteps: [
+        "Verify annual state DOR local income-tax schedules (MD, NY, OR, PA, MI, DE, MO)",
+        "Normalize with lib/finance/saltImport/localIncomeTaxNormalizer.ts",
+        "Import and publish via import_finance_salt_dataset + publish_finance_salt_dataset",
+        "Verify fail-closed UNAVAILABLE handling for unmodeled municipalities",
+      ],
+    },
   ];
 }
 

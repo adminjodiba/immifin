@@ -1,6 +1,6 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-15 (`IMM-VB-RECOVERY-001` · `IMM-VB-INV-001` · `IMM-VB-TEST-001` · `IMM-VB-UI-001` · `IMM-ADMIN-001` — FORMALLY CLOSED: DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED)  
+**Last updated:** 2026-12-17 (`FIN-CALC-02-001` through `FIN-CALC-02-008-A` — DEV COMPLETE · FOUNDER UAT ACCEPTED · FROZEN PENDING PROD RELEASE; Production baseline unchanged on `0f5f048` / Worker `#213`)  
 **Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.5`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`) + DS2 Admin Consolidation & Internal Test Notification Eligibility (`0f5f048`, Next.js `16.5.1` / OpenNext `1.21.0`)  
 **Latest production commit:** `0f5f048` — Coordinated Admin DS2 Consolidation & Notification Improvements (Worker `#213` `49d6e5b2-c359-459c-91d4-25f15c8918ab` at `100%`)  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
@@ -10,6 +10,16 @@
 > **Sprint 6 handoff:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) — planned vs completed  
 > **Sprint 7 handoff:** [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) — **Stripe Subscription Platform (current)** — includes shared My Immifin menu, guest login modal over Home, menu-sweep label fix  
 > **Notification Platform v1.0:** [NOTIFICATION_PLATFORM_SIGNOFF.md](./NOTIFICATION_PLATFORM_SIGNOFF.md) — **Production Validated**
+
+---
+
+## Finance Calculator #2 (State & Local Tax) — DEV Complete, Founder UAT Accepted & Frozen Pending Production Release (`FIN-CALC-02-001` through `FIN-CALC-02-008-A`)
+
+**Finance Calculator #2 (`State & Local Tax`, `calculator_key = 'state-local-tax'`) is DEV COMPLETE, Founder UAT ACCEPTED, and FROZEN (`2026-12-17`) on feature branch `feature/finance-calculator-2-state-local-tax`. Production remains untouched (`origin/main` `0f5f048`, Worker `#213`) pending explicit Founder PROD migration, dataset ingestion, merge, push, and deployment authorization.**
+
+- **Free-First Authoritative DEV Datasets Published (`vnhnagsuhisymougtoxs`):** Census Gazetteer `2025` (`3,144` counties), Census ACS 5-Year County Property Tax `2022–2024` (`3,136` verified / `6` suppressed per vintage), Census ACS 5-Year ZCTA Property Tax `2022–2024` (`20,512` verified / `10,606` county-fallback in `2024`), Sales Tax `sales-2026-q4-expanded` (`51` state base + `15` metro counties), and Local Income Tax `local-income-2026.2` (`34` no-local states + `36` verified schedules + `2` explicit `UNAVAILABLE` MD counties). All 5 datasets registered in Admin Data Refresh Center (`lib/data/dataFreshness.ts`).
+- **Prepared Production Migrations (Not Yet Applied to PROD):** `039` (`finance_salt_*` tables & RPCs), `040` (`create_calculator_saved_scenario` extended for `'state-local-tax'`), and `041` (`finance_salt_zcta_property_tax_rates` & batch RPC).
+- **UAT & Release Verification:** All UAT defects (`007-A/B/C/D`), full-width landscape workspace alignment, inline Saved Locations table (`30%/35%/10%/10%/15%`, 40-char validation, automatic Load + reused `FinanceRulesetUpdateLoadDialog`), DS 2.0 button alignment, compact legal bar verified against Universal Disclaimer V1.2, nationwide ZCTA property-tax enhancement (`008`), and contextual teal guidance (`008-A`) verified PASS. Integrated regression (`68/68` tests), live DEV saved-location lifecycle (`calc1Untouched: true`), TypeScript, ESLint, and production `next build` validated. See [FINANCE_CALCULATOR_02_DESIGN.md](./FINANCE_CALCULATOR_02_DESIGN.md).
 
 ---
 

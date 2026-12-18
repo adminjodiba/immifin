@@ -26,6 +26,10 @@ export const MUTATING_SUPABASE_RPCS = [
   "record_universal_legal_session_acceptance",
   "admin_set_internal_subscription_test_authorization",
   "tester_set_internal_subscription_testing_tier",
+  "import_finance_salt_dataset",
+  "import_finance_salt_zcta_batch",
+  "publish_finance_salt_dataset",
+  "import_census_gazetteer_counties",
 ] as const;
 
 const MUTATING_RPC_SET = new Set<string>(MUTATING_SUPABASE_RPCS);

@@ -23,6 +23,8 @@ export const SUBSCRIPTION_CAPABILITIES = [
   "accessFavorites",
   "accessFinanceTakeHomePayDetails",
   "accessFinanceTakeHomePayScenarioPlanning",
+  "accessFinanceStateLocalTaxPrecision",
+  "accessFinanceStateLocalTaxComparison",
 ] as const;
 
 export type SubscriptionCapability = (typeof SUBSCRIPTION_CAPABILITIES)[number];
@@ -42,6 +44,8 @@ export const CAPABILITY = {
   favorites: "accessFavorites",
   financeTakeHomePayDetails: "accessFinanceTakeHomePayDetails",
   financeTakeHomePayScenarioPlanning: "accessFinanceTakeHomePayScenarioPlanning",
+  financeStateLocalTaxPrecision: "accessFinanceStateLocalTaxPrecision",
+  financeStateLocalTaxComparison: "accessFinanceStateLocalTaxComparison",
 } as const satisfies Record<string, SubscriptionCapability>;
 
 export type TierCapabilities = Record<SubscriptionCapability, boolean>;
@@ -65,6 +69,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessFavorites: false,
     accessFinanceTakeHomePayDetails: false,
     accessFinanceTakeHomePayScenarioPlanning: false,
+    accessFinanceStateLocalTaxPrecision: false,
+    accessFinanceStateLocalTaxComparison: false,
   },
   pro: {
     accessPersonalDashboard: true,
@@ -80,6 +86,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessFavorites: true,
     accessFinanceTakeHomePayDetails: true,
     accessFinanceTakeHomePayScenarioPlanning: true,
+    accessFinanceStateLocalTaxPrecision: true,
+    accessFinanceStateLocalTaxComparison: true,
   },
   power: {
     accessPersonalDashboard: true,
@@ -95,6 +103,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessFavorites: true,
     accessFinanceTakeHomePayDetails: true,
     accessFinanceTakeHomePayScenarioPlanning: true,
+    accessFinanceStateLocalTaxPrecision: true,
+    accessFinanceStateLocalTaxComparison: true,
   },
 };
 
@@ -167,6 +177,16 @@ export function canAccessFavorites(tier: SubscriptionTier): boolean {
 /** Pro household and detailed-expense inputs for the Take-Home Pay calculator. */
 export function canAccessFinanceTakeHomePayDetails(tier: SubscriptionTier): boolean {
   return hasCapability(tier, "accessFinanceTakeHomePayDetails");
+}
+
+/** Pro ZIP/city precision, combined sales-tax rate, historical trends, and saved locations for State & Local Tax. */
+export function canAccessFinanceStateLocalTaxPrecision(tier: SubscriptionTier): boolean {
+  return hasCapability(tier, "accessFinanceStateLocalTaxPrecision");
+}
+
+/** Pro two-location tax-only comparison for State & Local Tax. */
+export function canAccessFinanceStateLocalTaxComparison(tier: SubscriptionTier): boolean {
+  return hasCapability(tier, "accessFinanceStateLocalTaxComparison");
 }
 
 /**
