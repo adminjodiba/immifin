@@ -19,6 +19,9 @@ const CAPABILITY_DENIED_MESSAGES: Record<SubscriptionCapability, string> = {
   accessFinanceTakeHomePayScenarioPlanning: "Take-Home Pay scenario planning requires Pro.",
   accessFinanceStateLocalTaxPrecision: "ZIP-level lookup, historical trends, and saved locations require Pro.",
   accessFinanceStateLocalTaxComparison: "Two-location State & Local Tax comparison requires Pro.",
+  accessFinanceSalaryLocationDetails:
+    "Spouse income, household customization, county/ZIP precision, housing modes, and detailed expenses require Pro.",
+  accessFinanceSalaryLocationScenarios: "Saved Salary & Location comparison scenarios require Pro.",
 };
 
 /**

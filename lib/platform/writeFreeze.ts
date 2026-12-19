@@ -30,6 +30,9 @@ export const MUTATING_SUPABASE_RPCS = [
   "import_finance_salt_zcta_batch",
   "publish_finance_salt_dataset",
   "import_census_gazetteer_counties",
+  "import_finance_col_dataset",
+  "import_finance_col_batch",
+  "publish_finance_col_dataset",
 ] as const;
 
 const MUTATING_RPC_SET = new Set<string>(MUTATING_SUPABASE_RPCS);
