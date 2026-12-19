@@ -9,8 +9,8 @@
 | **Task ID** | FIN-DESIGN-001 |
 | **Task Name** | Create Canonical Finance Product & Calculator Design Specification |
 | **Task Type** | Documentation only |
-| **Version** | v0.6 (Phase 1 All-Nine Finance Calculators Approved; Admin SALT Interactive Refresh Deferred to Phase 2 — `2026-12-18`) |
-| **Status** | **Phase 1 Active (All 9 Finance Calculators Approved): Calculator #1 LIVE & Closed (`2026.5`, `45/51` jurisdictions); Calculator #2 LIVE & Closed (`f3cf13b` / Worker `#214`); Calculators #3–#9 queued sequentially in Phase 1 (next: Calculator #3); Admin SALT interactive refresh enhancements deferred to Phase 2** |
+| **Version** | v0.8 (Calculator #3 Design Founder-Approved & Authorized for Implementation — `FIN-CALC-03`, `2026-12-18`) |
+| **Status** | **Phase 1 Active (All 9 Finance Calculators Approved): Calculator #1 LIVE & Closed (`2026.5`, `45/51` jurisdictions); Calculator #2 LIVE & Closed (`f3cf13b` / Worker `#214`); Calculator #3 design Founder-approved ([FINANCE_CALCULATOR_03_DESIGN.md](./FINANCE_CALCULATOR_03_DESIGN.md), implementation authorized on `feature/finance-calculator-03-salary-location`); Calculators #4–#9 queued sequentially in Phase 1; Admin SALT/COL interactive refresh automation deferred to Phase 2** |
 | **Created** | 2026-09-18 |
 | **Last Updated** | 2026-12-18 |
 | **Owner** | Product / Design |
@@ -772,6 +772,19 @@ Salary + Location
 
 This flow is a **product concept**. Reuse of Calculator #7 as a Location Cost Engine is an architectural possibility, **not** an approved implementation decision.
 
+### Founder-Approved Functional & Technical Design (`FIN-CALC-03-DESIGN`, 2026-12-18)
+
+Canonical functional & technical architecture specification: [FINANCE_CALCULATOR_03_DESIGN.md](./FINANCE_CALCULATOR_03_DESIGN.md).
+
+- **Household W-2 & Spouse Income:** Optional spouse W-2 income is restricted to **Pro/Power** with payroll taxes calculated separately per earning spouse.
+- **Three Independent Housing Modes (Pro/Power):** `Renting`, `Owning with Mortgage`, and `Owning without Mortgage` (including applicable insurance, HOA, maintenance, utilities, and property taxes).
+- **Pro/Power Expense Modes:** `ESTIMATED`, `ACTUAL`, or `NOT_APPLICABLE`; paid childcare must be explicitly applicable; missing data fails closed to `UNAVAILABLE` (never `$0`).
+- **Free-Tier Household Benchmarks:** `Single`/`MFS` → 1 adult; `MFJ` → 2 adults; `HOH` → 1 adult + 1 dependent (disclosing household assumptions, standard rental housing, and excluded paid childcare).
+- **Comparison & Winner Guard:** Annual/monthly toggle, `B − A` deltas, savings rate based on take-home income, no definitive winner when material data is unavailable, and explicit separation of **COL-based equivalent salary** from **household savings-based break-even salary** (deterministic calculation; **Power-only**, gated by `accessAI` + Intelligence enablement; dual-earner methodology holds Location B spouse salary fixed and solves for primary salary).
+- **Homeownership & Childcare Assumptions:** Homeowners insurance (`0.35%/yr`) and maintenance (`1.0%/yr`) of home value approved as disclosed, overridable educational assumptions (not location-specific quotes). Childcare uses `County → State Median` NDCP fallback with vintage/fallback disclosure and fails closed to `UNAVAILABLE` where unsupported (allowing `ACTUAL` override).
+- **Shared Location Cost Engine:** Reuses Tax Engine, SALT datasets, and `lib/geo/financeGeography.ts`, plus introduces a shared Free-First Location Cost Engine (`BEA RPP`, `HUD FMR/SAFMR`, `BLS CE`, `DOL NDCP`) reusable by future Calculator #7.
+- **Canonical Routes & Governance:** Public SEO `/calculators/salary-location-comparison` · Authenticated Workspace `/finance/salary-location-comparison` · `calculator_key = 'salary-location-comparison'` · Per-calculator saved-scenario quotas `0 / 5 / 20` · Mandatory Complete DS 2.0 Compliance UAT/release gate.
+
 ### Approved entitlement matrix
 
 | Capability | SEO Public | Free | Pro | Power |
@@ -793,6 +806,7 @@ This flow is a **product concept**. Reuse of Calculator #7 as a Location Cost En
 | After-tax income difference | No | Yes | Yes | Yes |
 | Basic estimated living costs | No | Yes | Yes | Yes |
 | Estimated disposable income | No | Yes | Yes | Yes |
+| Optional spouse W-2 income (per-earner payroll taxes) | No | No | Yes | Yes |
 | Adults / children | No | No | Yes | Yes |
 | County / city / ZIP location | No | No | Yes | Yes |
 | County/local income taxes | No | No | Yes | Yes |
@@ -1285,3 +1299,5 @@ No existing canonical document was modified to force alignment.
 | v0.4 | 2026-12-15 | FIN-CALC-02-003 | Recorded the 4 final Founder-approved Calculator #2 decisions (Single default + MFJ for Free/Pro/Power, automatic full-year residency assumption with disclosure, Power AI gated by existing Intelligence enablement flag / non-blocking for V1, canonical routes `/calculators/state-local-tax` & `/finance/state-local-tax`) and cross-linked `docs/FINANCE_CALCULATOR_02_DESIGN.md`. |
 | v0.5 | 2026-12-18 | FIN-CALC-02 | Calculator #2 Production LIVE & formally closed (`f3cf13b` / Worker `#214`). |
 | v0.6 | 2026-12-18 | FIN-PHASE-01 | Documented Founder-approved Phase 1 delivery of all nine Finance calculators (#1–#2 LIVE, #3–#9 queued sequentially) and formal deferral of interactive Admin SALT refresh enhancements (`app/api/admin/salt-datasets/**` and UI workflows) to Phase 2. |
+| v0.7 | 2026-12-18 | FIN-CALC-03-DESIGN | Recorded Founder-approved Calculator #3 functional & technical design decisions (spouse W-2 income Pro/Power only with per-earner FICA, 3 housing modes, expense modes & childcare opt-in, Free-tier benchmarks, take-home savings rate, winner guard, COL vs. savings break-even salary, shared Location Cost Engine, mandatory DS 2.0 compliance) and cross-linked `docs/FINANCE_CALCULATOR_03_DESIGN.md`. |
+| v0.8 | 2026-12-18 | FIN-CALC-03 | Recorded Founder approval of Calculator #3 design (`0.35%`/`1.0%` homeownership assumptions, dual-earner break-even methodology, childcare County→State Median fallback, and Power-only Intelligence-gated deterministic break-even salary) and implementation authorization on `feature/finance-calculator-03-salary-location`. |
