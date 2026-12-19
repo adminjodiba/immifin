@@ -9,8 +9,8 @@
 | **Task ID** | FIN-DESIGN-001 |
 | **Task Name** | Create Canonical Finance Product & Calculator Design Specification |
 | **Task Type** | Documentation only |
-| **Version** | v0.5 (Calculator #2 Production LIVE & Formally Closed — `FIN-CALC-02`, `f3cf13b` / Worker `#214`) |
-| **Status** | **Calculator #1 Production LIVE & Closed (`2026.5`, `45/51` jurisdictions, `FIN-01-RELEASE-020`); Calculator #2 Production LIVE & Closed (`f3cf13b` / Worker `#214`, `FIN-CALC-02`, `2026-12-18`); Calculator #3+ remain planned** |
+| **Version** | v0.6 (Phase 1 All-Nine Finance Calculators Approved; Admin SALT Interactive Refresh Deferred to Phase 2 — `2026-12-18`) |
+| **Status** | **Phase 1 Active (All 9 Finance Calculators Approved): Calculator #1 LIVE & Closed (`2026.5`, `45/51` jurisdictions); Calculator #2 LIVE & Closed (`f3cf13b` / Worker `#214`); Calculators #3–#9 queued sequentially in Phase 1 (next: Calculator #3); Admin SALT interactive refresh enhancements deferred to Phase 2** |
 | **Created** | 2026-09-18 |
 | **Last Updated** | 2026-12-18 |
 | **Owner** | Product / Design |
@@ -468,6 +468,13 @@ The approved Finance V1 calculator catalog contains **exactly nine** tools:
 | 9 | Net Worth Tracker | Goals & Wealth |
 
 No additional Finance V1 calculator is approved by this document.
+
+### Finance Delivery Phasing (Founder Approved — 2026-12-18)
+
+| Phase | Approved Scope | Status |
+|---|---|---|
+| **Phase 1** | Delivery of all **nine (9)** Finance V1 calculators (#1 Take-Home Pay & Savings, #2 State & Local Tax, #3 Salary & Location Comparison, #4 Home Affordability, #5 Mortgage Calculator, #6 Rent vs. Buy, #7 Cost of Living Comparison, #8 Savings Goal Calculator, #9 Net Worth Tracker) | **Active** — #1 & #2 Production LIVE & Closed; #3–#9 queued sequentially starting with Calculator #3 |
+| **Phase 2** | Interactive Admin Data Refresh Center SALT upload/import/publish API routes (`app/api/admin/salt-datasets/**`) and Admin UI refresh workflows | **Deferred to Phase 2** — Phase 1 retains Admin freshness/status cards and the governed PostgreSQL/`psql` dataset ingestion runbook |
 
 ### Product distinctions (approved)
 
@@ -1276,3 +1283,5 @@ No existing canonical document was modified to force alignment.
 | v0.2 | 2026-12-13 | FIN-ARCH-002 | Calculator #1 Production as-built sync (`2026.5`, `45/51` jurisdictions) and cross-links to `FINANCE_PLATFORM_ARCHITECTURE.md` and `FINANCE_CALCULATOR_01_DESIGN.md`. |
 | v0.3 | 2026-12-15 | FIN-CALC-02-002-B | Calculator #2 business requirements finalized under Founder-Approved Free-First Data Strategy and Decisions H1–H5 (H1 `$500K` Market-Value Reference Home via Census ACS `B25090/B25082`; H2 V1 deferral of detailed property-tax districts/exemptions with `UNAVAILABLE` disclosure; H3/H5 expanded free nationwide sales & local income-tax coverage; H4 multi-jurisdiction ZIP min–max sales-tax range disclosure). |
 | v0.4 | 2026-12-15 | FIN-CALC-02-003 | Recorded the 4 final Founder-approved Calculator #2 decisions (Single default + MFJ for Free/Pro/Power, automatic full-year residency assumption with disclosure, Power AI gated by existing Intelligence enablement flag / non-blocking for V1, canonical routes `/calculators/state-local-tax` & `/finance/state-local-tax`) and cross-linked `docs/FINANCE_CALCULATOR_02_DESIGN.md`. |
+| v0.5 | 2026-12-18 | FIN-CALC-02 | Calculator #2 Production LIVE & formally closed (`f3cf13b` / Worker `#214`). |
+| v0.6 | 2026-12-18 | FIN-PHASE-01 | Documented Founder-approved Phase 1 delivery of all nine Finance calculators (#1–#2 LIVE, #3–#9 queued sequentially) and formal deferral of interactive Admin SALT refresh enhancements (`app/api/admin/salt-datasets/**` and UI workflows) to Phase 2. |

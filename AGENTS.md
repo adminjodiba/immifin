@@ -1,7 +1,7 @@
 # IMMIFIN - Permanent Development Constitution
 
-Version: 2.3
-Date: 2026-12-13
+Version: 2.4
+Date: 2026-12-18
 Task ID: ENG-STD-002 / FIN-01-RELEASE-002
 Status: Founder Approved
 Applies to: All AI coding agents
@@ -43,29 +43,31 @@ Production stability takes priority over speed.
 AGENTS.md is the canonical permanent instruction
 source for all IMMIFIN AI coding agents.
 
+### MANDATORY SESSION CONTEXT RETENTION AND TOKEN EFFICIENCY
+
+- Load AGENTS.md and applicable canonical design, architecture,
+  security and development standards once per new session.
+- Retain and reuse these standards throughout the session.
+- Subsequent Founder and ChatGPT prompts will contain only
+  task-specific execution instructions.
+- Do not repeatedly read, request, restate or summarize
+  previously loaded standards.
+- Reload applicable documents only when session context is lost,
+  standards change or a material discrepancy requires verification
+  (including compaction, active workstream changes, or agent handoffs).
+- Keep execution reports concise and evidence-based.
+- All established governance, security and authorization
+  requirements remain binding regardless of prompt length.
+
 At the beginning of a new development session:
-- Load and internalize this document.
 - Confirm the authorized workspace and active task.
 - Load the applicable workstream design and checkpoint.
 - Establish relevant approved decisions and restrictions.
-- Confirm initialization concisely without reproducing
-  these instructions.
+- Confirm initialization concisely.
 
 Use supported persistent project instruction mechanisms
-where available.
-
-Apply these standards throughout the session without
-requiring repetition in each task prompt.
-
-Reuse retained context and unchanged documentation.
-Read only relevant additional reference sections.
-
-Reload essential context when:
-- A new session starts.
-- Context is compacted, lost or unreliable.
-- Governing instructions or design decisions change.
-- The active workstream changes.
-- Work transfers to another agent.
+where available. Read only relevant additional reference
+sections when task scope requires them.
 
 Do not assume conversation history transfers between
 agents or that instructions remain permanently pinned.
@@ -577,3 +579,13 @@ as production release gates, requires clear disclosure of
 unsupported components, and preserves existing verified models,
 governance, security, data integrity and explicit Founder
 production approval.
+
+v2.4 - 2026-12-18
+Founder-approved strengthening of Section 2 to explicitly establish
+the Mandatory Session Context Retention and Token Efficiency
+standard (load canonical standards once per session, retain and
+reuse across task-only prompts, prohibit repetitive reading or
+restating, reload only on context loss/change/material discrepancy,
+keep execution reports concise and evidence-based, and preserve all
+governance, security and authorization requirements regardless of
+prompt length).
