@@ -4,8 +4,8 @@
 | --- | --- |
 | **Document** | Canonical Calculator #2 Functional & Technical Architecture Design |
 | **Task ID** | `FIN-CALC-02-003` |
-| **Status** | **Founder Approved (`FIN-CALC-02-003`) — Phase 1 Implemented (`FIN-CALC-02-004`, feature branch)** |
-| **Date** | 2026-12-15 |
+| **Status** | **FORMALLY CLOSED — DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED (`2026-12-18`, `origin/main` `f3cf13b` / Worker `#214`)** |
+| **Date** | 2026-12-18 (initial design 2026-12-15) |
 | **Policy Standard** | `AGENTS.md` v2.3 (`FIN-01-RELEASE-002` — educational financial estimator standard) + Founder-Approved Free-First Data Strategy |
 | **Shared Architecture** | [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) (`FIN-ARCH-002`) |
 | **Product Specification** | [FINANCE_PRODUCT_DESIGN.md](./FINANCE_PRODUCT_DESIGN.md) (§17, v0.4) |
@@ -230,9 +230,9 @@ All routes enforce server-side validation, Clerk auth where required, and capabi
 
 ---
 
-## Closure — Founder UAT Acceptance, Scope Freeze & Production Release Readiness (2026-12-17)
+## Closure — Formal Production Release & Founder Acceptance (`FIN-CALC-02` — CLOSED 2026-12-18)
 
-- **Status:** **DEV COMPLETE · FOUNDER UAT ACCEPTED · FUNCTIONAL SCOPE & UI DESIGN FROZEN · PROD MIGRATIONS `039–041` APPLIED (`2026-12-17`) · PROD SALT DATASET INGESTION & PARITY VERIFIED PASS (`2026-12-18`)** on feature branch `feature/finance-calculator-2-state-local-tax`. Production application (`origin/main` `0f5f048` / Worker `#213`) remains unchanged pending Founder merge, push, and deployment authorization.
+- **Status:** **FORMALLY CLOSED — DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED (`2026-12-18`)** on `origin/main` `f3cf13b` (`f3cf13bc70b5b17c06616e7b8255ff866e4ce86c`), Cloudflare Git Build `fa7fe5de-a618-47f5-b354-c92a57ba1089` (`success`), Worker Version **`#214`** (`1138b75a-5f16-43ab-b4ae-6858f649dd36`, deployment `61aae080-30b8-4b39-8963-13b76b321378` at `100%`, `33` bindings preserved, `NEXT_PUBLIC_DEV_SUBSCRIPTION_MODE = "false"`).
 - **Completed UAT Corrections & Enhancements Incorporated:**
   - **`FIN-CALC-02-007-A`:** Fixed ZIP-to-state/county synchronization (`pendingCountyFipsRef`), auto-resolved 5-digit ZIPs, fixed OK/NY/MD/OH standardized independent-adult household input handoff to Calculator #1's engine, separated income-tax warnings from sales/property availability, displayed full state names with abbreviations, removed technical copy, added `"Coming soon — IMMIFIN Intelligence."`, and compacted input layout.
   - **`FIN-CALC-02-007-B`:** Added inline mandatory indicators (`State *`, `County **`, `ZIP Code **`) with identical 4-column input alignment; resolved 34 confirmed no-employee-payroll states (including TX/OK) to `$0 / NOT_APPLICABLE` while keeping WA/NY/NJ/OR/PA fail-closed; added honest countywide fallback labeling for sales tax (ZIP `77433`).
@@ -244,4 +244,6 @@ All routes enforce server-side validation, Clerk auth where required, and capabi
   1. **DONE (`2026-12-17`):** Pre-migration Supabase PROD backup verified (`8,768,155` bytes, `6/6` core tables).
   2. **DONE (`2026-12-17`):** Additive migrations `039` → `040` → `041` committed atomically (`20261217140000`, `3/3` registered, `6/6` RLS-enabled tables verified; baseline unchanged: `profiles = 5`, `subscriptions = 5`, Calc #1 scenarios = `0`, published rulesets = `1`; SALT dataset versions = `0`, counties = `0`).
   3. **DONE (`2026-12-18` — Founder-Executed via PostgreSQL/`psql`):** Governed PROD dataset ingestion (`Census Gazetteer 2025`, `ACS County 2022–2024`, `ACS ZCTA 2022–2024`, `Sales Tax`, `Local Income Tax`) and full DEV SHA-256 & row-count parity verification **PASSED** (`3,144` counties / `51` states; `8/8` SALT versions: `4` published, `4` archived, `0` imported; baseline unchanged; shell credentials cleared). See [FIN-CALC-02-PROD-DATASET-INGESTION-RUNBOOK.md](./releases/FIN-CALC-02-PROD-DATASET-INGESTION-RUNBOOK.md).
-  4. **NEXT (Authorized Separately):** Merge `feature/finance-calculator-2-state-local-tax` to `main`, push to `origin/main` (Cloudflare Linux Git Build + OpenNext deployment), and run PROD smoke checks (Public/Free/Pro/Power + Calculator #1 isolation).
+  4. **DONE (`2026-12-18` — Deployed & Accepted):** Fast-forward merged to `main`, pushed `f3cf13b` to `origin/main`, verified Cloudflare Git Build `fa7fe5de-a618-47f5-b354-c92a57ba1089` (`success`) and Worker `#214` (`100%` traffic), passed automated unauthenticated PROD health smoke (`15/15 PASS`), and received formal Founder Production UAT & Calculator #1 regression acceptance (`2026-12-18`).
+- **Pending Separate Enhancement (Requires Founder Approval):** Interactive Admin Data Refresh Center SALT upload/import/publish API routes (`app/api/admin/salt-datasets/**`) and UI refresh workflows are NOT included in V1 (freshness/status cards only) and remain tracked as a separate pending enhancement.
+- **Preserved Limitations & Untested Boundaries:** `6/51` isolated state income-tax jurisdictions (`CO, IN, KY, MI, UT, WI`), deferred school/special property-tax districts & exemptions (H2), fail-closed uncovered local sales/income jurisdictions, ZCTA county fallback (`10,606` high-MOE/suppressed `2024` ZCTAs), Power AI tax explanations (gated by platform Intelligence flag; non-blocking V1), and retained platform checks (authenticated Immigration/live Stripe billing, Dec 24 cancellation, Jan 2027 Internal Test notification) remain explicitly documented and not claimed resolved.

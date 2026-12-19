@@ -124,8 +124,7 @@ SELECT
 
 ---
 
-## 5. Next Release Gate (Not Part of This Procedure)
+## 5. Production Release Closure (`2026-12-18`)
 
-After Founder confirms PROD dataset ingestion parity PASS:
-1. Commit final release-runbook/script/documentation updates on `feature/finance-calculator-2-state-local-tax` (requires Founder Git authorization).
-2. Merge to `main`, push to `origin/main` (triggers Cloudflare Git Build + OpenNext deploy), and execute PROD smoke checks (Public/Free/Pro/Power + Calculator #1 isolation).
+- **Status:** **FORMALLY CLOSED — PRODUCTION DEPLOYED & FOUNDER ACCEPTED (`2026-12-18`)** on `origin/main` `f3cf13b`, Cloudflare Git Build `fa7fe5de-a618-47f5-b354-c92a57ba1089` (`success`), Worker Version **`#214`** (`1138b75a-5f16-43ab-b4ae-6858f649dd36`, deployment `61aae080-30b8-4b39-8963-13b76b321378` at `100%`), automated unauthenticated PROD smoke `15/15 PASS`, and Founder Production UAT & Calculator #1 regression acceptance.
+- **Pending Separate Enhancement (Requires Founder Approval):** Interactive Admin Data Refresh Center SALT upload/import/publish API routes (`app/api/admin/salt-datasets/**`) and UI refresh workflows for future periodic refreshes without CLI execution remain a separate pending enhancement.

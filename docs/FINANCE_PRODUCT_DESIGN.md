@@ -9,10 +9,10 @@
 | **Task ID** | FIN-DESIGN-001 |
 | **Task Name** | Create Canonical Finance Product & Calculator Design Specification |
 | **Task Type** | Documentation only |
-| **Version** | v0.4 (Calculator #2 Functional & Technical Architecture Design Complete — `FIN-CALC-02-003`) |
-| **Status** | **Calculator #1 Production LIVE & Closed (`2026.5`, `45/51` jurisdictions, `FIN-01-RELEASE-020`); Calculator #2 Business Requirements & Technical Architecture Design Complete (`FIN-CALC-02-003`, awaiting Founder design approval); Calculator #3+ remain planned** |
+| **Version** | v0.5 (Calculator #2 Production LIVE & Formally Closed — `FIN-CALC-02`, `f3cf13b` / Worker `#214`) |
+| **Status** | **Calculator #1 Production LIVE & Closed (`2026.5`, `45/51` jurisdictions, `FIN-01-RELEASE-020`); Calculator #2 Production LIVE & Closed (`f3cf13b` / Worker `#214`, `FIN-CALC-02`, `2026-12-18`); Calculator #3+ remain planned** |
 | **Created** | 2026-09-18 |
-| **Last Updated** | 2026-12-15 |
+| **Last Updated** | 2026-12-18 |
 | **Owner** | Product / Design |
 | **Authority** | Canonical product/UX vision and catalog for the IMMIFIN Finance pillar. For as-built engineering architecture and Calculator #1 implementation, see [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) and [FINANCE_CALCULATOR_01_DESIGN.md](./FINANCE_CALCULATOR_01_DESIGN.md). |
 
