@@ -4,11 +4,11 @@
 | --- | --- |
 | **Document** | Canonical Calculator #1 Production As-Built Design |
 | **Task ID** | `FIN-ARCH-002` |
-| **Status** | **Production LIVE & Closed (`FIN-01-RELEASE-020`, 2026-12-13)** |
-| **Policy Standard** | `AGENTS.md` v2.3 (`FIN-01-RELEASE-002` — educational financial estimator) |
+| **Status** | **Production LIVE & Closed (`FIN-01-RELEASE-020`, updated `IMM-FIN-PROD-DEFECT-001/002`, 2026-12-20)** |
+| **Policy Standard** | `AGENTS.md` v2.4 (`FIN-01-RELEASE-002` — educational financial estimator) |
 | **Shared Architecture** | [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) |
 | **Product Specification** | [FINANCE_PRODUCT_DESIGN.md](./FINANCE_PRODUCT_DESIGN.md) |
-| **Production Ruleset** | `2026.5` (`us-federal-w2-2026-v5-release-candidate`, PROD ID `a18894d6-bd3f-4823-be70-0aea2b59bb15`) |
+| **Production Ruleset** | `2026.6` (`us-federal-w2-2026-v6-dependent-credits`, PROD ID `7eeccebf-1e9d-497f-90fa-d9211138abb8`; historical `2026.5` archived at `a18894d6-bd3f-4823-be70-0aea2b59bb15`) |
 | **Routes** | Public: `/calculators/take-home-pay-savings` · Authenticated Workspace: `/finance/take-home-pay-savings` |
 
 ---
@@ -17,11 +17,11 @@
 
 Calculator #1 (**Take-Home Pay & Savings**) helps W-2 households estimate annual and monthly after-tax take-home pay, household living expenses, and potential net savings across U.S. states under governed annual tax rules.
 
-- **Modeled in Production (`2026.5`):**
-  - Federal ordinary individual income tax (2026 standard deduction + progressive brackets across `single`, `marriedFilingJointly`, `marriedFilingSeparately`, `headOfHousehold`, plus confirmed federal child/other-dependent credits when supported by the ruleset).
+- **Modeled in Production (`2026.6`, updated `IMM-FIN-PROD-DEFECT-001/002`):**
+  - Federal ordinary individual income tax (2026 standard deduction + progressive brackets across `single`, `marriedFilingJointly`, `marriedFilingSeparately`, `headOfHousehold`, plus canonical 2026 nonrefundable Child Tax Credit `$2,200/child` and Credit for Other Dependents `$500/dependent` with `$200k`/`$400k` phaseouts and `$50/$1,000` reduction on `2026.6`; historical `2026.5` scenarios remain immutable without silent fallback).
   - Employee FICA payroll taxes (per-earner Social Security `6.2%` capped at `$184,500`; regular Medicare `1.45%`; Additional Medicare `0.9%` above filing-status thresholds `$200k`/`$250k`/`$125k`).
   - Governed state individual W-2 wage income tax for **`45/51` authorized jurisdictions** (`9` no-wage-income-tax + `36` taxing states with full-year residency confirmation and statutory fail-closed safeguards).
-  - Verified state employee payroll programs where modeled (e.g., `CA` SDI/PFL).
+  - Centralized 51-jurisdiction verified tax applicability (`lib/finance/taxEngine2026/jurisdictionApplicability.ts`): `34` confirmed `NOT_APPLICABLE` (`$0`) jurisdictions for `stateEmployeePayrollTax`, `localIncomeTax`, and `localEmployeePayrollTax` (e.g., `TX`), `CA` SDI/PFL `VERIFIED` (`1.3%`), and fail-closed `UNAVAILABLE` for all non-confirmed jurisdictions (`16`/`17`).
   - Monthly household expense breakdown (housing, utilities, groceries, transportation, healthcare, other) and estimated net savings / savings rate.
 - **Explicitly Excluded & Disclosed (Never Coerced to `$0`):**
   - `6/51` isolated states (`CO, IN, KY, MI, UT, WI`) — always `UNAVAILABLE`.

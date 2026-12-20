@@ -1,8 +1,8 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-18 (`FIN-CALC-02` — FORMALLY CLOSED · DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED on `origin/main` `f3cf13b` / Worker `#214`)  
-**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.5`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`) + DS2 Admin Consolidation & Internal Test Notification Eligibility (`0f5f048`) + Finance Calculator #2 (`State & Local Tax`, `f3cf13b`, Next.js `16.5.1` / OpenNext `1.21.0`)  
-**Latest production commit:** `f3cf13b` — Finance Calculator #2 State & Local Tax Production Release (Worker `#214` `1138b75a-5f16-43ab-b4ae-6858f649dd36` at `100%`)  
+**Last updated:** 2026-12-20 (`IMM-FIN-PROD-DEFECT-001` & `IMM-FIN-PROD-DEFECT-002` — FORMALLY CLOSED · DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED on `origin/main` `b29b61a` / Worker `#215` / PROD ruleset `2026.6`)  
+**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.6`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`) + DS2 Admin Consolidation & Internal Test Notification Eligibility (`0f5f048`) + Finance Calculator #2 (`State & Local Tax`, `f3cf13b`) + Shared Tax Applicability & `2026.6` Dependent Credits Hotfix (`b29b61a`, Next.js `16.5.1` / OpenNext `1.21.0`)  
+**Latest production commit:** `b29b61a` — Shared 51-Jurisdiction Tax Applicability & Ruleset `2026.6` Dependent Credits Production Hotfix (Worker `#215` `fe8356c4-d223-4f13-a915-fe5f7d2ae62f` at `100%`)  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
 
 > **Authoritative status:** [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md) supersedes this document for current production state.  
@@ -10,6 +10,16 @@
 > **Sprint 6 handoff:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) — planned vs completed  
 > **Sprint 7 handoff:** [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) — **Stripe Subscription Platform (current)** — includes shared My Immifin menu, guest login modal over Home, menu-sweep label fix  
 > **Notification Platform v1.0:** [NOTIFICATION_PLATFORM_SIGNOFF.md](./NOTIFICATION_PLATFORM_SIGNOFF.md) — **Production Validated**
+
+---
+
+## Finance Production Hotfix — Shared Tax Applicability & Ruleset `2026.6` Dependent Credits (`IMM-FIN-PROD-DEFECT-001` & `IMM-FIN-PROD-DEFECT-002` — DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED)
+
+**`IMM-FIN-PROD-DEFECT-001` and `IMM-FIN-PROD-DEFECT-002` are formally CLOSED (`2026-12-20`, Status: `DEVELOPMENT COMPLETE — PRODUCTION ACCEPTED`).**
+
+- **Production Deployment & Rollback:** `origin/main` `b29b61a` · Cloudflare Worker Version **`#215`** (`fe8356c4-d223-4f13-a915-fe5f7d2ae62f`, deployment `c33b1af1-1eb4-495d-b999-e00331b5454b`, `100%`, `2026-12-20T15:11:25Z`). Rollback checkpoint: Worker `#214` (`1138b75a-5f16-43ab-b4ae-6858f649dd36` / `f3cf13b`) + archived PROD ruleset `2026.5`. Calculator #3 remains strictly isolated (`404` on both `/calculators/salary-location-comparison` and `/finance/salary-location-comparison`).
+- **PROD Ruleset `2026.6` (`us-federal-w2-2026-v6-dependent-credits`):** Published via sanctioned `/admin/tax-rules` workflow (`rulesetId = 7eeccebf-1e9d-497f-90fa-d9211138abb8`, `canonicalSha256 = a76327db60492704bc0ee65b30576541fce070d5a2c9326722ef48e0910b280e`, official-source `verificationId = 12090820-1870-4dee-ad4c-e96e6be97b0d`, `45/45` jurisdictions approved via bundle SHA-256 `8d307149c58a1e5d48175ccefa012b31fd5c640f554533f3484fe0f545b2b1ef`, `publishedAt = 2026-12-20T15:32:50Z`). PROD `2026.5` cleanly `archived`.
+- **Production UAT & Non-Blocking Limitation:** Verified exact Founder TX ZIP `77433` MFJ `$100K + $10K` 2-child reproduction (`$97,145.00` annual / `$8,095.42` monthly take-home, `$4,400.00` CTC, `$0.00` state/local with all 4 components `Not applicable`), eligibility modes, `WI`/`PA` fail-closed, Calc #2 TX Harris County, temporary `2026.6` saved-scenario lifecycle & cleanup, and full Subscription Testing restoration on `admin.jodiba@gmail.com`. Historical `2026.5` saved-scenario loading passed DEV and automated tests but was not exercised in the PROD UI because no historical `2026.5` scenario existed on the authorized test account (accepted as a non-blocking limitation). See [IMM-FIN-PROD-DEFECT-001-002-CLOSURE-REPORT.md](./releases/IMM-FIN-PROD-DEFECT-001-002-CLOSURE-REPORT.md).
 
 ---
 
