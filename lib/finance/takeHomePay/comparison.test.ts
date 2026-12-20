@@ -22,8 +22,8 @@ describe("Take-Home Pay scenario comparison", () => {
 
   it("keeps jurisdiction coverage and exclusions independent for each side", () => {
     const comparison = calculateTakeHomePayComparison({ ...base, stateCode: "TX" }, { ...base, stateCode: "WA" });
-    assert.deepEqual(comparison.left.unavailableComponents, ["State income tax", "State employee payroll tax", "Local income tax", "Local employee payroll tax"]);
-    assert.deepEqual(comparison.right.unavailableComponents, ["State income tax", "State employee payroll tax", "Local income tax", "Local employee payroll tax"]);
+    assert.deepEqual(comparison.left.unavailableComponents, ["State income tax"]);
+    assert.deepEqual(comparison.right.unavailableComponents, ["State income tax", "State employee payroll tax"]);
   });
 
 

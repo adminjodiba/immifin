@@ -293,17 +293,17 @@ describe("FIN-01-TAX-016B — Reusable State & Local Tax Presentation & Comparis
     assert.equal(indiana.verifiedTaxSubtotalCents, 2_082_000);
 
     const txPres = buildStateLocalTaxPresentation(tx, "yearly", "TX");
-    assert.equal(txPres.status, "ALL_UNAVAILABLE");
-    assert.equal(txPres.primaryDisplay, "Unavailable");
-    assert.equal(txPres.badgeLabel, "4 components excluded");
-    assert.equal(txPres.annualKnownSubtotalCents, null);
+    assert.equal(txPres.status, "PARTIAL_NOT_APPLICABLE");
+    assert.equal(txPres.primaryDisplay, "$0.00");
+    assert.equal(txPres.badgeLabel, "Partial · 3 of 4 not applicable");
+    assert.equal(txPres.annualKnownSubtotalCents, 0);
     assert.equal(
       txPres.components[0].explanation,
       "Not yet supported for this state; excluded from totals (not assumed $0).",
     );
     assert.equal(
       txPres.components[2].explanation,
-      "Not yet supported for local jurisdictions; excluded from totals.",
+      "No local individual wage income tax applies in this jurisdiction.",
     );
 
     const caPresYearly = buildStateLocalTaxPresentation(ca, "yearly", "CA");
@@ -327,9 +327,9 @@ describe("FIN-01-TAX-016B — Reusable State & Local Tax Presentation & Comparis
     assert.equal(paPres.badgeLabel, "4 components excluded");
 
     const inPres = buildStateLocalTaxPresentation(indiana, "yearly", "IN");
-    assert.equal(inPres.status, "ALL_UNAVAILABLE");
-    assert.equal(inPres.primaryDisplay, "Unavailable");
-    assert.equal(inPres.badgeLabel, "4 components excluded");
+    assert.equal(inPres.status, "PARTIAL_NOT_APPLICABLE");
+    assert.equal(inPres.primaryDisplay, "$0.00");
+    assert.equal(inPres.badgeLabel, "Partial · 1 of 4 not applicable");
 
     // All customer-facing component explanations remain concise (<= 95 chars)
     for (const pres of [txPres, caPresYearly, paPres, inPres]) {

@@ -11,6 +11,11 @@ import {
   prepareInactive2026V4Wave1CandidateRuleset,
 } from "@/lib/finance/taxRules/candidate2026Wave1";
 import {
+  RELEASE_2026_V5_AUTHORIZED_JURISDICTIONS,
+  prepareInactive2026V6HotfixCandidateRuleset,
+} from "@/lib/finance/taxRules/candidate2026Release";
+import {
+  RELEASE_2026_V6_BUNDLE_REFERENCE,
   WAVE1_2026_V4_BUNDLE_REFERENCE,
   getCommittedTechnicalVerificationBundle,
 } from "@/lib/finance/taxRules/committedTechnicalVerificationBundles";
@@ -291,5 +296,107 @@ describe("Calculator #3 — Salary & Location Comparison Domain Engine (FIN-CALC
     assert.equal(res.isPartialComparison, true);
     assert.equal(res.winnerStatus, "INCONCLUSIVE_PARTIAL_DATA");
     assert.equal(res.savingsBreakEvenSalaryB.status, "UNAVAILABLE_PARTIAL_DATA");
+  });
+
+  it("integrates shared engine dependent credits (2026.6) and local employee payroll coverage (TX complete vs PA fail-closed)", () => {
+    const v6 = prepareInactive2026V6HotfixCandidateRuleset();
+    const v6Bundle = getCommittedTechnicalVerificationBundle(RELEASE_2026_V6_BUNDLE_REFERENCE)!;
+    const v6BundleSha = hashTechnicalVerificationBundle(v6Bundle);
+    const v6DbId = "66666666-6666-4666-8666-666666666666";
+    const v6Snapshot = {
+      verifierReady: true,
+      technicalVerifierReady: true,
+      professionalVerifierReady: false,
+      decisions: RELEASE_2026_V5_AUTHORIZED_JURISDICTIONS.map((jurisdiction) => {
+        const packet = v6.ruleset.stateIncomeTaxRulesets.find((p) => p.stateCode === jurisdiction)!;
+        const lineage = resolveJurisdictionEvidenceLineage(jurisdiction, 2026, packet.evidencePacketSha256)!;
+        return {
+          id: `dec-v6-${jurisdiction}`,
+          tax_ruleset_id: v6DbId,
+          tax_year: 2026,
+          canonical_ruleset_id: v6.ruleset.id,
+          ruleset_version: v6.ruleset.version,
+          canonical_sha256: v6.canonicalSha256,
+          jurisdiction,
+          evidence_artifact_id: lineage.artifactId,
+          evidence_artifact_path: lineage.artifactPath,
+          evidence_sha256: lineage.sha256,
+          event_number: 2,
+          decision: "APPROVED" as const,
+          supersedes_id: null,
+          recorded_by_clerk_user_id: "user_founder_hotfix_001",
+          recorded_at: "2026-12-20T14:05:00.000Z",
+          reason: "IMM-FIN-PROD-DEFECT-001/002 Calc #3 shared engine verification",
+          independent_reviewer_id: null,
+          reviewer_decided_at: "2026-12-20T14:05:00.000Z",
+          reviewer_proof_reference: null,
+          reviewer_proof_sha256: null,
+          approval_mode: TECHNICAL_APPROVAL_MODE,
+          verification_bundle_reference: RELEASE_2026_V6_BUNDLE_REFERENCE,
+          verification_bundle_sha256: v6BundleSha,
+          verification_bundle_payload: v6Bundle,
+        };
+      }),
+    };
+    const v6Eval = evaluateGovernedJurisdictionSnapshot(
+      { databaseId: v6DbId, canonicalSha256: v6.canonicalSha256, ruleset: v6.ruleset },
+      v6Snapshot,
+    );
+    assert.equal(v6Eval.publicationError, null);
+
+    const res = calculateSalaryLocationComparison({
+      input: {
+        taxYear: 2026,
+        filingStatus: "marriedFilingJointly",
+        adults: 2,
+        children: 2,
+        paidChildcareApplicable: false,
+        dependentCreditEligibility: "CONFIRMED_ELIGIBLE",
+        qualifyingChildrenUnder17: 2,
+        otherQualifyingDependents: 0,
+        locationA: {
+          stateCode: "TX",
+          zipCode: "77433",
+          primaryAnnualW2Cents: cents(10_000_000),
+          spouseAnnualW2Cents: cents(1_000_000),
+          housing: { mode: "renting", rentMode: "ESTIMATED" },
+        },
+        locationB: {
+          stateCode: "PA",
+          primaryAnnualW2Cents: cents(10_000_000),
+          spouseAnnualW2Cents: cents(1_000_000),
+          housing: { mode: "renting", rentMode: "ESTIMATED" },
+        },
+      },
+      tier: "pro",
+      powerIntelligenceEnabled: false,
+      ruleset: toTakeHomePayTaxRuleset(v6.ruleset),
+      authProvider: v6Eval.provider,
+      colDataA: makeColData(10000, 160000),
+      colDataB: makeColData(10000, 160000),
+      evaluateLocalIncomeTax: NO_LOCAL_TAX,
+    });
+
+    // Location A (TX, ZIP 77433): exact Founder reproduction
+    assert.ok(res.locationA.taxes);
+    assert.equal(res.locationA.taxes.federalIncomeBeforeCreditsCents, 884_000);
+    assert.equal(res.locationA.taxes.appliedFederalTaxCreditsCents, 440_000);
+    assert.equal(res.locationA.taxes.federalIncomeCents, 444_000);
+    assert.equal(res.locationA.taxes.totalPayrollCents, 841_500);
+    assert.equal(res.locationA.taxes.stateIncomeAvailability, "NOT_APPLICABLE");
+    assert.equal(res.locationA.taxes.stateEmployeePayrollAvailability, "NOT_APPLICABLE");
+    assert.equal(res.locationA.taxes.localIncomeAvailability, "NOT_APPLICABLE");
+    assert.equal(res.locationA.taxes.localEmployeePayrollAvailability, "NOT_APPLICABLE");
+    assert.equal(res.locationA.taxes.localEmployeePayrollCents, 0);
+    assert.equal(res.locationA.taxes.isPartialTaxEstimate, false);
+    assert.equal(res.locationA.annualTakeHomeCents, 9_714_500);
+    assert.equal(res.locationA.monthlyTakeHomeCents, 809_542);
+
+    // Location B (PA): local employee payroll remains fail-closed UNAVAILABLE
+    assert.ok(res.locationB.taxes);
+    assert.equal(res.locationB.taxes.localEmployeePayrollAvailability, "UNAVAILABLE");
+    assert.equal(res.locationB.taxes.localEmployeePayrollCents, null);
+    assert.equal(res.locationB.taxes.isPartialTaxEstimate, true);
+    assert.ok(res.locationB.missingComponents.includes("Local Employee Payroll Tax (PA)"));
   });
 });

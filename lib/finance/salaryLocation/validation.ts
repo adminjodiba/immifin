@@ -209,6 +209,28 @@ export function parseSalaryLocationComparisonInput(
       ? Math.min(12, Math.max(0, payload.children))
       : undefined;
   const paidChildcareApplicable = allowProFields ? payload.paidChildcareApplicable === true : false;
+  const eligibilityRaw = payload.dependentCreditEligibility;
+  let dependentCreditEligibility: "CONFIRMED_ELIGIBLE" | "CONFIRMED_NONE" | "UNKNOWN" | undefined;
+  if (eligibilityRaw !== undefined && eligibilityRaw !== null) {
+    if (
+      eligibilityRaw !== "CONFIRMED_ELIGIBLE" &&
+      eligibilityRaw !== "CONFIRMED_NONE" &&
+      eligibilityRaw !== "UNKNOWN"
+    ) {
+      throw new AuthError("Invalid dependentCreditEligibility value.", 400);
+    }
+    dependentCreditEligibility = eligibilityRaw;
+  }
+  const qualifyingChildrenUnder17 =
+    typeof payload.qualifyingChildrenUnder17 === "number" &&
+    Number.isInteger(payload.qualifyingChildrenUnder17)
+      ? Math.min(12, Math.max(0, payload.qualifyingChildrenUnder17))
+      : undefined;
+  const otherQualifyingDependents =
+    typeof payload.otherQualifyingDependents === "number" &&
+    Number.isInteger(payload.otherQualifyingDependents)
+      ? Math.min(12, Math.max(0, payload.otherQualifyingDependents))
+      : undefined;
 
   return {
     taxYear,
@@ -216,6 +238,9 @@ export function parseSalaryLocationComparisonInput(
     adults,
     children,
     paidChildcareApplicable,
+    ...(dependentCreditEligibility ? { dependentCreditEligibility } : {}),
+    ...(qualifyingChildrenUnder17 !== undefined ? { qualifyingChildrenUnder17 } : {}),
+    ...(otherQualifyingDependents !== undefined ? { otherQualifyingDependents } : {}),
     locationA: parseSideInput(payload.locationA, "locationA", allowProFields),
     locationB: parseSideInput(payload.locationB, "locationB", allowProFields),
   };

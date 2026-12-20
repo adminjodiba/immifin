@@ -34,6 +34,10 @@ export type SalaryLocationComparisonInput = {
   readonly children?: number;
   /** Pro/Power only; paid childcare must be explicitly applicable. */
   readonly paidChildcareApplicable?: boolean;
+  /** Explicit federal dependent-credit eligibility passed through to the shared tax engine. */
+  readonly dependentCreditEligibility?: "CONFIRMED_ELIGIBLE" | "CONFIRMED_NONE" | "UNKNOWN";
+  readonly qualifyingChildrenUnder17?: number;
+  readonly otherQualifyingDependents?: number;
   readonly locationA: SalaryLocationSideInput;
   readonly locationB: SalaryLocationSideInput;
 };
@@ -59,6 +63,9 @@ export type SalaryLocationSideResult = {
   readonly rppAllItemsBps: number | null;
   /** Free/Pro/Power tax breakdown (null for Public tier). */
   readonly taxes: Readonly<{
+    federalIncomeBeforeCreditsCents: MoneyCents;
+    appliedFederalTaxCreditsCents: MoneyCents;
+    federalDependentCreditsAvailability: "CALCULATED" | "UNAVAILABLE";
     federalIncomeCents: MoneyCents;
     socialSecurityCents: MoneyCents;
     medicareCents: MoneyCents;
@@ -70,6 +77,8 @@ export type SalaryLocationSideResult = {
     stateEmployeePayrollAvailability: TaxDataAvailability;
     localIncomeCents: MoneyCents | null;
     localIncomeAvailability: TaxDataAvailability;
+    localEmployeePayrollCents: MoneyCents | null;
+    localEmployeePayrollAvailability: TaxDataAvailability;
     totalVerifiedAnnualTaxesCents: MoneyCents;
     totalAnnualTaxesCents: MoneyCents | null;
     isPartialTaxEstimate: boolean;

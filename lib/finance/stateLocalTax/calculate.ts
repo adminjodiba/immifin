@@ -13,6 +13,7 @@ import type { MoneyCents } from "@/lib/finance/calculationFoundation";
 import { calculateTakeHomePayWithTrustedAuthorizationProvider } from "@/lib/finance/takeHomePay/calculate";
 import type { TrustedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/trustedRuntimeTaxEngine";
 import type { TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
+import { CONFIRMED_NO_EMPLOYEE_STATE_PAYROLL_STATES } from "@/lib/finance/taxEngine2026/jurisdictionApplicability";
 import {
   REFERENCE_HOME_MARKET_VALUE_CENTS,
   REFERENCE_INCOME_CENTS,
@@ -35,19 +36,7 @@ export const AUTOMATIC_RESIDENCY_DISCLOSURE =
 export const PROPERTY_TAX_MARKET_VALUE_DISCLOSURE =
   "Estimated effective property tax on a $500,000 market-value home based on U.S. Census Bureau county data — not a statutory property-tax bill on assessed value.";
 
-/**
- * 34 U.S. states confirmed to have NO mandatory employee-paid state payroll
- * tax (no employee SUI, SDI, PFML, or LTC payroll deduction).
- * States with mandatory employee-paid state payroll programs (AK, CA, CO, CT,
- * DE, HI, MA, MD, ME, MN, NJ, NY, OR, PA, RI, WA) and DC remain governed by
- * Calculator #1's verified rules (CA) or fail-closed UNAVAILABLE.
- */
-export const CONFIRMED_NO_EMPLOYEE_STATE_PAYROLL_STATES = new Set<string>([
-  "AL", "AR", "AZ", "FL", "GA", "IA", "ID", "IL", "IN", "KS",
-  "KY", "LA", "MI", "MO", "MS", "MT", "NC", "ND", "NE", "NH",
-  "NM", "NV", "OH", "OK", "SC", "SD", "TN", "TX", "UT", "VA",
-  "VT", "WI", "WV", "WY",
-]);
+export { CONFIRMED_NO_EMPLOYEE_STATE_PAYROLL_STATES };
 
 export type PropertyTaxZctaDatasetRecord = Readonly<{
   zcta5: string;
@@ -732,16 +721,8 @@ export function calculateStateLocalTax(ctx: StateLocalTaxCalculationContext): St
   const stateIncomeUnavailable =
     breakdown.stateIncomeTaxCents === null || stateIncomeComp?.availability === "UNAVAILABLE";
 
-  const isConfirmedNoEmployeeStatePayroll =
-    statePayrollComp?.availability === "UNAVAILABLE" &&
-    CONFIRMED_NO_EMPLOYEE_STATE_PAYROLL_STATES.has(ctx.location.stateCode);
-
-  const effectiveStatePayrollAvailability = isConfirmedNoEmployeeStatePayroll
-    ? ("NOT_APPLICABLE" as const)
-    : (statePayrollComp?.availability ?? "NOT_APPLICABLE");
-  const effectiveStatePayrollCents: MoneyCents | null = isConfirmedNoEmployeeStatePayroll
-    ? (0 as MoneyCents)
-    : breakdown.stateEmployeePayrollTaxCents;
+  const effectiveStatePayrollAvailability = statePayrollComp?.availability ?? "UNAVAILABLE";
+  const effectiveStatePayrollCents: MoneyCents | null = breakdown.stateEmployeePayrollTaxCents;
 
   const statePayrollUnavailable = effectiveStatePayrollAvailability === "UNAVAILABLE";
   const localIncomeUnavailable =

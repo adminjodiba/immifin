@@ -149,20 +149,19 @@ describe("2026 Take-Home Pay tax engine", () => {
     assert.equal(result.value.completeTotalsAvailable, false);
   });
 
-  it("keeps Texas pending definitions unavailable without external runtime authorization", () => {
+  it("keeps Texas state income tax unavailable without runtime authorization while applying verified non-applicability for payroll and local taxes", () => {
     const result = calculate({ stateCode: "TX", monthlyHousingCents: cents("2000"), monthlyLivingExpensesCents: cents("1000") });
     assert.equal(result.status, "ok");
     if (result.status !== "ok") return;
     assert.equal(result.value.stateIncomeTaxCents, null);
-    assert.equal(result.value.stateEmployeePayrollTaxCents, null);
-    assert.equal(result.value.localIncomeTaxCents, null);
-    assert.equal(result.value.localEmployeePayrollTaxCents, null);
+    assert.equal(result.value.stateEmployeePayrollTaxCents, 0);
+    assert.equal(result.value.localIncomeTaxCents, 0);
+    assert.equal(result.value.localEmployeePayrollTaxCents, 0);
     assert.equal(result.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
-    assert.equal(result.value.taxComponentAvailability.stateEmployeePayrollTax.availability, "UNAVAILABLE");
-    assert.equal(result.value.taxComponentAvailability.localIncomeTax.availability, "UNAVAILABLE");
-    assert.equal(result.value.taxComponentAvailability.localEmployeePayrollTax.availability, "UNAVAILABLE");
+    assert.equal(result.value.taxComponentAvailability.stateEmployeePayrollTax.availability, "NOT_APPLICABLE");
+    assert.equal(result.value.taxComponentAvailability.localIncomeTax.availability, "NOT_APPLICABLE");
+    assert.equal(result.value.taxComponentAvailability.localEmployeePayrollTax.availability, "NOT_APPLICABLE");
     assert.match(result.value.taxComponentAvailability.stateIncomeTax.message ?? "", /not currently authorized/i);
-    assert.match(result.value.taxComponentAvailability.localEmployeePayrollTax.message ?? "", /not assumed zero/i);
     assert.equal(result.value.verifiedTaxSubtotalCents, result.value.federalIncomeTaxCents + result.value.socialSecurityTaxCents + result.value.medicareTaxCents + result.value.additionalMedicareTaxCents);
     assert.equal(result.value.knownTaxEstimateAvailable, true);
     assert.equal(result.value.annualKnownTaxTakeHomeCents, result.value.annualHouseholdIncomeCents - result.value.verifiedTaxSubtotalCents);
@@ -198,31 +197,33 @@ describe("2026 Take-Home Pay tax engine", () => {
     assert.match(noResidenceFact.value.taxComponentAvailability.stateIncomeTax.message ?? "", /full-year resident/i);
   });
 
-  it("recognizes only explicitly authorized Texas state/local exclusions in the test seam", () => {
+  it("recognizes explicitly authorized Texas state/local exclusions and synchronizes localIncomeTaxCents with NOT_APPLICABLE", () => {
     const result = calculateTakeHomePayWithTrustedAuthorizationProvider({ taxYear: 2026, filingStatus: "single", stateCode: "TX", earner1AnnualW2IncomeCents: cents("100000") }, trustedProvider([jurisdictionAuthorization("TX", "stateIndividualIncomeTax"), jurisdictionAuthorization("TX", "localIndividualIncomeTax"), jurisdictionAuthorization("TX", "employerPaidExclusions")]));
     assert.equal(result.status, "ok");
     if (result.status !== "ok") return;
     assert.equal(result.value.stateIncomeTaxCents, null);
     assert.equal(result.value.stateEmployeePayrollTaxCents, 0);
-    assert.equal(result.value.localIncomeTaxCents, null);
+    assert.equal(result.value.localIncomeTaxCents, 0);
+    assert.equal(result.value.localEmployeePayrollTaxCents, 0);
     assert.equal(result.value.taxComponentAvailability.stateIncomeTax.availability, "NOT_APPLICABLE");
     assert.equal(result.value.taxComponentAvailability.stateEmployeePayrollTax.availability, "NOT_APPLICABLE");
     assert.equal(result.value.taxComponentAvailability.localIncomeTax.availability, "NOT_APPLICABLE");
-    assert.equal(result.value.taxComponentAvailability.localEmployeePayrollTax.availability, "UNAVAILABLE");
+    assert.equal(result.value.taxComponentAvailability.localEmployeePayrollTax.availability, "NOT_APPLICABLE");
+    assert.equal(result.value.completeTotalsAvailable, true);
   });
 
-  it("keeps Washington pending tax definitions unavailable without runtime authorization", () => {
+  it("keeps Washington state income and state employee payroll unavailable without runtime authorization while classifying verified no-local taxes as NOT_APPLICABLE", () => {
     const result = calculate({ stateCode: "WA" });
     assert.equal(result.status, "ok");
     if (result.status !== "ok") return;
     assert.equal(result.value.stateIncomeTaxCents, null);
     assert.equal(result.value.stateEmployeePayrollTaxCents, null);
-    assert.equal(result.value.localIncomeTaxCents, null);
-    assert.equal(result.value.localEmployeePayrollTaxCents, null);
+    assert.equal(result.value.localIncomeTaxCents, 0);
+    assert.equal(result.value.localEmployeePayrollTaxCents, 0);
     assert.equal(result.value.taxComponentAvailability.stateIncomeTax.availability, "UNAVAILABLE");
     assert.equal(result.value.taxComponentAvailability.stateEmployeePayrollTax.availability, "UNAVAILABLE");
-    assert.equal(result.value.taxComponentAvailability.localIncomeTax.availability, "UNAVAILABLE");
-    assert.equal(result.value.taxComponentAvailability.localEmployeePayrollTax.availability, "UNAVAILABLE");
+    assert.equal(result.value.taxComponentAvailability.localIncomeTax.availability, "NOT_APPLICABLE");
+    assert.equal(result.value.taxComponentAvailability.localEmployeePayrollTax.availability, "NOT_APPLICABLE");
     assert.equal(result.value.knownTaxEstimateAvailable, true);
     assert.equal(result.value.annualKnownTaxTakeHomeCents, result.value.annualHouseholdIncomeCents - result.value.verifiedTaxSubtotalCents);
   });

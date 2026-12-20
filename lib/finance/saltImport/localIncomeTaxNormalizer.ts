@@ -10,21 +10,10 @@
  */
 
 import type { StateOrDistrictCode } from "@/lib/finance/taxEngine2026/contracts";
+import { CONFIRMED_NO_LOCAL_INCOME_TAX_JURISDICTIONS } from "@/lib/finance/taxEngine2026/jurisdictionApplicability";
 import { canonicalJsonSha256, sha256Hex } from "@/lib/finance/saltImport/canonicalHash";
 
-/**
- * 34 U.S. states + DC (35 jurisdictions) confirmed to have NO sub-state
- * local individual wage/earned-income tax (CA excluded from auto-none due to
- * San Francisco local payroll tax; remaining 16 states have local income/wage/
- * occupational/school-district taxes: AL, CO, DE, IN, IA, KS, KY, MD, MI, MO,
- * NJ, NY, OH, OR, PA, WV).
- */
-export const CONFIRMED_NO_LOCAL_INCOME_TAX_JURISDICTIONS: readonly StateOrDistrictCode[] = [
-  "AK", "AZ", "AR", "CT", "DC", "FL", "GA", "HI", "ID", "IL",
-  "LA", "ME", "MA", "MN", "MS", "MT", "NE", "NV", "NH", "NM",
-  "NC", "ND", "OK", "RI", "SC", "SD", "TN", "TX", "UT", "VT",
-  "VA", "WA", "WI", "WY",
-] as const;
+export { CONFIRMED_NO_LOCAL_INCOME_TAX_JURISDICTIONS };
 
 export type LocalIncomeTaxModel =
   | "none"

@@ -2,6 +2,7 @@ import "server-only";
 
 import wave1Bundle2026V4 from "@/scripts/research/artifacts/technical-verification-bundles/2026/wave1-no-income-tax-2026.4-technical-verification-bundle.json";
 import releaseBundle2026V5 from "@/scripts/research/artifacts/technical-verification-bundles/2026/release-2026.5-45-jurisdictions-technical-verification-bundle.json";
+import releaseBundle2026V6 from "@/scripts/research/artifacts/technical-verification-bundles/2026/release-2026.6-45-jurisdictions-technical-verification-bundle.json";
 import type { TechnicalVerificationBundle } from "./technicalVerificationBundleTypes";
 
 export const WAVE1_2026_V4_BUNDLE_REFERENCE =
@@ -9,6 +10,9 @@ export const WAVE1_2026_V4_BUNDLE_REFERENCE =
 
 export const RELEASE_2026_V5_BUNDLE_REFERENCE =
   "scripts/research/artifacts/technical-verification-bundles/2026/release-2026.5-45-jurisdictions-technical-verification-bundle.json" as const;
+
+export const RELEASE_2026_V6_BUNDLE_REFERENCE =
+  "scripts/research/artifacts/technical-verification-bundles/2026/release-2026.6-45-jurisdictions-technical-verification-bundle.json" as const;
 
 /**
  * Server-only registry of version-controlled, committed Technical Verification
@@ -31,6 +35,8 @@ const COMMITTED_TECHNICAL_VERIFICATION_BUNDLES: Readonly<
     wave1Bundle2026V4 as unknown as TechnicalVerificationBundle,
   [RELEASE_2026_V5_BUNDLE_REFERENCE]:
     releaseBundle2026V5 as unknown as TechnicalVerificationBundle,
+  [RELEASE_2026_V6_BUNDLE_REFERENCE]:
+    releaseBundle2026V6 as unknown as TechnicalVerificationBundle,
 });
 
 export function getCommittedTechnicalVerificationBundle(

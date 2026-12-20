@@ -45,6 +45,15 @@ export type FederalIncomeTaxParameters = {
    * immutable annual federal ruleset and never duplicated inside individual state packets.
    */
   readonly federalEitcCompletedPhaseoutByStatusCents?: Record<FilingStatus, MoneyCents>;
+  /**
+   * Authoritative federal nonrefundable Child Tax Credit / Credit for Other Dependents
+   * parameters (IRC § 24 / Schedule 8812). Optional on historical packets (2026.1–2026.5)
+   * for immutable hash preservation; when any field is supplied, all four must be present.
+   */
+  readonly childTaxCreditPerQualifyingChildCents?: MoneyCents;
+  readonly creditForOtherDependentPerDependentCents?: MoneyCents;
+  readonly dependentCreditPhaseoutThresholdByStatus?: Record<FilingStatus, MoneyCents>;
+  readonly dependentCreditPhaseoutReductionPerThousandCents?: MoneyCents;
 };
 
 export const SUPPORTED_FEDERAL_CREDIT_DEPENDENCY_KINDS = ["FEDERAL_EITC"] as const;

@@ -9,7 +9,6 @@ import type {
   LocationCostResult,
   ResolvedLocationCostData,
 } from "@/lib/finance/locationCost/types";
-import { CONFIRMED_NO_EMPLOYEE_STATE_PAYROLL_STATES } from "@/lib/finance/stateLocalTax/calculate";
 import { calculateTakeHomePayWithTrustedAuthorizationProvider } from "@/lib/finance/takeHomePay/calculate";
 import type { TrustedTaxAuthorizationProvider } from "@/lib/finance/takeHomePay/trustedRuntimeTaxEngine";
 import type { FilingStatus, TakeHomeTaxRuleset } from "@/lib/finance/takeHomePay/types";
@@ -94,6 +93,9 @@ type SideEvalDeps = {
   readonly adults: number;
   readonly children: number;
   readonly paidChildcareApplicable: boolean;
+  readonly dependentCreditEligibility: "CONFIRMED_ELIGIBLE" | "CONFIRMED_NONE" | "UNKNOWN";
+  readonly qualifyingChildrenUnder17: number;
+  readonly otherQualifyingDependents: number;
   readonly ruleset: TakeHomeTaxRuleset;
   readonly rulesetCanonicalSha256?: string | null;
   readonly authProvider: TrustedTaxAuthorizationProvider;
@@ -157,9 +159,10 @@ function evaluateSingleSide(
       earner1AnnualW2IncomeCents: primaryAnnualW2Cents,
       earner2AnnualW2IncomeCents: spouseAnnualW2Cents > 0 ? spouseAnnualW2Cents : undefined,
       fullYearResidentConfirmed: true,
-      dependentCreditEligibility: "CONFIRMED_NONE",
-      qualifyingChildrenUnder17: 0,
-      otherQualifyingDependents: 0,
+      dependentCreditEligibility: deps.dependentCreditEligibility,
+      qualifyingChildrenUnder17: deps.qualifyingChildrenUnder17,
+      otherQualifyingDependents: deps.otherQualifyingDependents,
+      residenceZipCode: isProOrPower ? (input.zipCode ?? undefined) : undefined,
       stateSpecificInputs: {
         household: {
           taxpayerCanBeClaimedAsDependent: false,
@@ -199,17 +202,19 @@ function evaluateSingleSide(
   const stateIncomeUnavailable =
     tb.taxComponentAvailability.stateIncomeTax.availability === "UNAVAILABLE" ||
     tb.stateIncomeTaxCents === null;
-  const isConfirmedNoEmployeeStatePayroll =
-    tb.taxComponentAvailability.stateEmployeePayrollTax.availability === "UNAVAILABLE" &&
-    CONFIRMED_NO_EMPLOYEE_STATE_PAYROLL_STATES.has(input.stateCode);
-  const effectiveStatePayrollAvailability = isConfirmedNoEmployeeStatePayroll
-    ? ("NOT_APPLICABLE" as const)
-    : tb.taxComponentAvailability.stateEmployeePayrollTax.availability;
-  const effectiveStatePayrollCents: MoneyCents | null = isConfirmedNoEmployeeStatePayroll
-    ? ZERO
-    : tb.stateEmployeePayrollTaxCents;
+  const effectiveStatePayrollAvailability =
+    tb.taxComponentAvailability.stateEmployeePayrollTax.availability;
+  const effectiveStatePayrollCents: MoneyCents | null = tb.stateEmployeePayrollTaxCents;
   const statePayrollUnavailable = effectiveStatePayrollAvailability === "UNAVAILABLE";
   const localIncomeUnavailable = isProOrPower && localTax.availability === "UNAVAILABLE";
+  const localEmployeePayrollAvailability = isProOrPower
+    ? tb.taxComponentAvailability.localEmployeePayrollTax.availability
+    : ("NOT_APPLICABLE" as const);
+  const localEmployeePayrollCents: MoneyCents | null = isProOrPower
+    ? tb.localEmployeePayrollTaxCents
+    : ZERO;
+  const localEmployeePayrollUnavailable =
+    isProOrPower && localEmployeePayrollAvailability === "UNAVAILABLE";
 
   if (stateIncomeUnavailable) {
     missingComponents.push(`State Income Tax (${input.stateCode})`);
@@ -223,8 +228,14 @@ function evaluateSingleSide(
   if (localIncomeUnavailable) {
     missingComponents.push(`Local Income Tax (${input.stateCode})`);
   }
+  if (localEmployeePayrollUnavailable) {
+    missingComponents.push(`Local Employee Payroll Tax (${input.stateCode})`);
+  }
   if (localTax.disclosure) {
     disclosures.push(localTax.disclosure);
+  }
+  if (tb.federalDependentCreditsMessage) {
+    disclosures.push(tb.federalDependentCreditsMessage);
   }
 
   let verifiedTaxTotal = unwrap(addCents(tb.federalIncomeTaxCents, totalPayrollCents));
@@ -237,9 +248,15 @@ function evaluateSingleSide(
   if (!localIncomeUnavailable && localTax.annualCents !== null) {
     verifiedTaxTotal = unwrap(addCents(verifiedTaxTotal, localTax.annualCents));
   }
+  if (!localEmployeePayrollUnavailable && localEmployeePayrollCents !== null) {
+    verifiedTaxTotal = unwrap(addCents(verifiedTaxTotal, localEmployeePayrollCents));
+  }
 
   const isPartialTaxEstimate =
-    stateIncomeUnavailable || statePayrollUnavailable || localIncomeUnavailable;
+    stateIncomeUnavailable ||
+    statePayrollUnavailable ||
+    localIncomeUnavailable ||
+    localEmployeePayrollUnavailable;
   const totalAnnualTaxesCents = isPartialTaxEstimate ? null : verifiedTaxTotal;
   const annualKnownTaxTakeHomeCents = unwrap(subtractCents(grossAnnualCents, verifiedTaxTotal));
   const monthlyKnownTaxTakeHomeCents = roundDivide(annualKnownTaxTakeHomeCents, 12);
@@ -301,6 +318,9 @@ function evaluateSingleSide(
     grossMonthlyCents,
     rppAllItemsBps,
     taxes: {
+      federalIncomeBeforeCreditsCents: tb.federalIncomeTaxBeforeCreditsCents,
+      appliedFederalTaxCreditsCents: tb.appliedFederalTaxCreditsCents,
+      federalDependentCreditsAvailability: tb.federalDependentCreditsAvailability,
       federalIncomeCents: tb.federalIncomeTaxCents,
       socialSecurityCents: tb.socialSecurityTaxCents,
       medicareCents: tb.medicareTaxCents,
@@ -312,6 +332,8 @@ function evaluateSingleSide(
       stateEmployeePayrollAvailability: effectiveStatePayrollAvailability,
       localIncomeCents: localTax.annualCents,
       localIncomeAvailability: localTax.availability,
+      localEmployeePayrollCents,
+      localEmployeePayrollAvailability,
       totalVerifiedAnnualTaxesCents: verifiedTaxTotal,
       totalAnnualTaxesCents,
       isPartialTaxEstimate,
@@ -448,6 +470,16 @@ export function calculateSalaryLocationComparison(params: {
   const children = isProOrPower ? Math.max(0, Math.floor(input.children ?? 0)) : freeBenchmark.children;
   const paidChildcareApplicable = isProOrPower ? Boolean(input.paidChildcareApplicable) : false;
 
+  const dependentCreditEligibility = input.dependentCreditEligibility ?? "CONFIRMED_NONE";
+  const qualifyingChildrenUnder17 =
+    dependentCreditEligibility === "CONFIRMED_NONE"
+      ? 0
+      : Math.max(0, Math.floor(input.qualifyingChildrenUnder17 ?? 0));
+  const otherQualifyingDependents =
+    dependentCreditEligibility === "CONFIRMED_NONE"
+      ? 0
+      : Math.max(0, Math.floor(input.otherQualifyingDependents ?? 0));
+
   const baseDeps = {
     tier,
     taxYear: input.taxYear,
@@ -455,6 +487,9 @@ export function calculateSalaryLocationComparison(params: {
     adults,
     children,
     paidChildcareApplicable,
+    dependentCreditEligibility,
+    qualifyingChildrenUnder17,
+    otherQualifyingDependents,
     ruleset,
     authProvider: params.authProvider,
     evaluateLocalIncomeTax: params.evaluateLocalIncomeTax,

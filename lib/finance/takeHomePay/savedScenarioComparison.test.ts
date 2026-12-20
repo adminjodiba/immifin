@@ -44,7 +44,7 @@ describe("saved scenario comparison selection", () => {
   it("recalculates 2–4 persisted inputs independently and retains exclusions", () => {
     const comparison = calculateSavedScenarioComparison([scenario("one", "TX"), scenario("two", "WA"), scenario("three", "CA"), scenario("four", "TX")]);
     assert.equal(comparison.scenarios.length, 4);
-    assert.deepEqual(comparison.scenarios[1].unavailableComponents, ["State income tax", "State employee payroll tax", "Local income tax", "Local employee payroll tax"]);
+    assert.deepEqual(comparison.scenarios[1].unavailableComponents, ["State income tax", "State employee payroll tax"]);
     assert.ok(comparison.scenarios[2].result.annualKnownTaxTakeHomeCents !== null);
     assert.equal(comparison.scenarios[2].result.annualTakeHomeCents, null);
   });

@@ -1,0 +1,853 @@
+{
+  "approvalMode": "TECHNICAL_FOUNDER_VERIFIED",
+  "implementationRevision": {
+    "engineModules": [
+      "lib/finance/taxEngine2026/annualStateTaxEvaluator.ts",
+      "lib/finance/taxEngine2026/jurisdictionApplicability.ts",
+      "lib/finance/taxEngine2026/provisionalStateParameterPackets2026.ts",
+      "lib/finance/taxEngine2026/wave2aSafeguardedPackets2026.ts",
+      "lib/finance/takeHomePay/calculate.ts",
+      "lib/finance/takeHomePay/jurisdictions.ts",
+      "lib/finance/taxRules/candidate2026Release.ts",
+      "lib/finance/taxRules/jurisdictionEvidenceLineage.ts",
+      "lib/finance/taxRules/toTakeHomePayRuleset.ts",
+      "lib/finance/taxRules/validate.ts"
+    ],
+    "gitCommitSha": "703ab3a"
+  },
+  "jurisdictions": [
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-005C-AK-2026-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/AK-2026-v2.json",
+      "evidenceSha256": "25bda5d0b977c1b672e697cfefe18872816f4ba5a2e48d154c50216402abb13e",
+      "jurisdiction": "AK",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "AL",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "AR",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "AZ",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/ca-ks-batch4-evidence-2026.json",
+      "evidenceSha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af",
+      "jurisdiction": "CA",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "CT",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "DC",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "DE",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-005A-FL-2026-v1",
+      "evidenceArtifactPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/FL.json",
+      "evidenceSha256": "2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de",
+      "jurisdiction": "FL",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "GA",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable.",
+        "Georgia low-income tax credit below $20,000 federal AGI fails closed (tax before credits retained); Act 465 overtime/cash-tip relief remains outside aggregate W-2 base scope."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "HI",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "IA",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "ID",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "IL",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable.",
+        "Illinois EIC and Expanded EIC fail closed below 2026 federal EITC completed-phaseout ceilings ($62,974 non-MFJ / $70,244 MFJ); $250k/$500k personal exemption cliff is enforced."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-012-ca-ks-reconciled-evidence-v1",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/ca-ks-batch4-evidence-2026.json",
+      "evidenceSha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af",
+      "jurisdiction": "KS",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "LA",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "MA",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "MD",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "ME",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "MN",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "MO",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "MS",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "MT",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "NC",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "ND",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "NE",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-005B-NH-2026-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/NH.json",
+      "evidenceSha256": "0d0e2e08ee3362771019cc46695b48670aff0345d8ee1ecf3fe8306ff5e0d4e7",
+      "jurisdiction": "NH",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "NJ",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "NM",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-005A-NV-2026-v1",
+      "evidenceArtifactPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/NV.json",
+      "evidenceSha256": "2a2acc1a485a5e367254b0a676391becdce5b01c92fb359068e4d68524c5ef3a",
+      "jurisdiction": "NV",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "NY",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "OH",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "OK",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "OR",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-017B-state-income-tax-evidence-v9",
+      "evidenceArtifactPath": "scripts/research/artifacts/flat-rate-state-income-tax-2026/flat-rate-state-income-tax-evidence-2026.json",
+      "evidenceSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "jurisdiction": "PA",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable.",
+        "Pennsylvania Schedule SP requires combined spouse eligibility income for Married Filing Separately; MFS intentionally fails closed."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "RI",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "SC",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-005A-SD-2026-v1",
+      "evidenceArtifactPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/SD.json",
+      "evidenceSha256": "18784bd153bba85d4f54ccfb4c4b8d2e66d0631ffda42947aa3214090401d566",
+      "jurisdiction": "SD",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-005A-TN-2026-v1",
+      "evidenceArtifactPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/TN.json",
+      "evidenceSha256": "6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f",
+      "jurisdiction": "TN",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/texas-2026/texas-2026-tax-evidence-packet.json",
+      "evidenceSha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b",
+      "jurisdiction": "TX",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "VA",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "VT",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-005A-WA-2026-v1",
+      "evidenceArtifactPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WA.json",
+      "evidenceSha256": "064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2",
+      "jurisdiction": "WA",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/nationwide-jurisdiction-evidence-registry-2026/batch5-24-jurisdictions-evidence-2026.json",
+      "evidenceSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "jurisdiction": "WV",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    },
+    {
+      "benchmarkCaseCount": 12,
+      "benchmarkPassed": true,
+      "evidenceArtifactId": "FIN-01-TAX-005B-WY-2026-v2",
+      "evidenceArtifactPath": "scripts/research/artifacts/no-state-wage-income-tax-2026/packets/WY.json",
+      "evidenceSha256": "2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27",
+      "jurisdiction": "WY",
+      "limitations": [
+        "Standard full-year resident W-2 wage income educational estimation profile only; non-wage capital gains, business, itemized deductions, or special credits are out of scope.",
+        "Local/municipal wage income taxes are marked unavailable (never substituted as zero).",
+        "State employee payroll programs are tracked separately and never substituted as zero when unavailable."
+      ],
+      "secondPassVerified": true,
+      "unsupportedComponents": [
+        "localIndividualIncomeTax",
+        "stateEmployeePayrollPrograms"
+      ]
+    }
+  ],
+  "regressionSuite": {
+    "command": "node --conditions=react-server --import tsx --test lib/finance/**/*.test.ts lib/platform/writeFreeze.test.ts lib/supabase/writeFreezeGuard.test.ts",
+    "failedCount": 0,
+    "passed": true,
+    "totalCount": 439
+  },
+  "ruleset": {
+    "canonicalRulesetId": "us-federal-w2-2026-v6-dependent-credits",
+    "canonicalSha256": "a76327db60492704bc0ee65b30576541fce070d5a2c9326722ef48e0910b280e",
+    "rulesetKey": "us-w2-income-payroll",
+    "version": "2026.6"
+  },
+  "schemaVersion": "immifin.finance.technical-verification-bundle.v1",
+  "secondPassVerification": {
+    "actorType": "INTERNAL_TECHNICAL_CROSS_CHECK",
+    "completed": true,
+    "methodology": "Verified all 45 release-candidate jurisdictions against retained on-disk canonical SHA-256 evidence packets, centralized verified 51-jurisdiction state employee payroll, local income, and local employee payroll applicability (IMM-FIN-PROD-DEFECT-001), restored canonical 2026 federal nonrefundable Child Tax Credit (,200/child) and Credit for Other Dependents (/dependent) with phaseout parameters (IMM-FIN-PROD-DEFECT-002), preserved immutable 2026.5 canonical SHA-256 and historical scenario reproducibility, and verified the Founder Texas MFJ ZIP 77433 reproduction (,000 gross, ,840 pre-credit federal tax, ,400 CTC, ,440 federal tax, ,415 FICA,  state/local wage taxes, ,145 annual / ,095.42 monthly take-home, complete coverage)."
+  },
+  "taxYear": 2026,
+  "verifiedAt": "2026-12-20T14:05:00.000Z"
+}

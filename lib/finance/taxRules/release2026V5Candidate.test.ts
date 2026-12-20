@@ -8,6 +8,7 @@ import {
   type BoundTaxRulesetForScenario,
 } from "@/lib/finance/savedScenarios";
 import { US_STATE_AND_DC_CODES, type StateOrDistrictCode } from "@/lib/finance/taxEngine2026/contracts";
+import { hasConfirmedNoLocalIncomeTax } from "@/lib/finance/taxEngine2026/jurisdictionApplicability";
 import { validateOfficialSourceEvidenceReport } from "./adminTaxRulesSourceVerification";
 import {
   INACTIVE_2026_V5_RELEASE_CANDIDATE_IDENTITY,
@@ -252,7 +253,11 @@ describe("FIN-01-RELEASE-001 — Consolidated 2026.5 Release Candidate (45 Autho
         assert.equal(breakdown.stateIncomeTaxCents, null);
       }
 
-      assert.equal(breakdown.taxComponentAvailability.localIncomeTax.availability, "UNAVAILABLE");
+      assert.equal(
+        breakdown.taxComponentAvailability.localIncomeTax.availability,
+        hasConfirmedNoLocalIncomeTax(code) ? "NOT_APPLICABLE" : "UNAVAILABLE",
+        `Unexpected localIncomeTax availability for ${code}`,
+      );
       assert.equal(
         JSON.stringify(calc.result).includes("reviewerAttested"),
         false,

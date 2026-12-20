@@ -1,0 +1,126 @@
+{
+  "summary": "Official primary-source verification confirmed that immutable hotfix release candidate us-federal-w2-2026-v6-dependent-credits (tax year 2026, version 2026.6, schemaVersion 2, canonicalSha256 a76327db60492704bc0ee65b30576541fce070d5a2c9326722ef48e0910b280e, sourceSha256 7c57098dabc40f1827d6395bcf7a8f1d6c2fcb9aae14f3c9914e018469945473) matches retained federal (including IRC § 24 / Rev. Proc. 2025-32 §4.05 / 2026 Schedule 8812 Child Tax Credit ,200 and Credit for Other Dependents  parameters) and state primary authorities across all 45 authorized jurisdictions (backed by committed Technical Verification Bundle SHA-256 8d307149c58a1e5d48175ccefa012b31fd5c640f554533f3484fe0f545b2b1ef). Immutable 2026.5 payload and hash remain strictly preserved, and the 6 isolated jurisdictions (CO, IN, KY, MI, UT, WI) remain NOT_AUTHORIZED (UNAVAILABLE).",
+  "methodology": "Reconciled hotfix release candidate us-federal-w2-2026-v6-dependent-credits (2026.6) against retained IRS Rev. Proc. 2025-32 / 2026 Schedule 8812 / SSA / Form 8959 federal authorities, all 9 Wave 1 retained evidence packets, and the 3 retained canonical-SHA-256-verified taxing-state evidence bundles (FIN-01-TAX-014, FIN-01-TAX-017B-v9, FIN-01-TAX-012). Verified shared 51-jurisdiction state employee payroll, local income, and local employee payroll applicability (IMM-FIN-PROD-DEFECT-001), restored federal dependent credits on V2 ruleset 2026.6 (IMM-FIN-PROD-DEFECT-002), and confirmed immutable 2026.4 and 2026.5 hashes remain untouched.",
+  "reviewedSources": [
+    {
+      "authority": "Internal Revenue Service",
+      "title": "Internal Revenue Bulletin 2025-45, Rev. Proc. 2025-32",
+      "citation": "2026 federal ordinary-income tax rate tables (Section 4.01), basic standard deductions (Section 4.14), and Earned Income Credit completed phaseout amounts (Section 4.06(1), pp. 14-15; retained irs-rp-25-32.pdf SHA-256 e9ada115fb43a4af5ea326ca91edd40ab0bf29b9be01d2c13d7b8fa96214635b)",
+      "url": "https://www.irs.gov/irb/2025-45_IRB",
+      "publishedDate": "2025-11-03"
+    },
+    {
+      "authority": "Social Security Administration",
+      "title": "Contribution and Benefit Base",
+      "citation": "2026 OASDI taxable wage base of $184,500",
+      "url": "https://www.ssa.gov/oact/cola/cbb.html",
+      "publishedDate": null
+    },
+    {
+      "authority": "Internal Revenue Service",
+      "title": "Topic No. 751, Social Security and Medicare withholding rates",
+      "citation": "Employee Social Security rate of 6.2%, employee Medicare rate of 1.45%, 2026 Social Security wage base, and Additional Medicare employer withholding rule (corrects legacy Topic No. 560 provenance note)",
+      "url": "https://www.irs.gov/taxtopics/tc751",
+      "publishedDate": null
+    },
+    {
+      "authority": "Internal Revenue Service",
+      "title": "Instructions for Form 8959",
+      "citation": "Additional Medicare Tax rate of 0.9% and filing-status taxpayer liability thresholds ($200,000 Single/HOH, $250,000 MFJ, $125,000 MFS)",
+      "url": "https://www.irs.gov/pub/irs-pdf/i8959.pdf",
+      "publishedDate": "2025-08-07"
+    },
+    {
+      "authority": "State of Alaska, Department of Commerce, Community, and Economic Development, Division of Community and Regional Affairs, Office of the State Assessor",
+      "title": "Alaska Tax Facts",
+      "citation": "Alaska has no personal state income tax (retained packet FIN-01-TAX-005C-AK-2026-v2, SHA-256 25bda5d0b977c1b672e697cfefe18872816f4ba5a2e48d154c50216402abb13e; Alaska employee SUI tracked separately as unavailable)",
+      "url": "https://www.commerce.alaska.gov/web/dcra/officeofthestateassessor/alaskataxfacts.aspx",
+      "publishedDate": "2026-11-04"
+    },
+    {
+      "authority": "Florida Department of Revenue",
+      "title": "Personal Income Tax FAQ",
+      "citation": "Florida does not impose a personal income tax (retained packet FIN-01-TAX-005A-FL-2026-v1, SHA-256 2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de)",
+      "url": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+      "publishedDate": null
+    },
+    {
+      "authority": "New Hampshire General Court",
+      "title": "RSA Chapter 77 - Taxation of Incomes",
+      "citation": "New Hampshire imposes no state individual income tax on W-2 wages and repealed RSA Chapter 77 effective January 1, 2025 (retained packet FIN-01-TAX-005B-NH-2026-v2, SHA-256 0d0e2e08ee3362771019cc46695b48670aff0345d8ee1ecf3fe8306ff5e0d4e7)",
+      "url": "https://www.gencourt.state.nh.us/rsa/html/V/77/77-mrg.htm",
+      "publishedDate": null
+    },
+    {
+      "authority": "Nevada Department of Taxation",
+      "title": "Income Tax in Nevada",
+      "citation": "Nevada residents do not pay state income tax on salaries, wages, or similar compensation (retained packet FIN-01-TAX-005A-NV-2026-v1, SHA-256 2a2acc1a485a5e367254b0a676391becdce5b01c92fb359068e4d68524c5ef3a)",
+      "url": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada/",
+      "publishedDate": null
+    },
+    {
+      "authority": "South Dakota Department of Revenue",
+      "title": "Taxes",
+      "citation": "South Dakota does not impose a state individual income tax (retained packet FIN-01-TAX-005A-SD-2026-v1, SHA-256 18784bd153bba85d4f54ccfb4c4b8d2e66d0631ffda42947aa3214090401d566)",
+      "url": "https://dor.sd.gov/individuals/taxes/",
+      "publishedDate": null
+    },
+    {
+      "authority": "Tennessee Department of Revenue",
+      "title": "GEN-34 - Income Tax Withholding",
+      "citation": "Tennessee has no state income tax on earned W-2 wages and repealed the Hall income tax effective January 1, 2021 (retained packet FIN-01-TAX-005A-TN-2026-v1, SHA-256 6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f)",
+      "url": "https://revenue.support.tn.gov/hc/en-us/articles/360057595051-GEN-34-Income-Tax-Withholding",
+      "publishedDate": null
+    },
+    {
+      "authority": "Texas Constitution and Statutes",
+      "title": "The Texas Constitution, Article VIII - Taxation and Revenue",
+      "citation": "Article VIII, Section 24-a prohibits imposing a state tax on the net incomes of individuals (retained packet FIN-01-TAX-004A-004D-texas-2026-evidence-packet-v2, SHA-256 5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b)",
+      "url": "https://statutes.capitol.texas.gov/Docs/CN/htm/CN.8.htm",
+      "publishedDate": null
+    },
+    {
+      "authority": "Washington State Legislature",
+      "title": "RCW 1.90.100 Personal income tax prohibition",
+      "citation": "Washington has no individual W-2 wage income tax for tax year 2026 and RCW 1.90.100 prohibits state and local personal income taxation subject to stated statutory exceptions (retained packet FIN-01-TAX-005A-WA-2026-v1, SHA-256 064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2; WA PFML and WA Cares tracked separately as unavailable)",
+      "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=1.90.100",
+      "publishedDate": null
+    },
+    {
+      "authority": "State of Wyoming, State Auditor",
+      "title": "2025 Annual Comprehensive Financial Report",
+      "citation": "Wyoming imposes no state individual wage income tax (Wyo. Stat. Section 39-12-101 reserves income-tax field to the state; retained packet FIN-01-TAX-005B-WY-2026-v2, SHA-256 2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27)",
+      "url": "https://sao.wyo.gov/wp-content/uploads/2026/01/2025-ACFR-12.22.25.pdf",
+      "publishedDate": "2025-12-22"
+    },
+    {
+      "authority": "IMMIFIN Retained Nationwide 24-Jurisdiction Official State Tax Evidence Bundle (FIN-01-TAX-014)",
+      "title": "2026 State Individual Income Tax Evidence Registry — Batch 5 (AL, AR, CT, DC, DE, HI, MA, MD, ME, MN, MO, MT, ND, NE, NJ, NM, NY, OK, OR, RI, SC, VA, VT, WV)",
+      "citation": "Retained canonical evidence artifact FIN-01-TAX-014-nationwide-24-jurisdictions-evidence-v2 (canonical SHA-256 fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d; 24 jurisdictions)",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites",
+      "publishedDate": "2026-11-15"
+    },
+    {
+      "authority": "IMMIFIN Retained Flat-Rate & Safeguarded State Tax Evidence Bundle (FIN-01-TAX-017B-v9)",
+      "title": "2026 State Individual Income Tax Evidence Registry — Flat-Rate & Safeguarded States (AZ, GA, IA, ID, IL, LA, MS, NC, OH, PA)",
+      "citation": "Retained canonical evidence artifact FIN-01-TAX-017B-state-income-tax-evidence-v9 (canonical SHA-256 a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0; includes GA < $20k low-income credit and IL EITC ceiling V2 fail-closed safeguards)",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites",
+      "publishedDate": "2026-12-01"
+    },
+    {
+      "authority": "IMMIFIN Retained California & Kansas Official State Tax Evidence Bundle (FIN-01-TAX-012)",
+      "title": "2026 State Individual Income Tax Evidence Registry — California & Kansas (CA, KS)",
+      "citation": "Retained canonical evidence artifact FIN-01-TAX-012-ca-ks-reconciled-evidence-v1 (canonical SHA-256 d43e4d4a392184fb82301a4202960f0c207cf82cb1a2b13b6136b709c41f7466)",
+      "url": "https://www.ftb.ca.gov/",
+      "publishedDate": "2026-11-10"
+    },
+    {
+      "authority": "Internal Revenue Service",
+      "title": "2026 Schedule 8812 (Form 1040) and Rev. Proc. 2025-32 §4.05",
+      "citation": "Child Tax Credit (,200 per qualifying child under 17), Credit for Other Dependents ( per other qualifying dependent), phaseout thresholds (,000 Single/HOH/MFS; ,000 MFJ), and  per ,000 reduction",
+      "url": "https://www.irs.gov/irb/2025-45_IRB",
+      "publishedDate": "2025-11-03"
+    }
+  ],
+  "findings": []
+}

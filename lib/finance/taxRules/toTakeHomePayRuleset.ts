@@ -25,6 +25,30 @@ export function toTakeHomePayTaxRuleset(ruleset: CanonicalTaxRuleset): TakeHomeT
             ruleset.federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents,
         }
       : {}),
+    ...(ruleset.federalIncomeTax.childTaxCreditPerQualifyingChildCents !== undefined
+      ? {
+          childTaxCreditPerQualifyingChildCents:
+            ruleset.federalIncomeTax.childTaxCreditPerQualifyingChildCents,
+        }
+      : {}),
+    ...(ruleset.federalIncomeTax.creditForOtherDependentPerDependentCents !== undefined
+      ? {
+          creditForOtherDependentPerDependentCents:
+            ruleset.federalIncomeTax.creditForOtherDependentPerDependentCents,
+        }
+      : {}),
+    ...(ruleset.federalIncomeTax.dependentCreditPhaseoutThresholdByStatus !== undefined
+      ? {
+          dependentCreditPhaseoutThresholdByStatus:
+            ruleset.federalIncomeTax.dependentCreditPhaseoutThresholdByStatus,
+        }
+      : {}),
+    ...(ruleset.federalIncomeTax.dependentCreditPhaseoutReductionPerThousandCents !== undefined
+      ? {
+          dependentCreditPhaseoutReductionPerThousandCents:
+            ruleset.federalIncomeTax.dependentCreditPhaseoutReductionPerThousandCents,
+        }
+      : {}),
     ...(ruleset.schemaVersion === TAX_RULESET_SCHEMA_VERSION_V2
       ? { stateIncomeTaxRulesets: ruleset.stateIncomeTaxRulesets, canonicalSha256: hashCanonicalTaxRuleset(ruleset) }
       : {}),
