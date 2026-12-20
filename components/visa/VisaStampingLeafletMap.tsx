@@ -2,8 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, Tooltip, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { setWorkerUrl } from "maplibre-gl";
+import maplibreGL from "@maplibre/maplibre-gl-leaflet";
 import {
   formatDisplayDate,
   getMapBoundsForCountry,
@@ -17,9 +20,31 @@ import {
   type VisaStampingPost,
 } from "@/lib/visa/visaStampingWaitTimes";
 
-const ENGLISH_MAP_TILE_URL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const ENGLISH_MAP_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const OPENFREEMAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+const OPENFREEMAP_WORKER_URL = "/maplibre-gl-worker.js";
+const OPENFREEMAP_ATTRIBUTION =
+  '&copy; <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
+
+function OpenFreeMapBaseLayer() {
+  const map = useMap();
+
+  useEffect(() => {
+    setWorkerUrl(OPENFREEMAP_WORKER_URL);
+    const layer = maplibreGL({
+      style: OPENFREEMAP_STYLE_URL,
+      attributionControl: false,
+    });
+    layer.addTo(map);
+    map.attributionControl?.addAttribution(OPENFREEMAP_ATTRIBUTION);
+
+    return () => {
+      map.attributionControl?.removeAttribution(OPENFREEMAP_ATTRIBUTION);
+      map.removeLayer(layer);
+    };
+  }, [map]);
+
+  return null;
+}
 
 type CountryFilter = string | "Worldwide";
 
@@ -226,7 +251,7 @@ export default function VisaStampingLeafletMap({
         className="h-full w-full z-0"
         attributionControl
       >
-        <TileLayer attribution={ENGLISH_MAP_ATTRIBUTION} url={ENGLISH_MAP_TILE_URL} />
+        <OpenFreeMapBaseLayer />
         <MapViewController countryFilter={countryFilter} mapFocusPostId={mapFocusPostId} posts={posts} />
         {posts.map((post) => (
           <PostMarker

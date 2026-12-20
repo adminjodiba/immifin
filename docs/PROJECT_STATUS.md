@@ -1,8 +1,8 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-20 (`IMM-FIN-PROD-DEFECT-001` & `IMM-FIN-PROD-DEFECT-002` — FORMALLY CLOSED · DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED on `origin/main` `b29b61a` / Worker `#215` / PROD ruleset `2026.6`)  
-**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.6`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`) + DS2 Admin Consolidation & Internal Test Notification Eligibility (`0f5f048`) + Finance Calculator #2 (`State & Local Tax`, `f3cf13b`) + Shared Tax Applicability & `2026.6` Dependent Credits Hotfix (`b29b61a`, Next.js `16.5.1` / OpenNext `1.21.0`)  
-**Latest production commit:** `b29b61a` — Shared 51-Jurisdiction Tax Applicability & Ruleset `2026.6` Dependent Credits Production Hotfix (Worker `#215` `fe8356c4-d223-4f13-a915-fe5f7d2ae62f` at `100%`)  
+**Last updated:** 2026-12-20 (`IMM-MAP-PROD-DEFECT-001` — FORMALLY CLOSED · DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED on `origin/main` `6e50f66` / Worker `#216`)  
+**Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.6`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`) + DS2 Admin Consolidation & Internal Test Notification Eligibility (`0f5f048`) + Finance Calculator #2 (`State & Local Tax`, `f3cf13b`) + Shared Tax Applicability & `2026.6` Dependent Credits Hotfix (`b29b61a`) + Visa Stamping Wait Map OpenFreeMap Migration (`6e50f66`, Next.js `16.5.1` / OpenNext `1.21.0`)  
+**Latest production commit:** `6e50f66` — Visa Stamping Wait Map OpenFreeMap Basemap Hotfix (Worker `#216` `6871dda2-1b7d-40eb-977e-81617233f6ee` at `100%`)  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
 
 > **Authoritative status:** [CURRENT_PROJECT_STATE.md](./CURRENT_PROJECT_STATE.md) supersedes this document for current production state.  
@@ -10,6 +10,15 @@
 > **Sprint 6 handoff:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) — planned vs completed  
 > **Sprint 7 handoff:** [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) — **Stripe Subscription Platform (current)** — includes shared My Immifin menu, guest login modal over Home, menu-sweep label fix  
 > **Notification Platform v1.0:** [NOTIFICATION_PLATFORM_SIGNOFF.md](./NOTIFICATION_PLATFORM_SIGNOFF.md) — **Production Validated**
+
+---
+
+## Visa Stamping Wait Map OpenFreeMap Migration — Formal Workstream Closure (`IMM-MAP-PROD-DEFECT-001` — DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED)
+
+**`IMM-MAP-PROD-DEFECT-001` is formally CLOSED (`2026-12-20`, Status: `DEVELOPMENT COMPLETE — PRODUCTION ACCEPTED`).**
+
+- **Production Deployment & Rollback:** `origin/main` `6e50f66` · Cloudflare Worker Version **`#216`** (`6871dda2-1b7d-40eb-977e-81617233f6ee`, deployment `48de0d02-af1f-499a-9104-0ab086d42203`, `100%`, `2026-12-20T18:18:15Z`). Rollback checkpoint: Worker **`#215`** (`fe8356c4-d223-4f13-a915-fe5f7d2ae62f`, deployment `c33b1af1-1eb4-495d-b999-e00331b5454b`, `origin/main` `b29b61a`). Zero DB changes, zero Cloudflare secrets, zero paid services.
+- **Verified Production Results (`2026-12-20`):** Static worker `/maplibre-gl-worker.js` HTTP `200`; actual rendered OpenFreeMap `liberty` vector basemap verified on both `/immigration/visa-stamping-wait-map` and `/immigration-v4/visa-stamping-wait-map` (`66` OpenFreeMap HTTP `200`, `0` CARTO, `0` failed map requests, `0` console/page errors, `5/5` India consulate markers, tooltips, popups, zoom controls, attribution). Calculators #1 & #2 confirmed operational on `2026.6`; Calculator #3 strictly isolated (`404`).
 
 ---
 
