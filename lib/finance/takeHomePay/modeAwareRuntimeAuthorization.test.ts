@@ -160,9 +160,10 @@ describe("FIN-01-TAX-018B.3E.6B — Mode-Aware Runtime Authorization", () => {
     assert.equal(tx.annualKnownTaxTakeHomeCents, 7_918_000);
     assert.equal(tx.taxComponentAvailability.stateIncomeTax.availability, "NOT_APPLICABLE");
     assert.equal(tx.stateIncomeTaxCents, 0);
-    assert.equal(tx.taxComponentAvailability.stateEmployeePayrollTax.availability, "UNAVAILABLE");
-    assert.equal(tx.taxComponentAvailability.localIncomeTax.availability, "UNAVAILABLE");
-    assert.equal(tx.taxComponentAvailability.localEmployeePayrollTax.availability, "UNAVAILABLE");
+    assert.equal(tx.taxComponentAvailability.stateEmployeePayrollTax.availability, "NOT_APPLICABLE");
+    assert.equal(tx.taxComponentAvailability.localIncomeTax.availability, "NOT_APPLICABLE");
+    assert.equal(tx.taxComponentAvailability.localEmployeePayrollTax.availability, "NOT_APPLICABLE");
+    assert.equal(tx.completeTotalsAvailable, true);
     assert.equal(
       JSON.stringify(txCalc.result).includes("reviewerAttested"),
       false,
@@ -191,9 +192,10 @@ describe("FIN-01-TAX-018B.3E.6B — Mode-Aware Runtime Authorization", () => {
           0,
           `Wave 1 state ${code} must resolve 0 cents state wage income tax`,
         );
-        assert.equal(breakdown.taxComponentAvailability.stateEmployeePayrollTax.availability, "UNAVAILABLE");
-        assert.equal(breakdown.taxComponentAvailability.localIncomeTax.availability, "UNAVAILABLE");
-        assert.equal(breakdown.taxComponentAvailability.localEmployeePayrollTax.availability, "UNAVAILABLE");
+        const expectedStatePayroll = code === "AK" || code === "WA" ? "UNAVAILABLE" : "NOT_APPLICABLE";
+        assert.equal(breakdown.taxComponentAvailability.stateEmployeePayrollTax.availability, expectedStatePayroll);
+        assert.equal(breakdown.taxComponentAvailability.localIncomeTax.availability, "NOT_APPLICABLE");
+        assert.equal(breakdown.taxComponentAvailability.localEmployeePayrollTax.availability, "NOT_APPLICABLE");
       } else {
         assert.equal(
           breakdown.taxComponentAvailability.stateIncomeTax.availability,
@@ -512,13 +514,14 @@ describe("FIN-01-TAX-018B.3E.6B — Mode-Aware Runtime Authorization", () => {
             `${code} (${tier}, fyrc=${String(fullYearResidentConfirmed)}) must resolve NOT_APPLICABLE`,
           );
           assert.equal(b.stateIncomeTaxCents, 0);
-          assert.equal(b.taxComponentAvailability.stateEmployeePayrollTax.availability, "UNAVAILABLE");
-          assert.equal(b.taxComponentAvailability.localIncomeTax.availability, "UNAVAILABLE");
-          assert.equal(b.taxComponentAvailability.localEmployeePayrollTax.availability, "UNAVAILABLE");
+          const expectedStatePayroll = code === "AK" || code === "WA" ? "UNAVAILABLE" : "NOT_APPLICABLE";
+          assert.equal(b.taxComponentAvailability.stateEmployeePayrollTax.availability, expectedStatePayroll);
+          assert.equal(b.taxComponentAvailability.localIncomeTax.availability, "NOT_APPLICABLE");
+          assert.equal(b.taxComponentAvailability.localEmployeePayrollTax.availability, "NOT_APPLICABLE");
           const excludedCount = Object.values(b.taxComponentAvailability).filter(
             (c) => c.availability === "UNAVAILABLE",
           ).length;
-          assert.equal(excludedCount, 3);
+          assert.equal(excludedCount, expectedStatePayroll === "UNAVAILABLE" ? 1 : 0);
         }
       }
     }

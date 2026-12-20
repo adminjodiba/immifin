@@ -1,0 +1,5574 @@
+{
+  "schemaVersion": 2,
+  "rulesetKey": "us-w2-income-payroll",
+  "id": "us-federal-w2-2026-v6-dependent-credits",
+  "taxYear": 2026,
+  "version": "2026.6",
+  "effectiveStart": "2026-01-01",
+  "effectiveEnd": "2026-12-31",
+  "sources": [
+    {
+      "authority": "Internal approved calculator provenance",
+      "title": "Existing Take-Home Pay 2026 ruleset source note",
+      "citation": "IRS Rev. Proc. 2025-32 / IRB 2025-45 §4.01 and §4.14; SSA 2026 Contribution and Benefit Base; IRS Topic No. 560",
+      "url": null,
+      "publishedDate": null,
+      "notes": "Copied verbatim from the existing approved application ruleset. This packet does not independently verify or expand the existing citation."
+    },
+    {
+      "authority": "Internal Revenue Service",
+      "title": "Revenue Procedure 2025-32 — 2026 Earned Income Credit Completed Phaseout Amounts",
+      "citation": "IRS Rev. Proc. 2025-32, Section 4.06(1) (pp. 14–15); IRC § 32(b), § 32(d) (3+ qualifying children: $70,244 MFJ; $62,974 all other filing statuses).",
+      "url": null,
+      "publishedDate": "2025-10-09",
+      "notes": "Retained official IRS PDF (irs-rp-25-32.pdf, SHA-256 e9ada115fb43a4af5ea326ca91edd40ab0bf29b9be01d2c13d7b8fa96214635b). Inactive candidate pending Admin import, official-source verification, and publication."
+    },
+    {
+      "authority": "Internal Revenue Service",
+      "title": "2026 Child Tax Credit and Credit for Other Dependents (IRC § 24 / Schedule 8812)",
+      "citation": "IRS Rev. Proc. 2025-32 / IRB 2025-45 §4.05; 2026 Schedule 8812 ($2,200 per qualifying child under 17, $500 per other qualifying dependent; $200,000 Single/HOH/MFS and $400,000 MFJ phaseout thresholds; $50 reduction per $1,000 or fraction thereof)",
+      "url": "https://www.irs.gov/irb/2025-45_IRB",
+      "publishedDate": "2025-11-03",
+      "notes": "Restores canonical federal dependent-credit parameters on V2 ruleset 2026.6 (IMM-FIN-PROD-DEFECT-002)."
+    }
+  ],
+  "federalIncomeTax": {
+    "standardDeductionByStatus": {
+      "single": 1610000,
+      "marriedFilingJointly": 3220000,
+      "marriedFilingSeparately": 1610000,
+      "headOfHousehold": 2415000
+    },
+    "bracketsByStatus": {
+      "single": [
+        {
+          "upToCents": 1240000,
+          "rateBasisPoints": 1000
+        },
+        {
+          "upToCents": 5040000,
+          "rateBasisPoints": 1200
+        },
+        {
+          "upToCents": 10570000,
+          "rateBasisPoints": 2200
+        },
+        {
+          "upToCents": 20177500,
+          "rateBasisPoints": 2400
+        },
+        {
+          "upToCents": 25622500,
+          "rateBasisPoints": 3200
+        },
+        {
+          "upToCents": 64060000,
+          "rateBasisPoints": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBasisPoints": 3700
+        }
+      ],
+      "marriedFilingJointly": [
+        {
+          "upToCents": 2480000,
+          "rateBasisPoints": 1000
+        },
+        {
+          "upToCents": 10080000,
+          "rateBasisPoints": 1200
+        },
+        {
+          "upToCents": 21140000,
+          "rateBasisPoints": 2200
+        },
+        {
+          "upToCents": 40355000,
+          "rateBasisPoints": 2400
+        },
+        {
+          "upToCents": 51245000,
+          "rateBasisPoints": 3200
+        },
+        {
+          "upToCents": 76870000,
+          "rateBasisPoints": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBasisPoints": 3700
+        }
+      ],
+      "marriedFilingSeparately": [
+        {
+          "upToCents": 1240000,
+          "rateBasisPoints": 1000
+        },
+        {
+          "upToCents": 5040000,
+          "rateBasisPoints": 1200
+        },
+        {
+          "upToCents": 10570000,
+          "rateBasisPoints": 2200
+        },
+        {
+          "upToCents": 20177500,
+          "rateBasisPoints": 2400
+        },
+        {
+          "upToCents": 25622500,
+          "rateBasisPoints": 3200
+        },
+        {
+          "upToCents": 38435000,
+          "rateBasisPoints": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBasisPoints": 3700
+        }
+      ],
+      "headOfHousehold": [
+        {
+          "upToCents": 1770000,
+          "rateBasisPoints": 1000
+        },
+        {
+          "upToCents": 6745000,
+          "rateBasisPoints": 1200
+        },
+        {
+          "upToCents": 10570000,
+          "rateBasisPoints": 2200
+        },
+        {
+          "upToCents": 20175000,
+          "rateBasisPoints": 2400
+        },
+        {
+          "upToCents": 25620000,
+          "rateBasisPoints": 3200
+        },
+        {
+          "upToCents": 64060000,
+          "rateBasisPoints": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBasisPoints": 3700
+        }
+      ]
+    },
+    "federalEitcCompletedPhaseoutByStatusCents": {
+      "single": 6297400,
+      "marriedFilingJointly": 7024400,
+      "marriedFilingSeparately": 6297400,
+      "headOfHousehold": 6297400
+    },
+    "childTaxCreditPerQualifyingChildCents": 220000,
+    "creditForOtherDependentPerDependentCents": 50000,
+    "dependentCreditPhaseoutThresholdByStatus": {
+      "single": 20000000,
+      "marriedFilingJointly": 40000000,
+      "marriedFilingSeparately": 20000000,
+      "headOfHousehold": 20000000
+    },
+    "dependentCreditPhaseoutReductionPerThousandCents": 5000
+  },
+  "payrollTax": {
+    "socialSecurityRateBasisPoints": 620,
+    "socialSecurityWageBaseCents": 18450000,
+    "medicareRateBasisPoints": 145,
+    "additionalMedicareRateBasisPoints": 90,
+    "additionalMedicareThresholdByStatus": {
+      "single": 20000000,
+      "marriedFilingJointly": 25000000,
+      "marriedFilingSeparately": 12500000,
+      "headOfHousehold": 20000000
+    }
+  },
+  "supportedStateWageTaxTreatments": [
+    {
+      "stateCode": "TX",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "Texas",
+        "citation": "Texas Comptroller — Texas has no personal income tax.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    },
+    {
+      "stateCode": "AK",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "Alaska",
+        "citation": "Alaska Department of Revenue — no individual income tax.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    },
+    {
+      "stateCode": "FL",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "Florida",
+        "citation": "Florida Department of Revenue — no individual income tax.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    },
+    {
+      "stateCode": "NV",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "Nevada",
+        "citation": "Nevada Department of Taxation — no individual income tax.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    },
+    {
+      "stateCode": "NH",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "New Hampshire",
+        "citation": "New Hampshire DRA — no tax on earned wage income.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    },
+    {
+      "stateCode": "SD",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "South Dakota",
+        "citation": "South Dakota Department of Revenue — no individual income tax.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    },
+    {
+      "stateCode": "TN",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "Tennessee",
+        "citation": "Tennessee Department of Revenue — no individual income tax.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    },
+    {
+      "stateCode": "WA",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "Washington",
+        "citation": "Washington DOR — no individual income tax on wages.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    },
+    {
+      "stateCode": "WY",
+      "individualWageIncomeTax": "none",
+      "sourceReference": {
+        "authority": "Existing Calculator 1 jurisdiction registry",
+        "title": "Wyoming",
+        "citation": "Wyoming Department of Revenue — no individual income tax.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Copied from the existing approved Calculator 1 registry; not independently re-verified by this packet."
+      }
+    }
+  ],
+  "stateIncomeTaxRulesets": [
+    {
+      "stateCode": "AK",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "25bda5d0b977c1b672e697cfefe18872816f4ba5a2e48d154c50216402abb13e",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Alaska Department of Revenue",
+        "title": "Alaska Tax Facts",
+        "citation": "Alaska imposes no individual wage income tax.",
+        "url": "https://www.commerce.alaska.gov/web/dcra/officeofthestateassessor/alaskataxfacts.aspx",
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; pending external reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "FL",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "2589a2207df6c443bea2b1ea142fa8aad91e5876fd101f74e6c586e335ade0de",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Florida Department of Revenue",
+        "title": "Florida Individual Income Tax FAQ",
+        "citation": "Fla. Const. art. VII, § 5 — no state personal income tax.",
+        "url": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; pending external reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "NV",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "2a2acc1a485a5e367254b0a676391becdce5b01c92fb359068e4d68524c5ef3a",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Nevada Department of Taxation",
+        "title": "Nevada General Tax FAQ",
+        "citation": "Nev. Const. art. 10, § 1(9) — no state personal income tax.",
+        "url": "https://tax.nv.gov/FAQs/General_Questions/Does_Nevada_have_a_state_income_tax_/",
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; pending external reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "NH",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "0d0e2e08ee3362771019cc46695b48670aff0345d8ee1ecf3fe8306ff5e0d4e7",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "New Hampshire Department of Revenue Administration",
+        "title": "NH RSA Chapter 77",
+        "citation": "NH imposes no individual wage income tax (I&D repealed for 2025+).",
+        "url": "https://www.gencourt.state.nh.us/rsa/html/V/77/77-mrg.htm",
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; pending external reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "SD",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "18784bd153bba85d4f54ccfb4c4b8d2e66d0631ffda42947aa3214090401d566",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "South Dakota Department of Revenue",
+        "title": "South Dakota Individual Taxes",
+        "citation": "South Dakota imposes no state personal income tax.",
+        "url": "https://dor.sd.gov/individuals/taxes/",
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; pending external reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "TN",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "6be3089645a0c9e677ed55da2a6338a15f22830245637cd6028ede518286e98f",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Tennessee Department of Revenue",
+        "title": "Hall Income Tax Manual",
+        "citation": "Tenn. Const. art. II, § 28 — no state individual income tax.",
+        "url": "https://www.tn.gov/content/dam/tn/revenue/documents/tax_manuals/august-2022/Hall-Income-Tax.pdf",
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; pending external reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "TX",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "5089f2f7ac764cfba6cf14c4bd116b5bf382e6787c7bf444a81d58f16329892b",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Texas Comptroller of Public Accounts",
+        "title": "Texas Constitutional Prohibition on Personal Income Tax",
+        "citation": "Tex. Const. art. VIII, § 24-a — no state personal income tax.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; pending external reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "WA",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "064bb301d69e18981e47ce02c4a98db485c352e17e14afe3ee0a79ef07b33dc2",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Washington State Department of Revenue",
+        "title": "Washington Income Tax Guidance",
+        "citation": "Washington imposes no state individual wage income tax.",
+        "url": "https://dor.wa.gov/taxes-rates/income-tax",
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; WA PFML & WA Cares remain separate payroll programs."
+      }
+    },
+    {
+      "stateCode": "WY",
+      "taxYear": 2026,
+      "authorityStatus": "NO_STATE_INCOME_TAX",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "2329074512f074b00dafbd0713d5580daa5343ab630290973c7ffc46fa155d27",
+      "taxBase": "NONE",
+      "rateModel": {
+        "kind": "none"
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Wyoming Legislature",
+        "title": "Wyoming Statutes Title 39",
+        "citation": "Wyoming imposes no state individual income tax.",
+        "url": "https://www.wyoleg.gov/statutes/compress/title39.pdf",
+        "publishedDate": null,
+        "notes": "Provisional v2 packet; pending external reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "AL",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 50000,
+              "baseTaxCents": 1000,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 11000,
+              "ratePpm": 50000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 100000,
+              "baseTaxCents": 2000,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 600000,
+              "baseTaxCents": 22000,
+              "ratePpm": 50000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 50000,
+              "baseTaxCents": 1000,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 11000,
+              "ratePpm": 50000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 50000,
+              "baseTaxCents": 1000,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 11000,
+              "ratePpm": 50000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 300000,
+        "marriedFilingJointly": 850000,
+        "marriedFilingSeparately": 425000,
+        "headOfHousehold": 520000
+      },
+      "personalExemptionByStatus": {
+        "single": 150000,
+        "marriedFilingJointly": 300000,
+        "marriedFilingSeparately": 150000,
+        "headOfHousehold": 300000
+      },
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "stdDedStepStartSingleCents": 2600000,
+        "stdDedStepEndSingleCents": 3550000,
+        "stdDedStepSizeSingleCents": 50000,
+        "stdDedStepMinSingleCents": 250000,
+        "stdDedStepDecrementSingleTenthsDollars": 250,
+        "stdDedStepStartMfjCents": 2600000,
+        "stdDedStepEndMfjCents": 3550000,
+        "stdDedStepSizeMfjCents": 50000,
+        "stdDedStepMinMfjCents": 500000,
+        "stdDedStepDecrementMfjTenthsDollars": 1750,
+        "stdDedStepStartHohCents": 2600000,
+        "stdDedStepEndHohCents": 3550000,
+        "stdDedStepSizeHohCents": 50000,
+        "stdDedStepMinHohCents": 250000,
+        "stdDedStepDecrementHohTenthsDollars": 1350,
+        "stdDedStepStartMfsCents": 1300000,
+        "stdDedStepEndMfsCents": 1775000,
+        "stdDedStepSizeMfsCents": 25000,
+        "stdDedStepMinMfsCents": 250000,
+        "stdDedStepDecrementMfsTenthsDollars": 875,
+        "tieredDependentExemptionBands": "<=5000000:100000;<=10000000:50000;*:30000",
+        "federalTaxDeductionMode": "full"
+      },
+      "sourceReference": {
+        "authority": "Alabama Department of Revenue",
+        "title": "Alabama Form 40 Booklet & Code of Ala. §§ 40-18-5, 40-18-15, 40-18-19",
+        "citation": "Sliding-scale std ded, $1.5k/$3k personal, $1k/$500/$300 dep, 100% fed tax ded, 2%/4%/5% brackets.",
+        "url": "https://www.revenue.alabama.gov/individual-corporate/taxes-administered-by-individual-corporate-income-tax/individual-income-tax/",
+        "publishedDate": null,
+        "notes": "Tax before credits and municipal occupational taxes; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "AR",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 560000,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 1120000,
+              "baseTaxCents": 11200,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 1600000,
+              "baseTaxCents": 25600,
+              "ratePpm": 34000
+            },
+            {
+              "lowerCents": 2640000,
+              "baseTaxCents": 60960,
+              "ratePpm": 37000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 560000,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 1120000,
+              "baseTaxCents": 11200,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 1600000,
+              "baseTaxCents": 25600,
+              "ratePpm": 34000
+            },
+            {
+              "lowerCents": 2640000,
+              "baseTaxCents": 60960,
+              "ratePpm": 37000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 560000,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 1120000,
+              "baseTaxCents": 11200,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 1600000,
+              "baseTaxCents": 25600,
+              "ratePpm": 34000
+            },
+            {
+              "lowerCents": 2640000,
+              "baseTaxCents": 60960,
+              "ratePpm": 37000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 560000,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 1120000,
+              "baseTaxCents": 11200,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 1600000,
+              "baseTaxCents": 25600,
+              "ratePpm": 34000
+            },
+            {
+              "lowerCents": 2640000,
+              "baseTaxCents": 60960,
+              "ratePpm": 37000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 247000,
+        "marriedFilingJointly": 494000,
+        "marriedFilingSeparately": 247000,
+        "headOfHousehold": 247000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "highIncomeScheduleAboveCents": 9470000,
+        "highIncomeBaseTaxCents": 9400,
+        "highIncomeBaseOffsetCents": 470000,
+        "highIncomeRatePpm": 37000,
+        "highIncomeTransitionUpperCents": 9760000,
+        "highIncomeTransitionBaseStartDollars": 94701,
+        "highIncomeTransitionStepDollars": 100,
+        "highIncomeTransitionMaxAdjustmentCents": 29000,
+        "highIncomeTransitionStepDecrementCents": 1000
+      },
+      "sourceReference": {
+        "authority": "Arkansas Department of Finance and Administration",
+        "title": "2026 AR1000ES & Form AR1000F Rate Schedules",
+        "citation": "AR1000ES (Rev. 5/6/2026): $2,470/$4,940 std ded; 3.70% top rate; $94,701-$97,600 transition step-down.",
+        "url": "https://www.dfa.arkansas.gov/wp-content/uploads/2026-AR1000ES.pdf",
+        "publishedDate": "2026-05-06",
+        "notes": "$29 personal tax credit remains separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "AZ",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_FULL_LIABILITY",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 25000
+      },
+      "standardDeductionByStatus": {
+        "single": 1610000,
+        "marriedFilingJointly": 3220000,
+        "marriedFilingSeparately": 1610000,
+        "headOfHousehold": 2415000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentCreditUnder17MaxCents": 12500,
+        "dependentCreditOtherMaxCents": 2500,
+        "dependentCreditPhaseoutStartSingleCents": 20000000,
+        "dependentCreditPhaseoutStartMfjCents": 40000000,
+        "dependentCreditPhaseoutStartMfsCents": 20000000,
+        "dependentCreditPhaseoutStartHohCents": 20000000,
+        "dependentCreditPhaseoutStepCents": 100000,
+        "dependentCreditPhaseoutStepPct": 5
+      },
+      "sourceReference": {
+        "authority": "Arizona Department of Revenue / Arizona Legislature",
+        "title": "2026 Arizona Individual Income Tax Rate, Conforming Standard Deductions & Dependent Tax Credit",
+        "citation": "A.R.S. §§ 43-1011, 43-1041, 43-1073.01 (as amended by Laws 2026, Ch. 140 / H.B. 4168 §§ 18, 35(B)); 2026 Form 140ES.",
+        "url": null,
+        "publishedDate": "2026-06-13",
+        "notes": "2.50% flat rate; $16,100/$24,150/$32,200 std ded; nonrefundable dependent tax credit ($125 under-17 / $25 age 17+, reduced 5% per $1,000 or fraction thereof over $200k non-MFJ / $400k MFJ FAGI, fully phased out above $219k/$419k). Reconciled under FIN-01-TAX-015A; remains NOT_AUTHORIZED pending reviewer attestation."
+      }
+    },
+    {
+      "stateCode": "CA",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 10000
+            },
+            {
+              "lowerCents": 1145600,
+              "baseTaxCents": 11456,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 2715700,
+              "baseTaxCents": 42858,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 4286100,
+              "baseTaxCents": 105674,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 5949800,
+              "baseTaxCents": 205496,
+              "ratePpm": 80000
+            },
+            {
+              "lowerCents": 7519700,
+              "baseTaxCents": 331088,
+              "ratePpm": 93000
+            },
+            {
+              "lowerCents": 38410900,
+              "baseTaxCents": 3203970,
+              "ratePpm": 103000
+            },
+            {
+              "lowerCents": 46092700,
+              "baseTaxCents": 3995195,
+              "ratePpm": 113000
+            },
+            {
+              "lowerCents": 76821300,
+              "baseTaxCents": 7467527,
+              "ratePpm": 123000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 10000
+            },
+            {
+              "lowerCents": 2291200,
+              "baseTaxCents": 22912,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 5431400,
+              "baseTaxCents": 85716,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 8572200,
+              "baseTaxCents": 211348,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 11899600,
+              "baseTaxCents": 410992,
+              "ratePpm": 80000
+            },
+            {
+              "lowerCents": 15039400,
+              "baseTaxCents": 662176,
+              "ratePpm": 93000
+            },
+            {
+              "lowerCents": 76821800,
+              "baseTaxCents": 6407939,
+              "ratePpm": 103000
+            },
+            {
+              "lowerCents": 92185400,
+              "baseTaxCents": 7990390,
+              "ratePpm": 113000
+            },
+            {
+              "lowerCents": 153642600,
+              "baseTaxCents": 14935054,
+              "ratePpm": 123000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 10000
+            },
+            {
+              "lowerCents": 1145600,
+              "baseTaxCents": 11456,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 2715700,
+              "baseTaxCents": 42858,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 4286100,
+              "baseTaxCents": 105674,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 5949800,
+              "baseTaxCents": 205496,
+              "ratePpm": 80000
+            },
+            {
+              "lowerCents": 7519700,
+              "baseTaxCents": 331088,
+              "ratePpm": 93000
+            },
+            {
+              "lowerCents": 38410900,
+              "baseTaxCents": 3203970,
+              "ratePpm": 103000
+            },
+            {
+              "lowerCents": 46092700,
+              "baseTaxCents": 3995195,
+              "ratePpm": 113000
+            },
+            {
+              "lowerCents": 76821300,
+              "baseTaxCents": 7467527,
+              "ratePpm": 123000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 10000
+            },
+            {
+              "lowerCents": 2292700,
+              "baseTaxCents": 22927,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 5431600,
+              "baseTaxCents": 85705,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 7001800,
+              "baseTaxCents": 148513,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 8665400,
+              "baseTaxCents": 248329,
+              "ratePpm": 80000
+            },
+            {
+              "lowerCents": 10235600,
+              "baseTaxCents": 373945,
+              "ratePpm": 93000
+            },
+            {
+              "lowerCents": 52238500,
+              "baseTaxCents": 4280215,
+              "ratePpm": 103000
+            },
+            {
+              "lowerCents": 62686400,
+              "baseTaxCents": 5356349,
+              "ratePpm": 113000
+            },
+            {
+              "lowerCents": 104477100,
+              "baseTaxCents": 10078698,
+              "ratePpm": 123000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 590000,
+        "marriedFilingJointly": 1180000,
+        "marriedFilingSeparately": 590000,
+        "headOfHousehold": 1180000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [
+        {
+          "id": "ca-mental-health-services-tax",
+          "thresholdByStatusCents": {
+            "single": 100000000,
+            "marriedFilingJointly": 100000000,
+            "marriedFilingSeparately": 100000000,
+            "headOfHousehold": 100000000
+          },
+          "ratePpm": 10000
+        }
+      ],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "California Franchise Tax Board",
+        "title": "2026 Form 540 Schedules X, Y, Z & Mental Health Services Tax",
+        "citation": "Cal. Rev. & Tax. Code §§ 17041, 17043 (1.00%-12.30% brackets + 1% MHST above $1M).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Exemption credits and CA SDI/PFL payroll remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "CO",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+      "taxBase": "FEDERAL_TAXABLE_INCOME",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 44000
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Colorado Department of Revenue",
+        "title": "2026 Colorado Individual Income Tax Rate",
+        "citation": "C.R.S. § 39-22-104 (4.40% flat rate on federal taxable income).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Tax before credits/TABOR; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "CT",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 20000,
+              "ratePpm": 45000
+            },
+            {
+              "lowerCents": 5000000,
+              "baseTaxCents": 200000,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 10000000,
+              "baseTaxCents": 475000,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 20000000,
+              "baseTaxCents": 1075000,
+              "ratePpm": 65000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1400000,
+              "ratePpm": 69000
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 3125000,
+              "ratePpm": 69900
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 40000,
+              "ratePpm": 45000
+            },
+            {
+              "lowerCents": 10000000,
+              "baseTaxCents": 400000,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 20000000,
+              "baseTaxCents": 950000,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 40000000,
+              "baseTaxCents": 2150000,
+              "ratePpm": 65000
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 2800000,
+              "ratePpm": 69000
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 6250000,
+              "ratePpm": 69900
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 20000,
+              "ratePpm": 45000
+            },
+            {
+              "lowerCents": 5000000,
+              "baseTaxCents": 200000,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 10000000,
+              "baseTaxCents": 475000,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 20000000,
+              "baseTaxCents": 1075000,
+              "ratePpm": 65000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1400000,
+              "ratePpm": 69000
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 3125000,
+              "ratePpm": 69900
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 1600000,
+              "baseTaxCents": 32000,
+              "ratePpm": 45000
+            },
+            {
+              "lowerCents": 8000000,
+              "baseTaxCents": 320000,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 16000000,
+              "baseTaxCents": 760000,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 32000000,
+              "baseTaxCents": 1720000,
+              "ratePpm": 65000
+            },
+            {
+              "lowerCents": 40000000,
+              "baseTaxCents": 2240000,
+              "ratePpm": 69000
+            },
+            {
+              "lowerCents": 80000000,
+              "baseTaxCents": 5000000,
+              "ratePpm": 69900
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": {
+        "single": 1500000,
+        "marriedFilingJointly": 2400000,
+        "marriedFilingSeparately": 1200000,
+        "headOfHousehold": 1900000
+      },
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "personalExStepStartSingleCents": 3000000,
+        "personalExStepStartMfjCents": 4800000,
+        "personalExStepStartMfsCents": 2400000,
+        "personalExStepStartHohCents": 3800000,
+        "personalExStepSizeCents": 100000,
+        "personalExStepDecrementCents": 100000,
+        "phaseoutAddBackStartSingleCents": 5650000,
+        "phaseoutAddBackStepSingleCents": 500000,
+        "phaseoutAddBackIncrementSingleCents": 2500,
+        "phaseoutAddBackMaxSingleCents": 25000,
+        "phaseoutAddBackStartMfjCents": 10050000,
+        "phaseoutAddBackStepMfjCents": 500000,
+        "phaseoutAddBackIncrementMfjCents": 5000,
+        "phaseoutAddBackMaxMfjCents": 50000,
+        "phaseoutAddBackStartMfsCents": 5025000,
+        "phaseoutAddBackStepMfsCents": 250000,
+        "phaseoutAddBackIncrementMfsCents": 2500,
+        "phaseoutAddBackMaxMfsCents": 25000,
+        "phaseoutAddBackStartHohCents": 7850000,
+        "phaseoutAddBackStepHohCents": 400000,
+        "phaseoutAddBackIncrementHohCents": 4000,
+        "phaseoutAddBackMaxHohCents": 40000,
+        "recaptureTiersSingle": "105000:150000:5000:25:0:250;200000:345000:5000:90:250:2950;500000:540000:5000:50:2950:3400",
+        "recaptureMaxSingleDollars": 3400,
+        "recaptureTiersMfs": "105000:150000:5000:25:0:250;200000:345000:5000:90:250:2950;500000:540000:5000:50:2950:3400",
+        "recaptureMaxMfsDollars": 3400,
+        "recaptureTiersMfj": "210000:300000:10000:50:0:500;400000:690000:10000:180:500:5900;1000000:1080000:10000:100:5900:6800",
+        "recaptureMaxMfjDollars": 6800,
+        "recaptureTiersHoh": "168000:240000:8000:40:0:400;320000:552000:8000:140:400:4600;800000:864000:8000:80:4600:5320",
+        "recaptureMaxHohDollars": 5320,
+        "personalCreditMinAgiSingleCents": 1500000,
+        "personalCreditMinAgiMfjCents": 2400000,
+        "personalCreditMinAgiMfsCents": 1200000,
+        "personalCreditMinAgiHohCents": 1900000,
+        "personalCreditTableSingle": "<=1880000:750000;<=1930000:700000;<=1980000:650000;<=2030000:600000;<=2080000:550000;<=2130000:500000;<=2180000:450000;<=2230000:400000;<=2500000:350000;<=2550000:300000;<=2600000:250000;<=2650000:200000;<=3130000:150000;<=3180000:140000;<=3230000:130000;<=3280000:120000;<=3330000:110000;<=6000000:100000;<=6050000:90000;<=6100000:80000;<=6150000:70000;<=6200000:60000;<=6250000:50000;<=6300000:40000;<=6350000:30000;<=6400000:20000;<=6450000:10000",
+        "personalCreditTableMfj": "<=3000000:750000;<=3050000:700000;<=3100000:650000;<=3150000:600000;<=3200000:550000;<=3250000:500000;<=3300000:450000;<=3350000:400000;<=4000000:350000;<=4050000:300000;<=4100000:250000;<=4150000:200000;<=5000000:150000;<=5050000:140000;<=5100000:130000;<=5150000:120000;<=5200000:110000;<=9600000:100000;<=9650000:90000;<=9700000:80000;<=9750000:70000;<=9800000:60000;<=9850000:50000;<=9900000:40000;<=9950000:30000;<=10000000:20000;<=10050000:10000",
+        "personalCreditTableMfs": "<=1500000:750000;<=1550000:700000;<=1600000:650000;<=1650000:600000;<=1700000:550000;<=1750000:500000;<=1800000:450000;<=1850000:400000;<=2000000:350000;<=2050000:300000;<=2100000:250000;<=2150000:200000;<=2500000:150000;<=2550000:140000;<=2600000:130000;<=2650000:120000;<=2700000:110000;<=4800000:100000;<=4850000:90000;<=4900000:80000;<=4950000:70000;<=5000000:60000;<=5050000:50000;<=5100000:40000;<=5150000:30000;<=5200000:20000;<=5250000:10000",
+        "personalCreditTableHoh": "<=2400000:750000;<=2450000:700000;<=2500000:650000;<=2550000:600000;<=2600000:550000;<=2650000:500000;<=2700000:450000;<=2750000:400000;<=3400000:350000;<=3450000:300000;<=3500000:250000;<=3550000:200000;<=4400000:150000;<=4450000:140000;<=4500000:130000;<=4550000:120000;<=4600000:110000;<=7400000:100000;<=7450000:90000;<=7500000:80000;<=7550000:70000;<=7600000:60000;<=7650000:50000;<=7700000:40000;<=7750000:30000;<=7800000:20000;<=7850000:10000"
+      },
+      "sourceReference": {
+        "authority": "Connecticut Department of Revenue Services",
+        "title": "2026 Form CT-1040ES Tax Calculation Schedule (Rev. 01/26, Tables A-E)",
+        "citation": "CT-1040ES pp. 5-8 (Tables A-E: exemptions, 2.00%-6.99% brackets, 2% add-back, recapture, credit).",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040es_0126.pdf",
+        "publishedDate": "2026-01-01",
+        "notes": "Property tax credit, CT EITC, and CT Paid Leave remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "DC",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 40000,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 220000,
+              "ratePpm": 65000
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 350000,
+              "ratePpm": 85000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1965000,
+              "ratePpm": 92500
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 4277500,
+              "ratePpm": 97500
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 9152500,
+              "ratePpm": 107500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 40000,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 220000,
+              "ratePpm": 65000
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 350000,
+              "ratePpm": 85000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1965000,
+              "ratePpm": 92500
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 4277500,
+              "ratePpm": 97500
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 9152500,
+              "ratePpm": 107500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 40000,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 220000,
+              "ratePpm": 65000
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 350000,
+              "ratePpm": 85000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1965000,
+              "ratePpm": 92500
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 4277500,
+              "ratePpm": 97500
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 9152500,
+              "ratePpm": 107500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 40000,
+              "ratePpm": 60000
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 220000,
+              "ratePpm": 65000
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 350000,
+              "ratePpm": 85000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1965000,
+              "ratePpm": 92500
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 4277500,
+              "ratePpm": 97500
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 9152500,
+              "ratePpm": 107500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 1500000,
+        "marriedFilingJointly": 3000000,
+        "marriedFilingSeparately": 1500000,
+        "headOfHousehold": 2250000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "District of Columbia Office of Tax and Revenue",
+        "title": "2026 Form D-40 / D-40ES Brackets & Decoupled Standard Deductions",
+        "citation": "D.C. Law 26-189 & 2026 D-40ES (4.00%-10.75% brackets; $15k/$22.5k/$30k std ded).",
+        "url": "https://otr.cfo.dc.gov/page/individual-income-tax-forms",
+        "publishedDate": null,
+        "notes": "Standard deduction decoupling flagged for reviewer confirmation; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "DE",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 200000,
+              "baseTaxCents": 0,
+              "ratePpm": 22000
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 6600,
+              "ratePpm": 39000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 26100,
+              "ratePpm": 48000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 74100,
+              "ratePpm": 52000
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 100100,
+              "ratePpm": 55500
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 294350,
+              "ratePpm": 66000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 200000,
+              "baseTaxCents": 0,
+              "ratePpm": 22000
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 6600,
+              "ratePpm": 39000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 26100,
+              "ratePpm": 48000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 74100,
+              "ratePpm": 52000
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 100100,
+              "ratePpm": 55500
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 294350,
+              "ratePpm": 66000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 200000,
+              "baseTaxCents": 0,
+              "ratePpm": 22000
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 6600,
+              "ratePpm": 39000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 26100,
+              "ratePpm": 48000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 74100,
+              "ratePpm": 52000
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 100100,
+              "ratePpm": 55500
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 294350,
+              "ratePpm": 66000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 200000,
+              "baseTaxCents": 0,
+              "ratePpm": 22000
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 6600,
+              "ratePpm": 39000
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 26100,
+              "ratePpm": 48000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 74100,
+              "ratePpm": 52000
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 100100,
+              "ratePpm": 55500
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 294350,
+              "ratePpm": 66000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 325000,
+        "marriedFilingJointly": 650000,
+        "marriedFilingSeparately": 325000,
+        "headOfHousehold": 325000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Delaware General Assembly / Division of Revenue",
+        "title": "30 Del. C. §§ 1102, 1108",
+        "citation": "30 Del. C. §§ 1102 (0%-6.60% brackets), 1108 ($3,250/$6,500 std ded).",
+        "url": "https://delcode.delaware.gov/title30/c011/sc01/index.html#1102",
+        "publishedDate": null,
+        "notes": "$110 personal credits and Wilmington local tax remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "GA",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_FULL_LIABILITY",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 49900
+      },
+      "standardDeductionByStatus": {
+        "single": 1500000,
+        "marriedFilingJointly": 3000000,
+        "marriedFilingSeparately": 1500000,
+        "headOfHousehold": 1500000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": 500000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "lowIncomeCreditFailClosedBelowAgiCents": 2000000,
+        "lowIncomeCreditFailClosedMissingFactKey": "GA-2026-lowIncomeCreditEligibilityAndAmount",
+        "lowIncomeCreditFailClosedReason": "Georgia's low-income tax credit applies below $20,000 federal AGI (O.C.G.A. § 48-7-40 / Form 500) and is not modeled. Tax before credits is retained and final Georgia liability fails closed below $20,000 federal AGI."
+      },
+      "sourceReference": {
+        "authority": "Georgia Department of Revenue",
+        "title": "2026 Georgia Individual Income Tax Rate & Standard Deductions",
+        "citation": "O.C.G.A. § 48-7-20 (4.99% flat rate; $15k/$30k std ded; $5k dependent deduction).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "FIN-01-TAX-018C.2C safeguarded V2 packet: 4.99% flat rate, $15k/$30k std ded, $5k dependent deduction; fails closed below $20,000 federal AGI for low-income credit. Act 465 overtime/cash-tip relief (up to $1,750) remains outside aggregate W-2 base scope and enrolled Act 465 text remains an open evidence follow-up (FIN-01-TAX-017C)."
+      }
+    },
+    {
+      "stateCode": "HI",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 14000
+            },
+            {
+              "lowerCents": 960000,
+              "baseTaxCents": 13440,
+              "ratePpm": 32000
+            },
+            {
+              "lowerCents": 1440000,
+              "baseTaxCents": 28800,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 1920000,
+              "baseTaxCents": 55200,
+              "ratePpm": 64000
+            },
+            {
+              "lowerCents": 2400000,
+              "baseTaxCents": 85920,
+              "ratePpm": 68000
+            },
+            {
+              "lowerCents": 3600000,
+              "baseTaxCents": 167520,
+              "ratePpm": 72000
+            },
+            {
+              "lowerCents": 4800000,
+              "baseTaxCents": 253920,
+              "ratePpm": 76000
+            },
+            {
+              "lowerCents": 12500000,
+              "baseTaxCents": 839120,
+              "ratePpm": 79000
+            },
+            {
+              "lowerCents": 17500000,
+              "baseTaxCents": 1234120,
+              "ratePpm": 82500
+            },
+            {
+              "lowerCents": 22500000,
+              "baseTaxCents": 1646620,
+              "ratePpm": 90000
+            },
+            {
+              "lowerCents": 27500000,
+              "baseTaxCents": 2096620,
+              "ratePpm": 100000
+            },
+            {
+              "lowerCents": 32500000,
+              "baseTaxCents": 2596620,
+              "ratePpm": 110000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 14000
+            },
+            {
+              "lowerCents": 1920000,
+              "baseTaxCents": 26880,
+              "ratePpm": 32000
+            },
+            {
+              "lowerCents": 2880000,
+              "baseTaxCents": 57600,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 3840000,
+              "baseTaxCents": 110400,
+              "ratePpm": 64000
+            },
+            {
+              "lowerCents": 4800000,
+              "baseTaxCents": 171840,
+              "ratePpm": 68000
+            },
+            {
+              "lowerCents": 7200000,
+              "baseTaxCents": 335040,
+              "ratePpm": 72000
+            },
+            {
+              "lowerCents": 9600000,
+              "baseTaxCents": 507840,
+              "ratePpm": 76000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1678240,
+              "ratePpm": 79000
+            },
+            {
+              "lowerCents": 35000000,
+              "baseTaxCents": 2468240,
+              "ratePpm": 82500
+            },
+            {
+              "lowerCents": 45000000,
+              "baseTaxCents": 3293240,
+              "ratePpm": 90000
+            },
+            {
+              "lowerCents": 55000000,
+              "baseTaxCents": 4193240,
+              "ratePpm": 100000
+            },
+            {
+              "lowerCents": 65000000,
+              "baseTaxCents": 5193240,
+              "ratePpm": 110000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 14000
+            },
+            {
+              "lowerCents": 960000,
+              "baseTaxCents": 13440,
+              "ratePpm": 32000
+            },
+            {
+              "lowerCents": 1440000,
+              "baseTaxCents": 28800,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 1920000,
+              "baseTaxCents": 55200,
+              "ratePpm": 64000
+            },
+            {
+              "lowerCents": 2400000,
+              "baseTaxCents": 85920,
+              "ratePpm": 68000
+            },
+            {
+              "lowerCents": 3600000,
+              "baseTaxCents": 167520,
+              "ratePpm": 72000
+            },
+            {
+              "lowerCents": 4800000,
+              "baseTaxCents": 253920,
+              "ratePpm": 76000
+            },
+            {
+              "lowerCents": 12500000,
+              "baseTaxCents": 839120,
+              "ratePpm": 79000
+            },
+            {
+              "lowerCents": 17500000,
+              "baseTaxCents": 1234120,
+              "ratePpm": 82500
+            },
+            {
+              "lowerCents": 22500000,
+              "baseTaxCents": 1646620,
+              "ratePpm": 90000
+            },
+            {
+              "lowerCents": 27500000,
+              "baseTaxCents": 2096620,
+              "ratePpm": 100000
+            },
+            {
+              "lowerCents": 32500000,
+              "baseTaxCents": 2596620,
+              "ratePpm": 110000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 14000
+            },
+            {
+              "lowerCents": 1440000,
+              "baseTaxCents": 20160,
+              "ratePpm": 32000
+            },
+            {
+              "lowerCents": 2160000,
+              "baseTaxCents": 43200,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 2880000,
+              "baseTaxCents": 82800,
+              "ratePpm": 64000
+            },
+            {
+              "lowerCents": 3600000,
+              "baseTaxCents": 128880,
+              "ratePpm": 68000
+            },
+            {
+              "lowerCents": 5400000,
+              "baseTaxCents": 251280,
+              "ratePpm": 72000
+            },
+            {
+              "lowerCents": 7200000,
+              "baseTaxCents": 380880,
+              "ratePpm": 76000
+            },
+            {
+              "lowerCents": 18750000,
+              "baseTaxCents": 1258680,
+              "ratePpm": 79000
+            },
+            {
+              "lowerCents": 26250000,
+              "baseTaxCents": 1851180,
+              "ratePpm": 82500
+            },
+            {
+              "lowerCents": 33750000,
+              "baseTaxCents": 2469930,
+              "ratePpm": 90000
+            },
+            {
+              "lowerCents": 41250000,
+              "baseTaxCents": 3144930,
+              "ratePpm": 100000
+            },
+            {
+              "lowerCents": 48750000,
+              "baseTaxCents": 3894930,
+              "ratePpm": 110000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 800000,
+        "marriedFilingJointly": 1600000,
+        "marriedFilingSeparately": 800000,
+        "headOfHousehold": 1200000
+      },
+      "personalExemptionByStatus": {
+        "single": 114400,
+        "marriedFilingJointly": 228800,
+        "marriedFilingSeparately": 114400,
+        "headOfHousehold": 114400
+      },
+      "dependentExemptionCents": 114400,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerZeroSelfExemption": true,
+        "selfExemptionCents": 114400
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Hawaii Department of Taxation",
+        "title": "2026 Form N-11 Act 46 Standard Deductions & 12-Bracket Schedules",
+        "citation": "Act 46 (2024), HRS §§ 235-2.4, 235-51 ($8k/$12k/$16k std ded; $1,144 exemptions; 1.40%-11.00%).",
+        "url": "https://tax.hawaii.gov/geninfo/a2_b2_4ind_inc/",
+        "publishedDate": null,
+        "notes": "Food/excise and other credits remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "IA",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "FEDERAL_TAXABLE_INCOME",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 38000
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "federalCreditDependencies": [
+        {
+          "credit": "FEDERAL_EITC",
+          "stateCreditName": "Iowa Earned Income Tax Credit",
+          "missingFactKey": "IA-2026-federalEitcEligibilityAndAmount",
+          "failClosedReason": "Iowa's common earned-income-credit treatment can depend on a claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so the profile retains statewide tax before credits rather than treating an unresolved common credit as zero."
+        }
+      ],
+      "sourceReference": {
+        "authority": "Iowa Department of Revenue",
+        "title": "2026 Iowa Flat Individual Income Tax Rate",
+        "citation": "Iowa Code § 422.5 (3.80% flat rate on federal taxable income).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Iowa EITC dependency gated fail-closed via bound annual federal ruleset completed-phaseout thresholds; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "ID",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "FEDERAL_TAXABLE_INCOME",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 53000
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Idaho State Tax Commission",
+        "title": "2026 Idaho Individual Income Tax Rate",
+        "citation": "Idaho Code § 63-3024 (5.30% flat rate on taxable income).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Tax before grocery/other credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "IL",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_FULL_LIABILITY",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 49500
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": {
+        "single": 292500,
+        "marriedFilingJointly": 585000,
+        "marriedFilingSeparately": 292500,
+        "headOfHousehold": 292500
+      },
+      "dependentExemptionCents": 292500,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "exemptionAgiCliffSingleCents": 25000000,
+        "exemptionAgiCliffMfjCents": 50000000,
+        "exemptionAgiCliffMfsCents": 25000000,
+        "exemptionAgiCliffHohCents": 25000000
+      },
+      "federalCreditDependencies": [
+        {
+          "credit": "FEDERAL_EITC",
+          "stateCreditName": "Illinois Earned Income Credit (including Expanded EIC)",
+          "missingFactKey": "IL-2026-federalAndExpandedEitcEligibilityAndAmount",
+          "failClosedReason": "Illinois Earned Income Credit (20% of federal EITC under 35 ILCS 5/212, including Expanded EIC for eligible childless/ITIN filers) is refundable and material below the 2026 federal EITC completed-phaseout ceiling ($62,974 non-MFJ / $70,244 MFJ). Tax before credits is retained and final Illinois liability fails closed."
+        }
+      ],
+      "sourceReference": {
+        "authority": "Illinois Department of Revenue",
+        "title": "2026 IL-1040 Rate and Personal Exemption Allowance",
+        "citation": "35 ILCS 5/201, 5/204 (4.95% rate; $2,925 exemption eliminated above $250k/$500k AGI).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "FIN-01-TAX-018C.2C safeguarded V2 packet: 4.95% flat rate, $2,925 personal/dependent exemption eliminated above $250k non-MFJ / $500k MFJ AGI; fails closed below 2026 federal EITC completed-phaseout ceiling for Illinois EIC / Expanded EIC. Final non-vendor-draft 2026 Schedule IL-E/EIC instructions remain an open agency publication item (FIN-01-TAX-017C)."
+      }
+    },
+    {
+      "stateCode": "IN",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_FULL_LIABILITY",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 29500
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": {
+        "single": 100000,
+        "marriedFilingJointly": 200000,
+        "marriedFilingSeparately": 100000,
+        "headOfHousehold": 100000
+      },
+      "dependentExemptionCents": 100000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "validateFirstTimeChildCount": true,
+        "additionalChildExemptionCents": 150000,
+        "firstTimeAdditionalChildExemptionCents": 150000
+      },
+      "requiredInputs": [
+        {
+          "key": "firstTimeAdditionalDependentChildCount",
+          "scope": "household",
+          "valueType": "nonNegativeInteger",
+          "requiredWhen": {
+            "kind": "whenQualifyingChildrenPositive"
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "maxBoundRef": "qualifyingChildCount",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "federalCreditDependencies": [
+        {
+          "credit": "FEDERAL_EITC",
+          "stateCreditName": "Indiana Earned Income Tax Credit",
+          "missingFactKey": "IN-2026-federalEitcEligibilityAndAmount",
+          "failClosedReason": "Indiana's EITC is 10% of a claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so federal-EITC eligibility and amount remain material. The state tax-before-credit estimate is shown, but final Indiana liability is unavailable."
+        }
+      ],
+      "sourceReference": {
+        "authority": "Indiana Department of Revenue",
+        "title": "2026 Indiana Individual Income Tax Rate & Exemptions",
+        "citation": "IC 6-3-2-1, 6-3-1-3.5 (2.95% flat rate; $1k personal/dep + $1.5k qualifying child exemptions).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Indiana EITC dependency gated fail-closed via bound annual federal ruleset completed-phaseout thresholds; county local income taxes remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "KS",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "d43e4d4a3921fb81f8974525e784215da46f6d171e8c36e4bfdd6113493886af",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 52000
+            },
+            {
+              "lowerCents": 2300000,
+              "baseTaxCents": 119600,
+              "ratePpm": 55800
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 52000
+            },
+            {
+              "lowerCents": 4600000,
+              "baseTaxCents": 239200,
+              "ratePpm": 55800
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 52000
+            },
+            {
+              "lowerCents": 2300000,
+              "baseTaxCents": 119600,
+              "ratePpm": 55800
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 52000
+            },
+            {
+              "lowerCents": 2300000,
+              "baseTaxCents": 119600,
+              "ratePpm": 55800
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 360500,
+        "marriedFilingJointly": 824000,
+        "marriedFilingSeparately": 412000,
+        "headOfHousehold": 618000
+      },
+      "personalExemptionByStatus": {
+        "single": 916000,
+        "marriedFilingJointly": 1832000,
+        "marriedFilingSeparately": 916000,
+        "headOfHousehold": 1148000
+      },
+      "dependentExemptionCents": 232000,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Kansas Department of Revenue",
+        "title": "2026 Kansas Individual Income Tax Schedules, Deductions & Exemptions",
+        "citation": "K.S.A. 79-32,110, 79-32,119, 79-32,121b (5.20%/5.58%; $9,160/$18,320 personal; $2,320 dep/HOH).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Tax before credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "KY",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 35000
+      },
+      "standardDeductionByStatus": {
+        "single": 336000,
+        "marriedFilingJointly": 672000,
+        "marriedFilingSeparately": 336000,
+        "headOfHousehold": 336000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Kentucky Department of Revenue",
+        "title": "2026 Kentucky Individual Income Tax Rate & Standard Deduction",
+        "citation": "KRS 141.020 (3.50% flat rate; $3,360/$6,720 standard deduction).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Family Size Tax Credit and local occupational taxes remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "LA",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 30000
+      },
+      "standardDeductionByStatus": {
+        "single": 1283800,
+        "marriedFilingJointly": 2567600,
+        "marriedFilingSeparately": 1283800,
+        "headOfHousehold": 2567600
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Louisiana Department of Revenue",
+        "title": "LDR RIB 26-019 (2026 CPI-U Standard Deduction & 3.00% Rate)",
+        "citation": "La. R.S. 47:32, 47:294(B); LDR RIB 26-019 (Sept 28, 2026).",
+        "url": null,
+        "publishedDate": "2026-09-28",
+        "notes": "Tax before credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "MA",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "W2_GROSS_WAGES",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 50000
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": {
+        "single": 440000,
+        "marriedFilingJointly": 880000,
+        "marriedFilingSeparately": 440000,
+        "headOfHousehold": 680000
+      },
+      "dependentExemptionCents": 100000,
+      "surtaxes": [
+        {
+          "id": "ma-fair-share-surtax",
+          "thresholdByStatusCents": {
+            "single": 110775000,
+            "marriedFilingJointly": 110775000,
+            "marriedFilingSeparately": 110775000,
+            "headOfHousehold": 110775000
+          },
+          "ratePpm": 40000
+        }
+      ],
+      "stateSpecificParameters": {
+        "perEarnerFicaDeductionCapCents": 200000,
+        "ficaSsWageBaseCents": 18450000,
+        "ficaSsRatePpm": 62000,
+        "ficaMedicareRatePpm": 14500,
+        "noTaxStatusBaseSingleCents": 800000,
+        "noTaxStatusPerDependentSingleCents": 0,
+        "noTaxStatusBaseHohCents": 1440000,
+        "noTaxStatusPerDependentHohCents": 100000,
+        "noTaxStatusBaseMfjCents": 1640000,
+        "noTaxStatusPerDependentMfjCents": 100000
+      },
+      "sourceReference": {
+        "authority": "Massachusetts Department of Revenue",
+        "title": "2026 Personal Income Tax Rates & 4% Fair Share Surtax",
+        "citation": "M.G.L. c. 62 §§ 3, 4, 5 (5.00% + 4.00% above $1,107,750; $2k/earner FICA ded; No Tax Status).",
+        "url": "https://www.mass.gov/info-details/massachusetts-tax-rates",
+        "publishedDate": null,
+        "notes": "Credits, rent deduction, and MA PFML remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "MD",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 100000,
+              "baseTaxCents": 2000,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 200000,
+              "baseTaxCents": 5000,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 9000,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 10000000,
+              "baseTaxCents": 469750,
+              "ratePpm": 50000
+            },
+            {
+              "lowerCents": 12500000,
+              "baseTaxCents": 594750,
+              "ratePpm": 52500
+            },
+            {
+              "lowerCents": 15000000,
+              "baseTaxCents": 726000,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1276000,
+              "ratePpm": 57500
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 2713500,
+              "ratePpm": 62500
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 5838500,
+              "ratePpm": 65000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 100000,
+              "baseTaxCents": 2000,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 200000,
+              "baseTaxCents": 5000,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 9000,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 15000000,
+              "baseTaxCents": 707250,
+              "ratePpm": 50000
+            },
+            {
+              "lowerCents": 17500000,
+              "baseTaxCents": 832250,
+              "ratePpm": 52500
+            },
+            {
+              "lowerCents": 22500000,
+              "baseTaxCents": 1094750,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 30000000,
+              "baseTaxCents": 1507250,
+              "ratePpm": 57500
+            },
+            {
+              "lowerCents": 60000000,
+              "baseTaxCents": 3232250,
+              "ratePpm": 62500
+            },
+            {
+              "lowerCents": 120000000,
+              "baseTaxCents": 6982250,
+              "ratePpm": 65000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 100000,
+              "baseTaxCents": 2000,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 200000,
+              "baseTaxCents": 5000,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 9000,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 10000000,
+              "baseTaxCents": 469750,
+              "ratePpm": 50000
+            },
+            {
+              "lowerCents": 12500000,
+              "baseTaxCents": 594750,
+              "ratePpm": 52500
+            },
+            {
+              "lowerCents": 15000000,
+              "baseTaxCents": 726000,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 1276000,
+              "ratePpm": 57500
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 2713500,
+              "ratePpm": 62500
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 5838500,
+              "ratePpm": 65000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 100000,
+              "baseTaxCents": 2000,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 200000,
+              "baseTaxCents": 5000,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 9000,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 15000000,
+              "baseTaxCents": 707250,
+              "ratePpm": 50000
+            },
+            {
+              "lowerCents": 17500000,
+              "baseTaxCents": 832250,
+              "ratePpm": 52500
+            },
+            {
+              "lowerCents": 22500000,
+              "baseTaxCents": 1094750,
+              "ratePpm": 55000
+            },
+            {
+              "lowerCents": 30000000,
+              "baseTaxCents": 1507250,
+              "ratePpm": 57500
+            },
+            {
+              "lowerCents": 60000000,
+              "baseTaxCents": 3232250,
+              "ratePpm": 62500
+            },
+            {
+              "lowerCents": 120000000,
+              "baseTaxCents": 6982250,
+              "ratePpm": 65000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 340000,
+        "marriedFilingJointly": 685000,
+        "marriedFilingSeparately": 340000,
+        "headOfHousehold": 685000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerZeroSelfExemption": true,
+        "tieredExemptionBandsSingle": "<=10000000:320000;<=12500000:160000;<=15000000:80000;*:0",
+        "tieredExemptionBandsMfs": "<=10000000:320000;<=12500000:160000;<=15000000:80000;*:0",
+        "tieredExemptionBandsMfj": "<=15000000:320000;<=17500000:160000;<=20000000:80000;*:0",
+        "tieredExemptionBandsHoh": "<=15000000:320000;<=17500000:160000;<=20000000:80000;*:0"
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Comptroller of Maryland / Maryland General Assembly",
+        "title": "Md. Tax-Gen. §§ 10-105, 10-217 & Ch. 604 (HB 352)",
+        "citation": "2.00%-6.50% Schedule I/II; $3,400/$6,850 std ded; $3,200/$1,600/$800/$0 tiered exemptions.",
+        "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-105",
+        "publishedDate": null,
+        "notes": "Maryland credits and county/Baltimore City local income taxes remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "ME",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 58000
+            },
+            {
+              "lowerCents": 2740000,
+              "baseTaxCents": 158900,
+              "ratePpm": 67500
+            },
+            {
+              "lowerCents": 6485000,
+              "baseTaxCents": 411700,
+              "ratePpm": 71500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 58000
+            },
+            {
+              "lowerCents": 5485000,
+              "baseTaxCents": 318100,
+              "ratePpm": 67500
+            },
+            {
+              "lowerCents": 12975000,
+              "baseTaxCents": 823700,
+              "ratePpm": 71500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 58000
+            },
+            {
+              "lowerCents": 2740000,
+              "baseTaxCents": 158900,
+              "ratePpm": 67500
+            },
+            {
+              "lowerCents": 6485000,
+              "baseTaxCents": 411700,
+              "ratePpm": 71500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 58000
+            },
+            {
+              "lowerCents": 4110000,
+              "baseTaxCents": 238400,
+              "ratePpm": 67500
+            },
+            {
+              "lowerCents": 9730000,
+              "baseTaxCents": 617800,
+              "ratePpm": 71500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 1570000,
+        "marriedFilingJointly": 3140000,
+        "marriedFilingSeparately": 1570000,
+        "headOfHousehold": 2355000
+      },
+      "personalExemptionByStatus": {
+        "single": 530000,
+        "marriedFilingJointly": 1060000,
+        "marriedFilingSeparately": 530000,
+        "headOfHousehold": 530000
+      },
+      "dependentExemptionCents": null,
+      "surtaxes": [
+        {
+          "id": "me-high-income-surtax",
+          "thresholdByStatusCents": {
+            "single": 100000000,
+            "marriedFilingJointly": 150000000,
+            "marriedFilingSeparately": 75000000,
+            "headOfHousehold": 150000000
+          },
+          "ratePpm": 20000
+        }
+      ],
+      "stateSpecificParameters": {
+        "dependentFilerStdDedMinCents": 135000,
+        "dependentFilerStdDedEarnedAddCents": 45000,
+        "dependentFilerZeroSelfExemption": true,
+        "selfExemptionCents": 530000,
+        "stdDedPhaseoutStartSingleCents": 10225000,
+        "stdDedPhaseoutSpanSingleCents": 7500000,
+        "stdDedPhaseoutStartMfjCents": 20455000,
+        "stdDedPhaseoutSpanMfjCents": 15000000,
+        "stdDedPhaseoutStartMfsCents": 10225000,
+        "stdDedPhaseoutSpanMfsCents": 7500000,
+        "stdDedPhaseoutStartHohCents": 15340000,
+        "stdDedPhaseoutSpanHohCents": 11250000,
+        "personalExPhaseoutStartSingleCents": 34100000,
+        "personalExPhaseoutSpanSingleCents": 12500000,
+        "personalExPhaseoutStartMfjCents": 40915000,
+        "personalExPhaseoutSpanMfjCents": 12500000,
+        "personalExPhaseoutStartMfsCents": 20457500,
+        "personalExPhaseoutSpanMfsCents": 6250000,
+        "personalExPhaseoutStartHohCents": 37505000,
+        "personalExPhaseoutSpanHohCents": 12500000
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Maine Revenue Services",
+        "title": "2026 Individual Income Tax Rate Schedules & Phaseout Worksheets",
+        "citation": "36 M.R.S. § 5126-A(2); 2026 Rate Schedules (Rev. May 20, 2026, Note 1 — 2% surcharge).",
+        "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/2026_Rate_Schedules.pdf",
+        "publishedDate": "2026-05-20",
+        "notes": "Tax before dependent credit and household credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "MI",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 42500
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": {
+        "single": 590000,
+        "marriedFilingJointly": 1180000,
+        "marriedFilingSeparately": 590000,
+        "headOfHousehold": 590000
+      },
+      "dependentExemptionCents": 590000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "unresolvedCreditsMissingFactKey": "MI-2026-otherCreditEligibilityAndAmount",
+        "unresolvedCreditsReason": "Michigan common-credit eligibility and amounts outside the federal-EITC path remain unresolved. The bounded Standard W-2 Profile shows statewide tax before credits and does not silently set potentially applicable credits to zero; city income tax remains independent."
+      },
+      "federalCreditDependencies": [
+        {
+          "credit": "FEDERAL_EITC",
+          "stateCreditName": "Michigan Earned Income Tax Credit",
+          "missingFactKey": "MI-2026-federalEitcEligibilityAndAmount",
+          "failClosedReason": "Michigan's earned income tax credit depends on claimed federal EITC. This ordinary W-2 scenario is below the 2026 federal completed-phaseout ceiling, so federal-EITC eligibility and amount remain material. The statewide tax-before-credit estimate is shown, but final Michigan liability is unavailable; city income tax remains independent."
+        }
+      ],
+      "sourceReference": {
+        "authority": "Michigan Department of Treasury",
+        "title": "2026 Michigan Individual Income Tax Rate & Personal Exemption",
+        "citation": "MCL 206.30, 206.51 (4.25% flat rate; $5,900 personal/dependent exemption).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Michigan EITC dependency gated fail-closed via bound annual federal ruleset completed-phaseout thresholds; other Michigan credits and city income taxes remain unresolved/separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "MN",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 53500
+            },
+            {
+              "lowerCents": 3331000,
+              "baseTaxCents": 178209,
+              "ratePpm": 68000
+            },
+            {
+              "lowerCents": 10943000,
+              "baseTaxCents": 695825,
+              "ratePpm": 78500
+            },
+            {
+              "lowerCents": 20315000,
+              "baseTaxCents": 1431527,
+              "ratePpm": 98500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 53500
+            },
+            {
+              "lowerCents": 4870000,
+              "baseTaxCents": 260545,
+              "ratePpm": 68000
+            },
+            {
+              "lowerCents": 19348000,
+              "baseTaxCents": 1245049,
+              "ratePpm": 78500
+            },
+            {
+              "lowerCents": 33793000,
+              "baseTaxCents": 2378982,
+              "ratePpm": 98500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 53500
+            },
+            {
+              "lowerCents": 2435000,
+              "baseTaxCents": 130273,
+              "ratePpm": 68000
+            },
+            {
+              "lowerCents": 9674000,
+              "baseTaxCents": 622525,
+              "ratePpm": 78500
+            },
+            {
+              "lowerCents": 16896500,
+              "baseTaxCents": 1189491,
+              "ratePpm": 98500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 53500
+            },
+            {
+              "lowerCents": 4101000,
+              "baseTaxCents": 219404,
+              "ratePpm": 68000
+            },
+            {
+              "lowerCents": 16480000,
+              "baseTaxCents": 1061176,
+              "ratePpm": 78500
+            },
+            {
+              "lowerCents": 27006000,
+              "baseTaxCents": 1887467,
+              "ratePpm": 98500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 1530000,
+        "marriedFilingJointly": 3060000,
+        "marriedFilingSeparately": 1530000,
+        "headOfHousehold": 2300000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": 530000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerStdDedMinCents": 130000,
+        "dependentFilerStdDedEarnedAddCents": 35000,
+        "dependentFilerZeroDependentExemption": true,
+        "stdDedTier1StartSingleCents": 24440000,
+        "stdDedTier2StartSingleCents": 33780000,
+        "stdDedTier1StartMfjCents": 24440000,
+        "stdDedTier2StartMfjCents": 33780000,
+        "stdDedTier1StartHohCents": 24440000,
+        "stdDedTier2StartHohCents": 33780000,
+        "stdDedTier1StartMfsCents": 12220000,
+        "stdDedTier2StartMfsCents": 16890000,
+        "stdDedTier1RatePpm": 30000,
+        "stdDedTier2RatePpm": 100000,
+        "stdDedMaxReductionPpm": 800000,
+        "depExPhaseoutStartSingleCents": 24450000,
+        "depExPhaseoutStepSingleCents": 250000,
+        "depExPhaseoutMaxExcessSingleCents": 12250000,
+        "depExPhaseoutStartMfjCents": 36670000,
+        "depExPhaseoutStepMfjCents": 250000,
+        "depExPhaseoutMaxExcessMfjCents": 12250000,
+        "depExPhaseoutStartHohCents": 30560000,
+        "depExPhaseoutStepHohCents": 250000,
+        "depExPhaseoutMaxExcessHohCents": 12250000,
+        "depExPhaseoutStartMfsCents": 18335000,
+        "depExPhaseoutStepMfsCents": 125000,
+        "depExPhaseoutMaxExcessMfsCents": 6125000,
+        "depExPhaseoutStepPct": 2
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Minnesota Department of Revenue",
+        "title": "2026 Minnesota Indexed Income Tax Parameters & Form M1 Instructions",
+        "citation": "Minn. Stat. §§ 290.0123, 290.06 (5.35%-9.85%; $15,300/$23,000/$30,600 std ded; $5,300 dep ex).",
+        "url": "https://www.revenue.state.mn.us/minnesota-income-tax-rates-and-brackets",
+        "publishedDate": null,
+        "notes": "Child Tax Credit, Working Family Credit, and MN Paid Leave remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "MO",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_TAXABLE_INCOME",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 134800,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 269600,
+              "baseTaxCents": 2696,
+              "ratePpm": 25000
+            },
+            {
+              "lowerCents": 404400,
+              "baseTaxCents": 6066,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 539200,
+              "baseTaxCents": 10110,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 674000,
+              "baseTaxCents": 14828,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 808800,
+              "baseTaxCents": 20220,
+              "ratePpm": 45000
+            },
+            {
+              "lowerCents": 943600,
+              "baseTaxCents": 26286,
+              "ratePpm": 47000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 134800,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 269600,
+              "baseTaxCents": 2696,
+              "ratePpm": 25000
+            },
+            {
+              "lowerCents": 404400,
+              "baseTaxCents": 6066,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 539200,
+              "baseTaxCents": 10110,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 674000,
+              "baseTaxCents": 14828,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 808800,
+              "baseTaxCents": 20220,
+              "ratePpm": 45000
+            },
+            {
+              "lowerCents": 943600,
+              "baseTaxCents": 26286,
+              "ratePpm": 47000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 134800,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 269600,
+              "baseTaxCents": 2696,
+              "ratePpm": 25000
+            },
+            {
+              "lowerCents": 404400,
+              "baseTaxCents": 6066,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 539200,
+              "baseTaxCents": 10110,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 674000,
+              "baseTaxCents": 14828,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 808800,
+              "baseTaxCents": 20220,
+              "ratePpm": 45000
+            },
+            {
+              "lowerCents": 943600,
+              "baseTaxCents": 26286,
+              "ratePpm": 47000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 134800,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 269600,
+              "baseTaxCents": 2696,
+              "ratePpm": 25000
+            },
+            {
+              "lowerCents": 404400,
+              "baseTaxCents": 6066,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 539200,
+              "baseTaxCents": 10110,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 674000,
+              "baseTaxCents": 14828,
+              "ratePpm": 40000
+            },
+            {
+              "lowerCents": 808800,
+              "baseTaxCents": 20220,
+              "ratePpm": 45000
+            },
+            {
+              "lowerCents": 943600,
+              "baseTaxCents": 26286,
+              "ratePpm": 47000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "federalTaxDeductionMode": "agi_pct_capped",
+        "fedTaxDedPctBands": "<=2500000:350000;<=5000000:250000;<=10000000:150000;<=12500000:50000;*:0",
+        "fedTaxDedCapSingleCents": 500000,
+        "fedTaxDedCapMfsCents": 500000,
+        "fedTaxDedCapHohCents": 500000,
+        "fedTaxDedCapMfjCents": 1000000,
+        "mfjDualEarnerProportionalSplit": true
+      },
+      "sourceReference": {
+        "authority": "Missouri General Assembly / USDA NFC Bulletin",
+        "title": "RSMo §§ 143.011, 143.131, 143.171 & NFC-26-1773783048",
+        "citation": "0%-4.70% brackets; AGI-tiered federal tax deduction (35%/25%/15%/5%/0% capped at $5k/$10k).",
+        "url": "https://help.nfc.usda.gov/bulletins/2026/1773783048.htm",
+        "publishedDate": "2026-05-14",
+        "notes": "KC/St. Louis earnings taxes and MO credits remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "MS",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_FULL_LIABILITY",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "W2_GROSS_WAGES",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 0,
+              "ratePpm": 40000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 0,
+              "ratePpm": 40000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 0,
+              "ratePpm": 40000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 0,
+              "ratePpm": 40000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 230000,
+        "marriedFilingJointly": 460000,
+        "marriedFilingSeparately": 230000,
+        "headOfHousehold": 340000
+      },
+      "personalExemptionByStatus": {
+        "single": 600000,
+        "marriedFilingJointly": 1200000,
+        "marriedFilingSeparately": 600000,
+        "headOfHousehold": 950000
+      },
+      "dependentExemptionCents": 150000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "mfjOptimalPerEarnerZeroBandCents": 1000000,
+        "mfjOptimalExcessRatePpm": 40000
+      },
+      "sourceReference": {
+        "authority": "Mississippi Department of Revenue",
+        "title": "Miss. Code Ann. §§ 27-7-5, 27-7-17, 27-7-21 (2026 4.00% Above $10,000)",
+        "citation": "$10,000 0% band + 4.00% above; $2.3k/$3.4k/$4.6k std ded; $6k/$9.5k/$12k personal; $1.5k dep.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "MFJ optimal combined allocation estimate before credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "MT",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_TAXABLE_INCOME",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 47000
+            },
+            {
+              "lowerCents": 4750000,
+              "baseTaxCents": 223250,
+              "ratePpm": 56500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 47000
+            },
+            {
+              "lowerCents": 9500000,
+              "baseTaxCents": 446500,
+              "ratePpm": 56500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 47000
+            },
+            {
+              "lowerCents": 4750000,
+              "baseTaxCents": 223250,
+              "ratePpm": 56500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 47000
+            },
+            {
+              "lowerCents": 7125000,
+              "baseTaxCents": 334875,
+              "ratePpm": 56500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Montana Legislature / Department of Revenue",
+        "title": "MCA § 15-30-2103 (2026 HB 337 Individual Income Tax Rates)",
+        "citation": "Mont. Code Ann. § 15-30-2103 (4.70% / 5.65% brackets).",
+        "url": "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0030/0150-0300-0210-0030.html",
+        "publishedDate": null,
+        "notes": "Tax before credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "NC",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_FULL_LIABILITY",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 39900
+      },
+      "standardDeductionByStatus": {
+        "single": 1275000,
+        "marriedFilingJointly": 2550000,
+        "marriedFilingSeparately": 1275000,
+        "headOfHousehold": 1912500
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "childDeductionBandsSingle": "<=2000000:300000;<=3000000:250000;<=4000000:200000;<=5000000:150000;<=6000000:100000;<=7000000:50000;*:0",
+        "childDeductionBandsMfs": "<=2000000:300000;<=3000000:250000;<=4000000:200000;<=5000000:150000;<=6000000:100000;<=7000000:50000;*:0",
+        "childDeductionBandsHoh": "<=3000000:300000;<=4500000:250000;<=6000000:200000;<=7500000:150000;<=9000000:100000;<=10500000:50000;*:0",
+        "childDeductionBandsMfj": "<=4000000:300000;<=6000000:250000;<=8000000:200000;<=10000000:150000;<=12000000:100000;<=14000000:50000;*:0"
+      },
+      "sourceReference": {
+        "authority": "North Carolina Department of Revenue",
+        "title": "2026 North Carolina Individual Income Tax Rate, Standard Deduction & Child Deduction",
+        "citation": "N.C.G.S. §§ 105-153.5, 105-153.7 (3.99% flat rate; $12,750/$19,125/$25,500 std ded; child deduction).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "ND",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_TAXABLE_INCOME",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 4957500,
+              "baseTaxCents": 0,
+              "ratePpm": 19500
+            },
+            {
+              "lowerCents": 25040000,
+              "baseTaxCents": 391609,
+              "ratePpm": 25000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 8280000,
+              "baseTaxCents": 0,
+              "ratePpm": 19500
+            },
+            {
+              "lowerCents": 30485000,
+              "baseTaxCents": 432998,
+              "ratePpm": 25000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 4140000,
+              "baseTaxCents": 0,
+              "ratePpm": 19500
+            },
+            {
+              "lowerCents": 15242500,
+              "baseTaxCents": 216499,
+              "ratePpm": 25000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 6640000,
+              "baseTaxCents": 0,
+              "ratePpm": 19500
+            },
+            {
+              "lowerCents": 27760000,
+              "baseTaxCents": 411840,
+              "ratePpm": 25000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "North Dakota Office of State Tax Commissioner",
+        "title": "2026 Form ND-1 Individual Income Tax Rates",
+        "citation": "2026 ND-1 (0%/1.95%/2.50% schedules on federal taxable income).",
+        "url": "https://www.tax.nd.gov/individual-income-tax",
+        "publishedDate": null,
+        "notes": "Tax before credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "NE",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 24600
+            },
+            {
+              "lowerCents": 413000,
+              "baseTaxCents": 10160,
+              "ratePpm": 35100
+            },
+            {
+              "lowerCents": 2476000,
+              "baseTaxCents": 82571,
+              "ratePpm": 45500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 24600
+            },
+            {
+              "lowerCents": 825000,
+              "baseTaxCents": 20295,
+              "ratePpm": 35100
+            },
+            {
+              "lowerCents": 4953000,
+              "baseTaxCents": 165188,
+              "ratePpm": 45500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 24600
+            },
+            {
+              "lowerCents": 413000,
+              "baseTaxCents": 10160,
+              "ratePpm": 35100
+            },
+            {
+              "lowerCents": 2476000,
+              "baseTaxCents": 82571,
+              "ratePpm": 45500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 24600
+            },
+            {
+              "lowerCents": 770000,
+              "baseTaxCents": 18942,
+              "ratePpm": 35100
+            },
+            {
+              "lowerCents": 3962000,
+              "baseTaxCents": 130981,
+              "ratePpm": 45500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 885000,
+        "marriedFilingJointly": 1770000,
+        "marriedFilingSeparately": 885000,
+        "headOfHousehold": 1295000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Nebraska Department of Revenue",
+        "title": "2026 Form 1040N & Tax Calculation Schedule",
+        "citation": "2026 Form 1040N ($8,850/$12,950/$17,700 std ded; 2.46%/3.51%/4.55% schedules).",
+        "url": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n.pdf",
+        "publishedDate": null,
+        "notes": "$176 personal exemption credit remains separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "NJ",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 14000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 28000,
+              "ratePpm": 17500
+            },
+            {
+              "lowerCents": 3500000,
+              "baseTaxCents": 54250,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 71750,
+              "ratePpm": 55250
+            },
+            {
+              "lowerCents": 7500000,
+              "baseTaxCents": 265125,
+              "ratePpm": 63700
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 2972375,
+              "ratePpm": 89700
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 7457375,
+              "ratePpm": 107500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 14000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 28000,
+              "ratePpm": 17500
+            },
+            {
+              "lowerCents": 5000000,
+              "baseTaxCents": 80500,
+              "ratePpm": 24500
+            },
+            {
+              "lowerCents": 7000000,
+              "baseTaxCents": 129500,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 8000000,
+              "baseTaxCents": 164500,
+              "ratePpm": 55250
+            },
+            {
+              "lowerCents": 15000000,
+              "baseTaxCents": 551250,
+              "ratePpm": 63700
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 2780750,
+              "ratePpm": 89700
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 7265750,
+              "ratePpm": 107500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 14000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 28000,
+              "ratePpm": 17500
+            },
+            {
+              "lowerCents": 3500000,
+              "baseTaxCents": 54250,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 71750,
+              "ratePpm": 55250
+            },
+            {
+              "lowerCents": 7500000,
+              "baseTaxCents": 265125,
+              "ratePpm": 63700
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 2972375,
+              "ratePpm": 89700
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 7457375,
+              "ratePpm": 107500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 14000
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 28000,
+              "ratePpm": 17500
+            },
+            {
+              "lowerCents": 5000000,
+              "baseTaxCents": 80500,
+              "ratePpm": 24500
+            },
+            {
+              "lowerCents": 7000000,
+              "baseTaxCents": 129500,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 8000000,
+              "baseTaxCents": 164500,
+              "ratePpm": 55250
+            },
+            {
+              "lowerCents": 15000000,
+              "baseTaxCents": 551250,
+              "ratePpm": 63700
+            },
+            {
+              "lowerCents": 50000000,
+              "baseTaxCents": 2780750,
+              "ratePpm": 89700
+            },
+            {
+              "lowerCents": 100000000,
+              "baseTaxCents": 7265750,
+              "ratePpm": 107500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": {
+        "single": 100000,
+        "marriedFilingJointly": 200000,
+        "marriedFilingSeparately": 100000,
+        "headOfHousehold": 100000
+      },
+      "dependentExemptionCents": 150000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "filingThresholdSingleCents": 1000000,
+        "filingThresholdMfsCents": 1000000,
+        "filingThresholdMfjCents": 2000000,
+        "filingThresholdHohCents": 2000000
+      },
+      "sourceReference": {
+        "authority": "New Jersey Division of Taxation",
+        "title": "NJ-1040-ES Instructions (Schedules A & B)",
+        "citation": "N.J.S.A. 54A:2-1; NJ-1040-ES ($10k/$20k thresholds; $1k/$1.5k exemptions; 1.40%-10.75%).",
+        "url": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+        "publishedDate": null,
+        "notes": "Tax before property-tax deduction, credits, and NJ SDI/FLI; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "NM",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_TAXABLE_INCOME",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 15000
+            },
+            {
+              "lowerCents": 550000,
+              "baseTaxCents": 8250,
+              "ratePpm": 32000
+            },
+            {
+              "lowerCents": 1650000,
+              "baseTaxCents": 43450,
+              "ratePpm": 43000
+            },
+            {
+              "lowerCents": 3350000,
+              "baseTaxCents": 116550,
+              "ratePpm": 47000
+            },
+            {
+              "lowerCents": 6650000,
+              "baseTaxCents": 271650,
+              "ratePpm": 49000
+            },
+            {
+              "lowerCents": 21000000,
+              "baseTaxCents": 974800,
+              "ratePpm": 59000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 15000
+            },
+            {
+              "lowerCents": 800000,
+              "baseTaxCents": 12000,
+              "ratePpm": 32000
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 66400,
+              "ratePpm": 43000
+            },
+            {
+              "lowerCents": 5000000,
+              "baseTaxCents": 173900,
+              "ratePpm": 47000
+            },
+            {
+              "lowerCents": 10000000,
+              "baseTaxCents": 408900,
+              "ratePpm": 49000
+            },
+            {
+              "lowerCents": 31500000,
+              "baseTaxCents": 1462400,
+              "ratePpm": 59000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 15000
+            },
+            {
+              "lowerCents": 400000,
+              "baseTaxCents": 6000,
+              "ratePpm": 32000
+            },
+            {
+              "lowerCents": 1250000,
+              "baseTaxCents": 33200,
+              "ratePpm": 43000
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 86950,
+              "ratePpm": 47000
+            },
+            {
+              "lowerCents": 5000000,
+              "baseTaxCents": 204450,
+              "ratePpm": 49000
+            },
+            {
+              "lowerCents": 15750000,
+              "baseTaxCents": 731200,
+              "ratePpm": 59000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 15000
+            },
+            {
+              "lowerCents": 800000,
+              "baseTaxCents": 12000,
+              "ratePpm": 32000
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 66400,
+              "ratePpm": 43000
+            },
+            {
+              "lowerCents": 5000000,
+              "baseTaxCents": 173900,
+              "ratePpm": 47000
+            },
+            {
+              "lowerCents": 10000000,
+              "baseTaxCents": 408900,
+              "ratePpm": 49000
+            },
+            {
+              "lowerCents": 31500000,
+              "baseTaxCents": 1462400,
+              "ratePpm": 59000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerZeroSelfExemption": true,
+        "perPersonExPhaseoutBaseCents": 250000,
+        "perPersonExPhaseoutStartSingleCents": 2000000,
+        "perPersonExPhaseoutRateSinglePpm": 150000,
+        "perPersonExPhaseoutStartMfjCents": 3000000,
+        "perPersonExPhaseoutRateMfjPpm": 100000,
+        "perPersonExPhaseoutStartHohCents": 3000000,
+        "perPersonExPhaseoutRateHohPpm": 100000,
+        "perPersonExPhaseoutStartMfsCents": 1500000,
+        "perPersonExPhaseoutRateMfsPpm": 200000
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "New Mexico Taxation and Revenue Department",
+        "title": "2026 Form PIT-1 & HB 252 Rate Schedules",
+        "citation": "NMSA 1978 §§ 7-2-7, 7-2-5.8 (1.50%-5.90%; $2,500 Low- and Middle-Income Exemption phaseout).",
+        "url": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information-overview/",
+        "publishedDate": null,
+        "notes": "Child Tax Credit and Working Families Tax Credit remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "NY",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 39000
+            },
+            {
+              "lowerCents": 850000,
+              "baseTaxCents": 33150,
+              "ratePpm": 44000
+            },
+            {
+              "lowerCents": 1170000,
+              "baseTaxCents": 47230,
+              "ratePpm": 51500
+            },
+            {
+              "lowerCents": 1390000,
+              "baseTaxCents": 58560,
+              "ratePpm": 54000
+            },
+            {
+              "lowerCents": 8065000,
+              "baseTaxCents": 419010,
+              "ratePpm": 59000
+            },
+            {
+              "lowerCents": 21540000,
+              "baseTaxCents": 1214035,
+              "ratePpm": 68500
+            },
+            {
+              "lowerCents": 107755000,
+              "baseTaxCents": 7119763,
+              "ratePpm": 96500
+            },
+            {
+              "lowerCents": 500000000,
+              "baseTaxCents": 44971406,
+              "ratePpm": 103000
+            },
+            {
+              "lowerCents": 2500000000,
+              "baseTaxCents": 250971406,
+              "ratePpm": 109000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 39000
+            },
+            {
+              "lowerCents": 1715000,
+              "baseTaxCents": 66885,
+              "ratePpm": 44000
+            },
+            {
+              "lowerCents": 2360000,
+              "baseTaxCents": 95265,
+              "ratePpm": 51500
+            },
+            {
+              "lowerCents": 2790000,
+              "baseTaxCents": 117410,
+              "ratePpm": 54000
+            },
+            {
+              "lowerCents": 16155000,
+              "baseTaxCents": 839120,
+              "ratePpm": 59000
+            },
+            {
+              "lowerCents": 32320000,
+              "baseTaxCents": 1792855,
+              "ratePpm": 68500
+            },
+            {
+              "lowerCents": 215535000,
+              "baseTaxCents": 14343083,
+              "ratePpm": 96500
+            },
+            {
+              "lowerCents": 500000000,
+              "baseTaxCents": 41793956,
+              "ratePpm": 103000
+            },
+            {
+              "lowerCents": 2500000000,
+              "baseTaxCents": 247793956,
+              "ratePpm": 109000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 39000
+            },
+            {
+              "lowerCents": 850000,
+              "baseTaxCents": 33150,
+              "ratePpm": 44000
+            },
+            {
+              "lowerCents": 1170000,
+              "baseTaxCents": 47230,
+              "ratePpm": 51500
+            },
+            {
+              "lowerCents": 1390000,
+              "baseTaxCents": 58560,
+              "ratePpm": 54000
+            },
+            {
+              "lowerCents": 8065000,
+              "baseTaxCents": 419010,
+              "ratePpm": 59000
+            },
+            {
+              "lowerCents": 21540000,
+              "baseTaxCents": 1214035,
+              "ratePpm": 68500
+            },
+            {
+              "lowerCents": 107755000,
+              "baseTaxCents": 7119763,
+              "ratePpm": 96500
+            },
+            {
+              "lowerCents": 500000000,
+              "baseTaxCents": 44971406,
+              "ratePpm": 103000
+            },
+            {
+              "lowerCents": 2500000000,
+              "baseTaxCents": 250971406,
+              "ratePpm": 109000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 39000
+            },
+            {
+              "lowerCents": 1280000,
+              "baseTaxCents": 49920,
+              "ratePpm": 44000
+            },
+            {
+              "lowerCents": 1765000,
+              "baseTaxCents": 71260,
+              "ratePpm": 51500
+            },
+            {
+              "lowerCents": 2090000,
+              "baseTaxCents": 87998,
+              "ratePpm": 54000
+            },
+            {
+              "lowerCents": 10765000,
+              "baseTaxCents": 556448,
+              "ratePpm": 59000
+            },
+            {
+              "lowerCents": 26930000,
+              "baseTaxCents": 1510183,
+              "ratePpm": 68500
+            },
+            {
+              "lowerCents": 161645000,
+              "baseTaxCents": 10738161,
+              "ratePpm": 96500
+            },
+            {
+              "lowerCents": 500000000,
+              "baseTaxCents": 43389419,
+              "ratePpm": 103000
+            },
+            {
+              "lowerCents": 2500000000,
+              "baseTaxCents": 249389419,
+              "ratePpm": 109000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 800000,
+        "marriedFilingJointly": 1605000,
+        "marriedFilingSeparately": 800000,
+        "headOfHousehold": 1120000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": 100000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerSingleStdDedCents": 310000,
+        "benefitRecaptureMinAgiCents": 10765000,
+        "benefitRecaptureWindowCents": 5000000,
+        "benefitRecaptureTiersSingle": "107650:4;215400:5;1077550:6;5000000:7;25000000:8",
+        "benefitRecaptureTiersMfs": "107650:4;215400:5;1077550:6;5000000:7;25000000:8",
+        "benefitRecaptureTiersHoh": "107650:4;269300:5;1616450:6;5000000:7;25000000:8",
+        "benefitRecaptureTiersMfj": "107650:3;161550:4;323200:5;2155350:6;5000000:7;25000000:8"
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "New York State Department of Taxation and Finance",
+        "title": "2026 NY Tax Law §§ 601, 601(d), 614 & TR-376",
+        "citation": "Ch. 59 (Laws of 2025) 3.90%-10.90% brackets; $8k/$11.2k/$16.05k std ded; §601(d) recapture.",
+        "url": "https://www.tax.ny.gov/pit/file/full-year_residents.htm",
+        "publishedDate": null,
+        "notes": "NY credits, NYC/Yonkers local income taxes, and NY SDI/PFL remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "OH",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 2605000,
+              "baseTaxCents": 33200,
+              "ratePpm": 27500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 2605000,
+              "baseTaxCents": 33200,
+              "ratePpm": 27500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 2605000,
+              "baseTaxCents": 33200,
+              "ratePpm": 27500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 2605000,
+              "baseTaxCents": 33200,
+              "ratePpm": 27500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerZeroSelfExemption": true,
+        "tieredExemptionBands": "<=4000000:240000;<=8000000:215000;<75000000:190000;*:0",
+        "zeroTaxUpToTaxableCents": 2605000
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Ohio Department of Taxation",
+        "title": "2026 Ohio HB 96 Individual Income Tax Schedule & MAGI-Tiered Exemptions",
+        "citation": "O.R.C. §§ 5747.02, 5747.025 (0% through $26,050; $332 + 2.75% above; $2,400/$2,150/$1,900/$0).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Ohio credits and municipal/school-district taxes remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "OK",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 375000,
+              "baseTaxCents": 0,
+              "ratePpm": 25000
+            },
+            {
+              "lowerCents": 490000,
+              "baseTaxCents": 2875,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 720000,
+              "baseTaxCents": 10925,
+              "ratePpm": 45000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 750000,
+              "baseTaxCents": 0,
+              "ratePpm": 25000
+            },
+            {
+              "lowerCents": 980000,
+              "baseTaxCents": 5750,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 1440000,
+              "baseTaxCents": 21850,
+              "ratePpm": 45000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 375000,
+              "baseTaxCents": 0,
+              "ratePpm": 25000
+            },
+            {
+              "lowerCents": 490000,
+              "baseTaxCents": 2875,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 720000,
+              "baseTaxCents": 10925,
+              "ratePpm": 45000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 0
+            },
+            {
+              "lowerCents": 750000,
+              "baseTaxCents": 0,
+              "ratePpm": 25000
+            },
+            {
+              "lowerCents": 980000,
+              "baseTaxCents": 5750,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 1440000,
+              "baseTaxCents": 21850,
+              "ratePpm": 45000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 635000,
+        "marriedFilingJointly": 1270000,
+        "marriedFilingSeparately": 635000,
+        "headOfHousehold": 935000
+      },
+      "personalExemptionByStatus": {
+        "single": 100000,
+        "marriedFilingJointly": 200000,
+        "marriedFilingSeparately": 100000,
+        "headOfHousehold": 100000
+      },
+      "dependentExemptionCents": 100000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerZeroSelfExemption": true,
+        "selfExemptionCents": 100000
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Oklahoma Tax Commission",
+        "title": "2026 Form 511 HB 2764 Tax Schedules",
+        "citation": "2026 OTC Form 511 Developer Packet (0%/2.5%/3.5%/4.5%; $1,000 exemptions).",
+        "url": "https://oklahoma.gov/tax/helpcenter/income-tax.html",
+        "publishedDate": null,
+        "notes": "Tax before credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "OR",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 455000,
+              "baseTaxCents": 21613,
+              "ratePpm": 67500
+            },
+            {
+              "lowerCents": 1140000,
+              "baseTaxCents": 67850,
+              "ratePpm": 87500
+            },
+            {
+              "lowerCents": 12500000,
+              "baseTaxCents": 1061850,
+              "ratePpm": 99000
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 910000,
+              "baseTaxCents": 43225,
+              "ratePpm": 67500
+            },
+            {
+              "lowerCents": 2280000,
+              "baseTaxCents": 135700,
+              "ratePpm": 87500
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 2123700,
+              "ratePpm": 99000
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 455000,
+              "baseTaxCents": 21613,
+              "ratePpm": 67500
+            },
+            {
+              "lowerCents": 1140000,
+              "baseTaxCents": 67850,
+              "ratePpm": 87500
+            },
+            {
+              "lowerCents": 12500000,
+              "baseTaxCents": 1061850,
+              "ratePpm": 99000
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 910000,
+              "baseTaxCents": 43225,
+              "ratePpm": 67500
+            },
+            {
+              "lowerCents": 2280000,
+              "baseTaxCents": 135700,
+              "ratePpm": 87500
+            },
+            {
+              "lowerCents": 25000000,
+              "baseTaxCents": 2123700,
+              "ratePpm": 99000
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 291000,
+        "marriedFilingJointly": 582000,
+        "marriedFilingSeparately": 291000,
+        "headOfHousehold": 468500
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "federalTaxDeductionMode": "agi_tiered_cap",
+        "fedTaxDedCapBandsSingle": "<12500000:875000;<13000000:700000;<13500000:525000;<14000000:350000;<14500000:175000;*:0",
+        "fedTaxDedCapBandsMfs": "<12500000:437500;<13000000:350000;<13500000:262500;<14000000:175000;<14500000:87500;*:0",
+        "fedTaxDedCapBandsMfj": "<25000000:875000;<26000000:700000;<27000000:525000;<28000000:350000;<29000000:175000;*:0",
+        "fedTaxDedCapBandsHoh": "<25000000:875000;<26000000:700000;<27000000:525000;<28000000:350000;<29000000:175000;*:0"
+      },
+      "sourceReference": {
+        "authority": "Oregon Department of Revenue",
+        "title": "2026 Oregon Withholding Formulas & ORS 316.695 Federal Tax Subtraction",
+        "citation": "Rev. 12-31-25 pp. 6-7 ($2,910/$4,685/$5,820 std ded; $8,750/$4,375 fed sub cap; 4.75%-9.90%).",
+        "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+        "publishedDate": "2025-12-31",
+        "notes": "$263 personal exemption credit, Paid Leave Oregon, transit/local taxes separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "PA",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_FULL_LIABILITY",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "a437ca6f93a7f7720bde424b892e6b3f37b868c4d89abaf1ecf49b513de7a0d0",
+      "taxBase": "STATE_MODIFIED_WAGES",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 30700
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "scheduleSpBaseSingleDollars": 6500,
+        "scheduleSpBaseMfjDollars": 13000,
+        "scheduleSpPerChildDollars": 9500,
+        "scheduleSpStepDollars": 250,
+        "scheduleSpStepPct": 10,
+        "scheduleSpMaxPhaseoutDollars": 2250
+      },
+      "requiredInputs": [
+        {
+          "key": "paW2Box16CompensationCents",
+          "scope": "earner",
+          "valueType": "moneyCents",
+          "requiredWhen": {
+            "kind": "always"
+          },
+          "requirementMode": "OPTIONAL_OVERRIDE",
+          "mutuallyExclusiveWith": [
+            "paSupportedPreTaxHealthDeductionsCents"
+          ],
+          "reconfirmOnTaxYearChange": true
+        },
+        {
+          "key": "paSupportedPreTaxHealthDeductionsCents",
+          "scope": "earner",
+          "valueType": "moneyCents",
+          "requiredWhen": {
+            "kind": "always"
+          },
+          "requirementMode": "OPTIONAL_OVERRIDE",
+          "maxBoundRef": "earnerW2WagesCents",
+          "mutuallyExclusiveWith": [
+            "paW2Box16CompensationCents"
+          ],
+          "reconfirmOnTaxYearChange": true
+        },
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "OPTIONAL_OVERRIDE",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "federalCreditDependencies": [
+        {
+          "credit": "FEDERAL_EITC",
+          "stateCreditName": "Pennsylvania Working Pennsylvanians Tax Credit",
+          "missingFactKey": "PA-2026-federalEitcEligibilityAndAmount",
+          "failClosedReason": "Pennsylvania's refundable Working Pennsylvanians Tax Credit equals 10% of claimed federal EITC. Because confirmed federal income is below the annual federal EITC completed-phaseout ceiling, federal EITC eligibility and amount remain material (even when Schedule SP applies). Statewide tax before credits is retained, and final Pennsylvania liability fails closed."
+        }
+      ],
+      "sourceReference": {
+        "authority": "Pennsylvania Department of Revenue",
+        "title": "2026 PA-40 Flat 3.07% Personal Income Tax Rate & Schedule SP",
+        "citation": "72 P.S. §§ 7302, 7304 (3.07% flat rate on PA taxable compensation; Schedule SP Tax Forgiveness: $6,500/$13,000 base + $9,500/child, 10% reduction per $250 up to +$2,250).",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Schedule SP Tax Forgiveness applied after taxBeforeCredits within bounded no-other-eligibility-income W-2 scope (MFS, dependent-filer, Line 10 wage-reduction, and ambiguous other-dependent cases fail closed); refundable Working Pennsylvanians Tax Credit (state EITC) gated fail-closed via bound annual federal ruleset completed-phaseout thresholds; dated 2026 WPTC/Schedule SP statutory & form evidence, local EIT/LST, PA employee UC payroll, external reviewer attestation, and runtime authorization remain separate blockers; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "RI",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 37500
+            },
+            {
+              "lowerCents": 8205000,
+              "baseTaxCents": 307688,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 18645000,
+              "baseTaxCents": 803588,
+              "ratePpm": 59900
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 37500
+            },
+            {
+              "lowerCents": 8205000,
+              "baseTaxCents": 307688,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 18645000,
+              "baseTaxCents": 803588,
+              "ratePpm": 59900
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 37500
+            },
+            {
+              "lowerCents": 8205000,
+              "baseTaxCents": 307688,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 18645000,
+              "baseTaxCents": 803588,
+              "ratePpm": 59900
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 37500
+            },
+            {
+              "lowerCents": 8205000,
+              "baseTaxCents": 307688,
+              "ratePpm": 47500
+            },
+            {
+              "lowerCents": 18645000,
+              "baseTaxCents": 803588,
+              "ratePpm": 59900
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 1120000,
+        "marriedFilingJointly": 2240000,
+        "marriedFilingSeparately": 1120000,
+        "headOfHousehold": 1680000
+      },
+      "personalExemptionByStatus": {
+        "single": 525000,
+        "marriedFilingJointly": 1050000,
+        "marriedFilingSeparately": 525000,
+        "headOfHousehold": 525000
+      },
+      "dependentExemptionCents": 525000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerZeroSelfExemption": true,
+        "selfExemptionCents": 525000,
+        "combinedDedExPhaseoutStartCents": 26100000,
+        "combinedDedExPhaseoutStepCents": 745000,
+        "combinedDedExPhaseoutStepPct": 20
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Rhode Island Division of Taxation / USDA NFC Bulletin",
+        "title": "ADV 2025-22, 280-RICR-20-55-17 & NFC-26-1772030778",
+        "citation": "$11,200/$16,800/$22,400 std ded; $5,250 exemptions; $261k-$290.8k phaseout; 3.75%/4.75%/5.99%.",
+        "url": "https://help.nfc.usda.gov/bulletins/2026/1772030778.htm",
+        "publishedDate": "2026-03-09",
+        "notes": "RI credits, health mandate, and RI TDI payroll remain separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "SC",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 19900
+            },
+            {
+              "lowerCents": 3000000,
+              "baseTaxCents": 59700,
+              "ratePpm": 52100
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 19900
+            },
+            {
+              "lowerCents": 3000000,
+              "baseTaxCents": 59700,
+              "ratePpm": 52100
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 19900
+            },
+            {
+              "lowerCents": 3000000,
+              "baseTaxCents": 59700,
+              "ratePpm": 52100
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 19900
+            },
+            {
+              "lowerCents": 3000000,
+              "baseTaxCents": 59700,
+              "ratePpm": 52100
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 1500000,
+        "marriedFilingJointly": 3000000,
+        "marriedFilingSeparately": 1500000,
+        "headOfHousehold": 2250000
+      },
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "failClosedWhenDependentsPresent": true,
+        "failClosedDependentMissingFactKeys": "SC-2026-publishedDependentExemption,SC-2026-dependentUnderSixCount",
+        "failClosedDependentReason": "South Carolina Act 110 preserved statutory dependent and under-age-6 dependent exemptions (S.C. Code §§12-6-1140(13), 12-6-1160). SCDOR publishes the annual C-CPI-U dependent exemption on December 15, and an under-age-6 dependent count is also required, so dependent-household tax cannot be safely estimated without substituting withholding or fabricating an unpublished exemption.",
+        "stdDedPhaseoutStartSingleCents": 4000000,
+        "stdDedPhaseoutSpanSingleCents": 5500000,
+        "stdDedPhaseoutStartMfjCents": 8000000,
+        "stdDedPhaseoutSpanMfjCents": 11000000,
+        "stdDedPhaseoutStartMfsCents": 4000000,
+        "stdDedPhaseoutSpanMfsCents": 5500000,
+        "stdDedPhaseoutStartHohCents": 6000000,
+        "stdDedPhaseoutSpanHohCents": 8250000
+      },
+      "requiredInputs": [
+        {
+          "key": "dependentUnderSixCount",
+          "scope": "household",
+          "valueType": "nonNegativeInteger",
+          "requiredWhen": {
+            "kind": "whenDependentsPositive"
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "maxBoundRef": "qualifyingDependentCount",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "South Carolina General Assembly / Department of Revenue",
+        "title": "Act 110 / H. 4216 (Signed March 30, 2026)",
+        "citation": "S.C. Code §§ 12-6-510, 12-6-1140(13), 12-6-1160 (1.99%/5.21% at $30k; SCIAD phaseout).",
+        "url": "https://www.scstatehouse.gov/sess126_2025-2026/bills/4216.htm",
+        "publishedDate": "2026-03-30",
+        "notes": "Fails closed whenever qualifyingDependentCount > 0 pending SCDOR Dec 15 dependent exemption; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "UT",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "e165597fd27774102db2e66656d1b169db42d6fb45b957cb8ccaa8571c506292",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "flat",
+        "ratePpm": 44500
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": null,
+      "dependentExemptionCents": null,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "lowIncomeThresholdUsesFedStdDed": true,
+        "lowIncomeThresholdPerDependentCents": 216700
+      },
+      "sourceReference": {
+        "authority": "Utah State Tax Commission / Legislature",
+        "title": "Utah Code §§ 59-10-104 (SB 60), 59-10-104.1",
+        "citation": "4.45% flat rate on Utah taxable income with §59-10-104.1 low-income exemption threshold.",
+        "url": null,
+        "publishedDate": null,
+        "notes": "Utah Taxpayer Tax Credit (§59-10-1018) remains separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "VA",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 6000,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 12000,
+              "ratePpm": 50000
+            },
+            {
+              "lowerCents": 1700000,
+              "baseTaxCents": 72000,
+              "ratePpm": 57500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 6000,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 12000,
+              "ratePpm": 50000
+            },
+            {
+              "lowerCents": 1700000,
+              "baseTaxCents": 72000,
+              "ratePpm": 57500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 6000,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 12000,
+              "ratePpm": 50000
+            },
+            {
+              "lowerCents": 1700000,
+              "baseTaxCents": 72000,
+              "ratePpm": 57500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 20000
+            },
+            {
+              "lowerCents": 300000,
+              "baseTaxCents": 6000,
+              "ratePpm": 30000
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 12000,
+              "ratePpm": 50000
+            },
+            {
+              "lowerCents": 1700000,
+              "baseTaxCents": 72000,
+              "ratePpm": 57500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 875000,
+        "marriedFilingJointly": 1750000,
+        "marriedFilingSeparately": 875000,
+        "headOfHousehold": 875000
+      },
+      "personalExemptionByStatus": {
+        "single": 93000,
+        "marriedFilingJointly": 186000,
+        "marriedFilingSeparately": 93000,
+        "headOfHousehold": 93000
+      },
+      "dependentExemptionCents": 93000,
+      "surtaxes": [],
+      "stateSpecificParameters": {},
+      "sourceReference": {
+        "authority": "Virginia Department of Taxation",
+        "title": "2026 Draft Form 760 & Instructions",
+        "citation": "Va. Code § 58.1-320; 2026 Draft Form 760 ($8,750/$17,500 std ded; $930 exemptions).",
+        "url": "https://www.tax.virginia.gov/sites/default/files/taxforms/early-release/2026-individual/draft-2026-760-early-release.pdf",
+        "publishedDate": null,
+        "notes": "Tax before Spouse Tax Adjustment and credits; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "VT",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 33500
+            },
+            {
+              "lowerCents": 5075000,
+              "baseTaxCents": 170000,
+              "ratePpm": 66000
+            },
+            {
+              "lowerCents": 12285000,
+              "baseTaxCents": 645900,
+              "ratePpm": 76000
+            },
+            {
+              "lowerCents": 25630000,
+              "baseTaxCents": 1660100,
+              "ratePpm": 87500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 33500
+            },
+            {
+              "lowerCents": 8470000,
+              "baseTaxCents": 283700,
+              "ratePpm": 66000
+            },
+            {
+              "lowerCents": 20475000,
+              "baseTaxCents": 1076100,
+              "ratePpm": 76000
+            },
+            {
+              "lowerCents": 31205000,
+              "baseTaxCents": 1891600,
+              "ratePpm": 87500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 33500
+            },
+            {
+              "lowerCents": 4235000,
+              "baseTaxCents": 141900,
+              "ratePpm": 66000
+            },
+            {
+              "lowerCents": 10237500,
+              "baseTaxCents": 538000,
+              "ratePpm": 76000
+            },
+            {
+              "lowerCents": 15602500,
+              "baseTaxCents": 945800,
+              "ratePpm": 87500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 33500
+            },
+            {
+              "lowerCents": 6800000,
+              "baseTaxCents": 227800,
+              "ratePpm": 66000
+            },
+            {
+              "lowerCents": 17550000,
+              "baseTaxCents": 937300,
+              "ratePpm": 76000
+            },
+            {
+              "lowerCents": 28415000,
+              "baseTaxCents": 1763000,
+              "ratePpm": 87500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 785000,
+        "marriedFilingJointly": 1570000,
+        "marriedFilingSeparately": 785000,
+        "headOfHousehold": 1145000
+      },
+      "personalExemptionByStatus": {
+        "single": 540000,
+        "marriedFilingJointly": 1080000,
+        "marriedFilingSeparately": 540000,
+        "headOfHousehold": 540000
+      },
+      "dependentExemptionCents": 540000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerZeroSelfExemption": true,
+        "selfExemptionCents": 540000,
+        "minTaxFloorAgiThresholdCents": 15000000,
+        "minTaxFloorRatePpm": 30000
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Vermont Department of Taxes",
+        "title": "2026 Vermont Income Tax Rate Schedules & Form IN-111",
+        "citation": "32 V.S.A. § 5822 ($7,850/$11,450/$15,700 std ded; $5,400 ex; 3.35%-8.75%; >$150k 3% min tax).",
+        "url": "https://tax.vermont.gov/sites/tax/files/documents/GB-1210-2026.pdf",
+        "publishedDate": null,
+        "notes": "Whole-dollar rounded cumulative base taxes; Child Tax Credit/EITC separate; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "WI",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "NOT_AUTHORIZED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": null,
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 1511000,
+              "baseTaxCents": 52885,
+              "ratePpm": 44000
+            },
+            {
+              "lowerCents": 5195000,
+              "baseTaxCents": 214981,
+              "ratePpm": 53000
+            },
+            {
+              "lowerCents": 33272000,
+              "baseTaxCents": 1703062,
+              "ratePpm": 76500
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 2015000,
+              "baseTaxCents": 70525,
+              "ratePpm": 44000
+            },
+            {
+              "lowerCents": 6926000,
+              "baseTaxCents": 286609,
+              "ratePpm": 53000
+            },
+            {
+              "lowerCents": 44363000,
+              "baseTaxCents": 2270770,
+              "ratePpm": 76500
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 1008000,
+              "baseTaxCents": 35280,
+              "ratePpm": 44000
+            },
+            {
+              "lowerCents": 3463000,
+              "baseTaxCents": 143300,
+              "ratePpm": 53000
+            },
+            {
+              "lowerCents": 22182000,
+              "baseTaxCents": 1135407,
+              "ratePpm": 76500
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 35000
+            },
+            {
+              "lowerCents": 1511000,
+              "baseTaxCents": 52885,
+              "ratePpm": 44000
+            },
+            {
+              "lowerCents": 5195000,
+              "baseTaxCents": 214981,
+              "ratePpm": 53000
+            },
+            {
+              "lowerCents": 33272000,
+              "baseTaxCents": 1703062,
+              "ratePpm": 76500
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": {
+        "single": 1396000,
+        "marriedFilingJointly": 2584000,
+        "marriedFilingSeparately": 1228000,
+        "headOfHousehold": 1803000
+      },
+      "personalExemptionByStatus": {
+        "single": 70000,
+        "marriedFilingJointly": 140000,
+        "marriedFilingSeparately": 70000,
+        "headOfHousehold": 70000
+      },
+      "dependentExemptionCents": 70000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerZeroSelfExemption": true,
+        "selfExemptionCents": 70000,
+        "stdDedDependentCapAfterPhaseout": true,
+        "dependentFilerStdDedMinCents": 135000,
+        "dependentFilerStdDedEarnedAddCents": 45000,
+        "stdDedSlideStartSingleCents": 2011900,
+        "stdDedSlideEndSingleCents": 13645300,
+        "stdDedSlideRateSinglePpm": 120000,
+        "stdDedSlideStartHohCents": 2011900,
+        "stdDedSlideRateHohPpm": 225150,
+        "stdDedSlideHohFallbackToSingleAboveCents": 5882700,
+        "stdDedSlideStartMfjCents": 2903900,
+        "stdDedSlideEndMfjCents": 15969000,
+        "stdDedSlideRateMfjPpm": 197780,
+        "stdDedSlideStartMfsCents": 1377900,
+        "stdDedSlideEndMfsCents": 7586900,
+        "stdDedSlideRateMfsPpm": 197780
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "Wisconsin Department of Revenue",
+        "title": "2026 Wisconsin Form 1 Sliding-Scale Standard Deduction & Tax Schedules (Pending Byte-Hashed Capture)",
+        "citation": "Wis. Stat. §§ 71.05(22), 71.06 (3.50%-7.65%; sliding-scale std ded; $700 exemptions).",
+        "url": "https://www.revenue.wi.gov/Pages/Individuals/home.aspx",
+        "publishedDate": null,
+        "notes": "WI remains NOT_RESEARCHED in registry.json pending host-DNS official PDF capture; provisional v2 packet."
+      }
+    },
+    {
+      "stateCode": "WV",
+      "taxYear": 2026,
+      "authorityStatus": "BOUNDED_TAX_BEFORE_CREDITS",
+      "runtimeAuthorization": "AUTHORIZED",
+      "authorizationMode": "TECHNICAL_FOUNDER_VERIFIED",
+      "reviewerAttested": false,
+      "evidencePacketSha256": "fb10050c4c7812b3fdd6d16be0cf7235e2f7d1ea26a9e11f3bccbb607115015d",
+      "taxBase": "FEDERAL_AGI",
+      "rateModel": {
+        "kind": "marginal",
+        "schedulesByStatus": {
+          "single": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 21100
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 21100,
+              "ratePpm": 28100
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 63250,
+              "ratePpm": 31600
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 110650,
+              "ratePpm": 42200
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 195050,
+              "ratePpm": 45800
+            }
+          ],
+          "marriedFilingJointly": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 21100
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 21100,
+              "ratePpm": 28100
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 63250,
+              "ratePpm": 31600
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 110650,
+              "ratePpm": 42200
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 195050,
+              "ratePpm": 45800
+            }
+          ],
+          "marriedFilingSeparately": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 21100
+            },
+            {
+              "lowerCents": 500000,
+              "baseTaxCents": 10550,
+              "ratePpm": 28100
+            },
+            {
+              "lowerCents": 1250000,
+              "baseTaxCents": 31625,
+              "ratePpm": 31600
+            },
+            {
+              "lowerCents": 2000000,
+              "baseTaxCents": 55325,
+              "ratePpm": 42200
+            },
+            {
+              "lowerCents": 3000000,
+              "baseTaxCents": 97525,
+              "ratePpm": 45800
+            }
+          ],
+          "headOfHousehold": [
+            {
+              "lowerCents": 0,
+              "baseTaxCents": 0,
+              "ratePpm": 21100
+            },
+            {
+              "lowerCents": 1000000,
+              "baseTaxCents": 21100,
+              "ratePpm": 28100
+            },
+            {
+              "lowerCents": 2500000,
+              "baseTaxCents": 63250,
+              "ratePpm": 31600
+            },
+            {
+              "lowerCents": 4000000,
+              "baseTaxCents": 110650,
+              "ratePpm": 42200
+            },
+            {
+              "lowerCents": 6000000,
+              "baseTaxCents": 195050,
+              "ratePpm": 45800
+            }
+          ]
+        }
+      },
+      "standardDeductionByStatus": null,
+      "personalExemptionByStatus": {
+        "single": 200000,
+        "marriedFilingJointly": 400000,
+        "marriedFilingSeparately": 200000,
+        "headOfHousehold": 200000
+      },
+      "dependentExemptionCents": 200000,
+      "surtaxes": [],
+      "stateSpecificParameters": {
+        "dependentFilerFixedExemptionCents": 50000
+      },
+      "requiredInputs": [
+        {
+          "key": "taxpayerCanBeClaimedAsDependent",
+          "scope": "household",
+          "valueType": "boolean",
+          "requiredWhen": {
+            "kind": "whenFilingStatusIn",
+            "statuses": [
+              "single",
+              "marriedFilingSeparately",
+              "marriedFilingJointly"
+            ]
+          },
+          "requirementMode": "REQUIRED_FOR_CALCULATION",
+          "reconfirmOnTaxYearChange": true
+        }
+      ],
+      "sourceReference": {
+        "authority": "West Virginia Tax Division / USDA NFC Bulletin",
+        "title": "2026 West Virginia SB 392 5%-Reduced Income Tax Schedules",
+        "citation": "W. Va. Code § 11-21-4g; NFC-26-1786455448 (2.11%-4.58% schedules; $2,000 exemptions).",
+        "url": "https://help.nfc.usda.gov/bulletins/2026/1786455448.htm",
+        "publishedDate": "2026-08-11",
+        "notes": "Tax before credits; provisional v2 packet."
+      }
+    }
+  ]
+}

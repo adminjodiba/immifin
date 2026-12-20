@@ -262,8 +262,8 @@ export function calculateTakeHomePayWithTrustedAuthorizationProvider(
         ? jurisdiction.stateEmployeePayrollTax.availability === "NOT_APPLICABLE" ? ZERO : null
         : valueOrThrow(addCents(earner1StateEmployeePayrollTax, earner2StateEmployeePayrollTax));
     let stateIncomeTax: MoneyCents | null = null;
-    const localIncomeTax = notApplicableAmount(jurisdiction.localIncomeTax.availability);
-    const localEmployeePayrollTax = notApplicableAmount(jurisdiction.localEmployeePayrollTax.availability);
+    let localIncomeTax = isTaxYear2026 ? notApplicableAmount(jurisdiction.localIncomeTax.availability) : null;
+    const localEmployeePayrollTax = isTaxYear2026 ? notApplicableAmount(jurisdiction.localEmployeePayrollTax.availability) : null;
     let stateIncomeAvailability = jurisdiction.stateIncomeTax;
     let statePayrollAvailability = isTaxYear2026
       ? jurisdiction.stateEmployeePayrollTax
@@ -272,7 +272,20 @@ export function calculateTakeHomePayWithTrustedAuthorizationProvider(
           source: "Relevant state workforce or tax authority",
           message: `Employee-paid state payroll-tax estimate unavailable for tax year ${input.taxYear}.`,
         };
-    let localIncomeAvailability = jurisdiction.localIncomeTax;
+    let localIncomeAvailability = isTaxYear2026
+      ? jurisdiction.localIncomeTax
+      : {
+          availability: "UNAVAILABLE" as const,
+          source: "Relevant city, county, school-district, or other local income-tax authority",
+          message: `Local income-tax estimate unavailable for tax year ${input.taxYear}.`,
+        };
+    const localEmployeePayrollAvailability = isTaxYear2026
+      ? jurisdiction.localEmployeePayrollTax
+      : {
+          availability: "UNAVAILABLE" as const,
+          source: "Relevant city, county, school-district, or other local payroll-tax authority",
+          message: `Local employee payroll-tax estimate unavailable for tax year ${input.taxYear}.`,
+        };
     if (engineInput || asStateCode(input.stateCode)) {
       const earnerWagesCents =
         input.earner2AnnualW2IncomeCents === undefined
@@ -296,7 +309,10 @@ export function calculateTakeHomePayWithTrustedAuthorizationProvider(
         statePayrollAvailability = availabilityFromComponent(enginePayroll);
       }
       const engineLocalIncome = trustedComponents.localIncomeTax;
-      if (engineLocalIncome) localIncomeAvailability = availabilityFromComponent(engineLocalIncome);
+      if (engineLocalIncome) {
+        localIncomeTax = engineLocalIncome.availability === "NOT_APPLICABLE" ? ZERO : engineLocalIncome.annualCents;
+        localIncomeAvailability = availabilityFromComponent(engineLocalIncome);
+      }
     }
     const coverage = aggregateTaxCoverage({ annualHouseholdIncomeCents: householdIncome, annualHousingCents: annualHousing, annualLivingExpensesCents: annualLivingExpenses, components: [
       component("federalIncomeTax", "VERIFIED", federalIncomeTax, dependentCredits.availability === "CALCULATED" ? FEDERAL_CREDIT_SOURCE : FEDERAL_SOURCE, dependentCredits.message, ruleset.year),
@@ -306,7 +322,7 @@ export function calculateTakeHomePayWithTrustedAuthorizationProvider(
       component("stateIncomeTax", stateIncomeAvailability.availability, stateIncomeTax, stateIncomeAvailability.source, stateIncomeAvailability.message, ruleset.year),
       component("stateEmployeePayrollTax", statePayrollAvailability.availability, stateEmployeePayrollTax, statePayrollAvailability.source, statePayrollAvailability.message, ruleset.year),
       component("localIncomeTax", localIncomeAvailability.availability, localIncomeTax, localIncomeAvailability.source, localIncomeAvailability.message, ruleset.year),
-      component("localEmployeePayrollTax", jurisdiction.localEmployeePayrollTax.availability, localEmployeePayrollTax, jurisdiction.localEmployeePayrollTax.source, jurisdiction.localEmployeePayrollTax.message, ruleset.year),
+      component("localEmployeePayrollTax", localEmployeePayrollAvailability.availability, localEmployeePayrollTax, localEmployeePayrollAvailability.source, localEmployeePayrollAvailability.message, ruleset.year),
     ] });
     const verifiedTaxSubtotal = coverage.knownTaxSubtotalCents;
     const completeTotalsAvailable = coverage.completeTotalsEligible;
@@ -353,7 +369,7 @@ export function calculateTakeHomePayWithTrustedAuthorizationProvider(
         stateIncomeTax: stateIncomeAvailability,
         stateEmployeePayrollTax: statePayrollAvailability,
         localIncomeTax: localIncomeAvailability,
-        localEmployeePayrollTax: jurisdiction.localEmployeePayrollTax,
+        localEmployeePayrollTax: localEmployeePayrollAvailability,
       },
       completeTotalsAvailable,
     }, metadata);

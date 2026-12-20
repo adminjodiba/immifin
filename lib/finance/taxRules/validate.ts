@@ -1060,7 +1060,13 @@ export function validateCanonicalTaxRuleset(value: unknown): TaxRulesetValidatio
       ["standardDeductionByStatus", "bracketsByStatus"],
       "$.federalIncomeTax",
       errors,
-      ["federalEitcCompletedPhaseoutByStatusCents"],
+      [
+        "federalEitcCompletedPhaseoutByStatusCents",
+        "childTaxCreditPerQualifyingChildCents",
+        "creditForOtherDependentPerDependentCents",
+        "dependentCreditPhaseoutThresholdByStatus",
+        "dependentCreditPhaseoutReductionPerThousandCents",
+      ],
     );
     const standardDeductionByStatus = parseStatusMoney(federalIncomeTaxInput.standardDeductionByStatus, "$.federalIncomeTax.standardDeductionByStatus", errors);
     let bracketsByStatus = {} as Record<FilingStatus, readonly TaxRateBracket[]>;
@@ -1084,11 +1090,73 @@ export function validateCanonicalTaxRuleset(value: unknown): TaxRulesetValidatio
             "$.federalIncomeTax.federalEitcCompletedPhaseoutByStatusCents",
             errors,
           );
+    const dependentCreditKeys = [
+      "childTaxCreditPerQualifyingChildCents",
+      "creditForOtherDependentPerDependentCents",
+      "dependentCreditPhaseoutThresholdByStatus",
+      "dependentCreditPhaseoutReductionPerThousandCents",
+    ] as const;
+    const presentDependentCreditKeys = dependentCreditKeys.filter(
+      (key) => federalIncomeTaxInput[key] !== undefined,
+    );
+    let childTaxCreditPerQualifyingChildCents: MoneyCents | undefined;
+    let creditForOtherDependentPerDependentCents: MoneyCents | undefined;
+    let dependentCreditPhaseoutThresholdByStatus: Record<FilingStatus, MoneyCents> | undefined;
+    let dependentCreditPhaseoutReductionPerThousandCents: MoneyCents | undefined;
+    if (presentDependentCreditKeys.length > 0) {
+      if (presentDependentCreditKeys.length !== dependentCreditKeys.length) {
+        for (const key of dependentCreditKeys) {
+          if (federalIncomeTaxInput[key] === undefined) {
+            errors.push({
+              path: `$.federalIncomeTax.${key}`,
+              message: "All four federal dependent-credit parameters must be provided together.",
+            });
+          }
+        }
+      } else {
+        const parsedCtc = moneyCents(
+          federalIncomeTaxInput.childTaxCreditPerQualifyingChildCents,
+          "$.federalIncomeTax.childTaxCreditPerQualifyingChildCents",
+          errors,
+        );
+        const parsedOdc = moneyCents(
+          federalIncomeTaxInput.creditForOtherDependentPerDependentCents,
+          "$.federalIncomeTax.creditForOtherDependentPerDependentCents",
+          errors,
+        );
+        const parsedThresholds = parsePositiveStatusMoney(
+          federalIncomeTaxInput.dependentCreditPhaseoutThresholdByStatus,
+          "$.federalIncomeTax.dependentCreditPhaseoutThresholdByStatus",
+          errors,
+        );
+        const parsedReduction = moneyCents(
+          federalIncomeTaxInput.dependentCreditPhaseoutReductionPerThousandCents,
+          "$.federalIncomeTax.dependentCreditPhaseoutReductionPerThousandCents",
+          errors,
+        );
+        if (parsedCtc !== null) childTaxCreditPerQualifyingChildCents = parsedCtc;
+        if (parsedOdc !== null) creditForOtherDependentPerDependentCents = parsedOdc;
+        dependentCreditPhaseoutThresholdByStatus = parsedThresholds;
+        if (parsedReduction !== null) dependentCreditPhaseoutReductionPerThousandCents = parsedReduction;
+      }
+    }
     federalIncomeTax = {
       standardDeductionByStatus,
       bracketsByStatus,
       ...(federalEitcCompletedPhaseoutByStatusCents !== undefined
         ? { federalEitcCompletedPhaseoutByStatusCents }
+        : {}),
+      ...(childTaxCreditPerQualifyingChildCents !== undefined
+        ? { childTaxCreditPerQualifyingChildCents }
+        : {}),
+      ...(creditForOtherDependentPerDependentCents !== undefined
+        ? { creditForOtherDependentPerDependentCents }
+        : {}),
+      ...(dependentCreditPhaseoutThresholdByStatus !== undefined
+        ? { dependentCreditPhaseoutThresholdByStatus }
+        : {}),
+      ...(dependentCreditPhaseoutReductionPerThousandCents !== undefined
+        ? { dependentCreditPhaseoutReductionPerThousandCents }
         : {}),
     };
   }

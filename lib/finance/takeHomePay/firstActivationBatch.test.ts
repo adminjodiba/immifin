@@ -65,10 +65,11 @@ describe("first state-income exclusion activation batch — isolated future-publ
         const value = result.value;
         assert.equal(value.taxComponentAvailability.stateIncomeTax.availability, "NOT_APPLICABLE", stateCode);
         assert.equal(value.stateIncomeTaxCents, null, stateCode);
-        assert.equal(value.taxComponentAvailability.localIncomeTax.availability, localExclusionStates.has(stateCode) ? "NOT_APPLICABLE" : "UNAVAILABLE", stateCode);
-        assert.equal(value.taxComponentAvailability.stateEmployeePayrollTax.availability, "UNAVAILABLE", stateCode);
-        assert.equal(value.taxComponentAvailability.localEmployeePayrollTax.availability, "UNAVAILABLE", stateCode);
-        assert.equal(value.completeTotalsAvailable, false, stateCode);
+        assert.equal(value.taxComponentAvailability.localIncomeTax.availability, "NOT_APPLICABLE", stateCode);
+        const expectedStatePayroll = stateCode === "AK" || stateCode === "WA" ? "UNAVAILABLE" : "NOT_APPLICABLE";
+        assert.equal(value.taxComponentAvailability.stateEmployeePayrollTax.availability, expectedStatePayroll, stateCode);
+        assert.equal(value.taxComponentAvailability.localEmployeePayrollTax.availability, "NOT_APPLICABLE", stateCode);
+        assert.equal(value.completeTotalsAvailable, expectedStatePayroll === "NOT_APPLICABLE", stateCode);
         assert.notEqual(value.annualKnownTaxTakeHomeCents, null, stateCode);
         assert.equal(value.annualKnownTaxSavingsCents, value.annualKnownTaxTakeHomeCents, stateCode);
         const summary = summarizeStateLocalTaxes([
@@ -78,7 +79,7 @@ describe("first state-income exclusion activation batch — isolated future-publ
           { availability: value.taxComponentAvailability.localEmployeePayrollTax.availability, annualCents: value.localEmployeePayrollTaxCents },
         ]);
         assert.equal(summary.annualKnownComponentsCents, 0, stateCode);
-        assert.equal(summary.hasUnavailableComponents, true, stateCode);
+        assert.equal(summary.hasUnavailableComponents, expectedStatePayroll === "UNAVAILABLE", stateCode);
       }
     });
   }
