@@ -235,6 +235,74 @@ function buildDatasetCatalog(referenceDate: Date): ImmifinDataset[] {
         "Verify fail-closed UNAVAILABLE handling for unmodeled municipalities",
       ],
     },
+    {
+      id: "finance-col-bea-rpp",
+      name: "Finance Cost of Living — BEA Regional Price Parities (SARPP/MARPP/PARPP)",
+      version: "bea-rpp-2025-omb2023 (2025 BEA RPP + OMB July 2023 CBSA; 51 states, 387 MSAs, 47 non-metro, 1,844 county maps — DEV published)",
+      lastUpdated: "2026-12-19",
+      refreshFrequency: "Annually (December)",
+      nextRecommendedRefresh: "2027-12-15",
+      urgency: "Low",
+      refreshHint:
+        "Download annual BEA SARPP/MARPP/PARPP CSVs and OMB County-to-CBSA delineation file, normalize with scripts/finance/col-import/build-col-payloads.ts, and ingest via scripts/finance/col-import/ingest-col-datasets.ts.",
+      refreshSteps: [
+        "Download BEA SARPP, MARPP, PARPP CSVs and OMB County-to-CBSA crosswalk",
+        "Normalize with scripts/finance/col-import/build-col-payloads.ts (integer basis points)",
+        "Import and publish via import_finance_col_dataset + import_finance_col_batch + publish_finance_col_dataset",
+        "Verify state, MSA, and non-metro fallback in Calculator #3",
+      ],
+    },
+    {
+      id: "finance-col-hud-fmr",
+      name: "Finance Housing Rent — HUD Fair Market Rents (FMR & SAFMR)",
+      version: "hud-fmr-fy2026 (FY 2026 HUD FMR/SAFMR; 51 state medians, 3,145 counties, 38,413 ZIP SAFMRs — DEV published)",
+      lastUpdated: "2026-12-19",
+      refreshFrequency: "Annually (October)",
+      nextRecommendedRefresh: "2027-10-15",
+      urgency: "Low",
+      refreshHint:
+        "Download annual HUD FMR (county) and SAFMR (metro ZIP) schedules, normalize 0–4 BR gross rent integer cents, and publish via governed bulk ingestion.",
+      refreshSteps: [
+        "Download HUD FY FMR (county) and SAFMR (ZIP) spreadsheets from huduser.gov",
+        "Normalize with scripts/finance/col-import/build-col-payloads.ts",
+        "Import and publish via import_finance_col_dataset + import_finance_col_batch + publish_finance_col_dataset",
+        "Verify HUD gross-rent utility decomposition in Calculator #3",
+      ],
+    },
+    {
+      id: "finance-col-bls-ce",
+      name: "Finance Household Spending — BLS Consumer Expenditure Survey (CE)",
+      version: "bls-ce-2024 (2024 BLS CE Size-of-Consumer-Unit; 5 household sizes, non-overlapping — DEV published)",
+      lastUpdated: "2026-12-19",
+      refreshFrequency: "Annually (September)",
+      nextRecommendedRefresh: "2027-09-30",
+      urgency: "Low",
+      refreshHint:
+        "Download annual BLS Consumer Expenditure size-of-consumer-unit tables (1–5+ people) and normalize non-overlapping spending baselines.",
+      refreshSteps: [
+        "Download BLS CE size-of-consumer-unit table from bls.gov/cex/tables.htm",
+        "Normalize with scripts/finance/col-import/build-col-payloads.ts (excluding taxes, shelter, childcare, savings)",
+        "Import and publish via import_finance_col_dataset + import_finance_col_batch + publish_finance_col_dataset",
+        "Verify household-size scaling in Calculator #3",
+      ],
+    },
+    {
+      id: "finance-col-dol-ndcp",
+      name: "Finance Childcare — DOL National Database of Childcare Prices (NDCP)",
+      version: "dol-ndcp-2018 (2018 DOL NDCP; 2,360 verified counties, 41 state medians, 10 states fail-closed UNAVAILABLE — DEV published)",
+      lastUpdated: "2026-12-19",
+      refreshFrequency: "Periodic (1–2 years)",
+      nextRecommendedRefresh: "2027-12-15",
+      urgency: "Low",
+      refreshHint:
+        "Download DOL Women's Bureau NDCP county dataset, normalize county and state-median monthly childcare prices with fail-closed UNAVAILABLE handling, and publish via governed bulk ingestion.",
+      refreshSteps: [
+        "Download latest DOL NDCP dataset from dol.gov/agencies/wb/topics/childcare",
+        "Normalize with scripts/finance/col-import/build-col-payloads.ts (County + State Median fallback)",
+        "Import and publish via import_finance_col_dataset + import_finance_col_batch + publish_finance_col_dataset",
+        "Verify vintage disclosure and UNAVAILABLE fail-closed handling",
+      ],
+    },
   ];
 }
 

@@ -1,6 +1,6 @@
 # Immifin — Project Status
 
-**Last updated:** 2026-12-20 (`IMM-MAP-PROD-DEFECT-001` — FORMALLY CLOSED · DEVELOPMENT COMPLETE · PRODUCTION ACCEPTED on `origin/main` `6e50f66` / Worker `#216`)  
+**Last updated:** 2026-12-20 (`IMM-VB-PROD-INV-002` — FORMALLY CLOSED · NO DEFECT CONFIRMED — EXPECTED BEHAVIOR; `IMM-VB-UX-002` deferred; Production baseline `origin/main` `6e50f66` / Worker `#216`)  
 **Version:** v0.4.2 + Notification Platform v1.0 + Finance Calculator #1 (`2026.6`) & Admin Tax Rules + Internal Production Subscription Testing & Durable Billing Sync (`SUB-01-006A`) + DS2 Admin Consolidation & Internal Test Notification Eligibility (`0f5f048`) + Finance Calculator #2 (`State & Local Tax`, `f3cf13b`) + Shared Tax Applicability & `2026.6` Dependent Credits Hotfix (`b29b61a`) + Visa Stamping Wait Map OpenFreeMap Migration (`6e50f66`, Next.js `16.5.1` / OpenNext `1.21.0`)  
 **Latest production commit:** `6e50f66` — Visa Stamping Wait Map OpenFreeMap Basemap Hotfix (Worker `#216` `6871dda2-1b7d-40eb-977e-81617233f6ee` at `100%`)  
 **Development workflow:** v2.1 (see [ENGINEERING_PLAYBOOK.md](./ENGINEERING_PLAYBOOK.md))
@@ -10,6 +10,16 @@
 > **Sprint 6 handoff:** [SPRINT_6_HANDOFF.md](./SPRINT_6_HANDOFF.md) — planned vs completed  
 > **Sprint 7 handoff:** [SPRINT_7_HANDOFF.md](./SPRINT_7_HANDOFF.md) — **Stripe Subscription Platform (current)** — includes shared My Immifin menu, guest login modal over Home, menu-sweep label fix  
 > **Notification Platform v1.0:** [NOTIFICATION_PLATFORM_SIGNOFF.md](./NOTIFICATION_PLATFORM_SIGNOFF.md) — **Production Validated**
+
+---
+
+## Visa Bulletin Movement Tracker Production Investigation — Formal Closure (`IMM-VB-PROD-INV-002` — NO DEFECT CONFIRMED · EXPECTED BEHAVIOR)
+
+**`IMM-VB-PROD-INV-002` is formally CLOSED (`2026-12-20`, Status: `NO DEFECT CONFIRMED — EXPECTED BEHAVIOR`, Founder Accepted).**
+
+- **Findings & Evidence:** Official U.S. Department of State November 2026 vs. December 2026 Visa Bulletins showed zero movement across all `15/15` IMMIFIN-supported `EB-1`/`EB-2`/`EB-3` combinations (`China`, `India`, `Mexico`, `Philippines`, `Rest of the World`; `EB-4`/`EB-5` outside sheet scope) for both Final Action Dates and Dates for Filing. Google Sheets CSV audit confirmed distinct Nov/Dec imports, `540/540` clean `VisaBulletinHistory` rows (`2025 07`–`2026 12`, `0` duplicates), DEV `admin_audit_log` sync parity, live PROD public SSR parity (`/immigration/visa-bulletin/eb2/india`, `/eb3/india`), and intact `C → C = no-change` / `updates-only` semantics. Previously closed Visa Bulletin workstreams (`IMM-VB-RECOVERY-001` et al.) remain closed.
+- **Verification Limitations:** Direct `travel.state.gov` access blocked by Cloudflare anti-bot challenge (`HTTP 403`, Ray ID `a6d164293af909b4`, no bypass; cross-verified via indexed DOS + independent trackers); authenticated PROD `/api/visa-bulletin-movement` not invoked (`NOT RUN`; fails closed `404` unauthenticated); direct PROD Supabase inspection blocked by `IMMIFIN-GUARD` (non-blocking; data resides in Google Sheets).
+- **Deferred Usability Enhancement (`IMM-VB-UX-002`, awaiting authorization):** (1) rename `Current` KPI to `Became Current`, (2) add contextual empty-state message when all supported records have no movement, (3) preserve existing calculation and filtering semantics, and (4) add regression tests and monthly sheet integrity validation when authorized. See [IMM-VB-PROD-INV-002-CLOSURE-REPORT.md](./releases/IMM-VB-PROD-INV-002-CLOSURE-REPORT.md).
 
 ---
 

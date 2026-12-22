@@ -10,6 +10,7 @@ const comparisonPath = new URL("../../../components/finance/TakeHomePayScenarioC
 const comparisonStylesPath = new URL("../../../components/finance/TakeHomePayScenarioComparison.module.css", import.meta.url);
 const savedScenariosPath = new URL("../../../components/finance/TakeHomePaySavedScenarios.tsx", import.meta.url);
 const savedScenarioSelectionPath = new URL("./savedScenarioComparison.ts", import.meta.url);
+const coveragePopoverPath = new URL("../../../components/finance/FinanceCoveragePopover.tsx", import.meta.url);
 const calculatorStylesPath = new URL("../../../app/globals.css", import.meta.url);
 
 describe("Take-Home Pay comparison capability and responsive contracts", () => {
@@ -121,7 +122,9 @@ describe("Take-Home Pay comparison capability and responsive contracts", () => {
     assert.ok(calculator.includes("Unavailable ({presentation.unavailableComponents.length})"));
     assert.ok(calculator.includes("Tax component sources:"));
     assert.ok(calculator.includes('aria-label="More information about state and local tax coverage"'));
-    assert.ok(calculator.includes('role="dialog" aria-label={presentation.popoverTitle}'));
+    const coveragePopover = await readFile(coveragePopoverPath, "utf8");
+    assert.ok(calculator.includes("FinanceCoveragePopover"));
+    assert.ok(coveragePopover.includes('role="dialog" aria-label={title}'));
     assert.ok(calculator.includes('data-state-local-status={stateLocalPresentation?.status??"UNSELECTED"}'));
     assert.equal(calculator.includes('className="finance-fidelity-tax-notice"'), false);
     assert.equal(calculator.includes('className="finance-fidelity-error" role="status"'), false);

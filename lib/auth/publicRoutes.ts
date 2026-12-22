@@ -67,6 +67,10 @@ export const PUBLIC_ROUTE_PATTERNS = [
   // tier rules inside their route handlers so callers receive clean JSON
   // 401/403 responses while Public SEO lookups remain anonymously usable.
   "/api/finance/state-local-tax(.*)",
+  // Calculator #3 Salary & Location Comparison APIs enforce Public vs. Free/Pro/Power
+  // tier rules and saved-scenario capabilities inside their route handlers so callers
+  // receive clean JSON 401/403 responses while Public SEO comparisons remain usable.
+  "/api/finance/salary-location-comparison(.*)",
   // Finance legal disclaimer API enforces Clerk auth inside the route handler
   // (`requireUser()`) so unauthenticated callers receive a JSON 401 rather than
   // a middleware redirect or HTML response.

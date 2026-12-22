@@ -4,7 +4,7 @@
 | --- | --- |
 | **Document** | Canonical Calculator #3 Functional & Technical Architecture Design |
 | **Task ID** | `FIN-CALC-03-DESIGN` |
-| **Status** | **FOUNDER APPROVED — AUTHORIZED FOR IMPLEMENTATION (`2026-12-18`, branch `feature/finance-calculator-03-salary-location`)** |
+| **Status** | **FOUNDER UAT ACCEPTED · RELEASE PREPARATION COMPLETE (`2026-12-22`, branch `feature/finance-calculator-03-salary-location`; PROD MIGRATION, COL PROMOTION, MERGE & DEPLOY PENDING FOUNDER RELEASE AUTHORIZATION)** |
 | **Date** | 2026-12-18 |
 | **Policy Standard** | `AGENTS.md` v2.4 (`FIN-01-RELEASE-002` — educational financial estimator standard) + Founder-Approved Free-First Data Strategy + Finance Phase 1 Delivery |
 | **Shared Architecture** | [FINANCE_PLATFORM_ARCHITECTURE.md](./FINANCE_PLATFORM_ARCHITECTURE.md) (`FIN-ARCH-002`) · [FINANCE_CALCULATOR_02_DESIGN.md](./FINANCE_CALCULATOR_02_DESIGN.md) |
@@ -191,9 +191,9 @@ All calculations use integer `MoneyCents` (`lib/finance/calculationFoundation.ts
   *(Measures gross purchasing-power parity using BEA `All Items` RPP; explicitly labeled **"COL-Adjusted Equivalent Salary (Gross)"**.)*
 - **Estimated Take-Home Pay (Free/Pro/Power):**
   - Complete when all applicable tax components are known: `takeHome_X = gross_X − totalVerifiedTaxes_X`.
-  - When any tax component is `UNAVAILABLE`, `annualTakeHomeCents = null` (strictly fail-closed) while `annualKnownTaxTakeHomeCents` is shown clearly labeled as a partial estimate.
+  - When an in-scope tax component is `UNAVAILABLE`, take-home uses gross income minus verified taxes, is marked as a partial estimate, and explicitly lists the excluded components. The complete tax total remains null.
 - **Estimated Annual/Monthly Savings & Savings Rate (Pro/Power; Disposable Income in Free):**
-  - `annualSavings_X = annualTakeHome_X − annualTotalExpenses_X` (only when both take-home and all applicable expenses are complete; otherwise `null` with partial-estimate disclosure).
+  - `annualSavings_X = annualKnownTaxTakeHome_X - knownAnnualExpenses_X`. Missing applicable taxes or expenses are excluded from the estimate, explicitly listed, and shown with red exclamation indicators beside affected financial amounts. Complete expense totals remain null when incomplete.
   - **Savings Rate (Based on Take-Home Income):**
     $$\text{savingsRateBps}_X = \text{round}\!\left(\frac{\text{annualSavings}_X}{\text{annualTakeHome}_X} \times 10000\right)$$
     *(Null if `annualTakeHome_X <= 0` or `annualSavings_X === null`.)*
@@ -204,10 +204,12 @@ All calculations use integer `MoneyCents` (`lib/finance/calculationFoundation.ts
   - Fails closed to `UNAVAILABLE` (`null`) whenever either Location A or Location B has `isPartialEstimate === true`.
   - Explicitly distinguished in UI from **COL-Based Equivalent Salary** (`"Accounts for taxes & your household expenses"` vs. `"Gross cost-of-living index only"`).
 - **Winner Determination Guard:**
-  - If `locationA.isPartialEstimate || locationB.isPartialEstimate` → `winnerStatus = "INCONCLUSIVE_PARTIAL_DATA"` (**no definitive winner declared**; banner explains which missing tax or expense component prevents a complete comparison).
+  - If `locationA.isPartialEstimate || locationB.isPartialEstimate` → `winnerStatus = "INCONCLUSIVE_PARTIAL_DATA"` (**no definitive winner declared**; estimated B minus A financial advantage remains visible with a red exclamation indicator and an interactive tooltip listing missing components).
   - Otherwise, compares primary net metric (Free: `disposableIncomeB − disposableIncomeA`; Pro/Power: `annualSavingsB − annualSavingsA`): `"LOCATION_B" | "LOCATION_A" | "TIE"` (tie threshold `|delta| <= $120/yr` or `$10/mo`).
 
 ### 7.3 Free-Tier Household Benchmark Disclosure
+
+**Founder UAT Round 1 scope clarification (2026-12-20):** Free-tier take-home and disposable-income estimates use federal and state taxes (including verified state employee payroll), excluding local income and local employee payroll taxes from the calculation and completeness gate. Verified no-tax components retain their known zero; unknown local components retain null amounts and their shared availability classification, with explicit excluded-from-scope presentation. State-level financial advantages must disclose this scope. Pro/Power includes applicable local components in coverage checks and preserves their unavailable status. All tiers disclose partial estimates and suppress definitive winners when in-scope data is missing.
 When tier is `Free`:
 - `single` / `marriedFilingSeparately` → `adults = 1, children = 0` (`1 BR` HUD FMR rental, BLS size `1`).
 - `marriedFilingJointly` → `adults = 2, children = 0` (`1 BR` HUD FMR rental, BLS size `2`).
@@ -286,6 +288,19 @@ Strictly additive, zero changes to existing migrations or Calculator #1/#2 table
 9. **Zero Redundant Custom CSS:** Do **not** introduce calculator-specific visual styles where canonical DS 2.0 classes or shared Finance components already exist.
 
 ---
+
+**Founder Pro UAT clarification (2026-12-21):** Spouse income is enabled only for MFJ; MFJ requires at least two household adults, all household counts must be within the existing integer bounds, and paid childcare requires one or more children. Save Scenario and Saved Scenarios open in centered dialogs. COL equivalent salary B uses gross household salary A multiplied by the BEA all-items index ratio B/A. County and regional local-income schedules remain subject to published SALT evidence; missing local payroll or income coverage remains unavailable.
+
+**Founder partial-data UAT revision (2026-12-21):** Available-data take-home, disposable income or savings, entitled savings rate, expense and financial-advantage deltas remain visible for incomplete comparisons, with shared red exclamation tooltips that list specific unavailable components and their impact on hover, keyboard focus or tap. Public stays gross/COL only; Free remains state-level and has no savings-rate entitlement; Power break-even remains unavailable with partial data. Historical scenario snapshots use their original verified amounts without changing stored records. Essential inputs and the no-definitive-winner safeguard remain mandatory.
+
+**Saved scenario UAT correction (2026-12-21):** Migration 043 was applied to DEV only (2026-12-21, history version 20261221120000) to extend the existing atomic saved-scenario RPC allowlist to salary-location-comparison, using Calculator #2's immutable ruleset binding and explicit single-row RPC response. The application adds top-level ruleset ID/version/hash from the verified matching calculation, rejects changed bindings, maps quota and duplicate-name conflicts, and preserves partial snapshots. DEV application and authenticated API plus rendered Save/Load/Delete passed, including partial-result restoration, Pro 5/6 and Power 20/21 quota boundaries, and non-destructive Power-to-Pro downgrade retention. All synthetic scenarios were removed; existing Calculator #1 (5) and #2 (2) saved rows retained identical fingerprints. RPC remains SECURITY DEFINER, service_role-only, with immutable binding. The configured DEV test account was returned to enabled Pro internal testing with canceled Stripe billing and underlying Free plan. PROD migration and release remain unauthorized.
+
+**Final Pro UAT polish & Founder acceptance (2026-12-22):**
+- Inline `Your Saved Scenarios` refactored to reuse Calculator #2's semantic 5-column `<table>` + `<colgroup>` layout (`23% / 24% / 19% / 12% / 22%`, `min-w-[52rem]`, zero horizontal overflow at `1440px` desktop, zero column wrapping/overlap).
+- Entire `Your Saved Scenarios` section hides automatically when `0` accessible saved scenarios exist (`ordered.length === 0`), appears automatically after the first successful save, and hides again when the last scenario is deleted (`Save Scenario` button, entitlements, and persistence preserved).
+- Added a permanently visible **`Reset All`** button (`finance-calc-reset btn-secondary`) directly beside **`Compare`** (available before and after loading any saved scenario) that resets all inputs, display period, results, charts, errors, notifications, and active loaded scenario association to initial state without deleting or modifying saved scenarios.
+- Removed the top-right close `X` button on Calculator #3 per explicit Founder UAT direction.
+- **Founder UAT Accepted (`2026-12-22`).** Consolidated Production release readiness verified PASS (`456/456` Finance regression tests, `tsc --noEmit`, `npm run lint`, `npm run build`). See [FIN-CALC-03-PROD-RELEASE-READINESS.md](./releases/FIN-CALC-03-PROD-RELEASE-READINESS.md).
 
 ## 11. Validation & Automated Test Coverage Plan
 

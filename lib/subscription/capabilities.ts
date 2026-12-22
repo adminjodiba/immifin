@@ -25,6 +25,8 @@ export const SUBSCRIPTION_CAPABILITIES = [
   "accessFinanceTakeHomePayScenarioPlanning",
   "accessFinanceStateLocalTaxPrecision",
   "accessFinanceStateLocalTaxComparison",
+  "accessFinanceSalaryLocationDetails",
+  "accessFinanceSalaryLocationScenarios",
 ] as const;
 
 export type SubscriptionCapability = (typeof SUBSCRIPTION_CAPABILITIES)[number];
@@ -46,6 +48,8 @@ export const CAPABILITY = {
   financeTakeHomePayScenarioPlanning: "accessFinanceTakeHomePayScenarioPlanning",
   financeStateLocalTaxPrecision: "accessFinanceStateLocalTaxPrecision",
   financeStateLocalTaxComparison: "accessFinanceStateLocalTaxComparison",
+  financeSalaryLocationDetails: "accessFinanceSalaryLocationDetails",
+  financeSalaryLocationScenarios: "accessFinanceSalaryLocationScenarios",
 } as const satisfies Record<string, SubscriptionCapability>;
 
 export type TierCapabilities = Record<SubscriptionCapability, boolean>;
@@ -71,6 +75,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessFinanceTakeHomePayScenarioPlanning: false,
     accessFinanceStateLocalTaxPrecision: false,
     accessFinanceStateLocalTaxComparison: false,
+    accessFinanceSalaryLocationDetails: false,
+    accessFinanceSalaryLocationScenarios: false,
   },
   pro: {
     accessPersonalDashboard: true,
@@ -88,6 +94,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessFinanceTakeHomePayScenarioPlanning: true,
     accessFinanceStateLocalTaxPrecision: true,
     accessFinanceStateLocalTaxComparison: true,
+    accessFinanceSalaryLocationDetails: true,
+    accessFinanceSalaryLocationScenarios: true,
   },
   power: {
     accessPersonalDashboard: true,
@@ -105,6 +113,8 @@ const CAPABILITIES_BY_TIER: Record<SubscriptionTier, TierCapabilities> = {
     accessFinanceTakeHomePayScenarioPlanning: true,
     accessFinanceStateLocalTaxPrecision: true,
     accessFinanceStateLocalTaxComparison: true,
+    accessFinanceSalaryLocationDetails: true,
+    accessFinanceSalaryLocationScenarios: true,
   },
 };
 
@@ -187,6 +197,16 @@ export function canAccessFinanceStateLocalTaxPrecision(tier: SubscriptionTier): 
 /** Pro two-location tax-only comparison for State & Local Tax. */
 export function canAccessFinanceStateLocalTaxComparison(tier: SubscriptionTier): boolean {
   return hasCapability(tier, "accessFinanceStateLocalTaxComparison");
+}
+
+/** Pro household, spouse income, housing modes, and detailed expenses for Salary & Location Comparison. */
+export function canAccessFinanceSalaryLocationDetails(tier: SubscriptionTier): boolean {
+  return hasCapability(tier, "accessFinanceSalaryLocationDetails");
+}
+
+/** Pro saved scenarios for Salary & Location Comparison (0/5/20 per-calculator quota). */
+export function canAccessFinanceSalaryLocationScenarios(tier: SubscriptionTier): boolean {
+  return hasCapability(tier, "accessFinanceSalaryLocationScenarios");
 }
 
 /**

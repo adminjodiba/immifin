@@ -13,7 +13,7 @@ type FinanceGroup = {
 };
 
 export const financeNavigationGroups: readonly FinanceGroup[] = [
-  { id: "income-taxes", label: "Income & Taxes", icon: "income", items: [{ id: "take-home-pay", label: "Take-Home Pay & Savings", href: "/finance/take-home-pay-savings" }, { id: "state-local-tax", label: "State & Local Tax", href: "/finance/state-local-tax" }, { id: "salary-location", label: "Salary & Location Comparison" }] },
+  { id: "income-taxes", label: "Income & Taxes", icon: "income", items: [{ id: "take-home-pay", label: "Take-Home Pay & Savings", href: "/finance/take-home-pay-savings" }, { id: "state-local-tax", label: "State & Local Tax", href: "/finance/state-local-tax" }, { id: "salary-location", label: "Salary & Location Comparison", href: "/finance/salary-location-comparison" }] },
   { id: "housing-property", label: "Housing & Property", icon: "home", items: [{ id: "home-affordability", label: "Home Affordability" }, { id: "mortgage", label: "Mortgage" }, { id: "rent-buy", label: "Rent vs. Buy" }] },
   { id: "living-wealth", label: "Living & Wealth", icon: "wealth", items: [{ id: "cost-living", label: "Cost of Living Comparison" }, { id: "savings-goal", label: "Savings Goal" }, { id: "net-worth", label: "Net Worth Tracker" }] },
 ] as const;
