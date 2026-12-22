@@ -1,7 +1,9 @@
 import "server-only";
+import { presentSalaryLocationSnapshot } from "@/lib/finance/salaryLocation/calculate";
 import { AuthError } from "@/lib/auth/errors";
 import {
   SAVED_SCENARIO_NAME_MAX_LENGTH,
+  type BoundTaxRulesetForScenario,
   savedScenarioLimit,
   sortSavedScenariosByActivity,
   validateScenarioName,
@@ -52,7 +54,7 @@ function mapRow(row: DbScenarioRow): SalaryLocationSavedScenario {
     name: row.name,
     calculatorKey: SALARY_LOCATION_CALCULATOR_KEY,
     input: row.input,
-    result: row.calculation,
+    result: presentSalaryLocationSnapshot(row.calculation),
     createdAt: row.created_at,
     updatedAt: row.updated_at ?? undefined,
     taxRulesetId: typeof row.tax_ruleset_id === "string" ? row.tax_ruleset_id : null,
@@ -88,6 +90,41 @@ export async function listSalaryLocationSavedScenarios(
   };
 }
 
+/** Match the existing ruleset-bound save RPC contract used by Calculator #2. */
+export function buildSalaryLocationSavedScenarioRpcPayload(params: {
+  readonly profileId: string;
+  readonly name: string;
+  readonly input: SalaryLocationComparisonInput;
+  readonly result: SalaryLocationComparisonResult;
+  readonly limit: number;
+  readonly binding: BoundTaxRulesetForScenario;
+}) {
+  const { result, binding } = params;
+  if (
+    result.taxYear !== params.input.taxYear ||
+    result.taxYear !== binding.ruleset.year ||
+    result.provenance.taxRulesetId !== binding.ruleset.id ||
+    result.provenance.taxRulesetVersion !== binding.ruleset.version ||
+    result.provenance.taxRulesetCanonicalSha256 !== binding.canonicalSha256
+  ) {
+    throw new AuthError("Tax rules changed during calculation. Compare again before saving.", 409);
+  }
+  return {
+    p_profile_id: params.profileId,
+    p_calculator_key: SALARY_LOCATION_CALCULATOR_KEY,
+    p_name: params.name,
+    p_input: params.input,
+    p_calculation: {
+      ...result,
+      rulesetId: binding.ruleset.id,
+      rulesetVersion: binding.ruleset.version,
+      rulesetCanonicalSha256: binding.canonicalSha256,
+    },
+    p_allowed_limit: params.limit,
+    p_tax_ruleset_id: binding.databaseId,
+  };
+}
+
 export async function createSalaryLocationSavedScenario(params: {
   readonly profileId: string;
   readonly tier: SubscriptionTier;
@@ -109,25 +146,24 @@ export async function createSalaryLocationSavedScenario(params: {
   }
 
   const binding = await resolveGovernedCalculatorBinding(params.input.taxYear);
-  const supabase = createSupabaseAdminClient();
-
-  const { data, error } = await supabase.rpc("create_calculator_saved_scenario", {
-    p_profile_id: params.profileId,
-    p_calculator_key: SALARY_LOCATION_CALCULATOR_KEY,
-    p_name: nameValidation.name,
-    p_input: params.input,
-    p_calculation: params.result,
-    p_allowed_limit: limit,
-    p_tax_ruleset_id: binding?.databaseId ?? null,
+  if (!binding) {
+    throw new AuthError("Tax rules are temporarily unavailable. Please try again shortly.", 503);
+  }
+  const payload = buildSalaryLocationSavedScenarioRpcPayload({
+    ...params,
+    name: nameValidation.name,
+    limit,
+    binding,
   });
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.rpc("create_calculator_saved_scenario", payload).single();
 
   if (error || !data) {
-    const msg = error?.message ?? "";
-    if (msg.includes("SCENARIO_LIMIT_REACHED")) {
-      throw new AuthError(
-        `You have reached your plan's limit of ${limit} saved scenarios for this calculator.`,
-        409,
-      );
+    if (error?.code === "P0001" && error.message === "SAVED_SCENARIO_LIMIT_REACHED") {
+      throw new AuthError(`You have reached your plan's limit of ${limit} saved scenarios for this calculator.`, 409);
+    }
+    if (error?.code === "23505") {
+      throw new AuthError("A saved scenario already uses that name. Choose a different name.", 409);
     }
     throw new AuthError("Unable to save scenario.", 503);
   }
@@ -162,6 +198,9 @@ export async function renameSalaryLocationSavedScenario(params: {
     .single();
 
   if (error || !data) {
+    if (error?.code === "23505") {
+      throw new AuthError("A saved scenario already uses that name. Choose a different name.", 409);
+    }
     throw new AuthError("Unable to rename saved scenario.", 503);
   }
   return mapRow(data as DbScenarioRow);

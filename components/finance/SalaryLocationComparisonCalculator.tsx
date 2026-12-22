@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import deleteDialogStyles from "./TakeHomePaySavedScenarioDeleteDialog.module.css";
+import { SalaryLocationCoveragePopover } from "@/components/finance/SalaryLocationCoveragePopover";
+import { SalaryLocationComparisonCharts } from "@/components/finance/SalaryLocationComparisonCharts";
 import { SalaryLocationSavedScenarios } from "@/components/finance/SalaryLocationSavedScenarios";
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
 import type {
@@ -139,11 +141,16 @@ function parseDollarsToCents(raw: string): MoneyCents | null {
   return Math.round(num * 100) as MoneyCents;
 }
 
+function formatEditableAmount(raw: string): string {
+  const cents = parseDollarsToCents(raw);
+  return cents === null ? raw : (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+}
+
 function formatCents(cents: number | null | undefined, period: "annual" | "monthly"): string {
   if (cents === null || cents === undefined) return "Not available";
   const value = period === "monthly" ? cents / 12 : cents;
   const sign = value < 0 ? "-" : "";
-  return `${sign}$${Math.round(Math.abs(value) / 100).toLocaleString("en-US")}`;
+  return `${sign}$${(Math.abs(value) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function formatExactCents(cents: number | null | undefined): string {
@@ -155,10 +162,10 @@ function formatExactCents(cents: number | null | undefined): string {
 function formatDeltaCents(cents: number | null | undefined, period: "annual" | "monthly"): string {
   if (cents === null || cents === undefined) return "Not comparable";
   const value = period === "monthly" ? cents / 12 : cents;
-  const roundedDollars = Math.round(value / 100);
+  const roundedDollars = Math.round(value) / 100;
   if (roundedDollars === 0) return "$0";
   const sign = roundedDollars > 0 ? "+" : "-";
-  return `${sign}$${Math.abs(roundedDollars).toLocaleString("en-US")}`;
+  return `${sign}$${Math.abs(roundedDollars).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function formatBpsPct(bps: number | null | undefined, signed = false): string {
@@ -198,7 +205,7 @@ function fromOverridePayload(
 
 function restoreLocationFromInput(side: SalaryLocationSideInput): LocationFormState {
   const base = createInitialLocationState(
-    (side.stateCode as StateOrDistrictCode) || "TX",
+    (side.stateCode as StateOrDistrictCode) || "",
     String(Math.round(side.primaryAnnualW2Cents / 100)),
   );
   const h = side.housing;
@@ -248,7 +255,7 @@ type Props = {
 export function SalaryLocationComparisonCalculator({
   surface,
   initialTier = surface === "visitor" ? "public" : "free",
-  initialStateA = "TX",
+  initialStateA = "",
   intelligenceEnabled = false,
 }: Props) {
   const tier = initialTier;
@@ -264,10 +271,10 @@ export function SalaryLocationComparisonCalculator({
   const [paidChildcareApplicable, setPaidChildcareApplicable] = useState<boolean>(false);
 
   const [locA, setLocA] = useState<LocationFormState>(() =>
-    createInitialLocationState(initialStateA || "TX", "120000"),
+    createInitialLocationState(initialStateA, ""),
   );
   const [locB, setLocB] = useState<LocationFormState>(() =>
-    createInitialLocationState(initialStateA === "CA" ? "TX" : "CA", "145000"),
+    createInitialLocationState("", ""),
   );
 
   const [result, setResult] = useState<SalaryLocationComparisonResult | null>(null);
@@ -276,6 +283,7 @@ export function SalaryLocationComparisonCalculator({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadedScenarioName, setLoadedScenarioName] = useState<string | null>(null);
+  const [resetNonce, setResetNonce] = useState(0);
 
   // Save Scenario modal state
   const [saveModalOpen, setSaveModalOpen] = useState(false);
@@ -395,7 +403,7 @@ export function SalaryLocationComparisonCalculator({
       };
     }
 
-    const spouseCents = state.spouseAnnualDollars.trim()
+    const spouseCents = filingStatus === "marriedFilingJointly" && state.spouseAnnualDollars.trim()
       ? parseDollarsToCents(state.spouseAnnualDollars)
       : (0 as MoneyCents);
     if (spouseCents === null) return `Enter a valid spouse salary for ${label}.`;
@@ -527,16 +535,44 @@ export function SalaryLocationComparisonCalculator({
     }
   }
 
+  function handleResetAll() {
+    setDisplayPeriod("annual");
+    setFilingStatus("single");
+    setAdults(1);
+    setChildren(0);
+    setPaidChildcareApplicable(false);
+    setLocA(createInitialLocationState(initialStateA, ""));
+    setLocB(createInitialLocationState("", ""));
+    setResult(null);
+    setLastSubmittedInput(null);
+    setLoadedScenarioName(null);
+    setError(null);
+    setSaveModalOpen(false);
+    setSaveName("");
+    setSaveError(null);
+    setResetNonce((n) => n + 1);
+    if (initialStateA) {
+      void loadCountiesForSide(initialStateA, setLocA);
+    }
+  }
+
   function handleLoadSavedScenario(scenario: SalaryLocationSavedScenario) {
     setError(null);
     setFilingStatus(scenario.input.filingStatus);
-    if (scenario.input.adults) setAdults(scenario.input.adults);
-    if (scenario.input.children !== undefined) setChildren(scenario.input.children);
-    setPaidChildcareApplicable(Boolean(scenario.input.paidChildcareApplicable));
-    setLocA(restoreLocationFromInput(scenario.input.locationA));
-    setLocB(restoreLocationFromInput(scenario.input.locationB));
-    setLastSubmittedInput(scenario.input);
-    setResult(scenario.result);
+    const mfj = scenario.input.filingStatus === "marriedFilingJointly";
+    const minimumAdults = mfj ? 2 : 1;
+    const restoredAdults = Math.max(minimumAdults, scenario.input.adults ?? minimumAdults);
+    const restoredChildren = scenario.input.children ?? 0;
+    const restoredChildcare = restoredChildren > 0 && Boolean(scenario.input.paidChildcareApplicable);
+    const incompatible = (!mfj && Boolean(scenario.input.locationA.spouseAnnualW2Cents || scenario.input.locationB.spouseAnnualW2Cents)) || restoredAdults !== (scenario.input.adults ?? minimumAdults) || restoredChildcare !== Boolean(scenario.input.paidChildcareApplicable);
+    setAdults(restoredAdults);
+    setChildren(restoredChildren);
+    setPaidChildcareApplicable(restoredChildcare);
+    setLocA(restoreLocationFromInput({ ...scenario.input.locationA, spouseAnnualW2Cents: mfj ? scenario.input.locationA.spouseAnnualW2Cents : undefined }));
+    setLocB(restoreLocationFromInput({ ...scenario.input.locationB, spouseAnnualW2Cents: mfj ? scenario.input.locationB.spouseAnnualW2Cents : undefined }));
+    setLastSubmittedInput(incompatible ? null : scenario.input);
+    setResult(incompatible ? null : scenario.result);
+    if (incompatible) setError("Saved household inputs have been adjusted. Compare again to refresh results.");
     setLoadedScenarioName(scenario.name);
   }
 
@@ -546,12 +582,13 @@ export function SalaryLocationComparisonCalculator({
     setter: React.Dispatch<React.SetStateAction<LocationFormState>>,
   ) {
     const label = side === "A" ? "Location A (Current / Baseline)" : "Location B (Offer / Target)";
+    const accent = side === "A" ? "border-[#0e58b5] bg-[#0e58b5]" : "border-[#0d9488] bg-[#08756c]";
     return (
-      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-          <h2 className="text-sm font-semibold text-slate-900">{label}</h2>
+      <div className="min-w-0 space-y-3 rounded-xl border border-[#b9cce3] bg-white p-3 shadow-sm">
+        <div className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-white ${accent}`}>
+          <h2 className="text-sm font-extrabold">{label}</h2>
           {state.stateCode ? (
-            <span className="rounded bg-white px-2 py-0.5 text-xs font-medium text-slate-700 border border-slate-200">
+            <span className="rounded bg-white/95 px-2 py-0.5 text-xs font-bold text-[#08183d]">
               {US_STATE_NAMES[state.stateCode]} ({state.stateCode})
             </span>
           ) : null}
@@ -562,26 +599,29 @@ export function SalaryLocationComparisonCalculator({
           <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
             <span>Primary Annual W-2 Salary ($)</span>
             <input
-              type="number"
-              min={0}
-              step={1000}
+              type="text"
+              inputMode="decimal"
               value={state.primaryAnnualDollars}
+              onFocus={() => setter((p) => ({ ...p, primaryAnnualDollars: p.primaryAnnualDollars.replace(/,/g, "") }))}
+              onBlur={() => setter((p) => ({ ...p, primaryAnnualDollars: formatEditableAmount(p.primaryAnnualDollars) }))}
               onChange={(e) => setter((p) => ({ ...p, primaryAnnualDollars: e.target.value }))}
-              className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
-              placeholder="120000"
+              className="h-9 min-w-0 w-full rounded-md border border-[#a9bfd9] bg-white px-3 text-sm font-medium text-[#08183d] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-teal-600/30"
+              placeholder="Enter salary"
             />
           </label>
           {isProOrPower ? (
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
               <span>Spouse Annual W-2 Salary ($, optional)</span>
               <input
-                type="number"
-                min={0}
-                step={1000}
-                value={state.spouseAnnualDollars}
+                type="text"
+              inputMode="decimal"
+              value={state.spouseAnnualDollars}
+                disabled={filingStatus !== "marriedFilingJointly"}
+              onFocus={() => setter((p) => ({ ...p, spouseAnnualDollars: p.spouseAnnualDollars.replace(/,/g, "") }))}
+              onBlur={() => setter((p) => ({ ...p, spouseAnnualDollars: formatEditableAmount(p.spouseAnnualDollars) }))}
                 onChange={(e) => setter((p) => ({ ...p, spouseAnnualDollars: e.target.value }))}
-                className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
-                placeholder="0"
+                className="h-9 min-w-0 w-full rounded-md border border-[#a9bfd9] bg-white px-3 text-sm font-medium text-[#08183d] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-teal-600/30 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
+                placeholder={filingStatus === "marriedFilingJointly" ? "Optional" : "MFJ only"}
               />
             </label>
           ) : null}
@@ -603,7 +643,7 @@ export function SalaryLocationComparisonCalculator({
                   zipResolution: null,
                 }))
               }
-              className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
+              className="h-9 min-w-0 w-full rounded-md border border-[#a9bfd9] bg-white px-3 text-sm font-medium text-[#08183d] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-teal-600/30"
             >
               <option value="">Select State</option>
               {US_STATE_AND_DC_CODES.map((code) => (
@@ -630,7 +670,7 @@ export function SalaryLocationComparisonCalculator({
                       countyName: found?.countyName ?? "",
                     }));
                   }}
-                  className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 disabled:bg-slate-100"
+                  className="h-9 min-w-0 w-full rounded-md border border-[#a9bfd9] bg-white px-3 text-sm font-medium text-[#08183d] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-teal-600/30 disabled:bg-slate-100"
                 >
                   <option value="">Statewide benchmark</option>
                   {state.counties.map((c) => (
@@ -656,7 +696,7 @@ export function SalaryLocationComparisonCalculator({
                     }
                   }}
                   placeholder="e.g. 77002"
-                  className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
+                  className="h-9 min-w-0 w-full rounded-md border border-[#a9bfd9] bg-white px-3 text-sm font-medium text-[#08183d] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-teal-600/30"
                 />
               </label>
             </>
@@ -730,14 +770,16 @@ export function SalaryLocationComparisonCalculator({
                     <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                       <span>Actual Monthly Rent ($)</span>
                       <input
-                        type="number"
-                        min={0}
+                        type="text"
+                        inputMode="decimal"
                         value={state.actualMonthlyRentDollars}
+                        onFocus={() => setter((p) => ({ ...p, actualMonthlyRentDollars: p.actualMonthlyRentDollars.replace(/,/g, "") }))}
+                        onBlur={() => setter((p) => ({ ...p, actualMonthlyRentDollars: formatEditableAmount(p.actualMonthlyRentDollars) }))}
                         onChange={(e) =>
                           setter((p) => ({ ...p, actualMonthlyRentDollars: e.target.value }))
                         }
                         className="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
-                        placeholder="2200"
+                        placeholder="Enter amount"
                       />
                     </label>
                   ) : null}
@@ -761,10 +803,11 @@ export function SalaryLocationComparisonCalculator({
                   <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                     <span>Estimated Home Value ($)</span>
                     <input
-                      type="number"
-                      min={0}
-                      step={5000}
-                      value={state.homeValueDollars}
+                      type="text"
+              inputMode="decimal"
+              value={state.homeValueDollars}
+              onFocus={() => setter((p) => ({ ...p, homeValueDollars: p.homeValueDollars.replace(/,/g, "") }))}
+              onBlur={() => setter((p) => ({ ...p, homeValueDollars: formatEditableAmount(p.homeValueDollars) }))}
                       onChange={(e) => setter((p) => ({ ...p, homeValueDollars: e.target.value }))}
                       className="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                       placeholder="500000"
@@ -774,14 +817,16 @@ export function SalaryLocationComparisonCalculator({
                     <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                       <span>Monthly Mortgage Payment ($)</span>
                       <input
-                        type="number"
-                        min={0}
+                        type="text"
+                        inputMode="decimal"
                         value={state.monthlyMortgageDollars}
+                        onFocus={() => setter((p) => ({ ...p, monthlyMortgageDollars: p.monthlyMortgageDollars.replace(/,/g, "") }))}
+                        onBlur={() => setter((p) => ({ ...p, monthlyMortgageDollars: formatEditableAmount(p.monthlyMortgageDollars) }))}
                         onChange={(e) =>
                           setter((p) => ({ ...p, monthlyMortgageDollars: e.target.value }))
                         }
                         className="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
-                        placeholder="2600"
+                        placeholder="Enter amount"
                       />
                     </label>
                   ) : null}
@@ -882,68 +927,29 @@ export function SalaryLocationComparisonCalculator({
     );
   }
 
+  const advantageCents = result && isPublic
+    ? result.deltasBMinusA.grossAnnualCents
+    : result?.deltasBMinusA.annualNetSavingsCents ?? null;
+  const advantageColor = advantageCents === null || advantageCents === 0
+    ? "text-white"
+    : advantageCents > 0 ? "text-emerald-300" : "text-rose-300";
+
   return (
-    <div className="w-full space-y-5">
-      <section className="w-full space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-        {/* Header with Annual/Monthly Toggle & Canonical Close X Button */}
-        <header className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+    <div className="finance-fidelity w-full min-w-0 space-y-4">
+      <section className="finance-fidelity-inputs w-full min-w-0 space-y-4">
+        {/* Header */}
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
               IMMIFIN Finance
             </p>
-            <h1 className="mt-0.5 text-2xl font-bold text-slate-900">
+            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#08183d]">
               Salary &amp; Location Comparison
             </h1>
             <p className="mt-1 text-sm text-slate-600">
               Compare two W-2 salaries and U.S. locations side by side to see how taxes, housing,
               and household living costs change what you keep.
             </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <div
-              role="group"
-              aria-label="Display period"
-              className="inline-flex rounded-md border border-slate-300 bg-slate-50 p-0.5 text-xs font-semibold"
-            >
-              <button
-                type="button"
-                onClick={() => setDisplayPeriod("annual")}
-                className={`rounded px-2.5 py-1 ${
-                  displayPeriod === "annual"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Annual
-              </button>
-              <button
-                type="button"
-                onClick={() => setDisplayPeriod("monthly")}
-                className={`rounded px-2.5 py-1 ${
-                  displayPeriod === "monthly"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Monthly
-              </button>
-            </div>
-            <Link
-              href="/calculators"
-              aria-label="Close and return to calculators"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600"
-            >
-              <svg
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-              </svg>
-            </Link>
           </div>
         </header>
 
@@ -964,14 +970,26 @@ export function SalaryLocationComparisonCalculator({
 
         {/* Shared Household Inputs Bar */}
         {!isPublic ? (
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+          <div className="space-y-2 rounded-lg border border-[#b9cce3] bg-[#f0f6fc] p-3">
+            <div className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0e58b5] text-xs font-bold text-white">1</span><h2 className="text-sm font-extrabold text-[#08183d]">Household and tax details</h2></div>
             <div className={`grid items-end gap-3 ${isProOrPower ? "md:grid-cols-4" : "md:grid-cols-2"}`}>
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                 <span>Filing Status</span>
                 <select
                   value={filingStatus}
-                  onChange={(e) => setFilingStatus(e.target.value as FilingStatus)}
-                  className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
+                  onChange={(e) => {
+                    const next = e.target.value as FilingStatus;
+                    setFilingStatus(next);
+                    setResult(null);
+                    setLastSubmittedInput(null);
+                    setLoadedScenarioName(null);
+                    if (next === "marriedFilingJointly") setAdults((count) => Math.max(2, count));
+                    else {
+                      setLocA((old) => ({ ...old, spouseAnnualDollars: "" }));
+                      setLocB((old) => ({ ...old, spouseAnnualDollars: "" }));
+                    }
+                  }}
+                  className="h-9 min-w-0 w-full rounded-md border border-[#a9bfd9] bg-white px-3 text-sm font-medium text-[#08183d] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-teal-600/30"
                 >
                   {FILING_STATUS_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -987,11 +1005,11 @@ export function SalaryLocationComparisonCalculator({
                     <span>Adults in Household</span>
                     <input
                       type="number"
-                      min={1}
+                      min={filingStatus === "marriedFilingJointly" ? 2 : 1}
                       max={10}
                       value={adults}
-                      onChange={(e) => setAdults(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
-                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
+                      onChange={(e) => setAdults(Math.max(filingStatus === "marriedFilingJointly" ? 2 : 1, Math.min(10, Math.floor(Number(e.target.value) || 1))))}
+                      className="h-9 min-w-0 w-full rounded-md border border-[#a9bfd9] bg-white px-3 text-sm font-medium text-[#08183d] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-teal-600/30"
                     />
                   </label>
                   <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
@@ -1002,11 +1020,11 @@ export function SalaryLocationComparisonCalculator({
                       max={12}
                       value={children}
                       onChange={(e) => {
-                        const next = Math.max(0, Math.min(12, Number(e.target.value) || 0));
+                        const next = Math.max(0, Math.min(12, Math.floor(Number(e.target.value) || 0)));
                         setChildren(next);
                         if (next === 0) setPaidChildcareApplicable(false);
                       }}
-                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
+                      className="h-9 min-w-0 w-full rounded-md border border-[#a9bfd9] bg-white px-3 text-sm font-medium text-[#08183d] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-teal-600/30"
                     />
                   </label>
                   <label className="flex h-10 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700">
@@ -1031,21 +1049,30 @@ export function SalaryLocationComparisonCalculator({
         ) : null}
 
         {/* Side-by-Side Location A & B Input Cards */}
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0e58b5] text-xs font-bold text-white">{isPublic ? 1 : 2}</span><h2 className="text-sm font-extrabold text-[#08183d]">Salary and location details</h2></div>
+        <div className="grid gap-3 lg:grid-cols-2">
           {renderLocationCard("A", locA, setLocA)}
           {renderLocationCard("B", locB, setLocB)}
         </div>
 
-        {/* Action Bar: Compare + Save Scenario / Saved Scenarios */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        {/* Action Bar: Compare + Reset All + Save Scenario */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#b9cce3] bg-[#f0f6fc] p-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               disabled={loading}
               onClick={() => void handleCompare()}
-              className="btn-primary"
+              className="btn-primary !m-0 !h-10 !min-h-10 !px-4 !py-2 whitespace-nowrap"
             >
               {loading ? "Comparing…" : "Compare"}
+            </button>
+            <button
+              type="button"
+              className="finance-calc-reset btn-secondary !m-0 !h-10 !min-h-10 !px-4 !py-2 whitespace-nowrap"
+              disabled={loading}
+              onClick={handleResetAll}
+            >
+              Reset All
             </button>
             {isProOrPower ? (
               <>
@@ -1061,13 +1088,10 @@ export function SalaryLocationComparisonCalculator({
                     );
                     setSaveModalOpen(true);
                   }}
-                  className="btn-secondary disabled:opacity-50"
+                  className="btn-secondary !m-0 !h-10 !min-h-10 !px-4 !py-2 whitespace-nowrap disabled:opacity-50"
                 >
                   Save Scenario
                 </button>
-                <a href="#saved-scenarios-section" className="btn-secondary">
-                  Saved Scenarios ({savedItems.length}/{savedLimit})
-                </a>
               </>
             ) : null}
           </div>
@@ -1088,63 +1112,71 @@ export function SalaryLocationComparisonCalculator({
         {/* Results */}
         {result ? (
           <div className="space-y-5 border-t border-slate-200 pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0e58b5] text-xs font-bold text-white">{isPublic ? 2 : 3}</span><h2 className="text-lg font-extrabold text-[#08183d]">Comparison results</h2></div>
+              <div className="finance-fidelity-period-tabs" role="group" aria-label="Display period">
+                <span className={displayPeriod === "monthly" ? "is-monthly" : undefined} aria-hidden="true" />
+                {(["annual", "monthly"] as const).map((period) => (
+                  <button
+                    key={period}
+                    type="button"
+                    aria-pressed={displayPeriod === period}
+                    className={displayPeriod === period ? "is-active" : undefined}
+                    onClick={() => setDisplayPeriod(period)}
+                  >
+                    {period === "annual" ? "Annual" : "Monthly"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {isFree ? <p className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-700">State-level estimates. Local income and employee payroll taxes are excluded; actual take-home pay and disposable income may differ.</p> : null}
             {/* Executive Summary Cards */}
             <div className="grid gap-4 md:grid-cols-3">
               {/* Winner / Net Position Card */}
-              <div
-                className={`rounded-xl border p-4 ${
-                  result.winnerStatus === "INCONCLUSIVE_PARTIAL_DATA"
-                    ? "border-amber-300 bg-amber-50/70"
-                    : "border-slate-200 bg-slate-50/70"
-                }`}
-              >
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className={`rounded-xl border p-4 shadow-sm ${result.winnerStatus === "INCONCLUSIVE_PARTIAL_DATA" ? "border-amber-500 bg-amber-50 text-amber-950" : "border-[#0b315e] bg-[#08183d] text-white"}`}>
+                <p className="text-xs font-bold uppercase tracking-wide">
                   {result.winnerStatus === "INCONCLUSIVE_PARTIAL_DATA"
-                    ? "Incomplete Comparison — Missing Data"
+                    ? isPublic ? "Gross salary difference (B - A)" : "Partial financial advantage (B - A)"
                     : result.winnerStatus === "PUBLIC_COL_ONLY"
-                      ? "Public COL Summary"
-                      : "Net Financial Advantage (B − A)"}
+                      ? "Gross salary difference (B - A)"
+                      : isFree ? "State-level financial advantage (B - A)" : "Net financial advantage (B - A)"}
                 </p>
-                <p className="mt-1.5 text-lg font-bold text-slate-900">
-                  {result.winnerStatus === "LOCATION_B"
-                    ? `Location B (${result.locationB.stateCode})`
-                    : result.winnerStatus === "LOCATION_A"
-                      ? `Location A (${result.locationA.stateCode})`
-                      : result.winnerStatus === "TIE"
-                        ? "Roughly Equivalent"
-                        : result.winnerStatus === "PUBLIC_COL_ONLY"
-                          ? formatDeltaCents(result.deltasBMinusA.grossAnnualCents, displayPeriod)
-                          : "No Definitive Winner"}
+                <p className={`mt-2 break-words text-3xl font-extrabold tracking-tight tabular-nums ${result.winnerStatus === "INCONCLUSIVE_PARTIAL_DATA" ? "text-amber-950" : advantageColor}`}>
+                  {formatDeltaCents(advantageCents, displayPeriod)}
+                  <SalaryLocationCoveragePopover locations={[result.locationA, result.locationB]} scope="advantage" show={!isPublic && result.isPartialComparison} />
                 </p>
-                <p className="mt-1 text-xs text-slate-600">{result.winnerSummary}</p>
+                <p className="mt-1 text-sm font-bold">
+                  {result.winnerStatus === "INCONCLUSIVE_PARTIAL_DATA" ? "No definitive winner" : result.winnerStatus === "LOCATION_B" ? `Location B (${result.locationB.stateCode}) ahead` : result.winnerStatus === "LOCATION_A" ? `Location A (${result.locationA.stateCode}) ahead` : result.winnerStatus === "TIE" ? "Roughly equivalent" : ""}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed">{result.winnerSummary}</p>
               </div>
 
               {/* COL-Based Equivalent Salary Card (Gross) */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="rounded-xl border border-[#a9bfd9] bg-white p-4 shadow-sm">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#0e58b5]">
                   COL-Adjusted Equivalent Salary (Gross)
                 </p>
-                <p className="mt-1.5 text-lg font-bold text-slate-900">
+                <p className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#08183d] tabular-nums">
                   {formatCents(result.colEquivalentSalaryB.annualCents, displayPeriod)}
+                  <SalaryLocationCoveragePopover locations={[result.locationA, result.locationB]} scope="col" show={result.colEquivalentSalaryB.annualCents === null} />
                   <span className="ml-1 text-xs font-normal text-slate-500">
                     /{displayPeriod === "annual" ? "yr" : "mo"}
                   </span>
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
-                  Gross cost-of-living index parity only (BEA RPP{" "}
-                  {formatBpsPct(result.colEquivalentSalaryB.colIndexDeltaPctBps, true)} vs A). Does
-                  not account for taxes or personalized expenses.
+                  Required gross household salary in Location B = Location A gross household salary multiplied by the BEA all-items price index ratio (B / A). B is {formatBpsPct(result.colEquivalentSalaryB.colIndexDeltaPctBps, true)} vs A. Excludes taxes and personalized expenses.
                 </p>
               </div>
 
               {/* Power-Only Household Savings-Based Break-Even Salary Card */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">
+              <div className="rounded-xl border border-violet-300 bg-violet-50 p-4 shadow-sm">
+                <p className="mb-2 inline-flex rounded-full bg-[#4c2588] px-2.5 py-1 text-xs font-bold text-white">{result.savingsBreakEvenSalaryB.status === "LOCKED_POWER_ONLY" ? "Power - Locked" : "Power"}</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-violet-900">
                   Savings Break-Even Salary (Power)
                 </p>
                 {result.savingsBreakEvenSalaryB.status === "CALCULATED" ? (
                   <>
-                    <p className="mt-1.5 text-lg font-bold text-slate-900">
+                    <p className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#08183d] tabular-nums">
                       {formatCents(
                         result.savingsBreakEvenSalaryB.requiredPrimaryAnnualW2Cents,
                         displayPeriod,
@@ -1164,7 +1196,7 @@ export function SalaryLocationComparisonCalculator({
                 ) : result.savingsBreakEvenSalaryB.status === "LOCKED_POWER_ONLY" ? (
                   <p className="mt-2 text-xs text-slate-600">
                     Available on <strong>Power</strong> (IMMIFIN Intelligence). Accounts for taxes
-                    and your Location B household expenses to solve for exact net-savings parity.
+                    and your Location B household expenses to estimate a primary salary that yields equivalent net savings. <Link href="/pricing" className="mt-2 block font-bold text-violet-800 underline">Explore Power</Link>
                   </p>
                 ) : (
                   <p className="mt-2 text-xs text-amber-800">
@@ -1175,15 +1207,34 @@ export function SalaryLocationComparisonCalculator({
             </div>
 
             {/* Side-by-Side Comparison Table */}
+            {!isPublic ? <div className="grid gap-3 sm:grid-cols-2">
+              {[result.locationA, result.locationB].map((location) => (
+                <section key={location.side} className={`overflow-hidden rounded-xl border bg-white shadow-sm ${location.side === "A" ? "border-[#0e58b5]" : "border-[#0d9488]"}`}>
+                  <p className={`px-4 py-2 text-sm font-bold text-white ${location.side === "A" ? "bg-[#0e58b5]" : "bg-[#08756c]"}`}>Location {location.side} ({location.stateCode})</p>
+                  <div className="p-4">
+                  <p className="mt-1 text-xs font-semibold text-slate-700">{location.taxes?.isPartialTaxEstimate ? "Known-tax take-home estimate" : isFree ? "State-level take-home estimate" : "Estimated take-home"}</p>
+                  <p className="text-3xl font-extrabold text-[#08183d] tabular-nums">{formatCents(location.annualTakeHomeCents ?? location.annualKnownTaxTakeHomeCents, displayPeriod)}<SalaryLocationCoveragePopover locations={[location]} scope="take-home" show={Boolean(location.taxes?.isPartialTaxEstimate)} /></p>
+                  <p className="mt-2 text-xs text-slate-600">{location.isPartialEstimate ? (isFree ? "Partial disposable income estimate" : "Partial net savings estimate") : isFree ? "State-level disposable income estimate" : "Estimated net savings"} <strong className={`block text-xl tabular-nums ${deltaColor(location.annualNetSavingsCents, true)}`}>{formatCents(location.annualNetSavingsCents, displayPeriod)}<SalaryLocationCoveragePopover locations={[location]} scope="savings" show={location.isPartialEstimate} /></strong></p>
+                  {isProOrPower ? <p className="mt-2 text-xs text-slate-700">{location.isPartialEstimate ? "Partial savings rate" : "Savings rate"} <strong>{formatBpsPct(location.savingsRateOnTakeHomeBps)}<SalaryLocationCoveragePopover locations={[location]} scope="savings-rate" show={location.isPartialEstimate} /></strong></p> : null}
+                  </div>
+                </section>
+              ))}
+            </div> : null}
+            <SalaryLocationComparisonCharts
+              result={result}
+              displayPeriod={displayPeriod}
+              locationALabel={`A - ${result.locationA.stateCode}`}
+              locationBLabel={`B - ${result.locationB.stateCode}`}
+            />
             <div className="w-full overflow-x-auto rounded-xl border border-slate-200">
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  <tr className="border-b border-[#a9bfd9] bg-[#eef4fb] text-xs font-bold uppercase tracking-wide text-[#08183d]">
                     <th className="py-3 pl-4 pr-3">Category ({displayPeriod === "annual" ? "Annual" : "Monthly"})</th>
-                    <th className="py-3 px-3 text-right">
+                    <th className="bg-[#0e58b5] py-3 px-3 text-right text-white">
                       Location A ({result.locationA.stateCode})
                     </th>
-                    <th className="py-3 px-3 text-right">
+                    <th className="bg-[#08756c] py-3 px-3 text-right text-white">
                       Location B ({result.locationB.stateCode})
                     </th>
                     <th className="py-3 pl-3 pr-4 text-right">Difference (B − A)</th>
@@ -1263,14 +1314,28 @@ export function SalaryLocationComparisonCalculator({
                             : "Not comparable"}
                         </td>
                       </tr>
-                      {isProOrPower ? (
-                        <tr>
+                      {([
+                        ["stateEmployeePayrollCents", "stateEmployeePayrollAvailability", "State Employee Payroll Tax"],
+                        ["localEmployeePayrollCents", "localEmployeePayrollAvailability", "Local Employee Payroll Tax"],
+                      ] as const).map(([key, availabilityKey, label]) => {
+                        const a = result.locationA.taxes?.[key] ?? null;
+                        const b = result.locationB.taxes?.[key] ?? null;
+                        return (
+                          <tr key={key}>
+                            <td className="py-2 pl-4 pr-3 text-slate-700">{label}</td>
+                            <td className="py-2 px-3 text-right">{result.locationA.taxes?.[availabilityKey] === "NOT_APPLICABLE" ? "Not applicable" : isFree && key === "localEmployeePayrollCents" ? "Excluded - local tax not assessed" : formatCents(a, displayPeriod)}</td>
+                            <td className="py-2 px-3 text-right">{result.locationB.taxes?.[availabilityKey] === "NOT_APPLICABLE" ? "Not applicable" : isFree && key === "localEmployeePayrollCents" ? "Excluded - local tax not assessed" : formatCents(b, displayPeriod)}</td>
+                            <td className="py-2 pl-3 pr-4 text-right">{formatDeltaCents(a !== null && b !== null ? b - a : null, displayPeriod)}</td>
+                          </tr>
+                        );
+                      })}
+                      <tr>
                           <td className="py-2 pl-4 pr-3 text-slate-700">Local Income Tax</td>
                           <td className="py-2 px-3 text-right">
-                            {formatCents(result.locationA.taxes.localIncomeCents, displayPeriod)}
+                            {result.locationA.taxes.localIncomeAvailability === "NOT_APPLICABLE" ? "Not applicable" : isFree ? "Excluded - local tax not assessed" : formatCents(result.locationA.taxes.localIncomeCents, displayPeriod)}
                           </td>
                           <td className="py-2 px-3 text-right">
-                            {formatCents(result.locationB.taxes.localIncomeCents, displayPeriod)}
+                            {result.locationB.taxes.localIncomeAvailability === "NOT_APPLICABLE" ? "Not applicable" : isFree ? "Excluded - local tax not assessed" : formatCents(result.locationB.taxes.localIncomeCents, displayPeriod)}
                           </td>
                           <td className="py-2 pl-3 pr-4 text-right text-slate-600">
                             {result.locationA.taxes.localIncomeCents !== null &&
@@ -1283,19 +1348,18 @@ export function SalaryLocationComparisonCalculator({
                               : "Not comparable"}
                           </td>
                         </tr>
-                      ) : null}
                       <tr className="bg-slate-50/70 font-semibold text-slate-900">
-                        <td className="py-2.5 pl-4 pr-3">Estimated Take-Home Pay</td>
+                        <td className="py-2.5 pl-4 pr-3">{isFree ? "State-level take-home estimate" : "Estimated Take-Home Pay"}</td>
                         <td className="py-2.5 px-3 text-right">
-                          {formatCents(result.locationA.annualTakeHomeCents, displayPeriod)}
+                          {formatCents(result.locationA.annualTakeHomeCents, displayPeriod)}<SalaryLocationCoveragePopover locations={[result.locationA]} scope="take-home" show={Boolean(result.locationA.taxes?.isPartialTaxEstimate)} />
                         </td>
                         <td className="py-2.5 px-3 text-right">
-                          {formatCents(result.locationB.annualTakeHomeCents, displayPeriod)}
+                          {formatCents(result.locationB.annualTakeHomeCents, displayPeriod)}<SalaryLocationCoveragePopover locations={[result.locationB]} scope="take-home" show={Boolean(result.locationB.taxes?.isPartialTaxEstimate)} />
                         </td>
                         <td
                           className={`py-2.5 pl-3 pr-4 text-right ${deltaColor(result.deltasBMinusA.annualTakeHomeCents, true)}`}
                         >
-                          {formatDeltaCents(result.deltasBMinusA.annualTakeHomeCents, displayPeriod)}
+                          {formatDeltaCents(result.deltasBMinusA.annualTakeHomeCents, displayPeriod)}<SalaryLocationCoveragePopover locations={[result.locationA, result.locationB]} scope="take-home" show={Boolean(result.locationA.taxes?.isPartialTaxEstimate || result.locationB.taxes?.isPartialTaxEstimate)} />
                         </td>
                       </tr>
                     </>
@@ -1360,31 +1424,31 @@ export function SalaryLocationComparisonCalculator({
                         <td className="py-2.5 pl-4 pr-3">Total Household Living Costs</td>
                         <td className="py-2.5 px-3 text-right">
                           {formatCents(
-                            result.locationA.locationCost.totalAnnualExpensesCents,
+                            result.locationA.locationCost.knownAnnualExpensesCents,
                             displayPeriod,
-                          )}
+                          )}<SalaryLocationCoveragePopover locations={[result.locationA]} scope="expenses" show={result.locationA.locationCost.isPartialEstimate} />
                         </td>
                         <td className="py-2.5 px-3 text-right">
                           {formatCents(
-                            result.locationB.locationCost.totalAnnualExpensesCents,
+                            result.locationB.locationCost.knownAnnualExpensesCents,
                             displayPeriod,
-                          )}
+                          )}<SalaryLocationCoveragePopover locations={[result.locationB]} scope="expenses" show={result.locationB.locationCost.isPartialEstimate} />
                         </td>
                         <td
                           className={`py-2.5 pl-3 pr-4 text-right ${deltaColor(result.deltasBMinusA.annualExpensesCents, false)}`}
                         >
-                          {formatDeltaCents(result.deltasBMinusA.annualExpensesCents, displayPeriod)}
+                          {formatDeltaCents(result.deltasBMinusA.annualExpensesCents, displayPeriod)}<SalaryLocationCoveragePopover locations={[result.locationA, result.locationB]} scope="expenses" show={Boolean(result.locationA.locationCost?.isPartialEstimate || result.locationB.locationCost?.isPartialEstimate)} />
                         </td>
                       </tr>
                       <tr className="bg-sky-50/60 font-bold text-slate-900">
                         <td className="py-3 pl-4 pr-3">
-                          {isFree ? "Estimated Disposable Income" : "Estimated Net Savings"}
+                          {isFree ? "State-level disposable income estimate" : "Estimated Net Savings"}
                         </td>
                         <td className="py-3 px-3 text-right">
-                          {formatCents(result.locationA.annualNetSavingsCents, displayPeriod)}
+                          {formatCents(result.locationA.annualNetSavingsCents, displayPeriod)}<SalaryLocationCoveragePopover locations={[result.locationA]} scope="savings" show={result.locationA.isPartialEstimate} />
                         </td>
                         <td className="py-3 px-3 text-right">
-                          {formatCents(result.locationB.annualNetSavingsCents, displayPeriod)}
+                          {formatCents(result.locationB.annualNetSavingsCents, displayPeriod)}<SalaryLocationCoveragePopover locations={[result.locationB]} scope="savings" show={result.locationB.isPartialEstimate} />
                         </td>
                         <td
                           className={`py-3 pl-3 pr-4 text-right ${deltaColor(result.deltasBMinusA.annualNetSavingsCents, true)}`}
@@ -1392,25 +1456,25 @@ export function SalaryLocationComparisonCalculator({
                           {formatDeltaCents(
                             result.deltasBMinusA.annualNetSavingsCents,
                             displayPeriod,
-                          )}
+                          )}<SalaryLocationCoveragePopover locations={[result.locationA, result.locationB]} scope="advantage" show={result.isPartialComparison} />
                         </td>
                       </tr>
-                      <tr className="bg-white font-semibold text-slate-800">
+                      {isProOrPower ? <tr className="bg-white font-semibold text-slate-800">
                         <td className="py-2.5 pl-4 pr-3">Savings Rate (% of Take-Home)</td>
                         <td className="py-2.5 px-3 text-right">
-                          {formatBpsPct(result.locationA.savingsRateOnTakeHomeBps)}
+                          {formatBpsPct(result.locationA.savingsRateOnTakeHomeBps)}<SalaryLocationCoveragePopover locations={[result.locationA]} scope="savings-rate" show={result.locationA.isPartialEstimate} />
                         </td>
                         <td className="py-2.5 px-3 text-right">
-                          {formatBpsPct(result.locationB.savingsRateOnTakeHomeBps)}
+                          {formatBpsPct(result.locationB.savingsRateOnTakeHomeBps)}<SalaryLocationCoveragePopover locations={[result.locationB]} scope="savings-rate" show={result.locationB.isPartialEstimate} />
                         </td>
                         <td
                           className={`py-2.5 pl-3 pr-4 text-right ${deltaColor(result.deltasBMinusA.savingsRateOnTakeHomeBps, true)}`}
                         >
                           {result.deltasBMinusA.savingsRateOnTakeHomeBps !== null
                             ? `${result.deltasBMinusA.savingsRateOnTakeHomeBps > 0 ? "+" : ""}${(result.deltasBMinusA.savingsRateOnTakeHomeBps / 100).toFixed(1)} pp`
-                            : "Not comparable"}
+                            : "Not comparable"}<SalaryLocationCoveragePopover locations={[result.locationA, result.locationB]} scope="savings-rate" show={result.isPartialComparison} />
                         </td>
-                      </tr>
+                      </tr> : null}
                     </>
                   ) : null}
                 </tbody>
@@ -1419,26 +1483,27 @@ export function SalaryLocationComparisonCalculator({
 
             {/* Disclosures & Provenance */}
             {result.disclosures.length > 0 ? (
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-600 space-y-1.5">
-                <p className="font-semibold text-slate-800">Assumptions &amp; Disclosures</p>
+              <details className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-600 space-y-1.5">
+                <summary className="cursor-pointer font-semibold text-slate-800">Assumptions, dataset sources &amp; disclosures</summary>
+                {result.provenance.colDatasetVintages ? <dl className="grid gap-1 sm:grid-cols-2">{Object.entries(result.provenance.colDatasetVintages).map(([key, vintage]) => <div key={key}><dt className="font-semibold">{({ beaRpp: "BEA regional price parities", hudFmr: "HUD fair market rents", blsCe: "BLS consumer expenditures", dolNdcp: "DOL childcare prices", propertyTax: "Property tax" } as Record<string, string>)[key]}</dt><dd>{vintage ?? "Not used or unavailable"}</dd></div>)}</dl> : null}
                 <ul className="list-disc space-y-1 pl-4">
                   {result.disclosures.map((d) => (
                     <li key={d}>{d}</li>
                   ))}
                 </ul>
                 <p className="pt-1 text-[11px] text-slate-500">
-                  Tax ruleset: {result.provenance.taxRulesetVersion ?? "Active 2026"} · Gross A:{" "}
+                  Tax ruleset: {result.provenance.taxRulesetVersion ?? "Not available"} · Gross A:{" "}
                   {formatExactCents(result.locationA.grossAnnualCents)}/yr · Gross B:{" "}
                   {formatExactCents(result.locationB.grossAnnualCents)}/yr
                 </p>
-              </div>
+              </details>
             ) : null}
           </div>
         ) : null}
 
         {/* Grouped Tier Upgrade Preview */}
         {isPublic ? (
-          <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4 text-sm text-slate-700">
+          <div className="rounded-xl border border-[#0e58b5] bg-[#eef5ff] p-4 text-sm text-[#08183d] shadow-sm">
             <p className="font-semibold text-slate-900">
               Unlock Taxes, Household Living Costs &amp; Personalization
             </p>
@@ -1447,6 +1512,7 @@ export function SalaryLocationComparisonCalculator({
               take-home pay, and benchmark household living costs. Upgrade to Pro for spouse income,
               county/ZIP precision, 3 housing modes, custom expense overrides, and saved scenarios.
             </p>
+            <Link href="/signup" className="mt-3 inline-flex btn-primary">Create free account</Link>
           </div>
         ) : isFree ? (
           <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4 text-sm text-slate-700">
@@ -1456,11 +1522,11 @@ export function SalaryLocationComparisonCalculator({
               local income tax, renting vs. mortgage vs. owned-outright housing modes, custom
               expense overrides, and up to 5 saved comparison scenarios.
             </p>
+            <Link href="/pricing" className="mt-3 inline-flex btn-primary">Explore Pro</Link>
           </div>
         ) : null}
       </section>
 
-      {/* Inline Saved Scenarios Table (Pro/Power) */}
       {isProOrPower ? (
         <SalaryLocationSavedScenarios
           items={savedItems}
@@ -1468,6 +1534,7 @@ export function SalaryLocationComparisonCalculator({
           totalRetainedCount={savedTotalRetained}
           hiddenRetainedCount={savedHiddenRetained}
           isLoading={savedLoading}
+          resetSignal={resetNonce}
           onLoad={handleLoadSavedScenario}
           onRefresh={refreshSavedScenarios}
         />
@@ -1497,18 +1564,16 @@ export function SalaryLocationComparisonCalculator({
       {saveModalOpen && typeof document !== "undefined"
         ? createPortal(
             <div
-              className={deleteDialogStyles.backdrop}
+              className={deleteDialogStyles.overlay}
               role="dialog"
               aria-modal="true"
               aria-labelledby="save-salary-location-scenario-title"
             >
               <div className={deleteDialogStyles.dialog}>
-                <h3
-                  id="save-salary-location-scenario-title"
-                  className={deleteDialogStyles.title}
-                >
-                  Save comparison scenario
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 id="save-salary-location-scenario-title" className={deleteDialogStyles.title}>Save Scenario</h3>
+                  <button type="button" aria-label="Close save modal" disabled={saving} onClick={() => setSaveModalOpen(false)} className="btn-secondary">Close</button>
+                </div>
                 <p className={deleteDialogStyles.body}>
                   Name this Salary &amp; Location comparison (up to {SAVED_SCENARIO_NAME_MAX_LENGTH}{" "}
                   characters).
@@ -1522,6 +1587,8 @@ export function SalaryLocationComparisonCalculator({
                   className="mt-3 h-10 w-full rounded-md border border-slate-300 px-3 text-sm text-slate-900"
                   aria-label="Scenario name"
                 />
+                <p className="mt-1 text-xs text-slate-600">{SAVED_SCENARIO_NAME_MAX_LENGTH - saveName.length} characters remaining</p>
+                <dl className="mt-3 space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"><div className="flex justify-between"><dt>Locations</dt><dd>{result?.locationA.stateCode} vs {result?.locationB.stateCode}</dd></div><div className="flex justify-between"><dt>Saved scenarios quota</dt><dd>{savedItems.length} / {savedLimit}</dd></div></dl>
                 {saveError ? (
                   <p className="mt-2 text-xs text-rose-600" role="alert">
                     {saveError}
@@ -1538,7 +1605,7 @@ export function SalaryLocationComparisonCalculator({
                   </button>
                   <button
                     type="button"
-                    disabled={saving}
+                    disabled={saving || !saveName.trim()}
                     onClick={() => void handleSaveScenario()}
                     className="btn-primary"
                   >

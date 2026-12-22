@@ -45,7 +45,8 @@ async function fetchLocalIncomeTaxRow(
         .from("finance_salt_local_income_tax_rates")
         .select("tax_model, rate_ppm, availability, source_reference")
         .eq("dataset_version_id", ver.id)
-        .eq("scope_type", "county")
+        .in("scope_type", ["county", "regional"])
+        .eq("state_ab", stateCode)
         .eq("county_fips", countyFips)
         .maybeSingle();
       if (countyRow) return countyRow as SaltLocalIncomeRow;

@@ -47,6 +47,55 @@ function roundDivide(numerator: number, denominator: number): MoneyCents {
   return cents(numerator < 0 ? -rounded : rounded);
 }
 
+function availableSavingsMetrics(takeHome: MoneyCents, knownExpenses: MoneyCents, tier: SalaryLocationAudienceTier) {
+  const annualNetSavingsCents = unwrap(subtractCents(takeHome, knownExpenses));
+  return {
+    annualNetSavingsCents,
+    monthlyNetSavingsCents: roundDivide(annualNetSavingsCents, 12),
+    savingsRateOnTakeHomeBps: (tier === "pro" || tier === "power") && takeHome > 0
+      ? Math.round((annualNetSavingsCents / takeHome) * 10_000)
+      : null,
+  };
+}
+
+/** Present historical partial snapshots using their original verified amounts; no new data lookup. */
+export function presentSalaryLocationSnapshot(result: SalaryLocationComparisonResult): SalaryLocationComparisonResult {
+  if (result.tier === "public" || !result.isPartialComparison) return result;
+  const presentSide = (side: SalaryLocationSideResult): SalaryLocationSideResult => {
+    const takeHome = side.annualKnownTaxTakeHomeCents;
+    if (takeHome === null || !side.locationCost) return side;
+    return {
+      ...side,
+      annualTakeHomeCents: takeHome,
+      monthlyTakeHomeCents: roundDivide(takeHome, 12),
+      ...availableSavingsMetrics(takeHome, side.locationCost.knownAnnualExpensesCents, result.tier),
+    };
+  };
+  const locationA = presentSide(result.locationA);
+  const locationB = presentSide(result.locationB);
+  const diff = (b: MoneyCents | null | undefined, a: MoneyCents | null | undefined) =>
+    b != null && a != null ? unwrap(subtractCents(b, a)) : null;
+  const annualTakeHomeCents = diff(locationB.annualTakeHomeCents, locationA.annualTakeHomeCents);
+  const annualNetSavingsCents = diff(locationB.annualNetSavingsCents, locationA.annualNetSavingsCents);
+  const annualExpensesCents = diff(locationB.locationCost?.knownAnnualExpensesCents, locationA.locationCost?.knownAnnualExpensesCents);
+  const annualTaxesCents = diff(locationB.taxes?.totalVerifiedAnnualTaxesCents, locationA.taxes?.totalVerifiedAnnualTaxesCents);
+  const monthly = (amount: MoneyCents | null) => amount === null ? null : roundDivide(amount, 12);
+  return {
+    ...result,
+    locationA,
+    locationB,
+    deltasBMinusA: {
+      ...result.deltasBMinusA,
+      annualTakeHomeCents, monthlyTakeHomeCents: monthly(annualTakeHomeCents),
+      annualNetSavingsCents, monthlyNetSavingsCents: monthly(annualNetSavingsCents),
+      annualExpensesCents, monthlyExpensesCents: monthly(annualExpensesCents),
+      annualTaxesCents, monthlyTaxesCents: monthly(annualTaxesCents),
+      savingsRateOnTakeHomeBps: locationA.savingsRateOnTakeHomeBps !== null && locationB.savingsRateOnTakeHomeBps !== null
+        ? locationB.savingsRateOnTakeHomeBps - locationA.savingsRateOnTakeHomeBps : null,
+    },
+  };
+}
+
 /**
  * Founder Decision #5: Free-tier household benchmarks derived deterministically from filing status.
  */
@@ -111,7 +160,7 @@ function evaluateSingleSide(
   const isProOrPower = deps.tier === "pro" || deps.tier === "power";
   const primaryAnnualW2Cents = input.primaryAnnualW2Cents;
   // Founder Decision #1 & #3: Spouse W-2 income restricted strictly to Pro/Power.
-  const spouseAnnualW2Cents = isProOrPower ? (input.spouseAnnualW2Cents ?? ZERO) : ZERO;
+  const spouseAnnualW2Cents = isProOrPower && deps.filingStatus === "marriedFilingJointly" ? (input.spouseAnnualW2Cents ?? ZERO) : ZERO;
   const grossAnnualCents = unwrap(addCents(primaryAnnualW2Cents, spouseAnnualW2Cents));
   const grossMonthlyCents = roundDivide(grossAnnualCents, 12);
   const rppAllItemsBps = deps.colData.rpp?.allItemsBps ?? null;
@@ -144,6 +193,13 @@ function evaluateSingleSide(
       annualNetSavingsCents: null,
       monthlyNetSavingsCents: null,
       savingsRateOnTakeHomeBps: null,
+      geoResolutionSummary: {
+        rppGeoScope: deps.colData.rpp?.geoScope ?? "NONE",
+        rppGeoName: deps.colData.rpp?.geoName ?? null,
+        hudFmrGeoScope: null,
+        childcareGeoScope: null,
+        propertyTaxGeoScope: null,
+      },
       isPartialEstimate: rppAllItemsBps === null,
       missingComponents,
       disclosures,
@@ -184,7 +240,7 @@ function evaluateSingleSide(
     addCents(unwrap(addCents(tb.socialSecurityTaxCents, tb.medicareTaxCents)), tb.additionalMedicareTaxCents),
   );
 
-  // Local income tax applies to Pro/Power only (Free is state-level income tax).
+  // Local income tax: Pro/Power evaluates county/local schedule; Free checks whether the state has confirmed no local income tax.
   const localTax: LocalIncomeTaxEvaluated = isProOrPower
     ? deps.evaluateLocalIncomeTax({
         side,
@@ -192,12 +248,19 @@ function evaluateSingleSide(
         stateTaxableIncomeCents: tb.taxableIncomeCents,
         stateIncomeTaxCents: tb.stateIncomeTaxCents,
       })
-    : {
-        availability: "NOT_APPLICABLE",
-        annualCents: ZERO,
-        sourceLabel: "State-level Free tier",
-        disclosure: null,
-      };
+    : tb.taxComponentAvailability.localIncomeTax.availability === "NOT_APPLICABLE"
+      ? {
+          availability: "NOT_APPLICABLE",
+          annualCents: ZERO,
+          sourceLabel: tb.taxComponentAvailability.localIncomeTax.source,
+          disclosure: null,
+        }
+      : {
+          availability: "UNAVAILABLE",
+          annualCents: null,
+          sourceLabel: tb.taxComponentAvailability.localIncomeTax.source,
+          disclosure: `Local income tax may apply in ${input.stateCode} and is excluded on the state-level Free tier rather than treated as $0.`,
+        };
 
   const stateIncomeUnavailable =
     tb.taxComponentAvailability.stateIncomeTax.availability === "UNAVAILABLE" ||
@@ -207,12 +270,9 @@ function evaluateSingleSide(
   const effectiveStatePayrollCents: MoneyCents | null = tb.stateEmployeePayrollTaxCents;
   const statePayrollUnavailable = effectiveStatePayrollAvailability === "UNAVAILABLE";
   const localIncomeUnavailable = isProOrPower && localTax.availability === "UNAVAILABLE";
-  const localEmployeePayrollAvailability = isProOrPower
-    ? tb.taxComponentAvailability.localEmployeePayrollTax.availability
-    : ("NOT_APPLICABLE" as const);
-  const localEmployeePayrollCents: MoneyCents | null = isProOrPower
-    ? tb.localEmployeePayrollTaxCents
-    : ZERO;
+  const localEmployeePayrollAvailability =
+    tb.taxComponentAvailability.localEmployeePayrollTax.availability;
+  const localEmployeePayrollCents: MoneyCents | null = tb.localEmployeePayrollTaxCents;
   const localEmployeePayrollUnavailable =
     isProOrPower && localEmployeePayrollAvailability === "UNAVAILABLE";
 
@@ -231,6 +291,9 @@ function evaluateSingleSide(
   if (localEmployeePayrollUnavailable) {
     missingComponents.push(`Local Employee Payroll Tax (${input.stateCode})`);
   }
+  if (!isProOrPower && localEmployeePayrollAvailability === "UNAVAILABLE") {
+    disclosures.push(`Local employee payroll tax may apply in ${input.stateCode} and is excluded from the state-level Free estimate; no zero tax is assumed.`);
+  }
   if (localTax.disclosure) {
     disclosures.push(localTax.disclosure);
   }
@@ -248,7 +311,7 @@ function evaluateSingleSide(
   if (!localIncomeUnavailable && localTax.annualCents !== null) {
     verifiedTaxTotal = unwrap(addCents(verifiedTaxTotal, localTax.annualCents));
   }
-  if (!localEmployeePayrollUnavailable && localEmployeePayrollCents !== null) {
+  if (isProOrPower && !localEmployeePayrollUnavailable && localEmployeePayrollCents !== null) {
     verifiedTaxTotal = unwrap(addCents(verifiedTaxTotal, localEmployeePayrollCents));
   }
 
@@ -260,8 +323,8 @@ function evaluateSingleSide(
   const totalAnnualTaxesCents = isPartialTaxEstimate ? null : verifiedTaxTotal;
   const annualKnownTaxTakeHomeCents = unwrap(subtractCents(grossAnnualCents, verifiedTaxTotal));
   const monthlyKnownTaxTakeHomeCents = roundDivide(annualKnownTaxTakeHomeCents, 12);
-  const annualTakeHomeCents = isPartialTaxEstimate ? null : annualKnownTaxTakeHomeCents;
-  const monthlyTakeHomeCents = isPartialTaxEstimate ? null : monthlyKnownTaxTakeHomeCents;
+  const annualTakeHomeCents = annualKnownTaxTakeHomeCents;
+  const monthlyTakeHomeCents = monthlyKnownTaxTakeHomeCents;
 
   // Shared Location Cost Engine
   const housingConfig: HousingConfigurationInput = isProOrPower
@@ -290,20 +353,31 @@ function evaluateSingleSide(
   }
 
   const isPartialEstimate = isPartialTaxEstimate || locationCost.isPartialEstimate;
-  const annualNetSavingsCents =
-    !isPartialEstimate &&
-    annualTakeHomeCents !== null &&
-    locationCost.totalAnnualExpensesCents !== null
-      ? unwrap(subtractCents(annualTakeHomeCents, locationCost.totalAnnualExpensesCents))
-      : null;
-  const monthlyNetSavingsCents =
-    annualNetSavingsCents !== null ? roundDivide(annualNetSavingsCents, 12) : null;
+  const { annualNetSavingsCents, monthlyNetSavingsCents, savingsRateOnTakeHomeBps } =
+    availableSavingsMetrics(annualTakeHomeCents, locationCost.knownAnnualExpensesCents, deps.tier);
+  if (isPartialEstimate) {
+    disclosures.push("Partial financial estimates use verified taxes and available expense amounts only. Missing components are excluded; actual take-home and savings may differ.");
+  }
 
-  // Founder Decision #6: Savings rate based strictly on take-home income.
-  const savingsRateOnTakeHomeBps =
-    annualNetSavingsCents !== null && annualTakeHomeCents !== null && annualTakeHomeCents > 0
-      ? Math.round((annualNetSavingsCents / annualTakeHomeCents) * 10_000)
-      : null;
+  // Geographic fallback disclosures when county/ZIP requested but engine fell back to state/non-metro.
+  if (deps.colData.rpp?.geoScope === "STATE_NONMETRO") {
+    disclosures.push(
+      `Location ${side} (${input.stateCode}) uses BEA State Non-Metro Regional Price Parities (${deps.colData.rpp.versionLabel}) because the selected county is outside an OMB metropolitan statistical area.`,
+    );
+  } else if (isProOrPower && (input.countyFips || input.zipCode) && deps.colData.rpp?.geoScope === "STATE") {
+    disclosures.push(
+      `Location ${side} (${input.stateCode}) fell back to BEA statewide Regional Price Parities (${deps.colData.rpp.versionLabel}).`,
+    );
+  }
+  if (isProOrPower && input.zipCode && deps.colData.hudFmr?.geoScope === "COUNTY") {
+    disclosures.push(
+      `Location ${side} (${input.stateCode}) uses HUD FY ${deps.colData.hudFmr.vintageYear} County Fair Market Rent fallback because ZIP-level SAFMR is not published for ZIP ${input.zipCode}.`,
+    );
+  } else if (isProOrPower && (input.countyFips || input.zipCode) && deps.colData.hudFmr?.geoScope === "STATE") {
+    disclosures.push(
+      `Location ${side} (${input.stateCode}) uses HUD FY ${deps.colData.hudFmr.vintageYear} statewide median rent fallback.`,
+    );
+  }
 
   return {
     side,
@@ -346,6 +420,14 @@ function evaluateSingleSide(
     annualNetSavingsCents,
     monthlyNetSavingsCents,
     savingsRateOnTakeHomeBps,
+    geoResolutionSummary: {
+      rppGeoScope: deps.colData.rpp?.geoScope ?? "NONE",
+      rppGeoName: deps.colData.rpp?.geoName ?? null,
+      hudFmrGeoScope: deps.colData.hudFmr?.geoScope ?? null,
+      childcareGeoScope: deps.paidChildcareApplicable ? (deps.colData.childcare?.geoScope ?? null) : null,
+      propertyTaxGeoScope:
+        housingConfig.mode !== "renting" ? (deps.colData.propertyTax?.geoScope ?? null) : null,
+    },
     isPartialEstimate,
     missingComponents: Array.from(new Set(missingComponents)),
     disclosures: Array.from(new Set(disclosures)),
@@ -355,8 +437,8 @@ function evaluateSingleSide(
 /**
  * Founder Decisions #2 & #4:
  * Deterministic Household Savings-Based Break-Even Salary solver (Power-only, gated by Intelligence enablement).
- * Holds Location B spouse salary fixed and uses bounded integer-cent bisection to find the exact
- * Location B Primary W-2 Salary that yields the same annual net savings as Location A.
+ * Holds Location B spouse salary fixed and uses bounded integer-cent bisection to estimate the
+ * Location B Primary W-2 Salary that yields equivalent estimated annual net savings to Location A.
  */
 function solveSavingsBreakEvenPrimarySalaryB(params: {
   readonly targetAnnualSavingsCents: MoneyCents;
@@ -373,7 +455,7 @@ function solveSavingsBreakEvenPrimarySalaryB(params: {
       { ...params.baseInputB, primaryAnnualW2Cents: cents(primaryCents) },
       params.depsB,
     );
-    return res.annualNetSavingsCents;
+    return res.isPartialEstimate ? null : res.annualNetSavingsCents;
   };
 
   const lowSavings = evalSavingsAt(0);
@@ -466,9 +548,9 @@ export function calculateSalaryLocationComparison(params: {
   const { input, tier, ruleset } = params;
   const isProOrPower = tier === "pro" || tier === "power";
   const freeBenchmark = resolveFreeTierHouseholdBenchmark(input.filingStatus);
-  const adults = isProOrPower ? Math.max(1, Math.floor(input.adults ?? 1)) : freeBenchmark.adults;
+  const adults = isProOrPower ? Math.max(input.filingStatus === "marriedFilingJointly" ? 2 : 1, Math.floor(input.adults ?? freeBenchmark.adults)) : freeBenchmark.adults;
   const children = isProOrPower ? Math.max(0, Math.floor(input.children ?? 0)) : freeBenchmark.children;
-  const paidChildcareApplicable = isProOrPower ? Boolean(input.paidChildcareApplicable) : false;
+  const paidChildcareApplicable = isProOrPower && children > 0 && Boolean(input.paidChildcareApplicable);
 
   const dependentCreditEligibility = input.dependentCreditEligibility ?? "CONFIRMED_NONE";
   const qualifyingChildrenUnder17 =
@@ -516,13 +598,13 @@ export function calculateSalaryLocationComparison(params: {
       : null;
 
   const annualTaxesDelta = diffOrNull(
-    locationB.taxes?.totalAnnualTaxesCents ?? null,
-    locationA.taxes?.totalAnnualTaxesCents ?? null,
+    locationB.taxes?.totalVerifiedAnnualTaxesCents ?? null,
+    locationA.taxes?.totalVerifiedAnnualTaxesCents ?? null,
   );
   const annualTakeHomeDelta = diffOrNull(locationB.annualTakeHomeCents, locationA.annualTakeHomeCents);
   const annualExpensesDelta = diffOrNull(
-    locationB.locationCost?.totalAnnualExpensesCents ?? null,
-    locationA.locationCost?.totalAnnualExpensesCents ?? null,
+    locationB.locationCost?.knownAnnualExpensesCents ?? null,
+    locationA.locationCost?.knownAnnualExpensesCents ?? null,
   );
   const annualNetSavingsDelta = diffOrNull(
     locationB.annualNetSavingsCents,
@@ -598,7 +680,7 @@ export function calculateSalaryLocationComparison(params: {
   } else if (isPartialComparison || annualNetSavingsDelta === null) {
     winnerStatus = "INCONCLUSIVE_PARTIAL_DATA";
     winnerSummary =
-      "No definitive winner can be declared because material tax or household expense data is unavailable for one or both locations.";
+      "Estimated financial advantage is based on available taxes and expenses. No definitive winner can be declared while material components are unavailable.";
   } else if (Math.abs(annualNetSavingsDelta) <= TIE_THRESHOLD_ANNUAL_CENTS) {
     winnerStatus = "TIE";
     winnerSummary =
@@ -611,11 +693,16 @@ export function calculateSalaryLocationComparison(params: {
     winnerSummary = `Location A (${locationA.stateCode}) leaves your household ahead by $${Math.round(Math.abs(annualNetSavingsDelta) / 100).toLocaleString("en-US")}/year.`;
   }
 
+  if (tier === "free" && !isPartialComparison) {
+    winnerSummary = `State-level estimate (local taxes excluded): ${winnerSummary}`;
+  }
+
   const disclosures: string[] = [
     "Assumes full-year resident, W-2 wage income, and standard deduction in both locations; does not model part-year relocation tax splits or pre-tax payroll deductions.",
   ];
   if (tier === "free") {
     disclosures.push(freeBenchmark.disclosure);
+    disclosures.push("Free results are state-level estimates using federal and state taxes. Local income and employee payroll taxes are outside the calculation scope; actual take-home pay and disposable income may differ.");
   }
   for (const d of locationA.disclosures) disclosures.push(d);
   for (const d of locationB.disclosures) disclosures.push(d);
@@ -673,6 +760,32 @@ export function calculateSalaryLocationComparison(params: {
         dolNdcp:
           params.colDataA.childcare?.datasetVersionId ??
           params.colDataB.childcare?.datasetVersionId ??
+          null,
+      },
+      colDatasetVintages: {
+        beaRpp: params.colDataA.rpp
+          ? `${params.colDataA.rpp.versionLabel} (${params.colDataA.rpp.vintageYear})`
+          : params.colDataB.rpp
+            ? `${params.colDataB.rpp.versionLabel} (${params.colDataB.rpp.vintageYear})`
+            : null,
+        hudFmr: params.colDataA.hudFmr
+          ? `${params.colDataA.hudFmr.versionLabel} (FY ${params.colDataA.hudFmr.vintageYear})`
+          : params.colDataB.hudFmr
+            ? `${params.colDataB.hudFmr.versionLabel} (FY ${params.colDataB.hudFmr.vintageYear})`
+            : null,
+        blsCe: params.colDataA.blsCe
+          ? `${params.colDataA.blsCe.versionLabel} (${params.colDataA.blsCe.vintageYear})`
+          : params.colDataB.blsCe
+            ? `${params.colDataB.blsCe.versionLabel} (${params.colDataB.blsCe.vintageYear})`
+            : null,
+        dolNdcp: params.colDataA.childcare
+          ? `${params.colDataA.childcare.versionLabel} (${params.colDataA.childcare.vintageYear})`
+          : params.colDataB.childcare
+            ? `${params.colDataB.childcare.versionLabel} (${params.colDataB.childcare.vintageYear})`
+            : null,
+        propertyTax:
+          params.colDataA.propertyTax?.versionLabel ??
+          params.colDataB.propertyTax?.versionLabel ??
           null,
       },
     },

@@ -83,17 +83,26 @@ export type SalaryLocationSideResult = {
     totalAnnualTaxesCents: MoneyCents | null;
     isPartialTaxEstimate: boolean;
   }> | null;
+  /** Estimated take-home using verified taxes; consult taxes.isPartialTaxEstimate. Null for Public. */
   readonly annualTakeHomeCents: MoneyCents | null;
   readonly monthlyTakeHomeCents: MoneyCents | null;
   readonly annualKnownTaxTakeHomeCents: MoneyCents | null;
   readonly monthlyKnownTaxTakeHomeCents: MoneyCents | null;
   /** Shared Location Cost Engine output (null for Public tier). */
   readonly locationCost: LocationCostResult | null;
-  /** Free: disposable income; Pro/Power: estimated savings. Null when partial/unavailable. */
+  /** Free: disposable income; Pro/Power: estimated savings using available taxes and expenses. Consult isPartialEstimate. Null for Public. */
   readonly annualNetSavingsCents: MoneyCents | null;
   readonly monthlyNetSavingsCents: MoneyCents | null;
-  /** Savings rate based strictly on take-home income: round((annualSavings / annualTakeHome) * 10000). */
+  /** Pro/Power only: savings rate based strictly on take-home income: round((annualSavings / annualTakeHome) * 10000). Null for Public and Free tiers. */
   readonly savingsRateOnTakeHomeBps: number | null;
+  /** Human-readable geographic resolution summary for dataset fallback disclosure. */
+  readonly geoResolutionSummary?: Readonly<{
+    rppGeoScope: string;
+    rppGeoName: string | null;
+    hudFmrGeoScope: string | null;
+    childcareGeoScope: string | null;
+    propertyTaxGeoScope: string | null;
+  }>;
   readonly isPartialEstimate: boolean;
   readonly missingComponents: readonly string[];
   readonly disclosures: readonly string[];
@@ -173,6 +182,13 @@ export type SalaryLocationComparisonResult = {
       hudFmr: string | null;
       blsCe: string | null;
       dolNdcp: string | null;
+    }>;
+    colDatasetVintages?: Readonly<{
+      beaRpp: string | null;
+      hudFmr: string | null;
+      blsCe: string | null;
+      dolNdcp: string | null;
+      propertyTax: string | null;
     }>;
   }>;
 };

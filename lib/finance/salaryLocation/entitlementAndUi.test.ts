@@ -89,6 +89,25 @@ describe("Calculator #3 — Entitlements, Write-Freeze & DS 2.0 UI Contracts (FI
     );
   });
 
+  it("requires MFJ for spouse wages, two MFJ adults, and children for paid childcare", () => {
+    const base = {
+      taxYear: 2026,
+      filingStatus: "marriedFilingJointly",
+      adults: 2,
+      children: 1,
+      locationA: { stateCode: "TX", primaryAnnualW2Cents: 18_000_000, spouseAnnualW2Cents: 5_000_000 },
+      locationB: { stateCode: "CA", primaryAnnualW2Cents: 25_000_000 },
+      paidChildcareApplicable: true,
+    };
+    assert.equal(parseSalaryLocationComparisonInput(base, true).adults, 2);
+    assert.throws(() => parseSalaryLocationComparisonInput({ ...base, filingStatus: "single" }, true), /Spouse income requires Married Filing Jointly/);
+    assert.throws(() => parseSalaryLocationComparisonInput({ ...base, adults: 1 }, true), /Household adults/);
+    assert.throws(() => parseSalaryLocationComparisonInput({ ...base, adults: 2.5 }, true), /Household adults/);
+    assert.throws(() => parseSalaryLocationComparisonInput({ ...base, children: 13 }, true), /Household children/);
+    assert.throws(() => parseSalaryLocationComparisonInput({ ...base, children: 0 }, true), /Paid childcare requires at least one child/);
+    assert.throws(() => parseSalaryLocationComparisonInput({ ...base, paidChildcareApplicable: "true" }, true), /must be a boolean/);
+  });
+
   it("registers all 3 new COL mutating RPCs in write-freeze protection", () => {
     assert.equal(isMutatingSupabaseRpc("import_finance_col_dataset"), true);
     assert.equal(isMutatingSupabaseRpc("import_finance_col_batch"), true);
@@ -108,15 +127,39 @@ describe("Calculator #3 — Entitlements, Write-Freeze & DS 2.0 UI Contracts (FI
       path.join(process.cwd(), "components/finance/FinanceSidebar.tsx"),
       "utf8",
     );
+    const savedScenariosSource = fs.readFileSync(
+      path.join(process.cwd(), "components/finance/SalaryLocationSavedScenarios.tsx"),
+      "utf8",
+    );
+    const globalStyles = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
 
-    // AGENTS.md §15: Close X link to /calculators with exact aria-label
-    assert.match(calcSource, /href="\/calculators"/);
-    assert.match(calcSource, /aria-label="Close and return to calculators"/);
-    assert.match(calcSource, /h-9 w-9/);
+    // Founder UAT decision: top-right close X button removed on Calculator #3; Reset All permanently beside Compare
+    assert.doesNotMatch(calcSource, /aria-label="Close and return to calculators"/);
+    assert.match(calcSource, /Reset All/);
+    assert.match(calcSource, /function handleResetAll\(\)/);
 
     // DS 2.0 canonical classes & Annual/Monthly toggle & Power Intelligence placement
     assert.match(workspacePage, /ds2-finance-calculator-page/);
     assert.match(calcSource, /className="btn-primary"/);
+    assert.match(calcSource, /disabled=\{filingStatus !== "marriedFilingJointly"\}/);
+    assert.match(calcSource, /<SalaryLocationSavedScenarios/);
+    assert.doesNotMatch(calcSource, /savedModalOpen/);
+    assert.match(calcSource, /saveModalOpen && typeof document/);
+    assert.match(savedScenariosSource, /className="finance-fidelity-scenarios w-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm"/);
+    assert.match(savedScenariosSource, /<table[\s\S]*table-fixed border-collapse/);
+    assert.match(savedScenariosSource, /<colgroup>/);
+    for (const heading of ["Scenario Name", "Comparison", "Filing Status", "Last Updated", "Actions"]) {
+      assert.ok(savedScenariosSource.includes(`>${heading}</th>`), `missing saved scenario column ${heading}`);
+    }
+    assert.match(savedScenariosSource, /if \(ordered\.length === 0\) \{\s*return null;\s*\}/);
+    assert.match(savedScenariosSource, /\$\{ordered\.length\} of \$\{limit\} saved/);
+    assert.match(savedScenariosSource, /finance-scenario-action-load/);
+    assert.match(savedScenariosSource, /finance-scenario-action-rename/);
+    assert.match(savedScenariosSource, /finance-scenario-action-delete/);
+    assert.match(calcSource, /className=\{deleteDialogStyles.overlay\}/);
+    assert.match(calcSource, /finance-calc-reset btn-secondary/);
+    assert.match(calcSource, /SalaryLocationCoveragePopover/);
+    assert.doesNotMatch(calcSource, /aria-label="Missing components"/);
     assert.match(calcSource, /Annual/);
     assert.match(calcSource, /Monthly/);
     assert.match(calcSource, /Coming soon — IMMIFIN Intelligence\./);

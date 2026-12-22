@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FinanceCoveragePopover } from "@/components/finance/FinanceCoveragePopover";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   TakeHomePaySavedScenarios,
@@ -60,91 +61,34 @@ function Step({ n, title, copy, open, setOpen, optional = false, populated = fal
 function Lock({ title, copy }: { title: string; copy: string }) { return <div className="finance-fidelity-lock"><i></i><div><b>{title}</b><small>{copy}</small></div></div>; }
 function CalculationTooltip() { const [open,setOpen]=useState(false),root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null); useEffect(()=>{const outside=(event:PointerEvent)=>{if(root.current&&!root.current.contains(event.target as Node))setOpen(false)};const escape=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);trigger.current?.focus()}};document.addEventListener("pointerdown",outside);document.addEventListener("keydown",escape);return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape)};},[]);return <div className="finance-fidelity-calculation-tooltip" ref={root} onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)}><button ref={trigger} type="button" aria-describedby={open?"take-home-calculation-tooltip":undefined} aria-expanded={open} onFocus={()=>setOpen(true)} onClick={()=>setOpen(current=>!current)}>How is this calculated?</button>{open?<div id="take-home-calculation-tooltip" role="tooltip"><p>Annual W-2 income is used for federal income tax, Social Security, Medicare, Additional Medicare, and any verified applicable state or local wage taxes.</p><p>Yearly shows calculated annual totals. Monthly shows annual totals divided by 12 and rounded to cents. Recurring monthly expenses are annualized in Yearly mode; savings is take-home less those expenses.</p><p>If a modeled tax component is unavailable, it is not treated as zero. The known-tax estimate excludes it and is not an after-all-tax total. Verified sources and exclusions are in the tax rules disclosure below.</p><button type="button" className="finance-fidelity-tooltip-dismiss" onClick={()=>{setOpen(false);trigger.current?.focus()}}>Dismiss</button></div>:null}</div>; }
 function StateLocalCoveragePopover({ presentation }: { presentation: StateLocalTaxPresentation }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const restoreFocus = useRef(false);
-  const id = "partial-tax-coverage-popover";
-  const closeAndRestoreFocus = () => {
-    restoreFocus.current = true;
-    setOpen(false);
-    window.setTimeout(() => trigger.current?.focus(), 0);
-  };
-  useEffect(() => {
-    const outside = (event: PointerEvent) => {
-      if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeAndRestoreFocus();
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, []);
   return (
-    <div
-      className="finance-fidelity-partial-tax"
-      ref={root}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+    <FinanceCoveragePopover
+      aria-label="More information about state and local tax coverage"
+      title={presentation.popoverTitle}
+      badgeLabel={presentation.badgeLabel ?? "Partial · Known taxes only"}
     >
-      <small>{presentation.badgeLabel ?? "Partial · Known taxes only"}</small>
-      <button
-        ref={trigger}
-        type="button"
-        aria-label="More information about state and local tax coverage"
-        aria-haspopup="dialog"
-        aria-describedby={open ? id : undefined}
-        aria-expanded={open}
-        aria-controls={id}
-        onFocus={() => {
-          if (restoreFocus.current) {
-            restoreFocus.current = false;
-            return;
-          }
-          setOpen(true);
-        }}
-        onClick={() => setOpen(true)}
-      >
-        i
-      </button>
-      {open ? (
-        <div id={id} role="dialog" aria-label={presentation.popoverTitle}>
-          <b>{presentation.popoverTitle}</b>
-          <p>{presentation.popoverSummary}</p>
-          {presentation.includedComponents.length > 0 ? (
-            <>
-              <strong className="finance-fidelity-partial-tax-included">
-                Included / known ({presentation.includedComponents.length})
-              </strong>
-              <ul>
-                {presentation.includedComponents.map((component) => (
-                  <li key={component.id}>
-                    <span>{component.shortLabel}</span>: <b>{component.formattedValue}</b>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-          <strong>Unavailable ({presentation.unavailableComponents.length})</strong>
+      <p>{presentation.popoverSummary}</p>
+      {presentation.includedComponents.length > 0 ? (
+        <>
+          <strong className="finance-fidelity-partial-tax-included">
+            Included / known ({presentation.includedComponents.length})
+          </strong>
           <ul>
-            {presentation.unavailableComponents.map((component) => (
-              <li key={component.id}>{component.shortLabel}</li>
+            {presentation.includedComponents.map((component) => (
+              <li key={component.id}>
+                <span>{component.shortLabel}</span>: <b>{component.formattedValue}</b>
+              </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="finance-fidelity-partial-tax-dismiss"
-            onClick={closeAndRestoreFocus}
-          >
-            Dismiss
-          </button>
-        </div>
+        </>
       ) : null}
-    </div>
+      <strong>Unavailable ({presentation.unavailableComponents.length})</strong>
+      <ul>
+        {presentation.unavailableComponents.map((component) => (
+          <li key={component.id}>{component.shortLabel}</li>
+        ))}
+      </ul>
+    </FinanceCoveragePopover>
   );
 }
 export function FinanceTakeHomePaySavingsCalculator({ surface, governedRuleset }: { surface: Surface; governedRuleset?: TakeHomeTaxRuleset | null }) { const { tier } = useEffectiveSubscriptionTier(); return <Calculator governedRuleset={governedRuleset} surface={surface} tier={surface === "visitor" ? "free" : tier} />; }

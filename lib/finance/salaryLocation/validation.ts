@@ -200,15 +200,22 @@ export function parseSalaryLocationComparisonInput(
   }
   const filingStatus = filingStatusRaw as FilingStatus;
 
-  const adults =
-    allowProFields && typeof payload.adults === "number" && Number.isInteger(payload.adults)
-      ? Math.min(10, Math.max(1, payload.adults))
-      : undefined;
-  const children =
-    allowProFields && typeof payload.children === "number" && Number.isInteger(payload.children)
-      ? Math.min(12, Math.max(0, payload.children))
-      : undefined;
-  const paidChildcareApplicable = allowProFields ? payload.paidChildcareApplicable === true : false;
+  const minimumAdults = filingStatus === "marriedFilingJointly" ? 2 : 1;
+  const adults = allowProFields ? (payload.adults ?? minimumAdults) : undefined;
+  const children = allowProFields ? (payload.children ?? 0) : undefined;
+  if (allowProFields && (typeof adults !== "number" || !Number.isInteger(adults) || adults < minimumAdults || adults > 10)) {
+    throw new AuthError(`Household adults must be a whole number from ${minimumAdults} to 10.`, 400);
+  }
+  if (allowProFields && (typeof children !== "number" || !Number.isInteger(children) || children < 0 || children > 12)) {
+    throw new AuthError("Household children must be a whole number from 0 to 12.", 400);
+  }
+  if (allowProFields && payload.paidChildcareApplicable !== undefined && typeof payload.paidChildcareApplicable !== "boolean") {
+    throw new AuthError("Paid childcare applicability must be a boolean.", 400);
+  }
+  const paidChildcareApplicable = allowProFields && payload.paidChildcareApplicable === true;
+  if (paidChildcareApplicable && children === 0) {
+    throw new AuthError("Paid childcare requires at least one child in the household.", 400);
+  }
   const eligibilityRaw = payload.dependentCreditEligibility;
   let dependentCreditEligibility: "CONFIRMED_ELIGIBLE" | "CONFIRMED_NONE" | "UNKNOWN" | undefined;
   if (eligibilityRaw !== undefined && eligibilityRaw !== null) {
@@ -232,16 +239,21 @@ export function parseSalaryLocationComparisonInput(
       ? Math.min(12, Math.max(0, payload.otherQualifyingDependents))
       : undefined;
 
+  const locationA = parseSideInput(payload.locationA, "locationA", allowProFields);
+  const locationB = parseSideInput(payload.locationB, "locationB", allowProFields);
+  if (filingStatus !== "marriedFilingJointly" && ((locationA.spouseAnnualW2Cents ?? 0) > 0 || (locationB.spouseAnnualW2Cents ?? 0) > 0)) {
+    throw new AuthError("Spouse income requires Married Filing Jointly.", 400);
+  }
   return {
     taxYear,
     filingStatus,
-    adults,
-    children,
+    adults: typeof adults === "number" ? adults : undefined,
+    children: typeof children === "number" ? children : undefined,
     paidChildcareApplicable,
     ...(dependentCreditEligibility ? { dependentCreditEligibility } : {}),
     ...(qualifyingChildrenUnder17 !== undefined ? { qualifyingChildrenUnder17 } : {}),
     ...(otherQualifyingDependents !== undefined ? { otherQualifyingDependents } : {}),
-    locationA: parseSideInput(payload.locationA, "locationA", allowProFields),
-    locationB: parseSideInput(payload.locationB, "locationB", allowProFields),
+    locationA,
+    locationB,
   };
 }

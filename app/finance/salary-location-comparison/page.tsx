@@ -67,7 +67,7 @@ export default async function FinanceSalaryLocationComparisonPage() {
           <SalaryLocationComparisonCalculator
             surface="workspace"
             initialTier={tier}
-            initialStateA={initialStateCode || "TX"}
+            initialStateA={initialStateCode}
             intelligenceEnabled={isIntelligenceExecutionEnabled()}
           />
           <aside

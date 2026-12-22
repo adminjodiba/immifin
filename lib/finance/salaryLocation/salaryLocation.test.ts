@@ -1,10 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { buildSalaryLocationSavedScenarioRpcPayload } from "@/lib/finance/salaryLocation/savedScenarios";
 import type { MoneyCents } from "@/lib/finance/calculationFoundation";
 import type { ResolvedLocationCostData } from "@/lib/finance/locationCost/types";
 import {
   calculateSalaryLocationComparison,
   resolveFreeTierHouseholdBenchmark,
+  presentSalaryLocationSnapshot,
 } from "@/lib/finance/salaryLocation/calculate";
 import {
   WAVE1_NO_INCOME_TAX_JURISDICTIONS,
@@ -298,6 +300,68 @@ describe("Calculator #3 — Salary & Location Comparison Domain Engine (FIN-CALC
     assert.equal(res.savingsBreakEvenSalaryB.status, "UNAVAILABLE_PARTIAL_DATA");
   });
 
+  it("keeps CA employee payroll visible and Free savings-rate locked with partial coverage", () => {
+    const result = calculateSalaryLocationComparison({
+      input: {
+        taxYear: 2026,
+        filingStatus: "single",
+        locationA: { stateCode: "TX", primaryAnnualW2Cents: cents(10_000_000) },
+        locationB: { stateCode: "CA", primaryAnnualW2Cents: cents(10_000_000) },
+      },
+      tier: "free",
+      powerIntelligenceEnabled: false,
+      ruleset,
+      authProvider,
+      colDataA: makeColData(10000, 150000),
+      colDataB: makeColData(11000, 180000),
+      evaluateLocalIncomeTax: NO_LOCAL_TAX,
+    });
+    assert.equal(result.locationB.taxes?.stateEmployeePayrollCents, 130_000);
+    assert.equal(result.locationB.taxes?.stateEmployeePayrollAvailability, "VERIFIED");
+    assert.equal(result.locationB.taxes?.localEmployeePayrollAvailability, "UNAVAILABLE");
+    assert.equal(result.locationB.taxes?.localEmployeePayrollCents, null);
+    assert.equal(result.locationB.taxes?.localIncomeAvailability, "UNAVAILABLE");
+    assert.equal(result.locationB.annualTakeHomeCents, result.locationB.annualKnownTaxTakeHomeCents);
+    assert.equal(result.locationB.annualNetSavingsCents, result.locationB.annualKnownTaxTakeHomeCents! - result.locationB.locationCost!.knownAnnualExpensesCents);
+    assert.ok(!result.locationB.missingComponents.includes("Local Employee Payroll Tax (CA)"));
+    assert.ok(!result.locationB.missingComponents.includes("Local Income Tax (CA)"));
+    assert.ok(result.locationB.disclosures.some((d) => d.includes("Local employee payroll tax may apply")));
+    assert.equal(result.locationA.savingsRateOnTakeHomeBps, null);
+    assert.equal(result.locationB.savingsRateOnTakeHomeBps, null);
+    assert.equal(result.winnerStatus, "INCONCLUSIVE_PARTIAL_DATA");
+    assert.equal(result.provenance.colDatasetVintages?.beaRpp, "bea-rpp-2024 (2024)");
+  });
+
+  it("estimates partial expenses and tax savings without declaring a winner, including historical snapshots", () => {
+    const incomplete = { ...makeColData(10000, 150000), hudFmr: null };
+    const result = calculateSalaryLocationComparison({
+      input: {
+        taxYear: 2026, filingStatus: "single",
+        locationA: { stateCode: "TX", primaryAnnualW2Cents: cents(18_000_000) },
+        locationB: { stateCode: "WI", primaryAnnualW2Cents: cents(25_000_000) },
+      },
+      tier: "pro", powerIntelligenceEnabled: false, ruleset, authProvider,
+      colDataA: makeColData(10000, 150000), colDataB: incomplete,
+      evaluateLocalIncomeTax: NO_LOCAL_TAX,
+    });
+    const b = result.locationB;
+    assert.equal(b.locationCost?.totalAnnualExpensesCents, null);
+    assert.ok(b.locationCost!.knownAnnualExpensesCents > 0);
+    assert.equal(b.taxes?.totalAnnualTaxesCents, null);
+    assert.equal(b.annualTakeHomeCents, b.annualKnownTaxTakeHomeCents);
+    assert.equal(b.annualNetSavingsCents, b.annualTakeHomeCents! - b.locationCost!.knownAnnualExpensesCents);
+    assert.equal(b.savingsRateOnTakeHomeBps, Math.round(b.annualNetSavingsCents! / b.annualTakeHomeCents! * 10_000));
+    assert.ok(b.missingComponents.length > 1);
+    assert.equal(result.winnerStatus, "INCONCLUSIVE_PARTIAL_DATA");
+    assert.equal(result.deltasBMinusA.annualNetSavingsCents, b.annualNetSavingsCents! - result.locationA.annualNetSavingsCents!);
+    const historical = presentSalaryLocationSnapshot({
+      ...result,
+      locationB: { ...b, annualTakeHomeCents: null, monthlyTakeHomeCents: null, annualNetSavingsCents: null, monthlyNetSavingsCents: null, savingsRateOnTakeHomeBps: null },
+    });
+    assert.equal(historical.locationB.annualNetSavingsCents, b.annualNetSavingsCents);
+    assert.equal(historical.winnerStatus, "INCONCLUSIVE_PARTIAL_DATA");
+  });
+
   it("integrates shared engine dependent credits (2026.6) and local employee payroll coverage (TX complete vs PA fail-closed)", () => {
     const v6 = prepareInactive2026V6HotfixCandidateRuleset();
     const v6Bundle = getCommittedTechnicalVerificationBundle(RELEASE_2026_V6_BUNDLE_REFERENCE)!;
@@ -343,6 +407,58 @@ describe("Calculator #3 — Salary & Location Comparison Domain Engine (FIN-CALC
       v6Snapshot,
     );
     assert.equal(v6Eval.publicationError, null);
+    const stateOnlyInput = {
+      taxYear: 2026 as const,
+      filingStatus: "single" as const,
+      locationA: { stateCode: "TX", primaryAnnualW2Cents: cents(18_000_000) },
+      locationB: { stateCode: "CA", primaryAnnualW2Cents: cents(25_000_000) },
+    };
+    const stateOnlyDeps = {
+      input: stateOnlyInput,
+      powerIntelligenceEnabled: false,
+      ruleset: toTakeHomePayTaxRuleset(v6.ruleset),
+      rulesetCanonicalSha256: v6.canonicalSha256,
+      authProvider: v6Eval.provider,
+      colDataA: makeColData(10000, 150000),
+      colDataB: makeColData(11000, 180000),
+      evaluateLocalIncomeTax: NO_LOCAL_TAX,
+    };
+    const free = calculateSalaryLocationComparison({ ...stateOnlyDeps, tier: "free" });
+    assert.equal(free.locationB.taxes?.stateEmployeePayrollCents, 325_000);
+    assert.equal(free.locationB.taxes?.localEmployeePayrollCents, null);
+    assert.equal(free.locationB.taxes?.localEmployeePayrollAvailability, "UNAVAILABLE");
+    assert.equal(free.locationB.taxes?.localIncomeCents, null);
+    assert.equal(free.isPartialComparison, false);
+    assert.notEqual(free.locationB.annualNetSavingsCents, null);
+    assert.equal(free.locationB.savingsRateOnTakeHomeBps, null);
+    assert.match(free.winnerSummary, /State-level estimate/);
+    assert.ok(free.disclosures.some((d) => d.includes("Local income and employee payroll taxes are outside")));
+    assert.equal(free.winnerStatus, "LOCATION_B");
+    for (const tier of ["pro", "power"] as const) {
+      const detailed = calculateSalaryLocationComparison({ ...stateOnlyDeps, tier });
+      assert.equal(detailed.isPartialComparison, true);
+      assert.equal(detailed.winnerStatus, "INCONCLUSIVE_PARTIAL_DATA");
+      assert.equal(detailed.locationB.annualNetSavingsCents, detailed.locationB.annualKnownTaxTakeHomeCents! - detailed.locationB.locationCost!.knownAnnualExpensesCents);
+      assert.equal(detailed.locationB.savingsRateOnTakeHomeBps, Math.round(detailed.locationB.annualNetSavingsCents! / detailed.locationB.annualTakeHomeCents! * 10_000));
+      assert.equal(detailed.deltasBMinusA.annualNetSavingsCents, detailed.locationB.annualNetSavingsCents! - detailed.locationA.annualNetSavingsCents!);
+      const binding = { databaseId: v6DbId, ruleset: stateOnlyDeps.ruleset, canonicalSha256: v6.canonicalSha256 };
+      const saveParams = { profileId: "test-profile", name: "Partial TX versus CA", input: stateOnlyInput, result: detailed, limit: tier === "pro" ? 5 : 20, binding };
+      const payload = buildSalaryLocationSavedScenarioRpcPayload(saveParams);
+      assert.equal(payload.p_calculator_key, "salary-location-comparison");
+      assert.equal(payload.p_calculation.rulesetId, binding.ruleset.id);
+      assert.equal(payload.p_calculation.rulesetVersion, binding.ruleset.version);
+      assert.equal(payload.p_calculation.rulesetCanonicalSha256, binding.canonicalSha256);
+      assert.equal(payload.p_tax_ruleset_id, v6DbId);
+      assert.equal(payload.p_allowed_limit, tier === "pro" ? 5 : 20);
+      assert.equal(payload.p_calculation.isPartialComparison, true);
+      const restored = presentSalaryLocationSnapshot(JSON.parse(JSON.stringify(payload.p_calculation)));
+      assert.equal(restored.locationB.annualNetSavingsCents, detailed.locationB.annualNetSavingsCents);
+      assert.deepEqual(restored.locationB.missingComponents, detailed.locationB.missingComponents);
+      assert.equal(restored.winnerStatus, "INCONCLUSIVE_PARTIAL_DATA");
+      assert.throws(() => buildSalaryLocationSavedScenarioRpcPayload({ ...saveParams, binding: { ...binding, canonicalSha256: "different" } }), /Tax rules changed/);
+
+    }
+
 
     const res = calculateSalaryLocationComparison({
       input: {

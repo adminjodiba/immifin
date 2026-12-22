@@ -18,7 +18,7 @@ export default function SalaryLocationComparisonPublicPage() {
       title="Salary & Location Comparison"
       description="Compare two job offers or relocation options side by side to see how salaries, cost of living, taxes, and household expenses change what you keep."
     >
-      <SalaryLocationComparisonCalculator surface="visitor" initialTier="public" initialStateA="TX" />
+      <SalaryLocationComparisonCalculator surface="visitor" initialTier="public" initialStateA="" />
       <aside
         aria-label="Legal disclosures"
         className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs text-slate-600"
